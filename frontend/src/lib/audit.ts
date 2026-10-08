@@ -52,6 +52,13 @@ export interface Course {
   coreqs: string[];
 }
 
+export interface Degree {
+  code: string;
+  title: string;
+  min_credits: number;
+  specializations: { code: string; title: string }[];
+}
+
 const AUDIT_URL = process.env.NEXT_PUBLIC_AUDIT_URL ?? "http://localhost:8001";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -64,6 +71,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const getCourses = () => request<Course[]>("/courses");
+
+export const getDegrees = () => request<Degree[]>("/degrees");
 
 export const validatePlan = (plan: Plan) =>
   request<ValidationResult>("/validate", { method: "POST", body: JSON.stringify(plan) });

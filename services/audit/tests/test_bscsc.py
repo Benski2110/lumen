@@ -5,38 +5,88 @@ import pytest
 from audit.schemas import Plan
 from audit.validator import degree_total, validate_plan
 
-# A full four-year Computer Systems plan that follows every catalog rule.
-CSYS_PLAN = [
+# Years 1-3 are the same for every specialization.
+COMMON_TERMS = [
     ("fall", 2026, ["FYE1101", "FAS0210", "ENG1301", "MTH1303", "MTH1304", "CSC1401"]),
     ("spring", 2027, ["FYE1102", "FAS1220", "COM1301", "MTH2301", "PHY1401", "CSC2302"]),
     ("fall", 2027, ["ENG2303", "PHY1402", "MTH2320", "CSC2306", "ARB1202", "FRN3210"]),
     ("spring", 2028, ["MTH3301", "CSC2305", "EGR2302", "HIS1301", "BIO1401"]),
     ("summer", 2028, ["FREE1", "FREE2"]),
     ("fall", 2028, ["CSC3351", "CSC3371", "CSC3323", "CSC3315", "CSC3324"]),
-    ("spring", 2029, ["CSC3326", "CSC3373", "CSC3328", "CSC3376", "PHI2301"]),
-    ("summer", 2029, ["EGR4300"]),
-    ("fall", 2029, ["CSC3374", "CSC4308", "ART1301", "ECO1300", "SLP1101", "MINOR1"]),
-    ("spring", 2030, ["EGR4402", "MINOR2", "MINOR3", "MINOR4", "MINOR5"]),
 ]
 
+# Final three regular terms per specialization: 6 SCH required, 3 SCH specialization
+# elective and the 3 SCH computing elective, placed where their prerequisites allow.
+SPEC_TERMS = {
+    "CSYS": [
+        ["CSC3326", "CSC3373", "CSC3328", "CSC3376", "PHI2301"],
+        ["CSC3374", "CSC4308", "ART1301", "ECO1300", "SLP1101", "MINOR1"],
+        ["EGR4402", "MINOR2", "MINOR3", "MINOR4", "MINOR5"],
+    ],
+    "ACS": [
+        ["CSC3326", "CSC3309", "CSC4308", "CSC3328", "PHI2301"],
+        ["CSC3374", "CSC3376", "ART1301", "ECO1300", "SLP1101", "MINOR1"],
+        ["EGR4402", "MINOR2", "MINOR3", "MINOR4", "MINOR5"],
+    ],
+    "AI": [
+        ["CSC3326", "CSC3309", "CSC3376", "PHI2301", "MINOR1"],
+        ["CSC3374", "CSC3347", "CSC3310", "ART1301", "ECO1300", "SLP1101"],
+        ["EGR4402", "MINOR2", "MINOR3", "MINOR4", "MINOR5"],
+    ],
+    "BDA": [
+        ["CSC3326", "CSC4351", "CSC3376", "PHI2301", "MINOR1"],
+        ["CSC3374", "CSC3331", "ART1301", "ECO1300", "SLP1101", "MINOR2"],
+        ["EGR4402", "CSC4352", "MINOR3", "MINOR4", "MINOR5"],
+    ],
+    "SE": [
+        ["CSC3326", "CSC3357", "CSC3376", "PHI2301", "MINOR1"],
+        ["CSC3374", "CSC4307", "ART1301", "ECO1300", "SLP1101", "MINOR2"],
+        ["EGR4402", "CSC4309", "MINOR3", "MINOR4", "MINOR5"],
+    ],
+}
 
-def csys_plan(terms=CSYS_PLAN, **kw):
+SPECIALIZATIONS = list(SPEC_TERMS)
+
+
+def full_plan_terms(spec):
+    spring, fall, final = SPEC_TERMS[spec]
+    return COMMON_TERMS + [
+        ("spring", 2029, spring),
+        ("summer", 2029, ["EGR4300"]),
+        ("fall", 2029, fall),
+        ("spring", 2030, final),
+    ]
+
+
+CSYS_PLAN = full_plan_terms("CSYS")
+
+
+def make_plan(spec, terms=None, **kw):
     kw.setdefault("placements", ["FRN3210_ELIGIBLE"])
     return Plan(
         program="BSCSC",
-        specialization="CSYS",
-        terms=[{"term": t, "year": y, "courses": c} for t, y, c in terms],
+        specialization=spec,
+        terms=[{"term": t, "year": y, "courses": c} for t, y, c in terms or full_plan_terms(spec)],
         **kw,
     )
 
 
-@pytest.mark.parametrize("spec", ["CSYS", "ACS", "AI", "BDA", "SE"])
+def csys_plan(terms=None, **kw):
+    return make_plan("CSYS", terms, **kw)
+
+
+def test_catalog_has_all_five_specializations(bscsc):
+    assert set(bscsc.degrees["BSCSC"].specializations) == set(SPECIALIZATIONS)
+
+
+@pytest.mark.parametrize("spec", SPECIALIZATIONS)
 def test_every_specialization_totals_134_credits(bscsc, spec):
     assert degree_total(bscsc.degrees["BSCSC"], spec) == 134
 
 
-def test_full_computer_systems_plan_is_clean(bscsc):
-    result = validate_plan(bscsc, csys_plan())
+@pytest.mark.parametrize("spec", SPECIALIZATIONS)
+def test_full_four_year_plan_is_clean_for_every_specialization(bscsc, spec):
+    result = validate_plan(bscsc, make_plan(spec))
     problems = [i for i in result.issues if i.severity != "info"]
     assert problems == []
     assert result.total_credits == 134

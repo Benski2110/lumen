@@ -1,7 +1,9 @@
 # Lumen
 
 AI-assisted degree planning for Al Akhawayn University peer mentors (CLE).
-BSCS Computer Systems capstone, Fall 2026.
+Covers the B.Sc. in Computer Science (BSCSC) and all five of its specializations:
+Advanced Computer Science, Artificial Intelligence, Big Data Analytics,
+Computer Systems and Software Engineering. Capstone project, Fall 2026.
 
 Lumen checks a student's multi-term plan against the course catalog: prerequisites
 (including OR alternatives, minimum grades and concurrent enrollment), corequisites,

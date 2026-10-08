@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from audit.catalog import TERMS, Catalog, load_catalog
 from audit.requirements import describe
-from audit.schemas import CourseOut, Plan, ValidationResult
+from audit.schemas import CourseOut, DegreeOut, Plan, SpecializationOut, ValidationResult
 from audit.validator import validate_plan
 
 
@@ -58,6 +58,21 @@ def get_course(code: str, request: Request) -> CourseOut:
     if course is None:
         raise HTTPException(404, f"Course {code} not found")
     return _course_out(course)
+
+
+@app.get("/degrees", response_model=list[DegreeOut])
+def list_degrees(request: Request) -> list[DegreeOut]:
+    return [
+        DegreeOut(
+            code=d.code,
+            title=d.title,
+            min_credits=d.min_credits,
+            specializations=[
+                SpecializationOut(code=s.code, title=s.title) for s in d.specializations.values()
+            ],
+        )
+        for d in _catalog(request).degrees.values()
+    ]
 
 
 @app.post("/validate", response_model=ValidationResult)

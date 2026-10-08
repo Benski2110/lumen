@@ -67,3 +67,15 @@ class CourseOut(BaseModel):
     offered: list[Term]
     prereq: str | None
     coreqs: list[str]
+
+
+class SpecializationOut(BaseModel):
+    code: str
+    title: str
+
+
+class DegreeOut(BaseModel):
+    code: str
+    title: str
+    min_credits: int
+    specializations: list[SpecializationOut]
