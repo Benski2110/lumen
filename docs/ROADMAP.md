@@ -1,0 +1,24 @@
+# Roadmap (revised 2026-10-08)
+
+The proposal planned development from mid-June 2026. Work started on 2026-10-08,
+so the four phases are compressed into ~10 weeks. Core scope is unchanged; the order
+puts the audit engine first because everything else depends on it.
+
+| Weeks | Dates | Work | Proposal phase |
+|---|---|---|---|
+| 1–2 | Oct 8 – Oct 21 | Real BSCS catalog in YAML; data-approval request to CLE; extend validator (electives, credit rules) | 1 |
+| 3 | Oct 22 – Oct 28 | Stage 2: OR-Tools CP-SAT plan generation and repair; What-If endpoint; Redis cache | 1 |
+| 4–5 | Oct 29 – Nov 11 | Users service (accounts, roles, JWT); Next.js planner with drag-and-drop and live validation | 2 |
+| 6–7 | Nov 12 – Nov 25 | Recommendations: pgvector ingestion, RAG with citations, audit-filtered output; mentor dashboard | 2–3 |
+| 8 | Nov 26 – Dec 2 | Mentor evaluation sessions; audit correctness vs. CLE reference audits | 3 |
+| 9–10 | Dec 3 – Dec 16 | Locust load tests (p95 ≤ 200 ms validation); fixes; documentation | 4 |
+
+Stretch (only if on schedule): real-time student/mentor plan sync.
+
+## Status
+
+- [x] Repository, three service skeletons, Docker Compose, Next.js app
+- [x] Audit engine v0: catalog loader, AND/OR prerequisite trees, cycle check, plan validator, API
+- [x] Real BSCSC catalog data (2024-2025 catalog; 17 assumptions to confirm)
+- [ ] Course offering terms (not in the catalog; need registrar schedules)
+- [ ] CLE data-use approval (docs/DATA_PROVENANCE.md)
