@@ -1,0 +1,126 @@
+# Small fixed catalog for engine tests. Not real AUI data: course codes and rules are
+# simplified so tests stay stable when data/catalog changes.
+
+catalog_year: "SAMPLE"
+
+courses:
+  MTH1303:
+    title: Precalculus
+    credits: 3
+    offered: [fall, spring, summer]
+
+  MTH1304:
+    title: Discrete Mathematics for Engineers
+    credits: 3
+    offered: [fall, spring]
+    prereq:
+      any:
+        - course: MTH1303
+        - placement: MATH_ADVANCED
+
+  MTH1311:
+    title: Calculus I
+    credits: 4
+    offered: [fall, spring]
+    prereq:
+      any:
+        - course: MTH1303
+          min_grade: C
+        - placement: MATH_ADVANCED
+
+  MTH2301:
+    title: Calculus II
+    credits: 4
+    offered: [fall, spring]
+    prereq:
+      course: MTH1311
+      min_grade: C
+
+  CSC1401:
+    title: Computer Programming
+    credits: 4
+    offered: [fall, spring]
+    coreq: [CSC1401L]
+
+  CSC1401L:
+    title: Computer Programming Lab
+    credits: 0
+    offered: [fall, spring]
+    coreq: [CSC1401]
+
+  CSC2302:
+    title: Data Structures
+    credits: 3
+    offered: [fall, spring]
+    prereq:
+      all:
+        - course: CSC1401
+          min_grade: C
+        - course: MTH1304
+          concurrent: true
+
+  CSC2306:
+    title: Object-Oriented Programming
+    credits: 3
+    offered: [spring]
+    prereq:
+      course: CSC1401
+      min_grade: C
+
+  CSC3315:
+    title: Languages and Compilers
+    credits: 3
+    offered: [fall]
+    prereq:
+      all:
+        - course: CSC2302
+        - course: MTH1304
+
+  CSC3351:
+    title: Operating Systems
+    credits: 3
+    offered: [fall, spring]
+    prereq:
+      course: CSC2302
+
+  CSC3374:
+    title: Advanced Distributed Systems
+    credits: 3
+    offered: [spring]
+    prereq:
+      all:
+        - course: CSC3351
+        - course: CSC2306
+
+  CSC4401:
+    title: Capstone Design
+    credits: 4
+    offered: [fall, spring]
+    prereq:
+      all:
+        - course: CSC3315
+        - course: CSC3351
+
+degrees:
+  BSCS:
+    title: Sample degree
+    min_credits: 30
+    term_credits:
+      fall: {min: 12, max: 17, overload_max: 19}
+      spring: {min: 12, max: 17, overload_max: 19}
+      summer: {min: 0, max: 7}
+    groups:
+      - id: core
+        name: Core
+        all: [MTH1304, MTH1311, CSC1401, CSC1401L, CSC2302, CSC2306, CSC3315, CSC3351, CSC4401]
+      - id: elective
+        name: Systems Elective
+        choose: {credits: 3, from: [CSC3374]}
+      - id: free
+        name: Free Elective
+        open: {credits: 3}
+    specializations:
+      SYS:
+        title: Systems
+        groups:
+          - {id: spec, name: Systems Specialization, all: [CSC3374]}

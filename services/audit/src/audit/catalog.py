@@ -1,0 +1,178 @@
+"""Load the YAML course catalog into typed objects and check it for consistency."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import yaml
+
+from audit import requirements
+from audit.requirements import Requirement
+
+TERMS = ("spring", "summer", "fall")
+
+
+class CatalogError(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class Course:
+    code: str
+    title: str
+    credits: int
+    offered: frozenset[str]
+    prereq: Requirement | None = None
+    coreqs: tuple[str, ...] = ()
+    # False for non-degree credit (e.g. FAS 0210): counts toward term load, not the degree.
+    degree_credit: bool = True
+
+
+@dataclass(frozen=True)
+class CreditBounds:
+    min: int
+    max: int
+    # Hard ceiling with approval (e.g. CGPA >= 3.00); defaults to `max`.
+    overload_max: int
+
+
+@dataclass(frozen=True)
+class Group:
+    """A block of degree requirements.
+
+    kind "all":    every course in `courses` is required.
+    kind "choose": earn `credits` from `courses`, or from any course matching `pattern`.
+    kind "open":   earn `credits` from courses not used by any other group (minor, free
+                   electives); the engine counts credits but cannot check the content.
+    """
+
+    id: str
+    name: str
+    area: str
+    kind: str
+    credits: int
+    courses: tuple[str, ...] = ()
+    pattern: re.Pattern | None = None
+    waived_by: str | None = None
+    note: str | None = None
+
+
+@dataclass(frozen=True)
+class Specialization:
+    code: str
+    title: str
+    groups: tuple[Group, ...]
+
+
+@dataclass(frozen=True)
+class Degree:
+    code: str
+    title: str
+    min_credits: int
+    groups: tuple[Group, ...]
+    term_credits: dict[str, CreditBounds]
+    specializations: dict[str, Specialization] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class Catalog:
+    year: str
+    courses: dict[str, Course]
+    degrees: dict[str, Degree]
+
+
+def load_catalog(path: str | Path) -> Catalog:
+    with open(path, encoding="utf-8") as f:
+        raw = yaml.safe_load(f)
+    catalog = parse_catalog(raw)
+    # Imported here to avoid a cycle: graph builds on Catalog.
+    from audit.graph import check_acyclic
+
+    check_acyclic(catalog)
+    return catalog
+
+
+def parse_catalog(raw: dict) -> Catalog:
+    courses: dict[str, Course] = {}
+    for code, data in (raw.get("courses") or {}).items():
+        offered = frozenset(data.get("offered") or TERMS)
+        if bad := offered - set(TERMS):
+            raise CatalogError(f"{code}: unknown terms {sorted(bad)}")
+        try:
+            prereq = requirements.parse(data["prereq"]) if data.get("prereq") else None
+        except ValueError as e:
+            raise CatalogError(f"{code}: {e}") from None
+        courses[code] = Course(
+            code=code,
+            title=data["title"],
+            credits=int(data["credits"]),
+            offered=offered,
+            prereq=prereq,
+            coreqs=tuple(data.get("coreq") or ()),
+            degree_credit=bool(data.get("degree_credit", True)),
+        )
+
+    for course in courses.values():
+        refs = [r.code for r in requirements.course_refs(course.prereq)] if course.prereq else []
+        for ref in [*refs, *course.coreqs]:
+            if ref not in courses:
+                raise CatalogError(f"{course.code}: references unknown course {ref}")
+
+    degrees: dict[str, Degree] = {}
+    for code, data in (raw.get("degrees") or {}).items():
+        specializations = {
+            spec_code: Specialization(
+                code=spec_code,
+                title=spec["title"],
+                groups=tuple(
+                    _parse_group(g, courses, f"{code}/{spec_code}") for g in spec["groups"]
+                ),
+            )
+            for spec_code, spec in (data.get("specializations") or {}).items()
+        }
+        degrees[code] = Degree(
+            code=code,
+            title=data["title"],
+            min_credits=int(data["min_credits"]),
+            groups=tuple(_parse_group(g, courses, code) for g in data.get("groups") or ()),
+            term_credits={
+                term: CreditBounds(
+                    int(b["min"]), int(b["max"]), int(b.get("overload_max", b["max"]))
+                )
+                for term, b in (data.get("term_credits") or {}).items()
+            },
+            specializations=specializations,
+        )
+
+    return Catalog(year=str(raw.get("catalog_year", "")), courses=courses, degrees=degrees)
+
+
+def _parse_group(raw: dict, courses: dict[str, Course], where: str) -> Group:
+    gid = raw.get("id", "?")
+    kinds = raw.keys() & {"all", "choose", "open"}
+    if len(kinds) != 1:
+        raise CatalogError(f"{where}: group {gid} needs exactly one of all/choose/open")
+    kind = kinds.pop()
+    body = raw[kind] if kind != "all" else {"from": raw["all"]}
+    codes = tuple(body.get("from") or ())
+    for ref in codes:
+        if ref not in courses:
+            raise CatalogError(f"{where}: group {gid} lists unknown course {ref}")
+    if kind == "all":
+        credits = sum(courses[c].credits for c in codes if courses[c].degree_credit)
+    else:
+        credits = int(body["credits"])
+    pattern = re.compile(body["pattern"]) if body.get("pattern") else None
+    return Group(
+        id=gid,
+        name=raw["name"],
+        area=raw.get("area", ""),
+        kind=kind,
+        credits=credits,
+        courses=codes,
+        pattern=pattern,
+        waived_by=raw.get("waived_by"),
+        note=raw.get("note"),
+    )
