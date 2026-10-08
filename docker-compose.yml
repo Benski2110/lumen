@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-lumen}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lumen}
+      POSTGRES_DB: ${POSTGRES_DB:-lumen}
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lumen}"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+
+  audit:
+    build: ./services/audit
+    environment:
+      LUMEN_CATALOG: /data/catalog/bscsc.yaml
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - ./data:/data:ro
+    ports: ["8001:8000"]
+    depends_on: [redis]
+
+  users:
+    build: ./services/users
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lumen}:${POSTGRES_PASSWORD:-lumen}@postgres:5432/${POSTGRES_DB:-lumen}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me}
+    ports: ["8002:8000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  recommendations:
+    build: ./services/recommendations
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lumen}:${POSTGRES_PASSWORD:-lumen}@postgres:5432/${POSTGRES_DB:-lumen}
+      AUDIT_URL: http://audit:8000
+    ports: ["8003:8000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      audit: {condition: service_started}
+
+volumes:
+  pgdata:
