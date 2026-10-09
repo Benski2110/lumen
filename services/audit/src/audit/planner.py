@@ -43,8 +43,10 @@ from audit.schemas import Plan, PlanChange, PlannedTerm, PlanResult
 from audit.validator import validate_plan
 
 # Objective weights. Each tier should outweigh any realistic sum of the tiers below.
-W_DROP = 1_000_000  # per course removed from the student's plan
-W_MOVE = 200_000  # per course moved to another term
+# Repair tier: a change to the student's plan outweighs every quality concern below,
+# so repair fixes errors without rebalancing light terms or shortening the plan.
+W_DROP = 10_000_000  # per course removed from the student's plan
+W_MOVE = 2_000_000  # per course moved to another term, or added though not needed
 W_LAST = 100_000  # per term until the last used one
 W_SHORT = 30_000  # per credit below the term minimum (except the final term)
 W_EXTRA = 15_000  # per course taken that counts toward no requirement
@@ -398,12 +400,14 @@ class _Planner:
 
         cost = 0
         wanted = set(self.prev) | self.opt.require | set(self.opt.pin)
+        # Repairing: an unneeded course is an unrequested change to the student's plan.
+        weight = W_MOVE if self.prev else W_EXTRA
         for code in self.candidates:
             if code in wanted or not self.by_course[code]:
                 continue
             extra = m.NewBoolVar(f"extra[{code}]")
             m.Add(self._taken(code) - sum(assigned.get(code, [])) <= extra)
-            cost += W_EXTRA * extra
+            cost += weight * extra
         return cost
 
     def _build_terms(self):

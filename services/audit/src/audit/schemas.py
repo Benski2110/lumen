@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
@@ -75,6 +75,65 @@ class PlanResult(BaseModel):
     validation: ValidationResult | None = None
     changes: list[PlanChange] = Field(default_factory=list)
     message: str | None = None
+
+
+class TermRef(BaseModel):
+    term: Term
+    year: int
+
+
+class PlanOptionsIn(BaseModel):
+    start: TermRef | None = None  # required when the plan has no terms
+    max_terms: int = Field(15, ge=1, le=30)
+    allow_summer: bool = True
+    overload: bool = False  # allow loads up to the overload ceiling (CGPA >= 3.00)
+    time_limit: float = Field(10, gt=0, le=30)
+
+
+class PlanRequest(BaseModel):
+    plan: Plan
+    options: PlanOptionsIn = Field(default_factory=PlanOptionsIn)
+
+
+class SwitchSpecialization(BaseModel):
+    type: Literal["switch_specialization"]
+    specialization: str
+
+
+class FailCourse(BaseModel):
+    """The course is failed in the term it is planned; it must be retaken later."""
+
+    type: Literal["fail_course"]
+    course: str
+
+
+class DropCourse(BaseModel):
+    """The student will not take this course."""
+
+    type: Literal["drop_course"]
+    course: str
+
+
+class AddCourse(BaseModel):
+    """The student wants this course, in a given term or wherever it fits."""
+
+    type: Literal["add_course"]
+    course: str
+    term: TermRef | None = None
+
+
+WhatIfChange = Annotated[
+    SwitchSpecialization | FailCourse | DropCourse | AddCourse, Field(discriminator="type")
+]
+
+
+class WhatIfRequest(PlanRequest):
+    changes: list[WhatIfChange] = Field(min_length=1)
+
+
+class WhatIfResult(BaseModel):
+    baseline: ValidationResult  # the plan as it stands
+    scenario: PlanResult  # the plan repaired under the changes; diff is against baseline
 
 
 class CourseOut(BaseModel):

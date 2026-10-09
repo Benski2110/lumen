@@ -10,9 +10,22 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from audit.catalog import TERMS, Catalog, load_catalog
+from audit.planner import PlannerError, PlanOptions, solve_plan
 from audit.requirements import describe
-from audit.schemas import CourseOut, DegreeOut, Plan, SpecializationOut, ValidationResult
+from audit.schemas import (
+    CourseOut,
+    DegreeOut,
+    Plan,
+    PlanOptionsIn,
+    PlanRequest,
+    PlanResult,
+    SpecializationOut,
+    ValidationResult,
+    WhatIfRequest,
+    WhatIfResult,
+)
 from audit.validator import validate_plan
+from audit.whatif import run_whatif
 
 
 def catalog_path() -> Path:
@@ -78,6 +91,43 @@ def list_degrees(request: Request) -> list[DegreeOut]:
 @app.post("/validate", response_model=ValidationResult)
 def validate(plan: Plan, request: Request) -> ValidationResult:
     return validate_plan(_catalog(request), plan)
+
+
+@app.post("/plan/generate", response_model=PlanResult)
+def generate_plan(body: PlanRequest, request: Request) -> PlanResult:
+    """Build a full plan from scratch; any planned terms in the request are ignored."""
+    plan = body.plan.model_copy(update={"terms": []})
+    return _planning(lambda: solve_plan(_catalog(request), plan, _options(body.options)))
+
+
+@app.post("/plan/repair", response_model=PlanResult)
+def repair_plan(body: PlanRequest, request: Request) -> PlanResult:
+    """Fix and complete the planned terms while moving as little as possible."""
+    return _planning(lambda: solve_plan(_catalog(request), body.plan, _options(body.options)))
+
+
+@app.post("/plan/whatif", response_model=WhatIfResult)
+def whatif(body: WhatIfRequest, request: Request) -> WhatIfResult:
+    return _planning(
+        lambda: run_whatif(_catalog(request), body.plan, body.changes, _options(body.options))
+    )
+
+
+def _options(opts: PlanOptionsIn) -> PlanOptions:
+    return PlanOptions(
+        start=(opts.start.year, opts.start.term) if opts.start else None,
+        max_terms=opts.max_terms,
+        allow_summer=opts.allow_summer,
+        overload=opts.overload,
+        time_limit=opts.time_limit,
+    )
+
+
+def _planning(run):
+    try:
+        return run()
+    except PlannerError as e:
+        raise HTTPException(422, str(e)) from None
 
 
 def _course_out(course) -> CourseOut:

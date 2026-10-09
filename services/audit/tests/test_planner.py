@@ -176,6 +176,20 @@ def test_repair_moves_a_course_whose_prerequisite_is_too_late(catalog):
     assert all(c.course == "CSC2302" for c in result.changes)
 
 
+def test_repair_does_not_rebalance_a_valid_plan(catalog):
+    # Fall 2027 has 6 credits (a warning). Repair must not add or move courses for it.
+    light = make_plan(
+        [
+            ("fall", 2026, ["CSC1401", "CSC1401L", "MTH1304", "MTH1311"]),
+            ("spring", 2027, ["CSC2302", "CSC2306", "MTH2301", "FREE1"]),
+            ("fall", 2027, ["CSC3315", "CSC3351"]),
+            ("spring", 2028, ["CSC3374", "CSC4401"]),
+        ]
+    )
+    result = solve_plan(catalog, light)
+    assert result.changes == []
+
+
 def test_repair_completes_a_partial_plan(catalog):
     partial = make_plan([("fall", 2026, ["CSC1401", "CSC1401L", "MTH1304", "MTH1311"])])
     result = solve_plan(catalog, partial)

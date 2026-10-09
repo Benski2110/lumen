@@ -1,6 +1,10 @@
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 from audit.api import app
+
+SAMPLE_PATH = Path(__file__).resolve().parent / "fixtures" / "sample.yaml"
 
 
 def test_health_and_validate():
@@ -22,3 +26,30 @@ def test_health_and_validate():
         )
         assert res.status_code == 200
         assert res.json()["valid"] is False
+
+
+def test_planning_endpoints(monkeypatch):
+    monkeypatch.setenv("LUMEN_CATALOG", str(SAMPLE_PATH))
+    plan = {"program": "BSCS", "specialization": "THY", "placements": ["MATH_ADVANCED"]}
+    options = {"start": {"term": "fall", "year": 2026}}
+    with TestClient(app) as client:
+        res = client.post("/plan/generate", json={"plan": plan, "options": options})
+        assert res.status_code == 200
+        generated = res.json()
+        assert generated["status"] == "optimal"
+        assert generated["validation"]["valid"] is True
+
+        res = client.post("/plan/repair", json={"plan": generated["plan"]})
+        assert res.status_code == 200
+        assert res.json()["changes"] == []
+
+        change = {"type": "fail_course", "course": "CSC2302"}
+        res = client.post("/plan/whatif", json={"plan": generated["plan"], "changes": [change]})
+        assert res.status_code == 200
+        assert res.json()["baseline"]["valid"] is True
+        assert res.json()["scenario"]["validation"]["valid"] is True
+
+        # No terms and no start term: the planner cannot tell where to begin.
+        assert client.post("/plan/generate", json={"plan": plan}).status_code == 422
+        bad = {"plan": plan, "changes": [{"type": "nope", "course": "X"}]}
+        assert client.post("/plan/whatif", json=bad).status_code == 422
