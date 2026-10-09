@@ -43,6 +43,45 @@ export interface ValidationResult {
   requirements: GroupStatus[];
 }
 
+export interface TermRef {
+  term: Term;
+  year: number;
+}
+
+export interface PlanOptions {
+  start?: TermRef | null; // required when the plan has no terms
+  max_terms?: number; // 1-30, default 15
+  allow_summer?: boolean; // default true
+  overload?: boolean; // allow loads up to the overload ceiling (CGPA >= 3.00)
+  time_limit?: number; // seconds, up to 30, default 10
+}
+
+export interface PlanChange {
+  course: string;
+  kind: "added" | "removed" | "moved";
+  before: string | null; // term label in the original plan
+  after: string | null; // term label in the new plan
+}
+
+export interface PlanResult {
+  status: "optimal" | "feasible" | "infeasible" | "unknown";
+  plan: Plan | null;
+  validation: ValidationResult | null;
+  changes: PlanChange[];
+  message: string | null;
+}
+
+export type WhatIfChange =
+  | { type: "switch_specialization"; specialization: string }
+  | { type: "fail_course"; course: string }
+  | { type: "drop_course"; course: string }
+  | { type: "add_course"; course: string; term?: TermRef | null };
+
+export interface WhatIfResult {
+  baseline: ValidationResult;
+  scenario: PlanResult;
+}
+
 export interface Course {
   code: string;
   title: string;
@@ -66,7 +105,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ...init,
     headers: { "Content-Type": "application/json", ...init?.headers },
   });
-  if (!res.ok) throw new Error(`Audit ${path} failed: ${res.status}`);
+  if (!res.ok) {
+    // Planning endpoints answer 422 with a readable reason in `detail`.
+    const body = await res.json().catch(() => null);
+    const detail = typeof body?.detail === "string" ? `: ${body.detail}` : "";
+    throw new Error(`Audit ${path} failed (${res.status})${detail}`);
+  }
   return res.json() as Promise<T>;
 }
 
@@ -76,3 +120,18 @@ export const getDegrees = () => request<Degree[]>("/degrees");
 
 export const validatePlan = (plan: Plan) =>
   request<ValidationResult>("/validate", { method: "POST", body: JSON.stringify(plan) });
+
+export const generatePlan = (plan: Plan, options: PlanOptions = {}) =>
+  request<PlanResult>("/plan/generate", {
+    method: "POST",
+    body: JSON.stringify({ plan, options }),
+  });
+
+export const repairPlan = (plan: Plan, options: PlanOptions = {}) =>
+  request<PlanResult>("/plan/repair", { method: "POST", body: JSON.stringify({ plan, options }) });
+
+export const whatIf = (plan: Plan, changes: WhatIfChange[], options: PlanOptions = {}) =>
+  request<WhatIfResult>("/plan/whatif", {
+    method: "POST",
+    body: JSON.stringify({ plan, changes, options }),
+  });
