@@ -20,5 +20,7 @@ Stretch (only if on schedule): real-time student/mentor plan sync.
 - [x] Repository, three service skeletons, Docker Compose, Next.js app
 - [x] Audit engine v0: catalog loader, AND/OR prerequisite trees, cycle check, plan validator, API
 - [x] Real BSCSC catalog data (2024-2025 catalog; 17 assumptions to confirm)
+- [x] Audit stage 2: CP-SAT plan generation, repair and What-If, with API (done 2026-10-09, ahead of week 3)
+- [ ] Redis cache for validation results
 - [ ] Course offering terms (not in the catalog; need registrar schedules)
 - [ ] CLE data-use approval (docs/DATA_PROVENANCE.md)
