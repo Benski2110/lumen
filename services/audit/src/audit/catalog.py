@@ -28,6 +28,9 @@ class Course:
     coreqs: tuple[str, ...] = ()
     # False for non-degree credit (e.g. FAS 0210): counts toward term load, not the degree.
     degree_credit: bool = True
+    # Stand-in for a course outside this catalog (minor and free electives). The planner
+    # uses placeholders to fill "open" requirement groups.
+    placeholder: bool = False
 
 
 @dataclass(frozen=True)
@@ -112,6 +115,7 @@ def parse_catalog(raw: dict) -> Catalog:
             prereq=prereq,
             coreqs=tuple(data.get("coreq") or ()),
             degree_credit=bool(data.get("degree_credit", True)),
+            placeholder=bool(data.get("placeholder", False)),
         )
 
     for course in courses.values():

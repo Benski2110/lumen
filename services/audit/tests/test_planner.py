@@ -1,0 +1,201 @@
+"""Stage 2 engine tests: CP-SAT plan generation and repair on the sample catalog."""
+
+import pytest
+
+from audit.planner import PlannerError, PlanOptions, solve_plan
+from audit.schemas import Plan
+
+FALL_2026 = (2026, "fall")
+
+
+def make_plan(terms=(), specialization="THY", **kw):
+    kw.setdefault("placements", ["MATH_ADVANCED"])
+    return Plan(
+        program="BSCS",
+        specialization=specialization,
+        terms=[{"term": t, "year": y, "courses": c} for t, y, c in terms],
+        **kw,
+    )
+
+
+def generate(catalog, plan=None, **opts):
+    opts.setdefault("start", FALL_2026)
+    return solve_plan(catalog, plan or make_plan(), PlanOptions(**opts))
+
+
+def placed(result):
+    return {c: t.label for t in result.plan.terms for c in t.courses}
+
+
+def test_generated_plan_is_valid_and_complete(catalog):
+    result = generate(catalog)
+    assert result.status == "optimal"
+    assert result.validation.valid
+    assert all(g.satisfied for g in result.validation.requirements)
+    codes = {i.code for i in result.validation.issues}
+    assert not codes & {"PREREQ_UNMET", "COREQ_UNMET", "NOT_OFFERED", "DUPLICATE_COURSE"}
+
+
+def test_generated_plan_finishes_as_early_as_the_prerequisite_chain_allows(catalog):
+    # CSC1401 -> CSC2302 -> CSC3351 -> CSC3374 (spring only): four terms at best.
+    result = generate(catalog)
+    assert result.plan.terms[-1].label == "Spring 2028"
+    assert placed(result)["CSC3374"] == "Spring 2028"
+
+
+def test_corequisites_share_a_term(catalog):
+    where = placed(generate(catalog))
+    assert where["CSC1401"] == where["CSC1401L"]
+
+
+def test_offering_terms_are_respected(catalog):
+    where = placed(generate(catalog))
+    assert where["CSC2306"].startswith("Spring")
+    assert where["CSC3315"].startswith("Fall")
+
+
+def test_open_group_is_filled_with_a_placeholder(catalog):
+    assert "FREE1" in placed(generate(catalog))
+
+
+def test_without_placement_the_prerequisite_course_is_added(catalog):
+    result = generate(catalog, make_plan(placements=[]))
+    assert result.validation.valid
+    terms = [t.label for t in result.plan.terms]
+    where = placed(result)
+    assert terms.index(where["MTH1303"]) < terms.index(where["MTH1304"])
+
+
+def test_summer_terms_can_be_excluded(catalog):
+    result = generate(catalog, allow_summer=False)
+    assert all(t.term != "summer" for t in result.plan.terms)
+
+
+def test_term_load_never_exceeds_the_cap(catalog):
+    result = generate(catalog)
+    for term in result.plan.terms:
+        assert sum(catalog.courses[c].credits for c in term.courses) <= 17
+
+
+def test_passed_courses_are_not_planned_again(catalog):
+    done = [{"course": "CSC1401", "grade": "B"}, {"course": "CSC1401L", "grade": "P"}]
+    result = generate(catalog, make_plan(completed=done))
+    assert result.validation.valid
+    assert "CSC1401" not in placed(result)
+    assert "CSC1401L" not in placed(result)
+
+
+def test_failed_course_is_retaken(catalog):
+    plan = make_plan(completed=[{"course": "CSC1401", "grade": "F"}])
+    assert "CSC1401" in placed(generate(catalog, plan))
+
+
+def test_course_that_must_count_twice_is_infeasible(catalog):
+    # SYS needs CSC3374 for the specialization and again for the elective.
+    result = generate(catalog, make_plan(specialization="SYS"))
+    assert result.status == "infeasible"
+    assert result.plan is None
+    assert "Fall 2026" in result.message
+
+
+def test_too_short_a_horizon_is_infeasible(catalog):
+    assert generate(catalog, max_terms=2).status == "infeasible"
+
+
+def test_forbidden_course_is_avoided_or_infeasible(catalog):
+    # MTH1303 is optional with the placement; CSC2302 is core.
+    assert "MTH1303" not in placed(generate(catalog, forbid=frozenset({"MTH1303"})))
+    assert generate(catalog, forbid=frozenset({"CSC2302"})).status == "infeasible"
+
+
+def test_pinned_course_goes_where_it_is_pinned(catalog):
+    where = placed(generate(catalog, pin={"FREE1": (2027, "fall")}))
+    assert where["FREE1"] == "Fall 2027"
+
+
+def test_after_pushes_a_course_later(catalog):
+    where = placed(generate(catalog, after={"CSC1401": FALL_2026}))
+    assert where["CSC1401"] != "Fall 2026"
+
+
+@pytest.mark.parametrize(
+    ("plan", "message"),
+    [
+        (Plan(program="NOPE"), "not in the catalog"),
+        (Plan(program="BSCS"), "Choose a specialization"),
+        (Plan(program="BSCS", specialization="NOPE"), "not a specialization"),
+        (
+            Plan(program="BSCS", specialization="THY", completed=[{"course": "X1", "grade": "A"}]),
+            "not in the catalog",
+        ),
+        (
+            Plan(
+                program="BSCS",
+                specialization="THY",
+                completed=[{"course": "CSC1401", "grade": "Z"}],
+            ),
+            "unknown grade",
+        ),
+    ],
+)
+def test_bad_input_raises(catalog, plan, message):
+    with pytest.raises(PlannerError, match=message):
+        generate(catalog, plan)
+
+
+def test_start_term_is_required_without_planned_terms(catalog):
+    with pytest.raises(PlannerError, match="start term"):
+        solve_plan(catalog, make_plan())
+
+
+# ---------- repair ----------
+
+
+def test_repair_leaves_a_good_plan_untouched(catalog):
+    good = generate(catalog).plan
+    result = solve_plan(catalog, good)
+    assert result.changes == []
+    assert placed(result) == {c: t.label for t in good.terms for c in t.courses}
+
+
+def test_repair_moves_a_course_whose_prerequisite_is_too_late(catalog):
+    good = generate(catalog).plan
+    # Put CSC2302 in the same term as CSC1401, which it needs first.
+    terms = [t.model_copy(deep=True) for t in good.terms]
+    for t in terms:
+        if "CSC2302" in t.courses:
+            t.courses.remove("CSC2302")
+    terms[0].courses.append("CSC2302")
+    broken = good.model_copy(update={"terms": terms})
+
+    result = solve_plan(catalog, broken)
+    assert result.validation.valid
+    moved = [c for c in result.changes if c.course == "CSC2302"]
+    assert len(moved) == 1 and moved[0].kind == "moved" and moved[0].before == "Fall 2026"
+    # Everything else stays where the student had it.
+    assert all(c.course == "CSC2302" for c in result.changes)
+
+
+def test_repair_completes_a_partial_plan(catalog):
+    partial = make_plan([("fall", 2026, ["CSC1401", "CSC1401L", "MTH1304", "MTH1311"])])
+    result = solve_plan(catalog, partial)
+    assert result.validation.valid
+    assert all(g.satisfied for g in result.validation.requirements)
+    assert {c.kind for c in result.changes} == {"added"}
+
+
+def test_repair_drops_a_course_already_passed(catalog):
+    plan = make_plan(
+        [("fall", 2026, ["CSC1401", "CSC1401L", "MTH1304", "MTH1311"])],
+        completed=[{"course": "MTH1311", "grade": "A"}],
+    )
+    result = solve_plan(catalog, plan)
+    assert [(c.course, c.kind) for c in result.changes if c.kind == "removed"] == [
+        ("MTH1311", "removed")
+    ]
+
+
+def test_planned_terms_outside_the_horizon_are_rejected(catalog):
+    plan = make_plan([("fall", 2026, ["CSC1401"])])
+    with pytest.raises(PlannerError, match="outside the planning horizon"):
+        solve_plan(catalog, plan, PlanOptions(start=(2027, "spring")))

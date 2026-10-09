@@ -377,13 +377,13 @@ courses:
   # ---------- Placeholder slots ----------
   # Minor and free-elective courses come from other programs and are not in this
   # file. Planners use these slots, like "Free Elective 1" on AUI sequence sheets.
-  MINOR1: {title: Minor course 1, credits: 3}
-  MINOR2: {title: Minor course 2, credits: 3}
-  MINOR3: {title: Minor course 3, credits: 3}
-  MINOR4: {title: Minor course 4, credits: 3}
-  MINOR5: {title: Minor course 5, credits: 3}
-  FREE1: {title: Free elective 1, credits: 3}
-  FREE2: {title: Free elective 2, credits: 3}
+  MINOR1: {title: Minor course 1, credits: 3, placeholder: true}  # A16
+  MINOR2: {title: Minor course 2, credits: 3, placeholder: true}
+  MINOR3: {title: Minor course 3, credits: 3, placeholder: true}
+  MINOR4: {title: Minor course 4, credits: 3, placeholder: true}
+  MINOR5: {title: Minor course 5, credits: 3, placeholder: true}
+  FREE1: {title: Free elective 1, credits: 3, placeholder: true}
+  FREE2: {title: Free elective 2, credits: 3, placeholder: true}
 
 degrees:
   BSCSC:

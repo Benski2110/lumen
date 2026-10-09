@@ -101,6 +101,11 @@ courses:
         - course: CSC3315
         - course: CSC3351
 
+  FREE1:
+    title: Free elective slot
+    credits: 3
+    placeholder: true
+
 degrees:
   BSCS:
     title: Sample degree
@@ -124,3 +129,9 @@ degrees:
         title: Systems
         groups:
           - {id: spec, name: Systems Specialization, all: [CSC3374]}
+      # SYS can never be completed: CSC3374 would have to count twice (spec and
+      # elective). THY is the satisfiable one used by the planner tests.
+      THY:
+        title: Theory
+        groups:
+          - {id: spec, name: Theory Specialization, all: [MTH2301]}

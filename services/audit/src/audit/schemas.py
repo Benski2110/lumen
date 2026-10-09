@@ -60,6 +60,23 @@ class ValidationResult(BaseModel):
     requirements: list[GroupStatus]
 
 
+class PlanChange(BaseModel):
+    course: str
+    kind: Literal["added", "removed", "moved"]
+    before: str | None = None  # term label in the original plan
+    after: str | None = None  # term label in the new plan
+
+
+class PlanResult(BaseModel):
+    # optimal: best plan found and proven; feasible: valid plan, time limit hit before
+    # proof; infeasible: no plan meets the rules; unknown: time limit hit, no plan.
+    status: Literal["optimal", "feasible", "infeasible", "unknown"]
+    plan: Plan | None = None
+    validation: ValidationResult | None = None
+    changes: list[PlanChange] = Field(default_factory=list)
+    message: str | None = None
+
+
 class CourseOut(BaseModel):
     code: str
     title: str

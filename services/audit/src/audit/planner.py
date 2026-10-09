@@ -1,0 +1,490 @@
+"""Stage 2 of the audit engine: plan generation and repair with OR-Tools CP-SAT.
+
+The model places every course a student still needs into a horizon of terms:
+
+- x[c, t] is true when course c is taken in term t (at most once, only in terms
+  where it is offered).
+- Prerequisite trees (AND/OR, concurrent, placement, classification) must hold in
+  the term a course is taken; corequisites in the same or an earlier term (A3).
+- y[c, g] assigns a taken course to a requirement group; each course counts toward
+  one group only (A15). Open groups (minor, free electives) are filled with
+  placeholder slots or already-passed courses.
+- Term load stays within the normal maximum (or the overload ceiling if allowed).
+
+Objective, most important first: keep the student's existing plan (repair only),
+finish as early as possible, avoid underloaded terms, avoid unneeded courses,
+avoid summer terms, and spread the load evenly.
+
+Simplifications: a passed course is never retaken to raise its grade; the total
+credit rule is left to the validator (groups already sum to the degree total).
+"""
+
+from __future__ import annotations
+
+import re
+from collections import defaultdict
+from dataclasses import dataclass, field
+
+from ortools.sat.python import cp_model
+
+from audit.catalog import TERMS, Catalog, Course
+from audit.requirements import (
+    PASSING_GRADE,
+    AllOf,
+    AnyOf,
+    CourseReq,
+    MinCreditsReq,
+    PlacementReq,
+    Requirement,
+    course_refs,
+    meets_grade,
+)
+from audit.schemas import Plan, PlanChange, PlannedTerm, PlanResult
+from audit.validator import validate_plan
+
+# Objective weights. Each tier should outweigh any realistic sum of the tiers below.
+W_DROP = 1_000_000  # per course removed from the student's plan
+W_MOVE = 200_000  # per course moved to another term
+W_LAST = 100_000  # per term until the last used one
+W_SHORT = 30_000  # per credit below the term minimum (except the final term)
+W_EXTRA = 15_000  # per course taken that counts toward no requirement
+W_SUMMER = 4_000  # per summer term used
+W_PEAK = 1_000  # per credit of the heaviest fall/spring term
+W_EARLY = 1  # tie-break: per term of delay, times (5 - course level), so 1000-level
+#              courses come first. Without it nothing stops FYE 1101 landing last.
+
+DEFAULT_CAP = 18  # term load cap when the degree gives no bounds for a term
+
+Slot = tuple[int, str]  # (year, term)
+Lit = bool | cp_model.IntVar
+
+
+class PlannerError(ValueError):
+    """The request cannot be planned as given (bad input, not an infeasible plan)."""
+
+
+@dataclass
+class PlanOptions:
+    start: Slot | None = None  # first plannable term; defaults to the plan's first term
+    max_terms: int = 15
+    allow_summer: bool = True
+    overload: bool = False
+    time_limit: float = 10.0
+    forbid: frozenset[str] = frozenset()  # courses that must not be planned
+    require: frozenset[str] = frozenset()  # courses that must be planned
+    pin: dict[str, Slot] = field(default_factory=dict)  # course -> exact term
+    after: dict[str, Slot] = field(default_factory=dict)  # course -> strictly later than
+
+
+def label(slot: Slot) -> str:
+    return f"{slot[1].capitalize()} {slot[0]}"
+
+
+def term_sequence(start: Slot, count: int, allow_summer: bool) -> list[Slot]:
+    year, i = start[0], TERMS.index(start[1])
+    slots: list[Slot] = []
+    while len(slots) < count:
+        if allow_summer or TERMS[i] != "summer":
+            slots.append((year, TERMS[i]))
+        i += 1
+        if i == len(TERMS):
+            i, year = 0, year + 1
+    return slots
+
+
+def _urgency(course: Course) -> int:
+    """5 for 0000-level courses down to 1 for 4000-level; 0 for placeholders."""
+    digits = re.search(r"\d", course.code)
+    if course.placeholder or digits is None:
+        return 0
+    return max(1, 5 - int(digits.group()))
+
+
+def solve_plan(catalog: Catalog, plan: Plan, options: PlanOptions | None = None) -> PlanResult:
+    """Return a complete plan that keeps as much of `plan.terms` as possible.
+
+    With no terms this generates a plan from scratch; with terms it repairs them.
+    """
+    return _Planner(catalog, plan, options or PlanOptions()).solve()
+
+
+class _Planner:
+    def __init__(self, catalog: Catalog, plan: Plan, options: PlanOptions) -> None:
+        self.catalog, self.plan, self.opt = catalog, plan, options
+
+        degree = catalog.degrees.get(plan.program)
+        if degree is None:
+            raise PlannerError(f"Program {plan.program} is not in the catalog.")
+        self.degree = degree
+        groups = list(degree.groups)
+        if plan.specialization:
+            spec = degree.specializations.get(plan.specialization)
+            if spec is None:
+                raise PlannerError(
+                    f"{plan.specialization} is not a specialization of {degree.code}."
+                )
+            groups += spec.groups
+        elif degree.specializations:
+            raise PlannerError(
+                f"Choose a specialization to plan: {', '.join(degree.specializations)}."
+            )
+        self.placements = frozenset(plan.placements)
+        self.groups = [g for g in groups if not (g.waived_by and g.waived_by in self.placements)]
+
+        for code in [*options.forbid, *options.require, *options.pin, *options.after]:
+            if code not in catalog.courses:
+                raise PlannerError(f"{code} is not in the catalog.")
+
+        self._read_history()
+        self._read_horizon()
+        self._pick_candidates()
+
+    # ---------- input ----------
+
+    def _read_history(self) -> None:
+        self.history: dict[str, str] = {}
+        self.passed: set[str] = set()
+        for done in self.plan.completed:
+            if done.course not in self.catalog.courses:
+                raise PlannerError(f"{done.course} is not in the catalog.")
+            try:
+                ok = meets_grade(done.grade, PASSING_GRADE)
+            except ValueError as e:
+                raise PlannerError(f"{done.course}: {e}.") from None
+            if ok or done.course not in self.passed:
+                self.history[done.course] = done.grade
+            if ok:
+                self.passed.add(done.course)
+        self.base_credits = sum(
+            self.catalog.courses[c].credits
+            for c in self.passed
+            if self.catalog.courses[c].degree_credit
+        )
+
+    def _read_horizon(self) -> None:
+        planned = sorted(
+            ((t.year, t.term) for t in self.plan.terms if t.courses),
+            key=lambda s: (s[0], TERMS.index(s[1])),
+        )
+        start = self.opt.start or (planned[0] if planned else None)
+        if start is None:
+            raise PlannerError("A start term is needed when the plan has no terms.")
+        # Long enough to reach any term the plan or the options mention.
+        reach = term_sequence(start, self.opt.max_terms + 60, self.opt.allow_summer)
+        index = {s: i for i, s in enumerate(reach)}
+        mentioned = [*planned, *self.opt.pin.values()]
+        for slot in mentioned:
+            if slot not in index:
+                raise PlannerError(f"{label(slot)} is outside the planning horizon.")
+        count = max([self.opt.max_terms, *(index[s] + 1 for s in mentioned)])
+        self.slots = reach[:count]
+        self.index = {s: i for i, s in enumerate(self.slots)}
+
+        # Where each course sits in the student's current plan (first occurrence wins).
+        self.prev: dict[str, int] = {}
+        for term in self.plan.terms:
+            for code in term.courses:
+                self.prev.setdefault(code, self.index[(term.year, term.term)])
+
+    def _eligible(self, group) -> list[str]:
+        courses = self.catalog.courses
+        if group.kind == "all":
+            return list(group.courses)
+        if group.kind == "open":
+            codes = [c for c, k in courses.items() if k.placeholder or c in self.passed]
+        else:
+            codes = list(group.courses)
+            if group.pattern:
+                codes += [c for c in courses if group.pattern.match(c)]
+        return [
+            c for c in dict.fromkeys(codes) if courses[c].degree_credit and courses[c].credits > 0
+        ]
+
+    def _pick_candidates(self) -> None:
+        catalog, forbid = self.catalog, self.opt.forbid
+        roots = [c for g in self.groups for c in self._eligible(g)]
+        roots += [c for c in self.prev if c in catalog.courses]
+        roots += [*self.opt.require, *self.opt.pin]
+        seen: set[str] = set()
+        stack = [c for c in roots if c not in forbid]
+        while stack:
+            code = stack.pop()
+            if code in seen:
+                continue
+            seen.add(code)
+            course = catalog.courses[code]
+            refs = [r.code for r in course_refs(course.prereq)] if course.prereq else []
+            stack += [r for r in [*refs, *course.coreqs] if r not in forbid and r not in seen]
+        self.candidates = sorted(c for c in seen if c not in self.passed)
+
+    # ---------- model ----------
+
+    def solve(self) -> PlanResult:
+        m = self.m = cp_model.CpModel()
+        self.x: dict[tuple[str, int], cp_model.IntVar] = {}
+        self.by_course: dict[str, list[cp_model.IntVar]] = {}
+        self._lits: dict[tuple, Lit] = {}
+        self._build_placement_vars()
+        for (code, t), v in self.x.items():
+            course = self.catalog.courses[code]
+            if course.prereq:
+                self._require(v, self._lit(course.prereq, t))
+            for coreq in course.coreqs:
+                self._require(v, self._coreq_lit(coreq, t))
+        objective = self._build_groups() + self._build_terms() + self._build_keep()
+        m.Minimize(objective)
+
+        solver = cp_model.CpSolver()
+        solver.parameters.max_time_in_seconds = self.opt.time_limit
+        solver.parameters.num_workers = 8
+        solver.parameters.random_seed = 1
+        # Stop once only the ordering tie-break could still improve; proving that
+        # last tier optimal can take seconds and does not change the plan materially.
+        solver.parameters.absolute_gap_limit = W_PEAK - 1
+        status = solver.Solve(m)
+        if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            start, end = label(self.slots[0]), label(self.slots[-1])
+            reason = (
+                "No plan meets every rule"
+                if status == cp_model.INFEASIBLE
+                else ("No plan was found in the time limit")
+            )
+            return PlanResult(
+                status="infeasible" if status == cp_model.INFEASIBLE else "unknown",
+                message=f"{reason} between {start} and {end}. Try more terms, summer "
+                "terms, or an overload.",
+            )
+        return self._result(solver, "optimal" if status == cp_model.OPTIMAL else "feasible")
+
+    def _build_placement_vars(self) -> None:
+        for code in self.candidates:
+            course = self.catalog.courses[code]
+            pin = self.index[self.opt.pin[code]] if code in self.opt.pin else None
+            after = self.opt.after.get(code)
+            vs = []
+            for t, (year, term) in enumerate(self.slots):
+                if term not in course.offered or (pin is not None and t != pin):
+                    continue
+                if after and (year, TERMS.index(term)) <= (after[0], TERMS.index(after[1])):
+                    continue
+                v = self.m.NewBoolVar(f"x[{code},{t}]")
+                self.x[code, t] = v
+                vs.append(v)
+            self.m.AddAtMostOne(vs)
+            self.by_course[code] = vs
+            if code in self.opt.require or code in self.opt.pin:
+                self.m.AddBoolOr(vs)
+        self._break_placeholder_symmetry()
+
+    def _break_placeholder_symmetry(self) -> None:
+        """Equal-credit placeholder slots are interchangeable; use them in code order."""
+        by_credits: dict[int, list[str]] = defaultdict(list)
+        for code in self.candidates:
+            course = self.catalog.courses[code]
+            if course.placeholder and code not in self.prev and code not in self.opt.pin:
+                by_credits[course.credits].append(code)
+        horizon = len(self.slots)
+        for codes in by_credits.values():
+            for a, b in zip(codes, codes[1:], strict=False):
+                # b only if a; and if b is taken, a is no later than b.
+                self.m.Add(self._taken(b) <= self._taken(a))
+                self.m.Add(self._when(a) <= self._when(b) + horizon * (1 - self._taken(b)))
+
+    def _when(self, code: str):
+        """Index of the term `code` is taken in (0 if it is not taken)."""
+        return sum(t * self.x[code, t] for t in range(len(self.slots)) if (code, t) in self.x)
+
+    def _taken(self, code: str):
+        return 1 if code in self.passed else sum(self.by_course.get(code, []))
+
+    def _require(self, v: cp_model.IntVar, lit: Lit) -> None:
+        if lit is False:
+            self.m.Add(v == 0)
+        elif lit is not True:
+            self.m.AddImplication(v, lit)
+
+    def _at_least_one(self, vs: list) -> Lit:
+        """A literal that, when true, forces at least one of `vs` (False if empty)."""
+        if not vs:
+            return False
+        b = self.m.NewBoolVar("")
+        self.m.AddBoolOr(vs).OnlyEnforceIf(b)
+        return b
+
+    def _lit(self, req: Requirement, t: int) -> Lit:
+        """A literal that implies `req` holds at the start of term t.
+
+        Only the forward direction is encoded; literals appear solely as consequences
+        of placement variables, so the solver never benefits from setting one falsely.
+        """
+        key = (req, t)
+        if key in self._lits:
+            return self._lits[key]
+        match req:
+            case CourseReq(code, min_grade, concurrent):
+                if code in self.history and meets_grade(
+                    self.history[code], min_grade or PASSING_GRADE
+                ):
+                    lit = True
+                else:
+                    last = t if concurrent else t - 1
+                    lit = self._at_least_one(
+                        [self.x[code, s] for s in range(last + 1) if (code, s) in self.x]
+                    )
+            case PlacementReq(name):
+                lit = name in self.placements
+            case MinCreditsReq(credits):
+                lit = self._credits_lit(credits, t)
+            case AllOf(items):
+                lits = [self._lit(i, t) for i in items]
+                lits = [lit for lit in lits if lit is not True]
+                if any(lit is False for lit in lits):
+                    lit = False
+                elif not lits:
+                    lit = True
+                else:
+                    lit = self.m.NewBoolVar("")
+                    for item in lits:
+                        self.m.AddImplication(lit, item)
+            case AnyOf(items):
+                lits = [self._lit(i, t) for i in items]
+                lit = (
+                    True
+                    if any(x is True for x in lits)
+                    else self._at_least_one([x for x in lits if x is not False])
+                )
+        self._lits[key] = lit
+        return lit
+
+    def _credits_lit(self, credits: int, t: int) -> Lit:
+        if self.base_credits >= credits:
+            return True
+        terms = [
+            (self.catalog.courses[c].credits, self.x[c, s])
+            for c in self.candidates
+            if self.catalog.courses[c].degree_credit
+            for s in range(t)
+            if (c, s) in self.x
+        ]
+        if self.base_credits + sum(cr for cr, _ in terms) < credits:
+            return False
+        b = self.m.NewBoolVar("")
+        self.m.Add(self.base_credits + sum(cr * v for cr, v in terms) >= credits).OnlyEnforceIf(b)
+        return b
+
+    def _coreq_lit(self, code: str, t: int) -> Lit:
+        if code in self.history:
+            return True
+        return self._at_least_one([self.x[code, s] for s in range(t + 1) if (code, s) in self.x])
+
+    def _build_groups(self):
+        """Assign courses to requirement groups; return the cost of unneeded courses."""
+        m, courses = self.m, self.catalog.courses
+        assigned: dict[str, list[cp_model.IntVar]] = defaultdict(list)
+        for group in self.groups:
+            ys = []
+            for code in self._eligible(group):
+                y = m.NewBoolVar(f"y[{code},{group.id}]")
+                m.Add(y <= self._taken(code))
+                assigned[code].append(y)
+                ys.append((courses[code].credits if courses[code].degree_credit else 0, y))
+            if group.kind == "all":
+                for _, y in ys:
+                    m.Add(y == 1)
+            else:
+                m.Add(sum(cr * y for cr, y in ys) >= group.credits)
+        for ys in assigned.values():
+            m.AddAtMostOne(ys)
+
+        cost = 0
+        wanted = set(self.prev) | self.opt.require | set(self.opt.pin)
+        for code in self.candidates:
+            if code in wanted or not self.by_course[code]:
+                continue
+            extra = m.NewBoolVar(f"extra[{code}]")
+            m.Add(self._taken(code) - sum(assigned.get(code, [])) <= extra)
+            cost += W_EXTRA * extra
+        return cost
+
+    def _build_terms(self):
+        m = self.m
+        last = m.NewIntVar(0, len(self.slots) - 1, "last")
+        peak = m.NewIntVar(0, 40, "peak")
+        used, loads, cost = [], [], 0
+        for t, (_, term) in enumerate(self.slots):
+            here = [(c, v) for (c, s), v in self.x.items() if s == t]
+            load = sum(self.catalog.courses[c].credits * v for c, v in here)
+            bounds = self.degree.term_credits.get(term)
+            cap = (
+                DEFAULT_CAP
+                if bounds is None
+                else (bounds.overload_max if self.opt.overload else bounds.max)
+            )
+            m.Add(load <= cap)
+            u = m.NewBoolVar(f"used[{t}]")
+            for _, v in here:
+                m.AddImplication(v, u)
+            m.Add(last >= t).OnlyEnforceIf(u)
+            if term == "summer":
+                cost += W_SUMMER * u
+            else:
+                m.Add(peak >= load)
+            used.append(u)
+            loads.append((load, bounds.min if bounds else 0))
+            cost += sum(W_EARLY * t * _urgency(self.catalog.courses[c]) * v for c, v in here)
+
+        # Shortfall below the minimum load counts for every used term but the last.
+        for t, (load, minimum) in enumerate(loads):
+            if minimum <= 0 or t == len(self.slots) - 1:
+                continue
+            later = m.NewBoolVar(f"later[{t}]")
+            for u in used[t + 1 :]:
+                m.AddImplication(u, later)
+            gate = m.NewBoolVar(f"gate[{t}]")
+            m.AddBoolOr([used[t].Not(), later.Not(), gate])
+            short = m.NewIntVar(0, minimum, f"short[{t}]")
+            m.Add(short >= minimum - load).OnlyEnforceIf(gate)
+            cost += W_SHORT * short
+        return cost + W_LAST * last + W_PEAK * peak
+
+    def _build_keep(self):
+        cost = 0
+        for code, t in self.prev.items():
+            if code not in self.catalog.courses or code in self.passed:
+                continue
+            taken = self._taken(code)
+            cost += W_DROP * (1 - taken) + W_MOVE * (taken - self.x.get((code, t), 0))
+        return cost
+
+    # ---------- output ----------
+
+    def _result(self, solver: cp_model.CpSolver, status: str) -> PlanResult:
+        placed: dict[int, list[str]] = defaultdict(list)
+        for (code, t), v in self.x.items():
+            if solver.Value(v):
+                placed[t].append(code)
+        terms = [
+            PlannedTerm(term=self.slots[t][1], year=self.slots[t][0], courses=sorted(placed[t]))
+            for t in sorted(placed)
+        ]
+        plan = self.plan.model_copy(update={"terms": terms})
+
+        before = {code: label(self.slots[t]) for code, t in self.prev.items()}
+        after = {code: term.label for term in terms for code in term.courses}
+        changes = [
+            PlanChange(course=c, kind="removed", before=before[c]) for c in before if c not in after
+        ]
+        changes += [
+            PlanChange(course=c, kind="moved", before=before[c], after=after[c])
+            for c in before
+            if c in after and before[c] != after[c]
+        ]
+        changes += [
+            PlanChange(course=c, kind="added", after=after[c]) for c in after if c not in before
+        ]
+        return PlanResult(
+            status=status,
+            plan=plan,
+            validation=validate_plan(self.catalog, plan),
+            changes=changes,
+        )

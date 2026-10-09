@@ -2,6 +2,7 @@
 
 import pytest
 
+from audit.planner import PlanOptions, solve_plan
 from audit.schemas import Plan
 from audit.validator import degree_total, validate_plan
 
@@ -112,3 +113,35 @@ def test_junior_classification_is_enforced(bscsc):
 def test_french_needs_placement(bscsc):
     result = validate_plan(bscsc, csys_plan(placements=[]))
     assert any(i.code == "PREREQ_UNMET" and i.course == "FRN3210" for i in result.issues)
+
+
+# ---------- stage 2: plan generation and repair ----------
+
+
+@pytest.mark.parametrize("spec", SPECIALIZATIONS)
+def test_generated_plan_is_clean_for_every_specialization(bscsc, spec):
+    plan = Plan(program="BSCSC", specialization=spec, placements=["FRN3210_ELIGIBLE"])
+    result = solve_plan(bscsc, plan, PlanOptions(start=(2026, "fall")))
+    assert result.status in ("optimal", "feasible")
+    assert [i for i in result.validation.issues if i.severity != "info"] == []
+    assert result.validation.total_credits == 134
+    for term in result.plan.terms:
+        assert sum(bscsc.courses[c].credits for c in term.courses) <= 17
+    # Eight fall/spring terms is the normal four-year load; summers may shorten it.
+    assert len([t for t in result.plan.terms if t.term != "summer"]) <= 8
+
+
+def test_repair_keeps_the_clean_sample_plan(bscsc):
+    result = solve_plan(bscsc, csys_plan())
+    assert result.changes == []
+
+
+def test_repair_fixes_early_algorithms(bscsc):
+    early = [list(t) for t in CSYS_PLAN]
+    early[2][2] = early[2][2] + ["CSC3323"]
+    early[5][2] = [c for c in early[5][2] if c != "CSC3323"]
+    result = solve_plan(bscsc, csys_plan([tuple(t) for t in early]))
+    assert result.validation.valid
+    assert [(c.course, c.kind, c.before) for c in result.changes] == [
+        ("CSC3323", "moved", "Fall 2027")
+    ]
