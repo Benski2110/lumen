@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import hashlib
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
+from audit.cache import ValidationCache
 from audit.catalog import TERMS, Catalog, load_catalog
 from audit.planner import PlannerError, PlanOptions, solve_plan
 from audit.requirements import describe
@@ -37,7 +39,10 @@ def catalog_path() -> Path:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    app.state.catalog = load_catalog(catalog_path())
+    path = catalog_path()
+    app.state.catalog = load_catalog(path)
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+    app.state.cache = ValidationCache.from_url(os.environ.get("REDIS_URL"), digest)
     yield
 
 
@@ -47,6 +52,7 @@ app.add_middleware(
     allow_origins=os.environ.get("LUMEN_CORS_ORIGINS", "http://localhost:3000").split(","),
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
+    expose_headers=["X-Cache"],
 )
 
 
@@ -57,7 +63,13 @@ def _catalog(request: Request) -> Catalog:
 @app.get("/health")
 def health(request: Request) -> dict:
     catalog = _catalog(request)
-    return {"status": "ok", "catalog_year": catalog.year, "courses": len(catalog.courses)}
+    redis_up = request.app.state.cache.ping()
+    return {
+        "status": "ok",
+        "catalog_year": catalog.year,
+        "courses": len(catalog.courses),
+        "cache": {None: "disabled", True: "up", False: "down"}[redis_up],
+    }
 
 
 @app.get("/courses", response_model=list[CourseOut])
@@ -89,8 +101,15 @@ def list_degrees(request: Request) -> list[DegreeOut]:
 
 
 @app.post("/validate", response_model=ValidationResult)
-def validate(plan: Plan, request: Request) -> ValidationResult:
-    return validate_plan(_catalog(request), plan)
+def validate(plan: Plan, request: Request, response: Response) -> ValidationResult:
+    cache: ValidationCache = request.app.state.cache
+    if (cached := cache.get(plan)) is not None:
+        response.headers["X-Cache"] = "HIT"
+        return cached
+    result = validate_plan(_catalog(request), plan)
+    cache.set(plan, result)
+    response.headers["X-Cache"] = "MISS"
+    return result
 
 
 @app.post("/plan/generate", response_model=PlanResult)

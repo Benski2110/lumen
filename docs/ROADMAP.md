@@ -21,6 +21,6 @@ Stretch (only if on schedule): real-time student/mentor plan sync.
 - [x] Audit engine v0: catalog loader, AND/OR prerequisite trees, cycle check, plan validator, API
 - [x] Real BSCSC catalog data (2024-2025 catalog; 17 assumptions to confirm)
 - [x] Audit stage 2: CP-SAT plan generation, repair and What-If, with API (done 2026-10-09, ahead of week 3)
-- [ ] Redis cache for validation results
+- [x] Redis cache for validation results (done 2026-10-11: `/validate` only, 1 h TTL, falls back to the validator if Redis is down)
 - [ ] Course offering terms (not in the catalog; need registrar schedules)
 - [ ] CLE data-use approval (docs/DATA_PROVENANCE.md)
