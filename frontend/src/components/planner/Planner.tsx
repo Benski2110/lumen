@@ -37,6 +37,7 @@ import RequirementsPanel from "./RequirementsPanel";
 import SetupBar from "./SetupBar";
 import SummaryPanel from "./SummaryPanel";
 import TermColumn from "./TermColumn";
+import WhatIfPanel from "./WhatIfPanel";
 
 const PROGRAM = "BSCSC";
 const STORAGE_KEY = "lumen.planner.v1";
@@ -264,6 +265,18 @@ export default function Planner() {
             checking={validation.isFetching}
             error={validation.error}
           />
+          {plan.terms.length > 0 && (
+            <WhatIfPanel
+              plan={plan}
+              catalog={catalog}
+              specializations={degree?.specializations ?? []}
+              allowSummer={allowSummer}
+              onApply={(next) => {
+                setPlan(next);
+                setNotice({ kind: "ok", text: "Scenario applied to the plan." });
+              }}
+            />
+          )}
           {result && <RequirementsPanel groups={result.requirements} />}
         </aside>
       </div>
