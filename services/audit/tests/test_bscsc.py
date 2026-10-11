@@ -3,8 +3,9 @@
 import pytest
 
 from audit.planner import PlanOptions, solve_plan
-from audit.schemas import Plan
+from audit.schemas import Plan, SwitchSpecialization
 from audit.validator import degree_total, validate_plan
+from audit.whatif import run_whatif
 
 # Years 1-3 are the same for every specialization.
 COMMON_TERMS = [
@@ -145,3 +146,23 @@ def test_repair_fixes_early_algorithms(bscsc):
     assert [(c.course, c.kind, c.before) for c in result.changes] == [
         ("CSC3323", "moved", "Fall 2027")
     ]
+
+
+@pytest.mark.parametrize("spec", [s for s in SPECIALIZATIONS if s != "CSYS"])
+def test_switching_specialization_does_not_pile_on_courses(bscsc, spec):
+    # A21: the old specialization's planned courses are released, and repair does not
+    # add courses that only push out minor or free-elective placeholders. One kept
+    # course is allowed: dropping all three CSYS courses from Spring 2029 would leave it
+    # below the 12-credit minimum (A18).
+    result = run_whatif(
+        bscsc,
+        csys_plan(),
+        [SwitchSpecialization(type="switch_specialization", specialization=spec)],
+    )
+    scenario = result.scenario
+    assert scenario.validation.valid
+    assert scenario.validation.total_credits <= 134 + 3
+    counted = {c for g in scenario.validation.requirements for c in g.courses}
+    csys = {c for g in bscsc.degrees["BSCSC"].specializations["CSYS"].groups for c in g.courses}
+    kept = csys & {c for t in scenario.plan.terms for c in t.courses}
+    assert kept <= counted

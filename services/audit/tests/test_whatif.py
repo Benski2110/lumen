@@ -68,3 +68,12 @@ def test_adding_a_course_anywhere(catalog, good_plan):
     result = run_whatif(catalog, good_plan, [AddCourse(type="add_course", course="MTH1303")])
     added = [c for c in result.scenario.changes if c.kind == "added"]
     assert [c.course for c in added] == ["MTH1303"]
+
+
+def test_switching_specialization_drops_courses_only_the_old_one_needed(catalog, good_plan):
+    # MTH2301 is in the plan only for THY; PRE needs MTH1303 instead (A21).
+    change = SwitchSpecialization(type="switch_specialization", specialization="PRE")
+    result = run_whatif(catalog, good_plan, [change])
+    assert result.scenario.validation.valid
+    kinds = {c.course: c.kind for c in result.scenario.changes}
+    assert kinds == {"MTH2301": "removed", "MTH1303": "added"}

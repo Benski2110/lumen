@@ -46,7 +46,7 @@ from audit.validator import validate_plan
 # Repair tier: a change to the student's plan outweighs every quality concern below,
 # so repair fixes errors without rebalancing light terms or shortening the plan.
 W_DROP = 10_000_000  # per course removed from the student's plan
-W_MOVE = 2_000_000  # per course moved to another term, or added though not needed
+W_MOVE = 2_000_000  # per course moved to another term or added (twice if not needed)
 W_LAST = 100_000  # per term until the last used one
 W_SHORT = 30_000  # per credit below the term minimum (except the final term)
 W_EXTRA = 15_000  # per course taken that counts toward no requirement
@@ -76,6 +76,9 @@ class PlanOptions:
     require: frozenset[str] = frozenset()  # courses that must be planned
     pin: dict[str, Slot] = field(default_factory=dict)  # course -> exact term
     after: dict[str, Slot] = field(default_factory=dict)  # course -> strictly later than
+    # Planned courses the repair may drop at no cost (e.g. ones only the old
+    # specialization needed); kept ones still cost a move if they change term.
+    release: frozenset[str] = frozenset()
 
 
 def label(slot: Slot) -> str:
@@ -399,7 +402,7 @@ class _Planner:
             m.AddAtMostOne(ys)
 
         cost = 0
-        wanted = set(self.prev) | self.opt.require | set(self.opt.pin)
+        wanted = (set(self.prev) - self.opt.release) | self.opt.require | set(self.opt.pin)
         # Repairing: an unneeded course is an unrequested change to the student's plan.
         weight = W_MOVE if self.prev else W_EXTRA
         for code in self.candidates:
@@ -457,7 +460,20 @@ class _Planner:
             if code not in self.catalog.courses or code in self.passed:
                 continue
             taken = self._taken(code)
-            cost += W_DROP * (1 - taken) + W_MOVE * (taken - self.x.get((code, t), 0))
+            if code in self.opt.release:
+                # Free to drop; keeping one costs a little, so it stays only when it
+                # still does a job no kept course could.
+                cost += W_EXTRA * taken
+            else:
+                cost += W_DROP * (1 - taken)
+            cost += W_MOVE * (taken - self.x.get((code, t), 0))
+        if self.prev:
+            # Every course added to the student's plan is a change too. Without this an
+            # added course costs nothing once it counts toward an open group (minor, free
+            # electives), so repairs could pile in courses that push out kept placeholders.
+            for code in self.candidates:
+                if code not in self.prev and code not in self.passed:
+                    cost += W_MOVE * self._taken(code)
         return cost
 
     # ---------- output ----------

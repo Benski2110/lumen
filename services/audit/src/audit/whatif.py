@@ -33,10 +33,14 @@ def run_whatif(
     scenario = plan.model_copy(deep=True)
     forbid, require = set(options.forbid), set(options.require)
     pin, after = dict(options.pin), dict(options.after)
+    release = set(options.release)
 
     for change in changes:
         match change:
             case SwitchSpecialization(specialization=spec):
+                # Courses only the old specialization asked for may be dropped. # A21
+                release |= _spec_courses(catalog, plan.program, scenario.specialization)
+                release -= _spec_courses(catalog, plan.program, spec)
                 scenario.specialization = spec
             case DropCourse(course=code):
                 forbid.add(code)
@@ -60,8 +64,16 @@ def run_whatif(
         require=frozenset(require),
         pin=pin,
         after=after,
+        release=frozenset(release - require - set(pin)),
     )
     return WhatIfResult(
         baseline=validate_plan(catalog, plan),
         scenario=solve_plan(catalog, scenario, options),
     )
+
+
+def _spec_courses(catalog: Catalog, program: str, spec: str | None) -> set[str]:
+    degree = catalog.degrees.get(program)
+    if degree is None or spec not in degree.specializations:
+        return set()
+    return {c for g in degree.specializations[spec].groups for c in g.courses}

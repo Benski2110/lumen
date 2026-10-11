@@ -135,3 +135,8 @@ degrees:
         title: Theory
         groups:
           - {id: spec, name: Theory Specialization, all: [MTH2301]}
+      # PRE is satisfiable too, so What-If tests can switch THY -> PRE.
+      PRE:
+        title: Preparatory
+        groups:
+          - {id: spec, name: Preparatory Specialization, all: [MTH1303]}
