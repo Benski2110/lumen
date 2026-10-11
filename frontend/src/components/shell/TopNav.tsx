@@ -12,6 +12,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { prefersReducedMotion } from "@/lib/motion";
+import ThemeToggle from "./ThemeToggle";
 
 type Item = { href?: string; label: string; note?: string };
 
@@ -151,6 +152,9 @@ export default function TopNav() {
           <span className={`eyebrow mx-auto hidden transition-opacity md:block ${open ? "opacity-0" : ""}`}>
             {current?.label}
           </span>
+          <ThemeToggle
+            className={`ml-auto transition-opacity md:ml-0 ${open ? "pointer-events-none opacity-0" : ""}`}
+          />
           <button
             ref={toggleRef}
             type="button"
@@ -158,7 +162,7 @@ export default function TopNav() {
             aria-controls="site-menu"
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setMenu(!open)}
-            className={`ml-auto flex items-center gap-2.5 text-[12px] font-bold uppercase tracking-[0.12em] transition-colors duration-300 md:ml-0 ${
+            className={`flex items-center gap-2.5 text-[12px] font-bold uppercase tracking-[0.12em] transition-colors duration-300 ${
               open ? "text-white" : "text-ink"
             }`}
           >
@@ -194,7 +198,7 @@ export default function TopNav() {
       <div
         aria-hidden
         onClick={() => setMenu(false)}
-        className={`fixed inset-0 z-[55] bg-ink/30 transition-opacity duration-500 ${
+        className={`fixed inset-0 z-[55] bg-black/45 transition-opacity duration-500 ${
           open ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       />

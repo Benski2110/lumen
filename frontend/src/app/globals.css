@@ -3,6 +3,7 @@
 /* Lumen design system: monochrome, editorial, square. Colour is reserved for meaning
    (grades and plan states), in the soft green / blue / amber / red of the grade badges. */
 :root {
+  color-scheme: light;
   --ink: #0a0a0a;
   --paper: #fafafa;
   --card: #ffffff;
@@ -23,6 +24,57 @@
   --danger: #8f1f1f;
   --danger-soft: #f8e4e0;
   --danger-line: #e8b4aa;
+}
+
+/* Dark theme: follows the system unless the visitor picked a theme (data-theme on
+   <html>, set by components/shell/ThemeToggle.tsx). Panels stay dark in both. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ink: #f2f2f0;
+    --paper: #0c0c0c;
+    --card: #141414;
+    --mute: #9b9b97;
+    --line: #2a2a2a;
+    --panel: #1b1b1b;
+    --tint: #1f1f1f;
+
+    --ok: #7fd8b1;
+    --ok-soft: #0f2a20;
+    --ok-line: #1f4d3a;
+    --info: #93c1f2;
+    --info-soft: #10202f;
+    --info-line: #24476d;
+    --warn: #f2c579;
+    --warn-soft: #2c2110;
+    --warn-line: #5c4520;
+    --danger: #f3a196;
+    --danger-soft: #2f1513;
+    --danger-line: #61281f;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f2f2f0;
+  --paper: #0c0c0c;
+  --card: #141414;
+  --mute: #9b9b97;
+  --line: #2a2a2a;
+  --panel: #1b1b1b;
+  --tint: #1f1f1f;
+
+  --ok: #7fd8b1;
+  --ok-soft: #0f2a20;
+  --ok-line: #1f4d3a;
+  --info: #93c1f2;
+  --info-soft: #10202f;
+  --info-line: #24476d;
+  --warn: #f2c579;
+  --warn-soft: #2c2110;
+  --warn-line: #5c4520;
+  --danger: #f3a196;
+  --danger-soft: #2f1513;
+  --danger-line: #61281f;
 }
 
 @theme inline {
@@ -101,7 +153,7 @@
   .btn-primary {
     background: var(--ink);
     border-color: var(--ink);
-    color: #fff;
+    color: var(--paper);
   }
   .btn-primary:hover:not(:disabled) {
     opacity: 0.85;
@@ -114,7 +166,7 @@
     color: var(--ink);
   }
   .field:hover {
-    border-color: #c9c9c9;
+    border-color: var(--mute);
   }
   .link-arrow {
     font-weight: 700;

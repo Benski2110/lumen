@@ -76,7 +76,7 @@ export default function Home() {
         <HomeStatus />
       </section>
 
-      <div className="overflow-hidden border-y border-line bg-white py-3" aria-hidden>
+      <div className="overflow-hidden border-y border-line bg-card py-3" aria-hidden>
         <div className="animate-marquee flex w-max gap-10 whitespace-nowrap px-4 font-display text-sm font-bold uppercase tracking-[0.18em] text-mute">
           {[...MARQUEE, ...MARQUEE].map((code, i) => (
             <span key={i} className="inline-flex items-center gap-10">
@@ -124,14 +124,14 @@ export default function Home() {
           {MODULES.map((m, i) => {
             const body = (
               <>
-                <span className="font-display text-sm font-bold text-mute transition-colors group-hover:text-white/45">
+                <span className="font-display text-sm font-bold text-mute transition-colors group-hover:text-paper/55">
                   {m.id}
                 </span>
                 <h3 className="mt-8 font-display text-2xl font-bold tracking-tight md:text-3xl">{m.title}</h3>
-                <p className="mt-4 flex-1 text-sm leading-relaxed text-mute transition-colors group-hover:text-white/65 md:text-base">
+                <p className="mt-4 flex-1 text-sm leading-relaxed text-mute transition-colors group-hover:text-paper/70 md:text-base">
                   {m.blurb}
                 </p>
-                <p className="eyebrow mt-6 transition-colors group-hover:text-white/45">{m.detail}</p>
+                <p className="eyebrow mt-6 transition-colors group-hover:text-paper/55">{m.detail}</p>
                 {m.href && (
                   <span className="mt-6 inline-flex items-center gap-2 text-sm font-bold">
                     Enter <span className="transition-transform group-hover:translate-x-1">→</span>
@@ -139,13 +139,13 @@ export default function Home() {
                 )}
               </>
             );
-            const box = "group flex min-h-[280px] flex-col border border-line bg-white p-6 text-left md:p-8";
+            const box = "group flex min-h-[280px] flex-col border border-line bg-card p-6 text-left md:p-8";
             return (
               <AnimatedContent key={m.id} distance={60} duration={0.9} delay={i * 0.12} threshold={0.15}>
                 {m.href ? (
                   <Link
                     href={m.href}
-                    className={`${box} h-full transition-colors hover:border-ink hover:bg-ink hover:text-white`}
+                    className={`${box} h-full transition-colors hover:border-ink hover:bg-ink hover:text-paper`}
                   >
                     {body}
                   </Link>

@@ -364,7 +364,7 @@ export default function Planner() {
                   aria-selected={tool === t.id}
                   aria-controls={`panel-${t.id}`}
                   className={`flex-1 px-3 py-3.5 text-[11px] font-bold uppercase tracking-[0.08em] transition-colors ${
-                    tool === t.id ? "bg-ink text-white" : "text-mute hover:text-ink"
+                    tool === t.id ? "bg-ink text-paper" : "text-mute hover:text-ink"
                   }`}
                   onClick={() => setTool(t.id)}
                 >
