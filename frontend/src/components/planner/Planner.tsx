@@ -35,6 +35,7 @@ import {
   termKey,
   termLabel,
 } from "@/lib/plan";
+import CompletedColumn from "./CompletedColumn";
 import NeededPanel from "./NeededPanel";
 import RequirementsPanel from "./RequirementsPanel";
 import SetupBar from "./SetupBar";
@@ -296,52 +297,58 @@ export default function Planner() {
           )}
 
           <section aria-label="Planned semesters">
-            {plan.terms.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted">
-                <p>
-                  No semesters yet. Choose a specialization and placements above, then add the
-                  first semester and fill it from the <strong>Still needed</strong> list.
-                </p>
-                <button
-                  type="button"
-                  className="mt-4 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-surface hover:opacity-90"
-                  onClick={addSemester}
-                >
-                  Add {termLabel(start)}
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-3">
-                {plan.terms.map((t) => {
-                  const key = termKey(t);
-                  return (
-                    <TermColumn
-                      key={key}
-                      term={t}
-                      catalog={catalog}
-                      issues={result?.issues ?? []}
-                      isTarget={key === targetKey}
-                      suggestions={suggestions?.key === key ? suggestions.codes : null}
-                      suggesting={suggest.isPending && suggest.variables === key}
-                      onSuggest={() => {
-                        setNotice(null);
-                        setSuggestions(null);
-                        suggest.mutate(key);
-                      }}
-                      onAcceptSuggestions={(codes) => {
-                        addTo(key, codes);
-                        const rest = (suggestions?.codes ?? []).filter((c) => !codes.includes(c));
-                        setSuggestions(rest.length ? { key, codes: rest } : null);
-                      }}
-                      onDismissSuggestions={() => setSuggestions(null)}
-                      onAdd={(code) => addTo(key, [code])}
-                      onRemove={(code) => setPlan((p) => removeCourse(p, key, code))}
-                      onRemoveTerm={() => setPlan((p) => removeTerm(p, key))}
-                    />
-                  );
-                })}
-              </div>
-            )}
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-3">
+              <CompletedColumn
+                plan={plan}
+                catalog={catalog}
+                issues={result?.issues ?? []}
+                onChange={(completed) => setPlan((p) => ({ ...p, completed }))}
+              />
+              {plan.terms.length === 0 && (
+                <div className="col-span-full rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted sm:col-span-2">
+                  <p>
+                    No semesters yet. Choose a specialization and placements above, record any
+                    completed courses, then add the next semester and fill it from the{" "}
+                    <strong>Still needed</strong> list.
+                  </p>
+                  <button
+                    type="button"
+                    className="mt-4 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-surface hover:opacity-90"
+                    onClick={addSemester}
+                  >
+                    Add {termLabel(start)}
+                  </button>
+                </div>
+              )}
+              {plan.terms.map((t) => {
+                const key = termKey(t);
+                return (
+                  <TermColumn
+                    key={key}
+                    term={t}
+                    catalog={catalog}
+                    issues={result?.issues ?? []}
+                    isTarget={key === targetKey}
+                    suggestions={suggestions?.key === key ? suggestions.codes : null}
+                    suggesting={suggest.isPending && suggest.variables === key}
+                    onSuggest={() => {
+                      setNotice(null);
+                      setSuggestions(null);
+                      suggest.mutate(key);
+                    }}
+                    onAcceptSuggestions={(codes) => {
+                      addTo(key, codes);
+                      const rest = (suggestions?.codes ?? []).filter((c) => !codes.includes(c));
+                      setSuggestions(rest.length ? { key, codes: rest } : null);
+                    }}
+                    onDismissSuggestions={() => setSuggestions(null)}
+                    onAdd={(code) => addTo(key, [code])}
+                    onRemove={(code) => setPlan((p) => removeCourse(p, key, code))}
+                    onRemoveTerm={() => setPlan((p) => removeTerm(p, key))}
+                  />
+                );
+              })}
+            </div>
             <datalist id="lumen-courses">
               {(courses.data ?? []).map((c) => (
                 <option key={c.code} value={c.code}>

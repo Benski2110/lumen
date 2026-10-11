@@ -124,6 +124,24 @@ with sync_playwright() as p:
     pg.wait_for_selector("text=Plan is valid", timeout=15000)
     step("plan persists after reload")
 
+    # Completed courses: a pass drops out of Still needed, a fail comes back for a retake.
+    def listed(code):
+        return needed.locator("li", has=pg.locator(f"span:text-is('{code}')")).count()
+
+    code = "ARB1201"  # a course the flow above never plans
+    pg.fill("input[aria-label='Completed course']", code)
+    pg.select_option("select[aria-label='Grade']", "B")
+    pg.click("form button:text-is('Add')")
+    pg.locator(f"select[aria-label='Grade for {code}']").wait_for(timeout=5000)
+    pg.wait_for_timeout(1500)
+    assert listed(code) == 0, f"{code} passed but is still listed"
+    pg.select_option(f"select[aria-label='Grade for {code}']", "F")
+    pg.wait_for_selector("text=Not passed: plan a retake.", timeout=5000)
+    pg.wait_for_timeout(1500)
+    assert listed(code) > 0, f"{code} failed but is not listed for a retake"
+    pg.screenshot(path=f"{out}/completed.png", full_page=True)
+    step(f"completed {code}: B drops it from Still needed, F brings it back")
+
     problems = [c for c in console if c.startswith(("error", "warning"))]
     print("console problems:", problems or "none")
     browser.close()
