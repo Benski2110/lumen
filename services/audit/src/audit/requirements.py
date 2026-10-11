@@ -5,11 +5,13 @@ from __future__ import annotations
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
 
-# AUI letter grades, lowest to highest. Anything at or above D is a pass.
-GRADE_SCALE = ["F", "D", "D+", "C-", "C", "C+", "B-", "B", "B+", "A-", "A"]
+# AUI letter grades, lowest to highest. Anything at or above D is a pass. A+ appears on
+# AUI transcripts though the catalog page is not cited yet (A23).
+GRADE_SCALE = ["F", "D", "D+", "C-", "C", "C+", "B-", "B", "B+", "A-", "A", "A+"]
 PASSING_GRADE = "D"
-# Pass/fail courses (e.g. FYE seminars). P passes but meets no letter-grade minimum.
-PASS_FAIL = {"P": True, "NRP": False}
+# Non-letter grades. P (pass/fail courses such as FYE) passes but meets no letter-grade
+# minimum; NRP fails; W (withdrawal, A23) earns nothing, so the course is still needed.
+PASS_FAIL = {"P": True, "NRP": False, "W": False}
 
 # Student classification by semester credit hours earned (catalog 2024-2025, p. 115).
 CLASSIFICATIONS = {"sophomore": 30, "junior": 60, "senior": 90}

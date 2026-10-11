@@ -77,3 +77,13 @@ def test_a_low_grade_blocks_a_course_that_needs_more(catalog):
     result = needed_courses(catalog, p, TermRef(term="fall", year=2026))
     core = {c.code: c for c in groups(result)["core"].courses}
     assert not core["CSC2302"].ready  # needs CSC1401 with C or better
+
+
+def test_a_withdrawn_course_is_still_needed(catalog):
+    p = plan(completed=[{"course": "CSC1401", "grade": "W"}, {"course": "MTH1311", "grade": "A+"}])
+    core = {
+        c.code
+        for c in groups(needed_courses(catalog, p, TermRef(term="fall", year=2026)))["core"].courses
+    }
+    assert "CSC1401" in core
+    assert "MTH1311" not in core

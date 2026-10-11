@@ -52,3 +52,10 @@ def test_pass_fail_grades():
     assert meets_grade("P", "D")
     assert not meets_grade("P", "C")
     assert not meets_grade("NRP", "D")
+
+
+def test_a_plus_and_withdrawal_grades():
+    # Both appear on real AUI transcripts (A23).
+    assert meets_grade("A+", "A")
+    assert meets_grade("A+", "D")
+    assert not meets_grade("W", "D")  # a withdrawal earns nothing

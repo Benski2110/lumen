@@ -3,10 +3,11 @@ import { useState } from "react";
 import type { Course, Issue, Plan } from "@/lib/audit";
 
 // AUI grades, highest first (services/audit requirements.GRADE_SCALE plus pass/fail).
-const GRADES = ["A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "F", "P", "NRP"];
-const FAILED = new Set(["F", "NRP"]);
+const GRADES = ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "F", "P", "NRP", "W"];
+// Not passed: the course is still needed. W (withdrawal) is not a fail, just not taken.
+const FAILED = new Set(["F", "NRP", "W"]);
 
-// Badge colour by letter: A green, B blue, C amber, D/F/NRP red, P green.
+// Badge colour by letter: A green, B blue, C amber, D/F/NRP red, P green, W neutral.
 const gradeClass = (g: string) => (g ? `grade grade-${g[0].toLowerCase()}` : "grade");
 
 interface Props {
@@ -67,7 +68,9 @@ export default function CompletedColumn({ plan, catalog, issues, onChange }: Pro
                   <div className="text-[11px] tracking-wide text-mute">{c.course}</div>
                   <div className="text-sm">{catalog.get(c.course)?.title ?? "Unknown course"}</div>
                   {failed && (
-                    <p className="mt-1 text-[11px] font-semibold text-danger">Not passed: plan a retake</p>
+                    <p className="mt-1 text-[11px] font-semibold text-danger">
+                      {c.grade === "W" ? "Withdrawn: plan it again" : "Not passed: plan a retake"}
+                    </p>
                   )}
                   {own.map((i, n) => (
                     <p key={n} className="mt-1 text-[11px] font-semibold text-danger">
