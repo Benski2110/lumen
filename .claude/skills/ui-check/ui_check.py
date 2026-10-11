@@ -8,7 +8,7 @@ import sys
 
 from playwright.sync_api import sync_playwright
 
-URL = "http://localhost:3000"
+URL = "http://localhost:3000/planner"
 out = sys.argv[1] if len(sys.argv) > 1 else "."
 
 
@@ -17,13 +17,18 @@ def step(name):
 
 
 def semester(pg, label):
-    return pg.locator("section[aria-label='Planned semesters'] > div > div").filter(
-        has=pg.locator(f"h2:text-is('{label}')")
+    return pg.locator("section[aria-label='Planned semesters'] article").filter(
+        has=pg.locator(f"h3:text-is('{label}')")
     )
 
 
 def drag(pg, src, dst):
-    src.scroll_into_view_if_needed()
+    dst.scroll_into_view_if_needed()
+    # Scroll only the source's own scrolling list, so the page (and dst) stays put.
+    src.evaluate(
+        "e => { const c = e.closest('.overflow-y-auto');"
+        " if (c) c.scrollTop += e.getBoundingClientRect().top - c.getBoundingClientRect().top - 40; }"
+    )
     sb, db = src.bounding_box(), dst.bounding_box()
     pg.mouse.move(sb["x"] + 20, sb["y"] + 10)
     pg.mouse.down()
@@ -44,7 +49,7 @@ with sync_playwright() as p:
     pg.goto(URL)
     pg.evaluate("localStorage.clear()")
     pg.reload()
-    pg.wait_for_selector("text=No semesters yet", timeout=20000)
+    pg.wait_for_selector("text=Start here", timeout=20000)
     assert pg.locator("text=Generate plan").count() == 0
     step("page loads, no Generate button")
 
@@ -65,7 +70,7 @@ with sync_playwright() as p:
     fall.locator("text=Suggested").wait_for(timeout=60000)
     suggested = fall.locator("li:has(button[aria-label^='Add '])").count()
     fall.locator("text=Add all").click()
-    pg.wait_for_selector("text=Plan is valid", timeout=15000)
+    pg.wait_for_selector("text=No problems", timeout=15000)
     pg.wait_for_timeout(1500)  # let validation and the Still needed list refresh
     pg.screenshot(path=f"{out}/suggested.png", full_page=True)
     step(f"Suggest courses -> {suggested} suggestions, Add all -> valid")
@@ -74,13 +79,13 @@ with sync_playwright() as p:
     spring = semester(pg, "Spring 2027")
     spring.wait_for(timeout=5000)
     # Drag a course whose prerequisite is not planned yet: a realistic manual mistake.
-    fall_codes = fall.locator("li[role=button] span.font-mono").all_inner_texts()
+    fall_codes = fall.locator("li[role=button] > div > div:first-child").all_inner_texts()
     blocked = "CSC2302" if "CSC1401" not in fall_codes else "CSC3351"
     item = needed.locator("li", has=pg.locator(f"span:text-is('{blocked}')")).first
     item.wait_for(timeout=10000)
     drag(pg, item, spring)
     spring.locator(f"text={blocked}").wait_for(timeout=5000)
-    pg.wait_for_selector("text=Plan has problems", timeout=15000)
+    pg.wait_for_selector("text=/^\\d+ problems?$/", timeout=15000)
     pg.wait_for_timeout(500)
     pg.screenshot(path=f"{out}/broken.png", full_page=True)
     step(f"drag {blocked} from the list into Spring 2027 -> errors")
@@ -89,12 +94,13 @@ with sync_playwright() as p:
     pg.click("text=Fix problems")
     pg.wait_for_selector("text=Fixed:", timeout=60000)
     fixed = pg.locator("p[role=status]").inner_text()
-    pg.wait_for_selector("text=Plan is valid", timeout=15000)
+    pg.wait_for_selector("text=No problems", timeout=15000)
     courses_after = pg.locator("section[aria-label='Planned semesters'] li[role=button]").count()
     # Only missing prerequisites may be added; the rest of the degree is left alone.
     assert courses_after <= courses_before + 3, (courses_before, courses_after)
     step(f"Fix problems -> valid, not filled ({courses_before} -> {courses_after}): {fixed}")
 
+    pg.click("role=tab[name='What-If']")
     pg.select_option("select[aria-label='Kind of change']", "switch_specialization")
     pg.select_option("select[aria-label='Specialization']", "AI")
     pg.click("text=Add change")
@@ -121,7 +127,7 @@ with sync_playwright() as p:
     step(f"Apply -> AI, {failed} moved later, no fill-ins ({before} -> {after} courses)")
 
     pg.reload()
-    pg.wait_for_selector("text=Plan is valid", timeout=15000)
+    pg.wait_for_selector("text=No problems", timeout=15000)
     step("plan persists after reload")
 
     # Completed courses: a pass drops out of Still needed, a fail comes back for a retake.
@@ -136,7 +142,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(1500)
     assert listed(code) == 0, f"{code} passed but is still listed"
     pg.select_option(f"select[aria-label='Grade for {code}']", "F")
-    pg.wait_for_selector("text=Not passed: plan a retake.", timeout=5000)
+    pg.wait_for_selector("text=Not passed: plan a retake", timeout=5000)
     pg.wait_for_timeout(1500)
     assert listed(code) > 0, f"{code} failed but is not listed for a retake"
     pg.screenshot(path=f"{out}/completed.png", full_page=True)

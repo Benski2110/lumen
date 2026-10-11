@@ -14,19 +14,12 @@ interface Props {
   specializations: { code: string; title: string }[];
   start: TermRef;
   allowSummer: boolean;
-  busy: boolean;
   onPlanChange: (plan: Plan) => void;
   onStartChange: (start: TermRef) => void;
   onAllowSummerChange: (allow: boolean) => void;
-  onRepair: () => void;
-  onAddSemester: () => void;
-  onClear: () => void;
 }
 
-const field = "rounded-md border border-border bg-surface px-2 py-1 text-sm";
-const button =
-  "rounded-md border border-border bg-surface px-3 py-1.5 text-sm font-medium hover:bg-background disabled:opacity-50";
-
+// The student's setup: specialization, placements, where the plan starts.
 export default function SetupBar(props: Props) {
   const { plan, start } = props;
   const placements = plan.placements ?? [];
@@ -38,107 +31,76 @@ export default function SetupBar(props: Props) {
     });
 
   return (
-    <div className="border-b border-border bg-surface">
-      <div className="mx-auto flex max-w-[1400px] flex-wrap items-end gap-x-6 gap-y-3 px-4 py-3">
-        <label className="flex flex-col gap-1 text-xs text-muted">
-          Specialization
+    <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
+      <label className="flex flex-col gap-1.5">
+        <span className="eyebrow">Specialization</span>
+        <select
+          className="field min-w-56"
+          value={plan.specialization ?? ""}
+          onChange={(e) => props.onPlanChange({ ...plan, specialization: e.target.value || null })}
+        >
+          <option value="">Not chosen yet</option>
+          {props.specializations.map((s) => (
+            <option key={s.code} value={s.code}>
+              {s.title}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <fieldset className="flex flex-col gap-1.5">
+        <legend className="eyebrow mb-1.5">Placements</legend>
+        <div className="flex flex-wrap gap-x-5 gap-y-2 py-1.5 text-sm">
+          {PLACEMENTS.map((p) => (
+            <label key={p.key} className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                className="size-4 accent-ink"
+                checked={placements.includes(p.key)}
+                onChange={(e) => togglePlacement(p.key, e.target.checked)}
+              />
+              {p.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-1.5">
+        <legend className="eyebrow mb-1.5">First semester</legend>
+        <div className="flex gap-2">
           <select
-            className={field}
-            value={plan.specialization ?? ""}
-            onChange={(e) =>
-              props.onPlanChange({ ...plan, specialization: e.target.value || null })
-            }
+            aria-label="First semester"
+            className="field"
+            value={start.term}
+            onChange={(e) => props.onStartChange({ ...start, term: e.target.value as Term })}
           >
-            <option value="">None yet</option>
-            {props.specializations.map((s) => (
-              <option key={s.code} value={s.code}>
-                {s.title}
+            {TERMS.map((t) => (
+              <option key={t} value={t}>
+                {t[0].toUpperCase() + t.slice(1)}
               </option>
             ))}
           </select>
-        </label>
-
-        <fieldset className="flex flex-col gap-1 text-xs text-muted">
-          <legend className="mb-1">Placements</legend>
-          <div className="flex flex-wrap gap-3 text-sm text-foreground">
-            {PLACEMENTS.map((p) => (
-              <label key={p.key} className="flex items-center gap-1.5">
-                <input
-                  type="checkbox"
-                  className="accent-accent"
-                  checked={placements.includes(p.key)}
-                  onChange={(e) => togglePlacement(p.key, e.target.checked)}
-                />
-                {p.label}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
-        <fieldset className="flex flex-col gap-1 text-xs text-muted">
-          <legend className="mb-1">First semester</legend>
-          <div className="flex gap-2">
-            <select
-              aria-label="First semester"
-              className={field}
-              value={start.term}
-              onChange={(e) => props.onStartChange({ ...start, term: e.target.value as Term })}
-            >
-              {TERMS.map((t) => (
-                <option key={t} value={t}>
-                  {t[0].toUpperCase() + t.slice(1)}
-                </option>
-              ))}
-            </select>
-            <input
-              aria-label="First year"
-              type="number"
-              className={`${field} w-20`}
-              value={start.year}
-              min={2000}
-              max={2100}
-              onChange={(e) => props.onStartChange({ ...start, year: Number(e.target.value) })}
-            />
-          </div>
-        </fieldset>
-
-        <label className="flex items-center gap-1.5 pb-1 text-sm">
           <input
-            type="checkbox"
-            className="accent-accent"
-            checked={props.allowSummer}
-            onChange={(e) => props.onAllowSummerChange(e.target.checked)}
+            aria-label="First year"
+            type="number"
+            className="field w-24"
+            value={start.year}
+            min={2000}
+            max={2100}
+            onChange={(e) => props.onStartChange({ ...start, year: Number(e.target.value) })}
           />
-          Summer semesters
-        </label>
-
-        <div className="ml-auto flex flex-wrap gap-2">
-          <button
-            type="button"
-            className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-surface hover:opacity-90"
-            onClick={props.onAddSemester}
-          >
-            Add semester
-          </button>
-          <button
-            type="button"
-            className={button}
-            disabled={props.busy || plan.terms.length === 0}
-            onClick={props.onRepair}
-            title="Fix prerequisite and load problems and fill what is missing, moving as little as possible"
-          >
-            {props.busy ? "Working…" : "Fix problems"}
-          </button>
-          <button
-            type="button"
-            className={button}
-            disabled={plan.terms.length === 0}
-            onClick={props.onClear}
-          >
-            Clear
-          </button>
         </div>
-      </div>
+      </fieldset>
+
+      <label className="flex items-center gap-2 py-2 text-sm">
+        <input
+          type="checkbox"
+          className="size-4 accent-ink"
+          checked={props.allowSummer}
+          onChange={(e) => props.onAllowSummerChange(e.target.checked)}
+        />
+        Summer semesters
+      </label>
     </div>
   );
 }

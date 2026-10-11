@@ -45,21 +45,17 @@ export default function TermColumn(props: Props) {
   };
 
   return (
-    <div
+    <article
       ref={setNodeRef}
-      className={`flex flex-col rounded-lg border bg-surface transition-colors ${
-        isOver
-          ? "border-accent ring-2 ring-accent/30"
-          : props.isTarget
-            ? "border-accent/60"
-            : "border-border"
+      className={`flex flex-col border bg-card transition-colors ${
+        isOver ? "border-ink ring-1 ring-ink" : props.isTarget ? "border-ink" : "border-line"
       }`}
     >
-      <div className="flex items-baseline justify-between border-b border-border px-3 py-2">
-        <h2 className="text-sm font-semibold">{label}</h2>
-        <div className="flex items-baseline gap-2">
+      <header className="flex items-center justify-between gap-2 border-b border-line bg-paper px-4 py-3">
+        <h3 className="text-sm font-bold">{label}</h3>
+        <div className="flex items-center gap-3">
           <span
-            className={`text-xs tabular-nums ${loadIssue ? "text-warning" : "text-muted"}`}
+            className={`text-xs tabular-nums ${loadIssue ? "font-semibold text-warn" : "text-mute"}`}
             title={loadIssue?.message}
           >
             {credits} SCH
@@ -67,17 +63,22 @@ export default function TermColumn(props: Props) {
           <button
             type="button"
             aria-label={`Remove ${label}`}
-            className="text-xs text-muted hover:text-danger"
+            className="text-xs text-mute hover:text-danger"
             onClick={onRemoveTerm}
           >
             ✕
           </button>
         </div>
-      </div>
+      </header>
 
-      <ul className="flex min-h-16 flex-col gap-1.5 p-2">
+      {loadIssue && <p className="border-b border-line bg-warn-soft px-4 py-2 text-xs text-warn">{loadIssue.message}</p>}
+
+      <ul className="flex min-h-16 flex-col">
+        {term.courses.length === 0 && (
+          <li className="px-4 py-6 text-center text-sm text-mute">Drop courses here</li>
+        )}
         {term.courses.map((code) => (
-          <CourseCard
+          <CourseRow
             key={code}
             code={code}
             termKey={key}
@@ -91,25 +92,23 @@ export default function TermColumn(props: Props) {
       </ul>
 
       {props.suggestions && (
-        <div className="mx-2 mb-2 rounded-md border border-dashed border-accent/60 bg-accent-soft/50 p-2">
+        <div className="mx-4 my-3 border border-dashed border-ink/30 bg-tint p-3">
           {props.suggestions.length === 0 ? (
-            <p className="text-[11px] text-muted">
+            <p className="text-xs text-mute">
               Nothing to suggest here: this semester is full or the rest fits better later.
             </p>
           ) : (
             <>
-              <p className="text-[11px] font-medium text-accent">Suggested</p>
-              <ul className="mt-1 flex flex-col gap-0.5">
+              <p className="eyebrow text-ink">Suggested</p>
+              <ul className="mt-2 flex flex-col gap-1">
                 {props.suggestions.map((code) => (
-                  <li key={code} className="flex items-center gap-2 text-xs">
-                    <span className="font-mono font-semibold">{code}</span>
-                    <span className="truncate text-[11px] text-muted">
-                      {catalog.get(code)?.title}
-                    </span>
+                  <li key={code} className="flex items-center gap-2 text-sm">
+                    <span className="text-[11px] tracking-wide text-mute">{code}</span>
+                    <span className="truncate">{catalog.get(code)?.title}</span>
                     <button
                       type="button"
                       aria-label={`Add ${code} to ${label}`}
-                      className="ml-auto rounded px-1.5 text-sm leading-5 text-accent hover:bg-accent-soft"
+                      className="ml-auto border border-line bg-card px-1.5 text-sm leading-5 hover:border-ink"
                       onClick={() => props.onAcceptSuggestions([code])}
                     >
                       +
@@ -119,55 +118,52 @@ export default function TermColumn(props: Props) {
               </ul>
             </>
           )}
-          <div className="mt-1.5 flex gap-2">
+          <div className="mt-3 flex gap-4 text-xs font-bold">
             {props.suggestions.length > 0 && (
               <button
                 type="button"
-                className="text-[11px] font-medium text-accent hover:underline"
+                className="underline underline-offset-4"
                 onClick={() => props.onAcceptSuggestions(props.suggestions!)}
               >
                 Add all
               </button>
             )}
-            <button
-              type="button"
-              className="text-[11px] text-muted hover:underline"
-              onClick={props.onDismissSuggestions}
-            >
+            <button type="button" className="text-mute hover:text-ink" onClick={props.onDismissSuggestions}>
               Dismiss
             </button>
           </div>
         </div>
       )}
 
-      <button
-        type="button"
-        className="mx-2 mb-2 rounded-md border border-border px-2 py-1 text-xs text-muted hover:border-accent hover:text-accent disabled:opacity-50"
-        disabled={props.suggesting}
-        onClick={props.onSuggest}
-      >
-        {props.suggesting ? "Thinking…" : "Suggest courses"}
-      </button>
-
-      <form onSubmit={submit} className="mt-auto border-t border-border p-2">
-        <input
-          list="lumen-courses"
-          aria-label={`Add a course to ${label}`}
-          placeholder="Add course…"
-          className="w-full rounded-md border border-border bg-background px-2 py-1 font-mono text-xs"
-          value={draft}
-          onChange={(e) => {
-            setDraft(e.target.value);
-            setError(null);
-          }}
-        />
-        {error && <p className="mt-1 text-xs text-danger">{error}</p>}
-      </form>
-    </div>
+      <div className="mt-auto flex items-center gap-3 border-t border-line px-4 py-3">
+        <form onSubmit={submit} className="min-w-0 flex-1">
+          <input
+            list="lumen-courses"
+            aria-label={`Add a course to ${label}`}
+            placeholder="Add course…"
+            className="w-full border-0 bg-transparent p-0 text-sm placeholder:text-mute focus:outline-none"
+            value={draft}
+            onChange={(e) => {
+              setDraft(e.target.value);
+              setError(null);
+            }}
+          />
+          {error && <p className="mt-1 text-xs text-danger">{error}</p>}
+        </form>
+        <button
+          type="button"
+          className="shrink-0 text-xs font-bold underline decoration-2 underline-offset-4 disabled:opacity-50"
+          disabled={props.suggesting}
+          onClick={props.onSuggest}
+        >
+          {props.suggesting ? "Thinking…" : "Suggest courses →"}
+        </button>
+      </div>
+    </article>
   );
 }
 
-interface CardProps {
+interface RowProps {
   code: string;
   termKey: string;
   title?: string;
@@ -177,52 +173,51 @@ interface CardProps {
   onRemove: () => void;
 }
 
-function CourseCard({ code, termKey, title, credits, prereq, issues, onRemove }: CardProps) {
+function CourseRow({ code, termKey, title, credits, prereq, issues, onRemove }: RowProps) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `${termKey}:${code}`,
     data: { code, from: termKey },
   });
   const error = issues.some((i) => i.severity === "error");
   const warning = !error && issues.some((i) => i.severity === "warning");
-  const tone = error
-    ? "border-danger bg-danger-soft"
-    : warning
-      ? "border-warning bg-warning-soft"
-      : isPlaceholder(code)
-        ? "border-dashed border-border bg-background"
-        : "border-border bg-surface";
 
   return (
     <li
       ref={setNodeRef}
       {...attributes}
       {...listeners}
-      className={`group relative cursor-grab touch-none rounded-md border py-1.5 pl-2 pr-6 text-left active:cursor-grabbing ${tone} ${
-        isDragging ? "opacity-40" : ""
-      }`}
-      title={[prereq && `Prerequisites: ${prereq}`, ...issues.map((i) => i.message)]
-        .filter(Boolean)
-        .join("\n")}
+      className={`group relative flex cursor-grab touch-none items-start justify-between gap-3 border-b border-line px-4 py-3 last:border-b-0 active:cursor-grabbing ${
+        error ? "bg-danger-soft/60" : warning ? "bg-warn-soft/60" : ""
+      } ${isDragging ? "opacity-40" : ""}`}
+      title={prereq ? `Prerequisites: ${prereq}` : undefined}
     >
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="font-mono text-xs font-semibold">{code}</span>
-        <span className="text-[11px] tabular-nums text-muted">{credits ?? "?"} SCH</span>
+      <div className="min-w-0">
+        <div className={`text-[11px] tracking-wide ${error ? "font-semibold text-danger" : "text-mute"}`}>
+          {code}
+          {isPlaceholder(code) && <span className="ml-2 text-mute">· slot</span>}
+        </div>
+        <div className="text-sm">{title ?? "Unknown course"}</div>
+        {issues.map((i, n) => (
+          <p
+            key={n}
+            className={`mt-1 text-[11px] font-semibold ${i.severity === "error" ? "text-danger" : "text-warn"}`}
+          >
+            {i.message}
+          </p>
+        ))}
       </div>
-      <p className="truncate text-xs text-muted">{title ?? "Unknown course"}</p>
-      {issues.map((i, n) => (
-        <p key={n} className={`mt-1 text-[11px] ${i.severity === "error" ? "text-danger" : "text-warning"}`}>
-          {i.message}
-        </p>
-      ))}
-      <button
-        type="button"
-        aria-label={`Remove ${code}`}
-        className="absolute right-1 top-1 hidden rounded px-1 text-xs text-muted hover:text-danger group-hover:block group-focus-within:block"
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={onRemove}
-      >
-        ✕
-      </button>
+      <div className="flex shrink-0 items-center gap-2">
+        <span className="text-xs tabular-nums text-mute">{credits ?? "?"} SCH</span>
+        <button
+          type="button"
+          aria-label={`Remove ${code}`}
+          className="invisible text-xs text-mute hover:text-danger group-hover:visible group-focus-within:visible"
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={onRemove}
+        >
+          ✕
+        </button>
+      </div>
     </li>
   );
 }

@@ -1,0 +1,67 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
+import { useState } from "react";
+
+import { getDegrees, validatePlan } from "@/lib/audit";
+import { termLabel } from "@/lib/plan";
+import { loadSaved, PROGRAM } from "@/lib/storage";
+
+export default function HomeStatusLive() {
+  const [{ plan }] = useState(loadSaved);
+  const degrees = useQuery({ queryKey: ["degrees"], queryFn: getDegrees });
+  const validation = useQuery({ queryKey: ["validate", plan], queryFn: () => validatePlan(plan) });
+  const degree = degrees.data?.find((d) => d.code === PROGRAM);
+  const spec = degree?.specializations.find((s) => s.code === plan.specialization)?.title;
+  const result = validation.data;
+  const met = result?.requirements.filter((g) => g.satisfied).length;
+  const last = plan.terms.findLast((t) => t.courses.length > 0);
+  const hasPlan = plan.terms.length > 0 || (plan.completed?.length ?? 0) > 0;
+
+  return (
+    <>
+      <div className="relative">
+        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/55">
+          {hasPlan ? "Plan finishes" : "Get started"}
+        </p>
+        <p className="mt-3 font-display text-4xl font-bold tracking-tight md:text-5xl">
+          {hasPlan ? (last ? termLabel(last) : "Not planned yet") : "No plan yet"}
+        </p>
+        <p className="mt-2 text-sm text-white/60">
+          {spec ?? "No specialization chosen"} · {degree?.title ?? "B.Sc. Computer Science"}
+        </p>
+      </div>
+
+      <div className="relative mt-12 space-y-6 border-t border-white/15 pt-8">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/45">Credits</p>
+            <p className="font-display text-5xl font-bold tracking-tight">
+              {result?.total_credits ?? "—"}
+              <span className="ml-2 text-lg font-semibold text-white/45">/ {degree?.min_credits ?? 134}</span>
+            </p>
+          </div>
+          <div className="text-right">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/45">Requirements</p>
+            <p className="font-display text-5xl font-bold tracking-tight">
+              {met ?? "—"}
+              <span className="ml-2 text-lg font-semibold text-white/45">/ {result?.requirements.length ?? "—"}</span>
+            </p>
+          </div>
+        </div>
+        <p className="max-w-xs text-sm leading-relaxed text-white/55">
+          {validation.isError
+            ? "The audit service is not reachable; start it to see live numbers."
+            : "Completed and planned courses, checked against the 2024-2025 catalog."}
+        </p>
+        <Link
+          href="/planner"
+          className="inline-block text-sm font-bold text-white underline decoration-white/40 underline-offset-[6px] hover:decoration-white"
+        >
+          {hasPlan ? "Continue planning →" : "Start a plan →"}
+        </Link>
+      </div>
+    </>
+  );
+}

@@ -36,6 +36,7 @@ import {
   termLabel,
 } from "@/lib/plan";
 import CompletedColumn from "./CompletedColumn";
+import { loadSaved, PROGRAM, save } from "@/lib/storage";
 import NeededPanel from "./NeededPanel";
 import RequirementsPanel from "./RequirementsPanel";
 import SetupBar from "./SetupBar";
@@ -43,31 +44,15 @@ import SummaryPanel from "./SummaryPanel";
 import TermColumn from "./TermColumn";
 import WhatIfPanel from "./WhatIfPanel";
 
-const PROGRAM = "BSCSC";
-const STORAGE_KEY = "lumen.planner.v1";
 // A semester below this many credits is still being filled (summer sessions are shorter).
 const FULL = { fall: 12, spring: 12, summer: 6 };
 
-interface Saved {
-  plan: Plan;
-  start: TermRef;
-  allowSummer: boolean;
-}
-
-const DEFAULTS: Saved = {
-  plan: { program: PROGRAM, specialization: null, placements: [], terms: [] },
-  start: { term: "fall", year: new Date().getFullYear() },
-  allowSummer: true,
-};
-
-function loadSaved(): Saved {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? { ...DEFAULTS, ...JSON.parse(raw) } : DEFAULTS;
-  } catch {
-    return DEFAULTS;
-  }
-}
+const TOOLS = [
+  { id: "needed", label: "Still needed" },
+  { id: "requirements", label: "Requirements" },
+  { id: "whatif", label: "What-If" },
+] as const;
+type Tool = (typeof TOOLS)[number]["id"];
 
 function useDebounced<T>(value: T, ms: number): T {
   const [debounced, setDebounced] = useState(value);
@@ -89,14 +74,9 @@ export default function Planner() {
   const [chosenTarget, setChosenTarget] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<{ key: string; codes: string[] } | null>(null);
   const [dragging, setDragging] = useState<DragData | null>(null);
+  const [tool, setTool] = useState<Tool>("needed");
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ plan, start, allowSummer }));
-    } catch {
-      // Storage can be unavailable (private mode); the planner still works without it.
-    }
-  }, [plan, start, allowSummer]);
+  useEffect(() => save({ plan, start, allowSummer }), [plan, start, allowSummer]);
 
   const courses = useQuery({ queryKey: ["courses"], queryFn: getCourses });
   const degrees = useQuery({ queryKey: ["degrees"], queryFn: getDegrees });
@@ -218,60 +198,93 @@ export default function Planner() {
 
   if (courses.isError || degrees.isError) {
     return (
-      <main className="mx-auto max-w-xl p-8">
-        <h1 className="text-lg font-semibold">Lumen can’t reach the audit service</h1>
-        <p className="mt-2 text-sm text-muted">
-          Start it with <code className="font-mono">make audit-dev</code> (or{" "}
-          <code className="font-mono">make up</code>) and reload this page.
+      <main className="mx-auto max-w-xl px-5 py-20">
+        <p className="eyebrow">Degree Planner</p>
+        <h1 className="mt-2 font-display text-3xl font-bold tracking-tight">
+          Lumen can’t reach the audit service
+        </h1>
+        <p className="mt-4 text-mute">
+          Start it with <code>make audit-dev</code> (or <code>make up</code>) and reload this page.
         </p>
       </main>
     );
   }
 
   const addSemester = () => setPlan((p) => appendTerm(p, start, allowSummer));
+  const specTitle = degree?.specializations.find((s) => s.code === plan.specialization)?.title;
 
   return (
-    <div className="flex flex-1 flex-col">
-      <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex max-w-[1600px] items-baseline gap-3 px-4 py-3">
-          <h1 className="text-lg font-semibold tracking-tight">Lumen</h1>
-          <span className="text-sm text-muted">
-            {degree?.title ?? "B.Sc. in Computer Science"} · degree planner
-          </span>
+    <main className="mx-auto w-full max-w-[1500px] flex-1 px-5 py-10 md:px-8 md:py-12">
+      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p className="eyebrow">Degree Planner</p>
+          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight md:text-4xl">
+            {specTitle ? `${specTitle} plan` : "Your degree plan"}
+          </h1>
         </div>
-      </header>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="btn btn-primary" onClick={addSemester}>
+            Add semester
+          </button>
+          <button
+            type="button"
+            className="btn"
+            disabled={busy || plan.terms.length === 0}
+            onClick={() => {
+              setNotice(null);
+              repair.mutate();
+            }}
+            title="Fix prerequisite and load problems, moving as little as possible"
+          >
+            {repair.isPending ? "Fixing…" : "Fix problems"}
+          </button>
+          <button
+            type="button"
+            className="btn"
+            disabled={plan.terms.length === 0}
+            onClick={() => {
+              setSuggestions(null);
+              setPlan((p) => ({ ...p, terms: [] }));
+            }}
+          >
+            Clear
+          </button>
+        </div>
+      </div>
 
-      <SetupBar
-        plan={plan}
-        specializations={degree?.specializations ?? []}
-        start={start}
-        allowSummer={allowSummer}
-        busy={busy}
-        onPlanChange={setPlan}
-        onStartChange={setStart}
-        onAllowSummerChange={setAllowSummer}
-        onRepair={() => {
-          setNotice(null);
-          repair.mutate();
-        }}
-        onAddSemester={addSemester}
-        onClear={() => {
-          setSuggestions(null);
-          setPlan((p) => ({ ...p, terms: [] }));
-        }}
-      />
+      <div className="mt-8">
+        <SetupBar
+          plan={plan}
+          specializations={degree?.specializations ?? []}
+          start={start}
+          allowSummer={allowSummer}
+          onPlanChange={setPlan}
+          onStartChange={setStart}
+          onAllowSummerChange={setAllowSummer}
+        />
+      </div>
+
+      <div className="mt-6">
+        <SummaryPanel
+          result={result}
+          minCredits={degree?.min_credits}
+          specialization={specTitle}
+          checking={validation.isFetching}
+          error={validation.error}
+        />
+      </div>
 
       {notice && (
-        <div className="mx-auto w-full max-w-[1600px] px-4 pt-3">
-          <p
-            role="status"
-            className={`rounded-md px-3 py-2 text-sm ${
-              notice.kind === "ok" ? "bg-accent-soft text-accent" : "bg-danger-soft text-danger"
-            }`}
-          >
-            {notice.text}
-          </p>
-        </div>
+        <p
+          role="status"
+          className={`mt-2 border px-4 py-3 text-sm ${
+            notice.kind === "ok"
+              ? "border-ok-line bg-ok-soft text-ok"
+              : "border-danger-line bg-danger-soft text-danger"
+          }`}
+        >
+          {notice.text}
+        </p>
       )}
 
       <DndContext
@@ -281,23 +294,9 @@ export default function Planner() {
         onDragCancel={() => setDragging(null)}
         accessibility={{ announcements }}
       >
-        <div className="mx-auto grid w-full max-w-[1600px] flex-1 items-start gap-4 p-4 lg:grid-cols-[280px_1fr_320px]">
-          {plan.terms.length > 0 ? (
-            <NeededPanel
-              needed={needed.data}
-              loading={needed.isFetching}
-              error={needed.error}
-              semesters={plan.terms}
-              targetKey={targetKey}
-              onTargetChange={setChosenTarget}
-              onAdd={(code, takeWith) => targetKey && addTo(targetKey, [code, ...takeWith])}
-            />
-          ) : (
-            <div className="hidden lg:block" />
-          )}
-
+        <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_360px]">
           <section aria-label="Planned semesters">
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-3">
+            <div className="grid items-start gap-4 md:grid-cols-2 2xl:grid-cols-3">
               <CompletedColumn
                 plan={plan}
                 catalog={catalog}
@@ -305,17 +304,13 @@ export default function Planner() {
                 onChange={(completed) => setPlan((p) => ({ ...p, completed }))}
               />
               {plan.terms.length === 0 && (
-                <div className="col-span-full rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted sm:col-span-2">
-                  <p>
-                    No semesters yet. Choose a specialization and placements above, record any
-                    completed courses, then add the next semester and fill it from the{" "}
-                    <strong>Still needed</strong> list.
+                <div className="flex flex-col justify-center border border-dashed border-ink/30 p-8">
+                  <p className="eyebrow">Start here</p>
+                  <p className="mt-3 text-sm leading-relaxed text-mute">
+                    Choose a specialization and placements, record any completed courses, then add
+                    the next semester and fill it from <strong className="text-ink">Still needed</strong>.
                   </p>
-                  <button
-                    type="button"
-                    className="mt-4 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-surface hover:opacity-90"
-                    onClick={addSemester}
-                  >
+                  <button type="button" className="btn btn-primary mt-6 self-start" onClick={addSemester}>
                     Add {termLabel(start)}
                   </button>
                 </div>
@@ -358,44 +353,73 @@ export default function Planner() {
             </datalist>
           </section>
 
-          <aside className="flex flex-col gap-4">
-            <SummaryPanel
-              result={result}
-              minCredits={degree?.min_credits}
-              checking={validation.isFetching}
-              error={validation.error}
-            />
-            {plan.terms.length > 0 && (
-              <WhatIfPanel
-                plan={plan}
-                catalog={catalog}
-                specializations={degree?.specializations ?? []}
-                allowSummer={allowSummer}
-                onApply={(next) => {
-                  setPlan(next);
-                  setNotice({ kind: "ok", text: "Scenario applied. Plan what is still needed from the list." });
-                }}
+          <aside className="flex flex-col overflow-hidden border border-line bg-card lg:sticky lg:top-[74px] lg:max-h-[calc(100vh-90px)]">
+            <div role="tablist" aria-label="Planning tools" className="flex border-b border-line">
+              {TOOLS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  id={`tab-${t.id}`}
+                  aria-selected={tool === t.id}
+                  aria-controls={`panel-${t.id}`}
+                  className={`flex-1 px-3 py-3.5 text-[11px] font-bold uppercase tracking-[0.08em] transition-colors ${
+                    tool === t.id ? "bg-ink text-white" : "text-mute hover:text-ink"
+                  }`}
+                  onClick={() => setTool(t.id)}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+            {/* Panels stay mounted so a half-built What-If or a search survives tab switches. */}
+            <div role="tabpanel" id="panel-needed" aria-labelledby="tab-needed" hidden={tool !== "needed"} className={tool === "needed" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+              <NeededPanel
+                needed={needed.data}
+                loading={needed.isFetching}
+                error={needed.error}
+                semesters={plan.terms}
+                targetKey={targetKey}
+                onTargetChange={setChosenTarget}
+                onAdd={(code, takeWith) => targetKey && addTo(targetKey, [code, ...takeWith])}
               />
-            )}
-            {result && <RequirementsPanel groups={result.requirements} />}
+            </div>
+            <div role="tabpanel" id="panel-requirements" aria-labelledby="tab-requirements" hidden={tool !== "requirements"} className={tool === "requirements" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+              <RequirementsPanel groups={result?.requirements} />
+            </div>
+            <div role="tabpanel" id="panel-whatif" aria-labelledby="tab-whatif" hidden={tool !== "whatif"} className={tool === "whatif" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+              {plan.terms.length > 0 ? (
+                <WhatIfPanel
+                  plan={plan}
+                  catalog={catalog}
+                  specializations={degree?.specializations ?? []}
+                  allowSummer={allowSummer}
+                  onApply={(next) => {
+                    setPlan(next);
+                    setTool("needed");
+                    setNotice({ kind: "ok", text: "Scenario applied. Plan what is still needed from the list." });
+                  }}
+                />
+              ) : (
+                <p className="p-5 text-sm text-mute">Add a semester to try What-If scenarios.</p>
+              )}
+            </div>
           </aside>
         </div>
         {/* Drawn above everything, so a course dragged out of the scrolling list stays visible. */}
         <DragOverlay dropAnimation={null}>
           {dragging && (
-            <div className="w-52 cursor-grabbing rounded-md border border-accent bg-surface px-2 py-1.5 shadow-lg">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="font-mono text-xs font-semibold">{dragging.code}</span>
-                <span className="text-[11px] tabular-nums text-muted">
-                  {catalog.get(dragging.code)?.credits ?? "?"} SCH
-                </span>
+            <div className="w-56 cursor-grabbing border border-ink bg-card px-4 py-3 shadow-[6px_6px_0_rgba(0,0,0,0.12)]">
+              <div className="flex items-baseline justify-between gap-2 text-[11px] tracking-wide text-mute">
+                <span className="text-ink">{dragging.code}</span>
+                <span>{catalog.get(dragging.code)?.credits ?? "?"} SCH</span>
               </div>
-              <p className="truncate text-xs text-muted">{catalog.get(dragging.code)?.title}</p>
+              <p className="truncate text-sm">{catalog.get(dragging.code)?.title}</p>
             </div>
           )}
         </DragOverlay>
       </DndContext>
-    </div>
+    </main>
   );
 }
 

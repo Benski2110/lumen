@@ -1,53 +1,193 @@
 @import "tailwindcss";
 
+/* Lumen design system: monochrome, editorial, square. Colour is reserved for meaning
+   (grades and plan states), in the soft green / blue / amber / red of the grade badges. */
 :root {
-  --background: #f7f7f5;
-  --foreground: #1c1c1a;
-  --surface: #ffffff;
-  --muted: #6b6b66;
-  --border: #e3e3de;
-  --accent: #0f6e56;
-  --accent-soft: #e3f1ec;
-  --danger: #b42318;
-  --danger-soft: #fdecea;
-  --warning: #9a6700;
-  --warning-soft: #fdf4dc;
-}
+  --ink: #0a0a0a;
+  --paper: #fafafa;
+  --card: #ffffff;
+  --mute: #737373;
+  --line: #e5e5e5;
+  --panel: #111111;
+  --tint: #efefec; /* neutral fill: header bars, chips, inputs */
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #121211;
-    --foreground: #ececea;
-    --surface: #1c1c1a;
-    --muted: #a3a39d;
-    --border: #2e2e2b;
-    --accent: #4cc4a0;
-    --accent-soft: #15302a;
-    --danger: #f97066;
-    --danger-soft: #3a1714;
-    --warning: #f0b429;
-    --warning-soft: #33280e;
-  }
+  --ok: #0a5442;
+  --ok-soft: #dff3e8;
+  --ok-line: #b7dfcb;
+  --info: #1a4a78;
+  --info-soft: #e4eef8;
+  --info-line: #b7cfe8;
+  --warn: #7a4608;
+  --warn-soft: #f8edd8;
+  --warn-line: #e8cfa0;
+  --danger: #8f1f1f;
+  --danger-soft: #f8e4e0;
+  --danger-line: #e8b4aa;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-surface: var(--surface);
-  --color-muted: var(--muted);
-  --color-border: var(--border);
-  --color-accent: var(--accent);
-  --color-accent-soft: var(--accent-soft);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  --color-panel: var(--panel);
+  --color-tint: var(--tint);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-ok-line: var(--ok-line);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-line: var(--info-line);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-warn-line: var(--warn-line);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
-  --color-warning: var(--warning);
-  --color-warning-soft: var(--warning-soft);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-danger-line: var(--danger-line);
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  button,
+  input,
+  select {
+    font: inherit;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Small uppercase label above a value ("CREDITS", "DEGREE PLANNER"). */
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid var(--line);
+    background: var(--card);
+    padding: 0.5rem 0.9rem;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+  .btn:hover:not(:disabled) {
+    border-color: var(--ink);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+  }
+  .btn-primary {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) {
+    opacity: 0.85;
+  }
+  .field {
+    border: 1px solid var(--line);
+    background: var(--card);
+    padding: 0.45rem 0.6rem;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .field:hover {
+    border-color: #c9c9c9;
+  }
+  .link-arrow {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+
+  /* Grade badges, as in the draft: A green, B blue, C amber, D/F red. */
+  .grade {
+    min-width: 3.25rem;
+    border: 1px solid var(--line);
+    background: var(--tint);
+    padding: 0.3rem 0.4rem;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .grade-a,
+  .grade-p {
+    border-color: var(--ok-line);
+    background: var(--ok-soft);
+    color: var(--ok);
+  }
+  .grade-b {
+    border-color: var(--info-line);
+    background: var(--info-soft);
+    color: var(--info);
+  }
+  .grade-c {
+    border-color: var(--warn-line);
+    background: var(--warn-soft);
+    color: var(--warn);
+  }
+  .grade-d,
+  .grade-f,
+  .grade-n {
+    border-color: var(--danger-line);
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-marquee {
+  animation: marquee 40s linear infinite;
+}
+.animate-rise {
+  animation: rise-in 0.6s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-rise {
+    animation: none;
+  }
 }

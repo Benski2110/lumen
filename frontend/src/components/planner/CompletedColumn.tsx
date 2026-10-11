@@ -6,14 +6,15 @@ import type { Course, Issue, Plan } from "@/lib/audit";
 const GRADES = ["A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "F", "P", "NRP"];
 const FAILED = new Set(["F", "NRP"]);
 
+// Badge colour by letter: A green, B blue, C amber, D/F/NRP red, P green.
+const gradeClass = (g: string) => (g ? `grade grade-${g[0].toLowerCase()}` : "grade");
+
 interface Props {
   plan: Plan;
   catalog: Map<string, Course>;
   issues: Issue[];
   onChange: (completed: NonNullable<Plan["completed"]>) => void;
 }
-
-const field = "rounded-md border border-border bg-background px-1.5 py-1 text-xs";
 
 export default function CompletedColumn({ plan, catalog, issues, onChange }: Props) {
   const completed = plan.completed ?? [];
@@ -41,35 +42,43 @@ export default function CompletedColumn({ plan, catalog, issues, onChange }: Pro
     onChange(completed.map((c) => (c.course === course ? { course, grade: g } : c)));
 
   return (
-    <div className="flex flex-col rounded-lg border border-border bg-background">
-      <div className="flex items-baseline justify-between border-b border-border px-3 py-2">
-        <h2 className="text-sm font-semibold">Completed</h2>
-        <span className="text-xs tabular-nums text-muted">{credits} SCH</span>
-      </div>
+    <article className="flex flex-col border border-line bg-card">
+      <header className="flex items-center justify-between gap-2 border-b border-line bg-panel px-4 py-3 text-white">
+        <h3 className="text-sm font-bold">Completed</h3>
+        <span className="text-xs tabular-nums text-white/60">{credits} SCH</span>
+      </header>
 
       {completed.length === 0 ? (
-        <p className="p-3 text-xs text-muted">
-          Courses the student has already taken, with their grades. They count toward
-          requirements and are never moved.
+        <p className="px-4 py-6 text-sm text-mute">
+          Courses already taken, with their grades. They count toward requirements and are never
+          moved.
         </p>
       ) : (
-        <ul className="flex flex-col gap-1.5 p-2">
+        <ul className="flex flex-col">
           {completed.map((c) => {
-            const course = catalog.get(c.course);
             const failed = FAILED.has(c.grade);
             const own = issues.filter((i) => i.course === c.course && !i.term);
             return (
               <li
                 key={c.course}
-                className={`group relative rounded-md border py-1.5 pl-2 pr-6 ${
-                  failed || own.length ? "border-danger bg-danger-soft" : "border-border bg-surface"
-                }`}
+                className="group flex items-start justify-between gap-3 border-b border-line px-4 py-3 last:border-b-0"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-semibold">{c.course}</span>
+                <div className="min-w-0">
+                  <div className="text-[11px] tracking-wide text-mute">{c.course}</div>
+                  <div className="text-sm">{catalog.get(c.course)?.title ?? "Unknown course"}</div>
+                  {failed && (
+                    <p className="mt-1 text-[11px] font-semibold text-danger">Not passed: plan a retake</p>
+                  )}
+                  {own.map((i, n) => (
+                    <p key={n} className="mt-1 text-[11px] font-semibold text-danger">
+                      {i.message}
+                    </p>
+                  ))}
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
                   <select
                     aria-label={`Grade for ${c.course}`}
-                    className="rounded border border-border bg-surface px-1 text-[11px]"
+                    className={`${gradeClass(c.grade)} cursor-pointer appearance-none`}
                     value={c.grade}
                     onChange={(e) => setGradeOf(c.course, e.target.value)}
                   >
@@ -77,37 +86,28 @@ export default function CompletedColumn({ plan, catalog, issues, onChange }: Pro
                       <option key={g}>{g}</option>
                     ))}
                   </select>
+                  <button
+                    type="button"
+                    aria-label={`Remove ${c.course} from completed`}
+                    className="invisible text-xs text-mute hover:text-danger group-hover:visible group-focus-within:visible"
+                    onClick={() => onChange(completed.filter((x) => x.course !== c.course))}
+                  >
+                    ✕
+                  </button>
                 </div>
-                <p className="truncate text-xs text-muted">{course?.title ?? "Unknown course"}</p>
-                {failed && (
-                  <p className="mt-1 text-[11px] text-danger">Not passed: plan a retake.</p>
-                )}
-                {own.map((i, n) => (
-                  <p key={n} className="mt-1 text-[11px] text-danger">
-                    {i.message}
-                  </p>
-                ))}
-                <button
-                  type="button"
-                  aria-label={`Remove ${c.course} from completed`}
-                  className="absolute right-1 top-1 hidden rounded px-1 text-xs text-muted hover:text-danger group-hover:block group-focus-within:block"
-                  onClick={() => onChange(completed.filter((x) => x.course !== c.course))}
-                >
-                  ✕
-                </button>
               </li>
             );
           })}
         </ul>
       )}
 
-      <form onSubmit={add} className="mt-auto border-t border-border p-2">
-        <div className="flex gap-1.5">
+      <form onSubmit={add} className="mt-auto border-t border-line px-4 py-3">
+        <div className="flex items-center gap-2">
           <input
             list="lumen-courses"
             aria-label="Completed course"
-            placeholder="Course"
-            className={`${field} min-w-0 flex-1 font-mono`}
+            placeholder="Add a completed course…"
+            className="min-w-0 flex-1 border-0 bg-transparent p-0 text-sm placeholder:text-mute focus:outline-none"
             value={code}
             onChange={(e) => {
               setCode(e.target.value);
@@ -116,7 +116,7 @@ export default function CompletedColumn({ plan, catalog, issues, onChange }: Pro
           />
           <select
             aria-label="Grade"
-            className={field}
+            className="field px-1.5 py-1 text-xs"
             value={grade}
             onChange={(e) => {
               setGrade(e.target.value);
@@ -128,15 +128,12 @@ export default function CompletedColumn({ plan, catalog, issues, onChange }: Pro
               <option key={g}>{g}</option>
             ))}
           </select>
-          <button
-            type="submit"
-            className="rounded-md border border-border bg-surface px-2 text-xs font-medium hover:border-accent hover:text-accent"
-          >
+          <button type="submit" className="btn px-2.5 py-1">
             Add
           </button>
         </div>
         {error && <p className="mt-1 text-xs text-danger">{error}</p>}
       </form>
-    </div>
+    </article>
   );
 }

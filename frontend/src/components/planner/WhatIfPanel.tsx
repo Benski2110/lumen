@@ -21,9 +21,7 @@ interface Props {
   onApply: (plan: Plan) => void;
 }
 
-const field = "w-full rounded-md border border-border bg-background px-2 py-1 text-sm";
-const button =
-  "rounded-md border border-border bg-surface px-3 py-1.5 text-sm font-medium hover:bg-background disabled:opacity-50";
+const field = "field w-full";
 
 export default function WhatIfPanel({ plan, catalog, specializations, allowSummer, onApply }: Props) {
   const [changes, setChanges] = useState<WhatIfChange[]>([]);
@@ -78,14 +76,13 @@ export default function WhatIfPanel({ plan, catalog, specializations, allowSumme
   };
 
   return (
-    <section className="rounded-lg border border-border bg-surface p-4">
-      <h2 className="text-sm font-semibold">What-If</h2>
-      <p className="mt-1 text-xs text-muted">
-        Try changes without touching the plan. Lumen re-plans around them, moving as little as
-        possible.
+    <section className="overflow-y-auto p-5">
+      <p className="text-sm text-mute">
+        Try changes without touching the plan. Lumen re-plans around them to show the effect on
+        graduation.
       </p>
 
-      <form onSubmit={addChange} className="mt-3 flex flex-col gap-2">
+      <form onSubmit={addChange} className="mt-4 flex flex-col gap-2">
         <select
           aria-label="Kind of change"
           className={field}
@@ -125,7 +122,7 @@ export default function WhatIfPanel({ plan, catalog, specializations, allowSumme
               list="lumen-courses"
               aria-label="Course to add"
               placeholder="Course code"
-              className={`${field} font-mono`}
+              className={field}
               value={value}
               onChange={(e) => setValue(e.target.value)}
             />
@@ -146,7 +143,7 @@ export default function WhatIfPanel({ plan, catalog, specializations, allowSumme
         ) : (
           <select
             aria-label="Course"
-            className={`${field} font-mono`}
+            className={field}
             value={value}
             onChange={(e) => setValue(e.target.value)}
           >
@@ -160,21 +157,21 @@ export default function WhatIfPanel({ plan, catalog, specializations, allowSumme
         )}
 
         {error && <p className="text-xs text-danger">{error}</p>}
-        <button type="submit" className={button}>
+        <button type="submit" className="btn">
           Add change
         </button>
       </form>
 
       {changes.length > 0 && (
         <>
-          <ul className="mt-3 flex flex-col gap-1 text-xs">
+          <ul className="mt-4 border-t border-line text-sm">
             {changes.map((c, n) => (
-              <li key={n} className="flex items-center justify-between rounded-md bg-background px-2 py-1">
+              <li key={n} className="flex items-center justify-between border-b border-line py-2">
                 <span>{describeChange(c, specName)}</span>
                 <button
                   type="button"
                   aria-label="Remove change"
-                  className="text-muted hover:text-danger"
+                  className="text-xs text-mute hover:text-danger"
                   onClick={() => setChanges((cs) => cs.filter((_, i) => i !== n))}
                 >
                   ✕
@@ -184,7 +181,7 @@ export default function WhatIfPanel({ plan, catalog, specializations, allowSumme
           </ul>
           <button
             type="button"
-            className="mt-3 w-full rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-surface hover:opacity-90 disabled:opacity-50"
+            className="btn btn-primary mt-4 w-full"
             disabled={run.isPending}
             onClick={() => run.mutate({ plan, changes })}
           >
@@ -196,16 +193,16 @@ export default function WhatIfPanel({ plan, catalog, specializations, allowSumme
       {run.error && <p className="mt-3 text-xs text-danger">{run.error.message}</p>}
 
       {result && (
-        <div className="mt-4 border-t border-border pt-3">
+        <div className="mt-5 border-t border-ink pt-4">
           {stale && (
-            <p className="mb-2 rounded-md bg-warning-soft px-2 py-1 text-xs text-warning">
+            <p className="mb-3 border border-warn-line bg-warn-soft px-3 py-2 text-xs text-warn">
               The plan has changed since this scenario ran. Run it again to compare.
             </p>
           )}
           {scenario?.plan && scenario.validation ? (
             <>
-              <table className="w-full text-xs">
-                <thead className="text-muted">
+              <table className="w-full text-sm">
+                <thead className="eyebrow">
                   <tr>
                     <th className="text-left font-normal" />
                     <th className="text-right font-normal">Now</th>
@@ -229,13 +226,13 @@ export default function WhatIfPanel({ plan, catalog, specializations, allowSumme
               <ChangeList changes={scenario.changes} asked={asked} />
               <button
                 type="button"
-                className={`${button} mt-3 w-full`}
+                className="btn btn-primary mt-4 w-full"
                 disabled={stale}
                 onClick={apply}
               >
                 Apply to my plan
               </button>
-              <p className="mt-1.5 text-[11px] text-muted">
+              <p className="mt-2 text-[11px] leading-relaxed text-mute">
                 Applies the removals and moves, and courses you added. Courses marked “to
                 plan” are left for you; they will show in Still needed.
               </p>
@@ -273,30 +270,30 @@ function graduation(plan: Plan): string {
 function Row({ label, now, then }: { label: string; now: string | number; then: string | number }) {
   return (
     <tr>
-      <td className="py-0.5 text-muted">{label}</td>
-      <td className="py-0.5 text-right">{now}</td>
-      <td className={`py-0.5 text-right ${now !== then ? "font-semibold" : ""}`}>{then}</td>
+      <td className="py-1.5 text-mute">{label}</td>
+      <td className="py-1.5 text-right">{now}</td>
+      <td className={`py-1.5 text-right ${now !== then ? "font-bold" : ""}`}>{then}</td>
     </tr>
   );
 }
 
 function ChangeList({ changes, asked }: { changes: PlanChange[]; asked: Set<string> }) {
   if (changes.length === 0) {
-    return <p className="mt-3 text-xs text-muted">No courses move.</p>;
+    return <p className="mt-3 text-xs text-mute">No courses move.</p>;
   }
   const sign = { added: "+", removed: "−", moved: "→" };
-  const tone = { added: "text-accent", removed: "text-danger", moved: "text-warning" };
+  const tone = { added: "text-ok", removed: "text-danger", moved: "text-warn" };
   return (
-    <ul className="mt-3 flex max-h-56 flex-col gap-0.5 overflow-y-auto text-xs">
+    <ul className="mt-4 flex max-h-64 flex-col gap-1 overflow-y-auto text-xs">
       {changes.map((c, n) => (
         <li key={n} className="flex gap-2">
           <span className={`w-3 ${tone[c.kind]}`}>{sign[c.kind]}</span>
-          <span className="font-mono">{c.course}</span>
-          <span className="text-muted">
+          <span className="font-semibold tracking-wide">{c.course}</span>
+          <span className="text-mute">
             {c.kind === "moved" ? `${c.before} → ${c.after}` : (c.after ?? c.before)}
           </span>
           {c.kind === "added" && !asked.has(c.course) && (
-            <span className="ml-auto text-[11px] text-muted">to plan</span>
+            <span className="eyebrow ml-auto">to plan</span>
           )}
         </li>
       ))}
