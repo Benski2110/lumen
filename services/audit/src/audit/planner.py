@@ -183,7 +183,11 @@ class _Planner:
             ((t.year, t.term) for t in self.plan.terms if t.courses),
             key=lambda s: (s[0], TERMS.index(s[1])),
         )
-        start = self.opt.start or (planned[0] if planned else None)
+        # An empty semester still marks where the student's plan begins.
+        every = sorted(
+            ((t.year, t.term) for t in self.plan.terms), key=lambda s: (s[0], TERMS.index(s[1]))
+        )
+        start = self.opt.start or (every[0] if every else None)
         if start is None:
             raise PlannerError("A first semester is needed when the plan has no semesters.")
         # Long enough to reach any term the plan or the options mention.

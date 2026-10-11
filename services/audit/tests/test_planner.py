@@ -241,3 +241,11 @@ def test_fix_only_repair_adds_a_missing_prerequisite(catalog):
     result = solve_plan(catalog, partial, PlanOptions(complete=False))
     assert result.validation.valid
     assert {(c.course, c.kind) for c in result.changes} == {("CSC2302", "added")}
+
+
+def test_repair_starts_at_an_empty_first_semester(catalog):
+    # The planner UI adds an empty semester and asks for suggestions straight away.
+    empty = make_plan([("fall", 2026, [])])
+    result = solve_plan(catalog, empty)
+    assert result.validation.valid
+    assert min((t.year, t.term) for t in result.plan.terms if t.courses) == (2026, "fall")
