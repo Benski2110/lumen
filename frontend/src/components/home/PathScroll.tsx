@@ -5,7 +5,8 @@
 // draw from each course to the ones it unlocks, credits count up to 134, and a
 // graduation stamp lands at the end. Scrolling back takes it apart again.
 //
-// Desktop: pinned GSAP timeline (ScrollTrigger + DrawSVG, smoothed by Lenis).
+// Desktop: pinned GSAP timeline (ScrollTrigger + DrawSVG, smoothed by Lenis). The scrub
+// lags the scroll by 1.6 s and semesters overlap, so it glides rather than steps.
 // Phones: no pinning; each semester reveals as it scrolls into view.
 // Reduced motion: the finished plan, static (the markup's default state).
 
@@ -104,7 +105,7 @@ export default function PathScroll() {
         const chapters = q("[data-chapter]");
         const stamp = q("[data-stamp]")[0];
 
-        gsap.set(q("[data-chip]"), { opacity: 0, y: 28, scale: 0.96 });
+        gsap.set(q("[data-chip]"), { opacity: 0, y: 22 });
         gsap.set(q("[data-sem-head]"), { opacity: 0.3 });
         gsap.set(q("[data-edge]"), { drawSVG: "0%" });
         gsap.set(chapters, { opacity: 0, y: 24 });
@@ -115,12 +116,12 @@ export default function PathScroll() {
 
         const credits = { v: 0 };
         const tl = gsap.timeline({
-          defaults: { ease: "power3.out" },
+          defaults: { ease: "power2.out" },
           scrollTrigger: {
             trigger: el,
             start: "top top",
-            end: () => `+=${window.innerHeight * 4.5}`,
-            scrub: 0.8,
+            end: () => `+=${window.innerHeight * 6}`,
+            scrub: 1.6,
             pin: true,
             anticipatePin: 1,
             invalidateOnRefresh: true,
@@ -130,17 +131,18 @@ export default function PathScroll() {
         let earned = 0;
         PATH_SEMESTERS.forEach((sem, i) => {
           const at = `s${i}`;
-          tl.addLabel(at, i === 0 ? 0 : ">-0.1");
+          // Each semester starts before the previous one has fully settled, so it flows.
+          tl.addLabel(at, i === 0 ? 0 : ">-0.35");
           tl.to(q(`[data-sem-head="${i}"]`), { opacity: 1, duration: 0.3 }, at);
-          tl.to(q(`[data-sem="${i}"] [data-chip]`), { opacity: 1, y: 0, scale: 1, duration: 0.5, stagger: 0.06 }, at);
+          tl.to(q(`[data-sem="${i}"] [data-chip]`), { opacity: 1, y: 0, duration: 0.7, stagger: 0.08 }, at);
 
           // Lines into this semester draw once its courses have landed.
           const codes = new Set(sem.courses.map((c) => c[0]));
           const incoming = q<SVGPathElement>("[data-edge]").filter((p) => codes.has(p.dataset.edge!.split(">")[1]));
           if (incoming.length) {
-            tl.to(incoming, { drawSVG: "100%", duration: 0.6, stagger: 0.05, ease: "power2.inOut" }, `${at}+=0.3`);
+            tl.to(incoming, { drawSVG: "100%", duration: 0.8, stagger: 0.06, ease: "power1.inOut" }, `${at}+=0.3`);
             const unlocked = [...new Set(incoming.map((p) => p.dataset.edge!.split(">")[1]))];
-            tl.to(unlocked.map(chip), { borderColor: "rgba(255,255,255,0.9)", duration: 0.3 }, `${at}+=0.6`);
+            tl.to(unlocked.map((c) => chip(c).querySelector("[data-lit]")), { opacity: 1, duration: 0.4, ease: "none" }, `${at}+=0.7`);
           }
 
           earned += sem.courses.reduce((n, c) => n + c[2], 0);
@@ -194,21 +196,21 @@ export default function PathScroll() {
     <section
       ref={root}
       aria-label="How a degree comes together"
-      className="relative overflow-hidden bg-panel text-white lg:h-screen"
+      className="relative overflow-hidden bg-panel text-on-panel lg:h-screen"
     >
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 opacity-[0.06]"
         style={{
           backgroundImage:
-            "linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)",
+            "linear-gradient(to right, var(--on-panel) 1px, transparent 1px), linear-gradient(to bottom, var(--on-panel) 1px, transparent 1px)",
           backgroundSize: "48px 48px",
         }}
       />
       <div className="relative mx-auto flex h-full max-w-[1500px] flex-col px-5 py-14 md:px-10 lg:py-10">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="lg:max-w-xl">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/50">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-on-panel/50">
               A degree, assembled · Computer Systems
             </p>
             {/* Chapters swap as the plan grows; on phones they read as one list. */}
@@ -216,63 +218,64 @@ export default function PathScroll() {
               {CHAPTERS.map((c, i) => (
                 <div key={c.title} data-chapter className="lg:col-start-1 lg:row-start-1 max-lg:mb-6">
                   <h2 className="font-display text-[clamp(1.8rem,3.4vw,3rem)] font-bold leading-[1.02] tracking-tight">
-                    <span className="mr-3 align-top font-sans text-xs font-bold tracking-[0.14em] text-white/40">
+                    <span className="mr-3 align-top font-sans text-xs font-bold tracking-[0.14em] text-on-panel/40">
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     {c.title}
                   </h2>
-                  <p className="mt-3 max-w-md text-sm leading-relaxed text-white/60 md:text-base">{c.text}</p>
+                  <p className="mt-3 max-w-md text-sm leading-relaxed text-on-panel/60 md:text-base">{c.text}</p>
                 </div>
               ))}
             </div>
           </div>
           <div className="lg:w-80">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/45">Credits</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-on-panel/45">Credits</p>
             <p className="font-display text-6xl font-bold tracking-tight">
               <span data-counter className="tabular-nums">
                 {TOTAL}
               </span>
-              <span className="ml-2 text-xl font-semibold text-white/40">/ {TOTAL}</span>
+              <span className="ml-2 text-xl font-semibold text-on-panel/40">/ {TOTAL}</span>
             </p>
-            <div className="mt-3 h-[3px] bg-white/15">
-              <div data-bar className="h-full bg-white" />
+            <div className="mt-3 h-[3px] bg-on-panel/15">
+              <div data-bar className="h-full bg-on-panel" />
             </div>
           </div>
         </div>
 
         <div className="relative mt-8 flex-1 lg:mt-10">
           <div data-grid className="relative grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-4 lg:h-full lg:grid-cols-8 lg:content-center lg:gap-x-4">
-            <svg data-lines aria-hidden className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block">
+            <svg data-lines aria-hidden className="pointer-events-none absolute inset-0 hidden h-full w-full text-on-panel/45 lg:block">
               {PATH_EDGES.map(([from, to]) => (
                 <path
                   key={`${from}>${to}`}
                   data-edge={`${from}>${to}`}
                   fill="none"
-                  stroke="rgba(255,255,255,0.45)"
+                  stroke="currentColor"
                   strokeWidth={1.25}
                 />
               ))}
             </svg>
             {PATH_SEMESTERS.map((sem, i) => (
               <div key={sem.label} data-sem={i} className="relative flex flex-col gap-2">
-                <p data-sem-head={i} className="mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-white/70">
+                <p data-sem-head={i} className="mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-on-panel/70">
                   {sem.label}
-                  <span className="ml-2 text-white/35">Y{Math.floor(i / 2) + 1}</span>
+                  <span className="ml-2 text-on-panel/35">Y{Math.floor(i / 2) + 1}</span>
                 </p>
                 {sem.courses.map(([code, title, cr]) => (
                   <div
                     key={code}
                     data-chip
                     data-code={code}
-                    className={`relative z-10 border bg-panel px-2.5 py-1.5 ${
-                      isPlaceholder(code) ? "border-dashed border-white/25" : "border-white/20"
+                    className={`relative z-10 border bg-panel px-2.5 py-1.5 will-change-transform ${
+                      isPlaceholder(code) ? "border-dashed border-on-panel/25" : "border-on-panel/20"
                     }`}
                   >
-                    <div className="flex items-baseline justify-between gap-2 text-[10px] tracking-wide text-white/50">
-                      <span className="text-white/85">{code}</span>
+                    <span data-lit aria-hidden className="pointer-events-none absolute -inset-px border border-on-panel/90 opacity-0" />
+                    <div className="flex items-baseline justify-between gap-2 text-[10px] tracking-wide text-on-panel/50">
+                      <span className="text-on-panel/85">{code}</span>
                       <span>{cr}</span>
                     </div>
-                    <p className="truncate text-[12px] leading-snug text-white/70">{title}</p>
+                    <p className="truncate text-[12px] leading-snug text-on-panel/70">{title}</p>
                   </div>
                 ))}
               </div>
@@ -284,11 +287,11 @@ export default function PathScroll() {
             aria-hidden
             className="pointer-events-none absolute inset-0 z-20 hidden place-items-center opacity-0 lg:grid"
           >
-            <div className="-rotate-6 border-4 border-white px-10 py-5 text-center">
+            <div className="-rotate-6 border-4 border-on-panel px-10 py-5 text-center">
               <p className="font-display text-[clamp(3rem,7vw,6.5rem)] font-extrabold uppercase leading-none tracking-[-0.04em]">
                 Graduated
               </p>
-              <p className="mt-2 text-[11px] font-bold uppercase tracking-[0.2em] text-white/70">
+              <p className="mt-2 text-[11px] font-bold uppercase tracking-[0.2em] text-on-panel/70">
                 {TOTAL} SCH · Spring 2030 · every rule checked
               </p>
             </div>

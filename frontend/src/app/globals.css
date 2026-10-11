@@ -9,7 +9,8 @@
   --card: #ffffff;
   --mute: #737373;
   --line: #e5e5e5;
-  --panel: #111111;
+  --panel: #111111; /* inverse block: black here, white in dark mode */
+  --on-panel: #ffffff; /* text and lines on --panel */
   --tint: #efefec; /* neutral fill: header bars, chips, inputs */
 
   --ok: #0a5442;
@@ -27,7 +28,7 @@
 }
 
 /* Dark theme: follows the system unless the visitor picked a theme (data-theme on
-   <html>, set by components/shell/ThemeToggle.tsx). Panels stay dark in both. */
+   <html>, set by components/shell/ThemeToggle.tsx). Everything inverts, panels included. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
@@ -36,7 +37,8 @@
     --card: #141414;
     --mute: #9b9b97;
     --line: #2a2a2a;
-    --panel: #1b1b1b;
+    --panel: #f2f2f0;
+  --on-panel: #0c0c0c;
     --tint: #1f1f1f;
 
     --ok: #7fd8b1;
@@ -60,7 +62,8 @@
   --card: #141414;
   --mute: #9b9b97;
   --line: #2a2a2a;
-  --panel: #1b1b1b;
+  --panel: #f2f2f0;
+  --on-panel: #0c0c0c;
   --tint: #1f1f1f;
 
   --ok: #7fd8b1;
@@ -84,6 +87,7 @@
   --color-mute: var(--mute);
   --color-line: var(--line);
   --color-panel: var(--panel);
+  --color-on-panel: var(--on-panel);
   --color-tint: var(--tint);
   --color-ok: var(--ok);
   --color-ok-soft: var(--ok-soft);

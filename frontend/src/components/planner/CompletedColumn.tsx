@@ -44,9 +44,9 @@ export default function CompletedColumn({ plan, catalog, issues, onChange }: Pro
 
   return (
     <article className="flex flex-col border border-line bg-card">
-      <header className="flex items-center justify-between gap-2 border-b border-line bg-panel px-4 py-3 text-white">
+      <header className="flex items-center justify-between gap-2 border-b border-line bg-panel px-4 py-3 text-on-panel">
         <h3 className="text-sm font-bold">Completed</h3>
-        <span className="text-xs tabular-nums text-white/60">{credits} SCH</span>
+        <span className="text-xs tabular-nums text-on-panel/60">{credits} SCH</span>
       </header>
 
       {completed.length === 0 ? (

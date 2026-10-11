@@ -135,10 +135,10 @@ export default function TopNav() {
         } ${open ? "border-transparent bg-transparent" : "border-line bg-paper/95 backdrop-blur-md"}`}
       >
         <div className="mx-auto flex max-w-[1500px] items-center gap-4 px-5 py-3.5 md:px-8">
-          {/* On phones the open panel is full width, so the wordmark turns white over it. */}
+          {/* On phones the open panel is full width, so the wordmark takes the panel's text colour. */}
           <Link
             href="/"
-            className={`flex items-center gap-2.5 transition-colors ${open ? "max-sm:text-white" : ""}`}
+            className={`flex items-center gap-2.5 transition-colors ${open ? "max-sm:text-on-panel" : ""}`}
             aria-label="Lumen home"
           >
             <span
@@ -163,7 +163,7 @@ export default function TopNav() {
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setMenu(!open)}
             className={`flex items-center gap-2.5 text-[12px] font-bold uppercase tracking-[0.12em] transition-colors duration-300 ${
-              open ? "text-white" : "text-ink"
+              open ? "text-on-panel" : "text-ink"
             }`}
           >
             {/* "Menu" rolls up to "Close". */}
@@ -222,7 +222,7 @@ export default function TopNav() {
           aria-hidden={!open}
           inert={!open}
           data-lenis-prevent
-          className="pointer-events-auto absolute inset-0 flex flex-col overflow-y-auto bg-panel px-8 pb-10 pt-28 text-white md:px-12"
+          className="pointer-events-auto absolute inset-0 flex flex-col overflow-y-auto bg-panel px-8 pb-10 pt-28 text-on-panel md:px-12"
         >
           <ol className="flex flex-col gap-5">
             {ITEMS.map((item, i) => {
@@ -233,7 +233,7 @@ export default function TopNav() {
                 </span>
               );
               const number = (
-                <span data-fade className="mr-4 align-top font-sans text-xs font-bold tracking-[0.14em] text-white/45">
+                <span data-fade className="mr-4 align-top font-sans text-xs font-bold tracking-[0.14em] text-on-panel/45">
                   {String(i + 1).padStart(2, "0")}
                 </span>
               );
@@ -248,19 +248,19 @@ export default function TopNav() {
                       aria-current={active ? "page" : undefined}
                       onClick={() => setMenu(false)}
                       className={`group inline-flex items-start ${big} transition-colors ${
-                        active ? "text-white" : "text-white/70 hover:text-white"
+                        active ? "text-on-panel" : "text-on-panel/70 hover:text-on-panel"
                       }`}
                     >
                       {number}
                       {label}
-                      {active && <span data-fade className="ml-3 mt-2 size-2.5 shrink-0 rounded-full bg-white" />}
+                      {active && <span data-fade className="ml-3 mt-2 size-2.5 shrink-0 rounded-full bg-on-panel" />}
                     </Link>
                   ) : (
-                    <span className={`inline-flex items-start ${big} cursor-default text-white/25`}>
+                    <span className={`inline-flex items-start ${big} cursor-default text-on-panel/25`}>
                       {number}
                       <span className="flex flex-col">
                         {label}
-                        <span data-fade className="mt-2 font-sans text-[11px] font-bold tracking-[0.14em] text-white/45">
+                        <span data-fade className="mt-2 font-sans text-[11px] font-bold tracking-[0.14em] text-on-panel/45">
                           {item.note}
                         </span>
                       </span>
@@ -270,8 +270,8 @@ export default function TopNav() {
               );
             })}
           </ol>
-          <div data-fade className="mt-auto border-t border-white/15 pt-6 text-sm text-white/55">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/40">AUI · SSE · Capstone 2026</p>
+          <div data-fade className="mt-auto border-t border-on-panel/15 pt-6 text-sm text-on-panel/55">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-on-panel/40">AUI · SSE · Capstone 2026</p>
             <p className="mt-3 max-w-sm leading-relaxed">
               Lumen is advisory: confirm every plan with an official AUI advisor.
             </p>

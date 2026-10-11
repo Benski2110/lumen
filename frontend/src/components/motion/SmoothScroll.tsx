@@ -22,7 +22,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
   const [enabled] = useState(() => !prefersReducedMotion());
   if (!enabled) return <>{children}</>;
   return (
-    <ReactLenis root options={{ lerp: 0.12, anchors: true }}>
+    <ReactLenis root options={{ lerp: 0.09, anchors: true }}>
       <SyncScrollTrigger />
       {children}
     </ReactLenis>
