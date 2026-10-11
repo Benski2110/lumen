@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { whatIf, type Course, type Plan, type PlanChange, type WhatIfChange } from "@/lib/audit";
-import { termKey, termLabel } from "@/lib/plan";
+import { applyChanges, termKey, termLabel } from "@/lib/plan";
 
 type Kind = WhatIfChange["type"];
 
@@ -64,6 +64,18 @@ export default function WhatIfPanel({ plan, catalog, specializations, allowSumme
 
   const result = run.data;
   const scenario = result?.scenario;
+  // Additions the mentor asked for; everything else the solver added only finishes the
+  // degree, and Apply leaves those for the mentor to plan.
+  const asked = new Set(
+    (run.variables?.changes ?? []).flatMap((c) => (c.type === "add_course" ? [c.course] : [])),
+  );
+  const apply = () => {
+    const base = run.variables!.plan;
+    const next = applyChanges(base, scenario!.changes, asked);
+    onApply({ ...next, specialization: scenario!.plan!.specialization });
+    setChanges([]);
+    run.reset();
+  };
 
   return (
     <section className="rounded-lg border border-border bg-surface p-4">
@@ -214,19 +226,19 @@ export default function WhatIfPanel({ plan, catalog, specializations, allowSumme
                   />
                 </tbody>
               </table>
-              <ChangeList changes={scenario.changes} />
+              <ChangeList changes={scenario.changes} asked={asked} />
               <button
                 type="button"
                 className={`${button} mt-3 w-full`}
                 disabled={stale}
-                onClick={() => {
-                  onApply(scenario.plan!);
-                  setChanges([]);
-                  run.reset();
-                }}
+                onClick={apply}
               >
-                Apply scenario to plan
+                Apply to my plan
               </button>
+              <p className="mt-1.5 text-[11px] text-muted">
+                Applies the removals and moves, and courses you added. Courses marked “to
+                plan” are left for you; they will show in Still needed.
+              </p>
             </>
           ) : (
             <p className="text-xs text-danger">
@@ -268,7 +280,7 @@ function Row({ label, now, then }: { label: string; now: string | number; then: 
   );
 }
 
-function ChangeList({ changes }: { changes: PlanChange[] }) {
+function ChangeList({ changes, asked }: { changes: PlanChange[]; asked: Set<string> }) {
   if (changes.length === 0) {
     return <p className="mt-3 text-xs text-muted">No courses move.</p>;
   }
@@ -283,6 +295,9 @@ function ChangeList({ changes }: { changes: PlanChange[] }) {
           <span className="text-muted">
             {c.kind === "moved" ? `${c.before} → ${c.after}` : (c.after ?? c.before)}
           </span>
+          {c.kind === "added" && !asked.has(c.course) && (
+            <span className="ml-auto text-[11px] text-muted">to plan</span>
+          )}
         </li>
       ))}
     </ul>

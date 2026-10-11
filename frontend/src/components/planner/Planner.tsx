@@ -141,10 +141,17 @@ export default function Planner() {
         return;
       }
       setPlan(result.plan);
-      const n = result.changes.length;
+      // Say exactly what changed: a fix can move, add or (rarely) remove a course.
+      const said = result.changes.map((c) =>
+        c.kind === "added"
+          ? `added ${c.course} to ${c.after}`
+          : c.kind === "removed"
+            ? `removed ${c.course} from ${c.before}`
+            : `moved ${c.course} from ${c.before} to ${c.after}`,
+      );
       setNotice({
         kind: "ok",
-        text: n ? `Fixed with ${n} change${n > 1 ? "s" : ""}.` : "Nothing needed fixing.",
+        text: said.length ? `Fixed: ${said.join("; ")}.` : "Nothing needed fixing.",
       });
     },
     onError,
@@ -359,7 +366,7 @@ export default function Planner() {
                 allowSummer={allowSummer}
                 onApply={(next) => {
                   setPlan(next);
-                  setNotice({ kind: "ok", text: "Scenario applied to the plan." });
+                  setNotice({ kind: "ok", text: "Scenario applied. Plan what is still needed from the list." });
                 }}
               />
             )}

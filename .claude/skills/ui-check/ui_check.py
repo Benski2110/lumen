@@ -87,21 +87,38 @@ with sync_playwright() as p:
 
     courses_before = pg.locator("section[aria-label='Planned semesters'] li[role=button]").count()
     pg.click("text=Fix problems")
-    pg.wait_for_selector("text=Fixed with", timeout=60000)
+    pg.wait_for_selector("text=Fixed:", timeout=60000)
+    fixed = pg.locator("p[role=status]").inner_text()
     pg.wait_for_selector("text=Plan is valid", timeout=15000)
     courses_after = pg.locator("section[aria-label='Planned semesters'] li[role=button]").count()
     # Only missing prerequisites may be added; the rest of the degree is left alone.
     assert courses_after <= courses_before + 3, (courses_before, courses_after)
-    step(f"Fix problems -> valid, plan not filled ({courses_before} -> {courses_after} courses)")
+    step(f"Fix problems -> valid, not filled ({courses_before} -> {courses_after}): {fixed}")
 
     pg.select_option("select[aria-label='Kind of change']", "switch_specialization")
     pg.select_option("select[aria-label='Specialization']", "AI")
     pg.click("text=Add change")
+    pg.select_option("select[aria-label='Kind of change']", "fail_course")
+    failed = pg.locator("select[aria-label='Course'] option").nth(1).get_attribute("value")
+    pg.select_option("select[aria-label='Course']", failed)
+    was_in = semester(pg, "Fall 2026" if fall.locator(f"text={failed}").count() else "Spring 2027")
+    pg.click("text=Add change")
     pg.click("text=Run scenario")
-    pg.wait_for_selector("text=Apply scenario to plan", timeout=60000)
+    pg.wait_for_selector("text=Apply to my plan", timeout=60000)
     rows = pg.locator("table tbody tr").all_inner_texts()
     pg.screenshot(path=f"{out}/whatif.png", full_page=True)
-    step(f"What-If switch to AI -> {rows}")
+    step(f"What-If switch to AI + fail {failed} -> {rows}")
+
+    planned = "section[aria-label='Planned semesters'] li[role=button]"
+    before = pg.locator(planned).count()
+    pg.click("text=Apply to my plan")
+    pg.wait_for_selector("text=Scenario applied", timeout=5000)
+    pg.wait_for_timeout(1000)
+    after = pg.locator(planned).count()
+    assert pg.locator("select >> nth=0").input_value() == "AI"
+    assert was_in.locator(f"text={failed}").count() == 0, f"{failed} should have moved"
+    assert after == before, f"Apply filled in courses: {before} -> {after}"
+    step(f"Apply -> AI, {failed} moved later, no fill-ins ({before} -> {after} courses)")
 
     pg.reload()
     pg.wait_for_selector("text=Plan is valid", timeout=15000)

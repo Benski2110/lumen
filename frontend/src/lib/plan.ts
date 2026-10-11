@@ -1,6 +1,8 @@
 // Pure helpers for editing a Plan in the planner UI. Every function returns a new Plan.
 
-import type { Plan, PlannedTerm, TermRef } from "./audit";
+import type { Plan, PlanChange, PlannedTerm, Term, TermRef } from "./audit";
+
+const ORDER: Term[] = ["spring", "summer", "fall"]; // within a calendar year
 
 export const termKey = (t: TermRef) => `${t.term}-${t.year}`;
 
@@ -50,3 +52,36 @@ export function termCredits(term: PlannedTerm, credits: (code: string) => number
   return term.courses.reduce((sum, c) => sum + credits(c), 0);
 }
 
+// "Fall 2026" -> { term: "fall", year: 2026 }
+export function parseLabel(label: string): TermRef {
+  const [term, year] = label.split(" ");
+  return { term: term.toLowerCase() as Term, year: Number(year) };
+}
+
+const order = (t: TermRef) => t.year * 10 + ORDER.indexOf(t.term);
+
+// Add an empty semester for `ref` in date order, unless it is already planned.
+export function ensureTerm(plan: Plan, ref: TermRef): Plan {
+  if (plan.terms.some((t) => termKey(t) === termKey(ref))) return plan;
+  const terms = [...plan.terms, { term: ref.term, year: ref.year, courses: [] }];
+  return { ...plan, terms: terms.sort((a, b) => order(a) - order(b)) };
+}
+
+// Apply a scenario's changes to the student's own courses: removals and moves always,
+// additions only for the courses in `keepAdded` (the ones the mentor asked for). What
+// the solver adds just to finish the degree is left for the mentor to plan.
+export function applyChanges(plan: Plan, changes: PlanChange[], keepAdded: Set<string>): Plan {
+  let next = plan;
+  for (const c of changes) {
+    if (c.kind === "removed" && c.before) {
+      next = removeCourse(next, termKey(parseLabel(c.before)), c.course);
+    } else if (c.kind === "moved" && c.before && c.after) {
+      const to = parseLabel(c.after);
+      next = moveCourse(ensureTerm(next, to), c.course, termKey(parseLabel(c.before)), termKey(to));
+    } else if (c.kind === "added" && c.after && keepAdded.has(c.course)) {
+      const to = parseLabel(c.after);
+      next = addCourse(ensureTerm(next, to), termKey(to), c.course);
+    }
+  }
+  return next;
+}
