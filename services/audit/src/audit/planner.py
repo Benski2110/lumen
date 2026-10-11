@@ -12,8 +12,9 @@ The model places every course a student still needs into a horizon of terms:
 - Term load stays within the normal maximum (or the overload ceiling if allowed).
 
 Objective, most important first: keep the student's existing plan (repair only),
-finish as early as possible, avoid underloaded terms, avoid unneeded courses,
-avoid summer terms, and spread the load evenly.
+finish as early as possible, avoid underloaded terms, avoid unneeded courses and
+more than two minor/free-elective slots in one term, avoid summer terms, and spread
+the load evenly.
 
 Simplifications: a passed course is never retaken to raise its grade; the total
 credit rule is left to the validator (groups already sum to the degree total).
@@ -52,10 +53,12 @@ W_SHORT = 30_000  # per credit below the term minimum (except the final term)
 W_EXTRA = 15_000  # per course taken that counts toward no requirement
 W_SUMMER = 4_000  # per summer term used
 W_PEAK = 1_000  # per credit of the heaviest fall/spring term
+W_SLOTS = 15_000  # per minor/free-elective slot beyond MAX_SLOTS in one term (A22)
 W_EARLY = 1  # tie-break: per term of delay, times (5 - course level), so 1000-level
 #              courses come first. Without it nothing stops FYE 1101 landing last.
 
 DEFAULT_CAP = 18  # term load cap when the degree gives no bounds for a term
+MAX_SLOTS = 2  # placeholder slots per term before W_SLOTS applies
 
 Slot = tuple[int, str]  # (year, term)
 Lit = bool | cp_model.IntVar
@@ -98,9 +101,15 @@ def term_sequence(start: Slot, count: int, allow_summer: bool) -> list[Slot]:
 
 
 def _urgency(course: Course) -> int:
-    """5 for 0000-level courses down to 1 for 4000-level; 0 for placeholders."""
+    """5 for 0000-level courses down to 1 for 4000-level.
+
+    Placeholder slots (minor, free electives) count as 3000-level, so they spread
+    through the middle and later years instead of all landing at the end (A22).
+    """
+    if course.placeholder:
+        return 2
     digits = re.search(r"\d", course.code)
-    if course.placeholder or digits is None:
+    if digits is None:
         return 0
     return max(1, 5 - int(digits.group()))
 
@@ -439,6 +448,11 @@ class _Planner:
             used.append(u)
             loads.append((load, bounds.min if bounds else 0))
             cost += sum(W_EARLY * t * _urgency(self.catalog.courses[c]) * v for c, v in here)
+            slots = [v for c, v in here if self.catalog.courses[c].placeholder]
+            if len(slots) > MAX_SLOTS:
+                over = m.NewIntVar(0, len(slots), f"slots_over[{t}]")
+                m.Add(over >= sum(slots) - MAX_SLOTS)
+                cost += W_SLOTS * over
 
         # Shortfall below the minimum load counts for every used term but the last.
         for t, (load, minimum) in enumerate(loads):

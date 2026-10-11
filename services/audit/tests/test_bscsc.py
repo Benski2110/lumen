@@ -130,6 +130,9 @@ def test_generated_plan_is_clean_for_every_specialization(bscsc, spec):
         assert sum(bscsc.courses[c].credits for c in term.courses) <= 17
     # Eight fall/spring terms is the normal four-year load; summers may shorten it.
     assert len([t for t in result.plan.terms if t.term != "summer"]) <= 8
+    # Minor and free-elective slots are spread out, not piled into one semester (A22).
+    for term in result.plan.terms:
+        assert sum(bscsc.courses[c].placeholder for c in term.courses) <= 2, term.label
 
 
 def test_repair_keeps_the_clean_sample_plan(bscsc):
