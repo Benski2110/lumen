@@ -17,9 +17,9 @@ Tags like `# A7` in `data/catalog/bscsc.yaml` point here.
 | A8 | Civic engagement (1 SCH) is SLP 1101, CIP 2000, or any course with an SL component. Only SLP 1101 is modelled; the others are recorded as the `CIVIC_ENGAGEMENT_MET` placement. | Unconfirmed |
 | A9 | CSC 3326 also accepts BAI 3301, a business course outside this catalog; that alternative is not modelled. | Unconfirmed |
 | A10 | CSC 3347 and CSC 3348 list "CSC 3308 or CSC 3309". CSC 3308 has no entry in the 2024-2025 catalog, so only CSC 3309 is modelled. | Unconfirmed |
-| A11 | CSC 4307's "CSC3326, CSC3351 or MIS 3301, and Junior classification" is read as CSC 3326 and CSC 3351 and Junior. | Ambiguous: ask the SSE |
+| A11 | CSC 4307's "CSC3326, CSC3351 or MIS 3301, and Junior classification" is read as CSC 3326 and CSC 3351 and Junior (the stricter reading, MIS 3301 is not accepted as an alternative). | Working assumption, revisit with the program lead |
 | A12 | Special Topics (CSC 4399) also needs SSE approval; only Junior classification is checked. | Simplification |
-| A13 | EGR 4300's "ENG 2303, FRN 3310, or equivalent" is read as ENG 2303 only. | Ambiguous: ask the SSE |
+| A13 | EGR 4300's "ENG 2303, FRN 3310, or equivalent" is read as ENG 2303 only (FRN 3310 and "equivalent" are not accepted). | Working assumption, revisit with the program lead |
 | A14 | EGR 4402's "completion of the GER Arabic/French requirement" is read as one passed Arabic course plus FRN 3210 (or a French exemption). The "last regular semester" rule is not modelled. | Unconfirmed |
 | A15 | Each course counts toward one requirement only (p. 195). Groups are filled in this order: fixed lists, then choice lists, then the 3000/4000-level computing elective, then minor and free electives. This is greedy and could misassign courses when choice lists overlap. | Design choice |
 | A16 | Minor and free-elective content is not checked, only credit totals. Planners use placeholder slots `MINOR1`–`MINOR5` and `FREE1`–`FREE2`. | Simplification |
