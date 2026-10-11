@@ -66,3 +66,19 @@ def test_needed_endpoint(monkeypatch):
         assert res.json()["term"] == "Fall 2026"
         assert {g["id"] for g in res.json()["groups"]} >= {"core", "spec"}
         assert client.post("/plan/needed", json={"plan": plan}).status_code == 422
+
+
+def test_repair_can_fix_without_completing(monkeypatch):
+    monkeypatch.setenv("LUMEN_CATALOG", str(SAMPLE_PATH))
+    plan = {
+        "program": "BSCS",
+        "specialization": "THY",
+        "placements": ["MATH_ADVANCED"],
+        "terms": [{"term": "fall", "year": 2026, "courses": ["CSC1401", "CSC1401L", "CSC2302"]}],
+    }
+    with TestClient(app) as client:
+        res = client.post("/plan/repair", json={"plan": plan, "options": {"complete": False}})
+        assert res.status_code == 200
+        kinds = {(c["course"], c["kind"]) for c in res.json()["changes"]}
+        assert ("CSC2302", "moved") in kinds
+        assert all(k != "added" or c == "MTH1304" for c, k in kinds)

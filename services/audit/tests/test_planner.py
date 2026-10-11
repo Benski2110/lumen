@@ -213,3 +213,31 @@ def test_planned_terms_outside_the_horizon_are_rejected(catalog):
     plan = make_plan([("fall", 2026, ["CSC1401"])])
     with pytest.raises(PlannerError, match="outside the planning horizon"):
         solve_plan(catalog, plan, PlanOptions(start=(2027, "spring")))
+
+
+def test_fix_only_repair_does_not_complete_a_partial_plan(catalog):
+    # CSC2302 sits with CSC1401, which it needs first; nothing else is planned.
+    partial = make_plan(
+        [
+            ("fall", 2026, ["CSC1401", "CSC1401L", "MTH1304", "CSC2302"]),
+            ("spring", 2027, ["MTH1311"]),
+        ]
+    )
+    result = solve_plan(catalog, partial, PlanOptions(complete=False))
+    assert result.validation.valid
+    assert placed(result).keys() == {"CSC1401", "CSC1401L", "MTH1304", "CSC2302", "MTH1311"}
+    assert [(c.course, c.kind) for c in result.changes] == [("CSC2302", "moved")]
+
+
+def test_fix_only_repair_adds_a_missing_prerequisite(catalog):
+    # CSC3351 needs CSC2302, which is nowhere in the plan.
+    partial = make_plan(
+        [
+            ("fall", 2026, ["CSC1401", "CSC1401L", "MTH1304"]),
+            ("spring", 2027, []),
+            ("fall", 2027, ["CSC3351"]),
+        ]
+    )
+    result = solve_plan(catalog, partial, PlanOptions(complete=False))
+    assert result.validation.valid
+    assert {(c.course, c.kind) for c in result.changes} == {("CSC2302", "added")}

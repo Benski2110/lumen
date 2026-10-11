@@ -88,6 +88,7 @@ class PlanOptionsIn(BaseModel):
     allow_summer: bool = True
     overload: bool = False  # allow loads up to the overload ceiling (CGPA >= 3.00)
     time_limit: float = Field(10, gt=0, le=30)
+    complete: bool = True  # repair: false fixes errors only, without filling requirements
 
 
 class PlanRequest(BaseModel):

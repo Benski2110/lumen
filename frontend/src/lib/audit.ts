@@ -54,6 +54,7 @@ export interface PlanOptions {
   allow_summer?: boolean; // default true
   overload?: boolean; // allow loads up to the overload ceiling (CGPA >= 3.00)
   time_limit?: number; // seconds, up to 30, default 10
+  complete?: boolean; // repair: false fixes errors only, without filling requirements
 }
 
 export interface PlanChange {

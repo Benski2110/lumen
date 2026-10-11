@@ -82,6 +82,9 @@ class PlanOptions:
     # Planned courses the repair may drop at no cost (e.g. ones only the old
     # specialization needed); kept ones still cost a move if they change term.
     release: frozenset[str] = frozenset()
+    # False: only fix errors in the planned terms (moves, missing prerequisites) and
+    # leave unmet degree requirements for the student to plan.
+    complete: bool = True
 
 
 def label(slot: Slot) -> str:
@@ -402,6 +405,8 @@ class _Planner:
                 m.Add(y <= self._taken(code))
                 assigned[code].append(y)
                 ys.append((courses[code].credits if courses[code].degree_credit else 0, y))
+            if not self.opt.complete:
+                continue
             if group.kind == "all":
                 for _, y in ys:
                     m.Add(y == 1)

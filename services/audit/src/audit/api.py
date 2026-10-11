@@ -151,6 +151,7 @@ def _options(opts: PlanOptionsIn) -> PlanOptions:
         allow_summer=opts.allow_summer,
         overload=opts.overload,
         time_limit=opts.time_limit,
+        complete=opts.complete,
     )
 
 
