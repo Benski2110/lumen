@@ -53,3 +53,16 @@ def test_planning_endpoints(monkeypatch):
         assert client.post("/plan/generate", json={"plan": plan}).status_code == 422
         bad = {"plan": plan, "changes": [{"type": "nope", "course": "X"}]}
         assert client.post("/plan/whatif", json=bad).status_code == 422
+
+
+def test_needed_endpoint(monkeypatch):
+    monkeypatch.setenv("LUMEN_CATALOG", str(SAMPLE_PATH))
+    plan = {"program": "BSCS", "specialization": "THY", "placements": ["MATH_ADVANCED"]}
+    with TestClient(app) as client:
+        res = client.post(
+            "/plan/needed", json={"plan": plan, "term": {"term": "fall", "year": 2026}}
+        )
+        assert res.status_code == 200
+        assert res.json()["term"] == "Fall 2026"
+        assert {g["id"] for g in res.json()["groups"]} >= {"core", "spec"}
+        assert client.post("/plan/needed", json={"plan": plan}).status_code == 422

@@ -12,11 +12,14 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from audit.cache import ValidationCache
 from audit.catalog import TERMS, Catalog, load_catalog
+from audit.needed import needed_courses
 from audit.planner import PlannerError, PlanOptions, solve_plan
 from audit.requirements import describe
 from audit.schemas import (
     CourseOut,
     DegreeOut,
+    NeededRequest,
+    NeededResult,
     Plan,
     PlanOptionsIn,
     PlanRequest,
@@ -110,6 +113,15 @@ def validate(plan: Plan, request: Request, response: Response) -> ValidationResu
     cache.set(plan, result)
     response.headers["X-Cache"] = "MISS"
     return result
+
+
+@app.post("/plan/needed", response_model=NeededResult)
+def needed(body: NeededRequest, request: Request) -> NeededResult:
+    """Unsatisfied requirements with their courses, each marked ready or not for `term`."""
+    try:
+        return needed_courses(_catalog(request), body.plan, body.term)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from None
 
 
 @app.post("/plan/generate", response_model=PlanResult)

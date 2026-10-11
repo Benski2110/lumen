@@ -144,7 +144,7 @@ def test_bad_input_raises(catalog, plan, message):
 
 
 def test_start_term_is_required_without_planned_terms(catalog):
-    with pytest.raises(PlannerError, match="start term"):
+    with pytest.raises(PlannerError, match="first semester"):
         solve_plan(catalog, make_plan())
 
 

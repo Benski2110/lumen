@@ -82,6 +82,29 @@ export interface WhatIfResult {
   scenario: PlanResult;
 }
 
+export interface NeededCourse {
+  code: string;
+  title: string;
+  credits: number;
+  ready: boolean; // prerequisites met by the target semester
+  blockers: string[]; // what is still missing, in words; empty when ready
+  take_with: string[]; // corequisites not yet taken: add them in the same semester
+}
+
+export interface NeededGroup {
+  id: string;
+  name: string;
+  area: string;
+  kind: "all" | "choose" | "open";
+  remaining_credits: number;
+  courses: NeededCourse[]; // every course still required, or the options to choose from
+}
+
+export interface NeededResult {
+  term: string; // label of the semester readiness was checked for
+  groups: NeededGroup[]; // unsatisfied requirements only
+}
+
 export interface Course {
   code: string;
   title: string;
@@ -120,6 +143,14 @@ export const getDegrees = () => request<Degree[]>("/degrees");
 
 export const validatePlan = (plan: Plan) =>
   request<ValidationResult>("/validate", { method: "POST", body: JSON.stringify(plan) });
+
+// Unsatisfied requirements and their courses, marked ready or not for `term`
+// (default: the semester after the last planned one).
+export const getNeeded = (plan: Plan, term?: TermRef | null) =>
+  request<NeededResult>("/plan/needed", {
+    method: "POST",
+    body: JSON.stringify({ plan, term: term ?? null }),
+  });
 
 export const generatePlan = (plan: Plan, options: PlanOptions = {}) =>
   request<PlanResult>("/plan/generate", {

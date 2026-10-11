@@ -182,7 +182,7 @@ class _Planner:
         )
         start = self.opt.start or (planned[0] if planned else None)
         if start is None:
-            raise PlannerError("A start term is needed when the plan has no terms.")
+            raise PlannerError("A first semester is needed when the plan has no semesters.")
         # Long enough to reach any term the plan or the options mention.
         reach = term_sequence(start, self.opt.max_terms + 60, self.opt.allow_summer)
         index = {s: i for i, s in enumerate(reach)}
@@ -265,8 +265,8 @@ class _Planner:
             )
             return PlanResult(
                 status="infeasible" if status == cp_model.INFEASIBLE else "unknown",
-                message=f"{reason} between {start} and {end}. Try more terms, summer "
-                "terms, or an overload.",
+                message=f"{reason} between {start} and {end}. Try more semesters, summer "
+                "semesters, or an overload.",
             )
         return self._result(solver, "optimal" if status == cp_model.OPTIMAL else "feasible")
 

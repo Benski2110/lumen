@@ -112,7 +112,7 @@ def validate_plan(catalog: Catalog, plan: Plan) -> ValidationResult:
                 flag(
                     "DUPLICATE_COURSE",
                     "warning",
-                    f"{code} is already completed or planned in an earlier term.",
+                    f"{code} is already completed or planned in an earlier semester.",
                     code,
                     term.label,
                 )

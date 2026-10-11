@@ -155,3 +155,31 @@ class DegreeOut(BaseModel):
     title: str
     min_credits: int
     specializations: list[SpecializationOut]
+
+
+class NeededRequest(BaseModel):
+    plan: Plan
+    term: TermRef | None = None  # semester to check readiness for; default: after the last
+
+
+class NeededCourse(BaseModel):
+    code: str
+    title: str
+    credits: int
+    ready: bool  # prerequisites met by the target semester
+    blockers: list[str]  # what is still missing, in words; empty when ready
+    take_with: list[str]  # corequisites not yet taken: add them in the same semester
+
+
+class NeededGroup(BaseModel):
+    id: str
+    name: str
+    area: str
+    kind: Literal["all", "choose", "open"]
+    remaining_credits: int
+    courses: list[NeededCourse]  # every course still required, or the options to choose from
+
+
+class NeededResult(BaseModel):
+    term: str  # label of the semester readiness was checked for
+    groups: list[NeededGroup]  # unsatisfied requirements only
