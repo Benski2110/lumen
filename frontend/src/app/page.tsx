@@ -34,7 +34,7 @@ const MODULES = [
 
 export default function Home() {
   return (
-    <main className="bg-paper">
+    <main>
       <section className="mx-auto grid min-h-[calc(100vh-58px)] max-w-[1500px] lg:grid-cols-[1.15fr_0.85fr]">
         <div className="flex flex-col justify-end border-b border-line px-5 py-14 md:px-10 md:py-20 lg:border-r lg:border-b-0">
           <p className="mb-8 text-xs font-bold uppercase tracking-[0.16em]">AUI · SSE · Capstone 2026</p>

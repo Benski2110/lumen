@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Instrument_Sans, Syne } from "next/font/google";
 import SmoothScroll from "@/components/motion/SmoothScroll";
+import TopoBackground from "@/components/motion/TopoBackground";
 import { THEME_SCRIPT } from "@/components/shell/ThemeToggle";
 import TopNav from "@/components/shell/TopNav";
 import Providers from "./providers";
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <Providers>
           <SmoothScroll>
+            <TopoBackground />
             <TopNav />
             {children}
           </SmoothScroll>
