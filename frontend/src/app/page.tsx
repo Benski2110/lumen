@@ -1,5 +1,6 @@
 import Link from "next/link";
 import HomeStatus from "@/components/home/HomeStatus";
+import PathScroll from "@/components/home/PathScroll";
 import AnimatedContent from "@/components/reactbits/AnimatedContent";
 import ScrollReveal from "@/components/reactbits/ScrollReveal";
 import SplitText from "@/components/reactbits/SplitText";
@@ -85,6 +86,8 @@ export default function Home() {
           ))}
         </div>
       </div>
+
+      <PathScroll />
 
       <section className="mx-auto grid max-w-[1500px] gap-10 border-b border-line px-5 py-16 md:grid-cols-12 md:px-10 md:py-28">
         <p className="eyebrow md:col-span-3">Why Lumen</p>
