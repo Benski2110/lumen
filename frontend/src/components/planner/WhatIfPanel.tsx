@@ -76,7 +76,7 @@ export default function WhatIfPanel({ plan, catalog, specializations, allowSumme
   };
 
   return (
-    <section className="overflow-y-auto p-5">
+    <section className="overflow-y-auto p-5" data-lenis-prevent>
       <p className="text-sm text-mute">
         Try changes without touching the plan. Lumen re-plans around them to show the effect on
         graduation.

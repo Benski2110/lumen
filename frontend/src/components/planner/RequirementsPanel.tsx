@@ -5,7 +5,7 @@ export default function RequirementsPanel({ groups }: { groups?: GroupStatus[] }
   const areas = [...new Set(groups.map((g) => g.area))];
 
   return (
-    <div className="overflow-y-auto px-5 pb-5">
+    <div className="overflow-y-auto px-5 pb-5" data-lenis-prevent>
       {areas.map((area) => (
         <div key={area} className="pt-5">
           <h3 className="eyebrow">{area}</h3>

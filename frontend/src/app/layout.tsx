@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Instrument_Sans, Syne } from "next/font/google";
+import SmoothScroll from "@/components/motion/SmoothScroll";
 import TopNav from "@/components/shell/TopNav";
 import Providers from "./providers";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 
 const instrument = Instrument_Sans({
@@ -25,8 +27,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${instrument.variable} ${syne.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <Providers>
-          <TopNav />
-          {children}
+          <SmoothScroll>
+            <TopNav />
+            {children}
+          </SmoothScroll>
         </Providers>
       </body>
     </html>

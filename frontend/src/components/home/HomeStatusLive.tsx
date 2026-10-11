@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 
+import CountUp from "@/components/motion/CountUp";
 import { getDegrees, validatePlan } from "@/lib/audit";
 import { termLabel } from "@/lib/plan";
 import { loadSaved, PROGRAM } from "@/lib/storage";
@@ -38,14 +39,14 @@ export default function HomeStatusLive() {
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/45">Credits</p>
             <p className="font-display text-5xl font-bold tracking-tight">
-              {result?.total_credits ?? "—"}
+              {result ? <CountUp to={result.total_credits} /> : "—"}
               <span className="ml-2 text-lg font-semibold text-white/45">/ {degree?.min_credits ?? 134}</span>
             </p>
           </div>
           <div className="text-right">
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/45">Requirements</p>
             <p className="font-display text-5xl font-bold tracking-tight">
-              {met ?? "—"}
+              {met !== undefined ? <CountUp to={met} /> : "—"}
               <span className="ml-2 text-lg font-semibold text-white/45">/ {result?.requirements.length ?? "—"}</span>
             </p>
           </div>

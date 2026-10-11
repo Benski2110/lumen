@@ -1,3 +1,4 @@
+import CountUp from "@/components/motion/CountUp";
 import type { ValidationResult } from "@/lib/audit";
 
 interface Props {
@@ -22,7 +23,16 @@ export default function SummaryPanel({ result, minCredits, specialization, check
   const stats: [string, React.ReactNode, string?][] = [
     ["Program", "BSCSC"],
     ["Specialization", specialization ?? "—"],
-    ["Credits", result ? `${result.total_credits} / ${minCredits ?? 134} SCH` : "—"],
+    [
+      "Credits",
+      result ? (
+        <>
+          <CountUp to={result.total_credits} duration={0.6} /> / {minCredits ?? 134} SCH
+        </>
+      ) : (
+        "—"
+      ),
+    ],
     ["Requirements", result ? `${met} of ${result.requirements.length} met` : "—"],
     [
       "Status",

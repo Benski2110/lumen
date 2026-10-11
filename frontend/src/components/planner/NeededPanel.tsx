@@ -70,7 +70,7 @@ export default function NeededPanel(props: Props) {
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5" data-lenis-prevent>
         {props.error && <p className="pt-4 text-xs text-danger">{props.error.message}</p>}
         {!needed && props.loading && <p className="pt-4 text-sm text-mute">Loading…</p>}
         {needed && needed.groups.length === 0 && (

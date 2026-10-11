@@ -1,5 +1,8 @@
 import Link from "next/link";
 import HomeStatus from "@/components/home/HomeStatus";
+import AnimatedContent from "@/components/reactbits/AnimatedContent";
+import ScrollReveal from "@/components/reactbits/ScrollReveal";
+import SplitText from "@/components/reactbits/SplitText";
 
 const MARQUEE = [
   "CSC 1401", "CSC 2302", "CSC 2306", "CSC 3323", "CSC 3351", "CSC 3371",
@@ -32,14 +35,32 @@ export default function Home() {
   return (
     <main className="bg-paper">
       <section className="mx-auto grid min-h-[calc(100vh-58px)] max-w-[1500px] lg:grid-cols-[1.15fr_0.85fr]">
-        <div className="animate-rise flex flex-col justify-end border-b border-line px-5 py-14 md:px-10 md:py-20 lg:border-r lg:border-b-0">
+        <div className="flex flex-col justify-end border-b border-line px-5 py-14 md:px-10 md:py-20 lg:border-r lg:border-b-0">
           <p className="mb-8 text-xs font-bold uppercase tracking-[0.16em]">AUI · SSE · Capstone 2026</p>
-          <h1 className="font-display text-[clamp(3.5rem,11vw,7.5rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.05em]">
-            Lumen
-          </h1>
-          <p className="mt-5 max-w-[18ch] font-display text-[clamp(1.35rem,3vw,2.15rem)] font-semibold leading-tight tracking-tight">
-            the playground for degree clarity
-          </p>
+          <SplitText
+            tag="h1"
+            text="Lumen"
+            splitType="chars"
+            delay={70}
+            duration={1.1}
+            from={{ opacity: 0, yPercent: 110 }}
+            to={{ opacity: 1, yPercent: 0 }}
+            threshold={0}
+            rootMargin="0px"
+            className="font-display text-[clamp(3.5rem,11vw,7.5rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.05em]"
+          />
+          <SplitText
+            tag="p"
+            text="the playground for degree clarity"
+            splitType="words"
+            delay={60}
+            duration={0.9}
+            from={{ opacity: 0, y: 24 }}
+            to={{ opacity: 1, y: 0 }}
+            threshold={0}
+            rootMargin="0px"
+            className="mt-5 block max-w-[18ch] font-display text-[clamp(1.35rem,3vw,2.15rem)] font-semibold leading-tight tracking-tight"
+          />
           <p className="mt-6 max-w-md text-base leading-relaxed text-mute md:text-lg">
             A degree planner built for Al Akhawayn: every BSCSC rule from the catalog, live
             prerequisite checks, and suggestions that always lead to graduation.
@@ -65,11 +86,30 @@ export default function Home() {
         </div>
       </div>
 
+      <section className="mx-auto grid max-w-[1500px] gap-10 border-b border-line px-5 py-16 md:grid-cols-12 md:px-10 md:py-28">
+        <p className="eyebrow md:col-span-3">Why Lumen</p>
+        <div className="md:col-span-9">
+          <ScrollReveal className="max-w-[22ch] font-display text-[clamp(1.8rem,4vw,3.4rem)] font-bold leading-[1.1] tracking-tight">
+            Stop checking PDFs by hand. Build a path that already knows AUI.
+          </ScrollReveal>
+          <div className="mt-10 grid gap-8 md:grid-cols-2">
+            <p className="text-base leading-relaxed text-mute md:text-lg">
+              Every BSCSC prerequisite, grade minimum and specialization track from the
+              2024-2025 catalog is checked as you plan, for all five specializations.
+            </p>
+            <p className="text-base leading-relaxed text-mute md:text-lg">
+              Peer mentors stay in charge: Lumen suggests and explains, the mentor and student
+              decide, and an official AUI advisor confirms.
+            </p>
+          </div>
+        </div>
+      </section>
+
       <section className="mx-auto max-w-[1500px] px-5 py-14 md:px-10 md:py-20">
         <div className="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="eyebrow">Inside Lumen</p>
-            <h2 className="mt-3 max-w-[16ch] font-display text-[clamp(1.8rem,3.5vw,3rem)] font-bold tracking-tight">
+            <h2 className="mt-3 max-w-[16ch] font-display text-[clamp(1.8rem,3.5vw,3rem)] font-bold leading-[1.05] tracking-tight">
               Three rooms. One degree path.
             </h2>
           </div>
@@ -78,7 +118,7 @@ export default function Home() {
           </p>
         </div>
         <div className="grid gap-4 lg:grid-cols-3">
-          {MODULES.map((m) => {
+          {MODULES.map((m, i) => {
             const body = (
               <>
                 <span className="font-display text-sm font-bold text-mute transition-colors group-hover:text-white/45">
@@ -97,18 +137,19 @@ export default function Home() {
               </>
             );
             const box = "group flex min-h-[280px] flex-col border border-line bg-white p-6 text-left md:p-8";
-            return m.href ? (
-              <Link
-                key={m.id}
-                href={m.href}
-                className={`${box} transition-colors hover:border-ink hover:bg-ink hover:text-white`}
-              >
-                {body}
-              </Link>
-            ) : (
-              <div key={m.id} className={`${box} opacity-70`}>
-                {body}
-              </div>
+            return (
+              <AnimatedContent key={m.id} distance={60} duration={0.9} delay={i * 0.12} threshold={0.15}>
+                {m.href ? (
+                  <Link
+                    href={m.href}
+                    className={`${box} h-full transition-colors hover:border-ink hover:bg-ink hover:text-white`}
+                  >
+                    {body}
+                  </Link>
+                ) : (
+                  <div className={`${box} h-full opacity-70`}>{body}</div>
+                )}
+              </AnimatedContent>
             );
           })}
         </div>
