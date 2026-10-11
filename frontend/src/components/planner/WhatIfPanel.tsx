@@ -118,12 +118,12 @@ export default function WhatIfPanel({ plan, catalog, specializations, allowSumme
               onChange={(e) => setValue(e.target.value)}
             />
             <select
-              aria-label="Term for the added course"
+              aria-label="Semester for the added course"
               className={field}
               value={term}
               onChange={(e) => setTerm(e.target.value)}
             >
-              <option value="">Any term</option>
+              <option value="">Any semester</option>
               {plan.terms.map((t) => (
                 <option key={termKey(t)} value={termKey(t)}>
                   {termLabel(t)}

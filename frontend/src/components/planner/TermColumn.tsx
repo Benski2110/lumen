@@ -8,12 +8,19 @@ interface Props {
   term: PlannedTerm;
   catalog: Map<string, Course>;
   issues: Issue[];
+  isTarget: boolean; // the semester the Still needed list adds to
+  suggestions: string[] | null; // proposed courses, null when none were asked for
+  suggesting: boolean;
+  onSuggest: () => void;
+  onAcceptSuggestions: (codes: string[]) => void;
+  onDismissSuggestions: () => void;
   onAdd: (code: string) => void;
   onRemove: (code: string) => void;
   onRemoveTerm: () => void;
 }
 
-export default function TermColumn({ term, catalog, issues, onAdd, onRemove, onRemoveTerm }: Props) {
+export default function TermColumn(props: Props) {
+  const { term, catalog, issues, onAdd, onRemove, onRemoveTerm } = props;
   const key = termKey(term);
   const label = termLabel(term);
   const { setNodeRef, isOver } = useDroppable({ id: key });
@@ -41,7 +48,11 @@ export default function TermColumn({ term, catalog, issues, onAdd, onRemove, onR
     <div
       ref={setNodeRef}
       className={`flex flex-col rounded-lg border bg-surface transition-colors ${
-        isOver ? "border-accent ring-2 ring-accent/30" : "border-border"
+        isOver
+          ? "border-accent ring-2 ring-accent/30"
+          : props.isTarget
+            ? "border-accent/60"
+            : "border-border"
       }`}
     >
       <div className="flex items-baseline justify-between border-b border-border px-3 py-2">
@@ -79,6 +90,65 @@ export default function TermColumn({ term, catalog, issues, onAdd, onRemove, onR
         ))}
       </ul>
 
+      {props.suggestions && (
+        <div className="mx-2 mb-2 rounded-md border border-dashed border-accent/60 bg-accent-soft/50 p-2">
+          {props.suggestions.length === 0 ? (
+            <p className="text-[11px] text-muted">
+              Nothing to suggest here: this semester is full or the rest fits better later.
+            </p>
+          ) : (
+            <>
+              <p className="text-[11px] font-medium text-accent">Suggested</p>
+              <ul className="mt-1 flex flex-col gap-0.5">
+                {props.suggestions.map((code) => (
+                  <li key={code} className="flex items-center gap-2 text-xs">
+                    <span className="font-mono font-semibold">{code}</span>
+                    <span className="truncate text-[11px] text-muted">
+                      {catalog.get(code)?.title}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={`Add ${code} to ${label}`}
+                      className="ml-auto rounded px-1.5 text-sm leading-5 text-accent hover:bg-accent-soft"
+                      onClick={() => props.onAcceptSuggestions([code])}
+                    >
+                      +
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <div className="mt-1.5 flex gap-2">
+            {props.suggestions.length > 0 && (
+              <button
+                type="button"
+                className="text-[11px] font-medium text-accent hover:underline"
+                onClick={() => props.onAcceptSuggestions(props.suggestions!)}
+              >
+                Add all
+              </button>
+            )}
+            <button
+              type="button"
+              className="text-[11px] text-muted hover:underline"
+              onClick={props.onDismissSuggestions}
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
+
+      <button
+        type="button"
+        className="mx-2 mb-2 rounded-md border border-border px-2 py-1 text-xs text-muted hover:border-accent hover:text-accent disabled:opacity-50"
+        disabled={props.suggesting}
+        onClick={props.onSuggest}
+      >
+        {props.suggesting ? "Thinking…" : "Suggest courses"}
+      </button>
+
       <form onSubmit={submit} className="mt-auto border-t border-border p-2">
         <input
           list="lumen-courses"
@@ -108,7 +178,7 @@ interface CardProps {
 }
 
 function CourseCard({ code, termKey, title, credits, prereq, issues, onRemove }: CardProps) {
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `${termKey}:${code}`,
     data: { code, from: termKey },
   });
@@ -127,9 +197,8 @@ function CourseCard({ code, termKey, title, credits, prereq, issues, onRemove }:
       ref={setNodeRef}
       {...attributes}
       {...listeners}
-      style={transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : {}}
       className={`group relative cursor-grab touch-none rounded-md border py-1.5 pl-2 pr-6 text-left active:cursor-grabbing ${tone} ${
-        isDragging ? "z-10 shadow-lg" : ""
+        isDragging ? "opacity-40" : ""
       }`}
       title={[prereq && `Prerequisites: ${prereq}`, ...issues.map((i) => i.message)]
         .filter(Boolean)

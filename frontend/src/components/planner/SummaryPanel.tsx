@@ -10,8 +10,13 @@ interface Props {
 export default function SummaryPanel({ result, minCredits, checking, error }: Props) {
   const errors = result?.issues.filter((i) => i.severity === "error") ?? [];
   const warnings = result?.issues.filter((i) => i.severity === "warning") ?? [];
-  // Course issues are shown on their cards; list the rest here.
-  const general = (result?.issues ?? []).filter((i) => !i.course && i.severity !== "info");
+  // Course issues are shown on their cards and unmet requirements in the Requirements
+  // panel; list the rest here (load problems, missing specialization, ...).
+  const progress = new Set(["REQUIREMENT_UNMET", "CREDITS_SHORT"]);
+  const general = (result?.issues ?? []).filter(
+    (i) => !i.course && i.severity !== "info" && !progress.has(i.code),
+  );
+  const unmet = result?.requirements.filter((g) => !g.satisfied).length ?? 0;
 
   return (
     <section className="rounded-lg border border-border bg-surface p-4" aria-live="polite">
@@ -36,6 +41,11 @@ export default function SummaryPanel({ result, minCredits, checking, error }: Pr
             <Stat label="Errors" value={errors.length} tone={errors.length ? "text-danger" : ""} />
             <Stat label="Warnings" value={warnings.length} tone={warnings.length ? "text-warning" : ""} />
           </dl>
+          {unmet > 0 && (
+            <p className="mt-3 text-xs text-muted">
+              {unmet} requirement{unmet > 1 ? "s" : ""} not covered yet; see Requirements below.
+            </p>
+          )}
           {general.length > 0 && (
             <ul className="mt-3 flex flex-col gap-1.5 text-xs">
               {general.map((i, n) => (

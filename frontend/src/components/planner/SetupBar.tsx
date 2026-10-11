@@ -18,9 +18,8 @@ interface Props {
   onPlanChange: (plan: Plan) => void;
   onStartChange: (start: TermRef) => void;
   onAllowSummerChange: (allow: boolean) => void;
-  onGenerate: () => void;
   onRepair: () => void;
-  onAddTerm: () => void;
+  onAddSemester: () => void;
   onClear: () => void;
 }
 
@@ -77,10 +76,10 @@ export default function SetupBar(props: Props) {
         </fieldset>
 
         <fieldset className="flex flex-col gap-1 text-xs text-muted">
-          <legend className="mb-1">First term</legend>
+          <legend className="mb-1">First semester</legend>
           <div className="flex gap-2">
             <select
-              aria-label="First term"
+              aria-label="First semester"
               className={field}
               value={start.term}
               onChange={(e) => props.onStartChange({ ...start, term: e.target.value as Term })}
@@ -110,29 +109,25 @@ export default function SetupBar(props: Props) {
             checked={props.allowSummer}
             onChange={(e) => props.onAllowSummerChange(e.target.checked)}
           />
-          Summer terms
+          Summer semesters
         </label>
 
         <div className="ml-auto flex flex-wrap gap-2">
           <button
             type="button"
-            className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-surface hover:opacity-90 disabled:opacity-50"
-            disabled={props.busy}
-            onClick={props.onGenerate}
+            className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-surface hover:opacity-90"
+            onClick={props.onAddSemester}
           >
-            {props.busy ? "Solving…" : "Generate plan"}
+            Add semester
           </button>
           <button
             type="button"
             className={button}
             disabled={props.busy || plan.terms.length === 0}
             onClick={props.onRepair}
-            title="Fix and complete the current plan, moving as little as possible"
+            title="Fix prerequisite and load problems and fill what is missing, moving as little as possible"
           >
-            Repair
-          </button>
-          <button type="button" className={button} onClick={props.onAddTerm}>
-            Add term
+            {props.busy ? "Working…" : "Fix problems"}
           </button>
           <button
             type="button"

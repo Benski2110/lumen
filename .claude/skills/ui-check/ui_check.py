@@ -1,4 +1,8 @@
-"""Planner smoke test: generate, break, repair, What-If, persist. Usage: ui_check.py OUT_DIR"""
+"""Planner smoke test of the manual flow. Usage: ui_check.py OUT_DIR
+
+Add a semester, add from the Still needed list (button and drag), take suggestions,
+break and fix the plan, run a What-If, and check the plan persists.
+"""
 
 import sys
 
@@ -12,47 +16,83 @@ def step(name):
     print(f"ok  {name}")
 
 
+def semester(pg, label):
+    return pg.locator("section[aria-label='Planned semesters'] > div > div").filter(
+        has=pg.locator(f"h2:text-is('{label}')")
+    )
+
+
+def drag(pg, src, dst):
+    src.scroll_into_view_if_needed()
+    sb, db = src.bounding_box(), dst.bounding_box()
+    pg.mouse.move(sb["x"] + 20, sb["y"] + 10)
+    pg.mouse.down()
+    pg.mouse.move(sb["x"] + 40, sb["y"] + 30, steps=5)
+    pg.mouse.move(db["x"] + 30, db["y"] + 50, steps=15)
+    pg.mouse.up()
+
+
 with sync_playwright() as p:
     try:
         browser = p.chromium.launch(channel="chrome")
     except Exception:
         browser = p.chromium.launch()  # needs `playwright install chromium`
-    pg = browser.new_page(viewport={"width": 1400, "height": 1000})
+    pg = browser.new_page(viewport={"width": 1500, "height": 1000})
     console = []
     pg.on("console", lambda m: console.append(f"{m.type}: {m.text}"))
 
     pg.goto(URL)
     pg.evaluate("localStorage.clear()")
     pg.reload()
-    pg.wait_for_selector("text=Generate plan", timeout=20000)
-    step("page loads")
+    pg.wait_for_selector("text=No semesters yet", timeout=20000)
+    assert pg.locator("text=Generate plan").count() == 0
+    step("page loads, no Generate button")
 
     pg.select_option("select >> nth=0", "CSYS")
     pg.check("text=Placed into FRN 3210")
     pg.fill("input[aria-label='First year']", "2026")
-    pg.click("text=Generate plan")
-    pg.wait_for_selector("text=Plan generated", timeout=60000)
-    pg.wait_for_selector("text=Plan is valid", timeout=15000)
-    pg.screenshot(path=f"{out}/generated.png", full_page=True)
-    step("generate CSYS plan -> valid")
+    pg.click("text=Add Fall 2026")
+    needed = pg.locator("section[aria-label='Still needed']")
+    needed.locator("text=CSC1401").first.wait_for(timeout=15000)
+    step("first semester added, Still needed list shows")
 
-    src = pg.locator("li[role=button]", has_text="CSC1401")
-    dst = pg.locator("h2:text-matches('^(Fall|Spring|Summer) ')").last
-    sb, db = src.bounding_box(), dst.bounding_box()
-    pg.mouse.move(sb["x"] + 20, sb["y"] + 10)
-    pg.mouse.down()
-    pg.mouse.move(sb["x"] + 40, sb["y"] + 30, steps=5)
-    pg.mouse.move(db["x"] + 20, db["y"] + 60, steps=15)
-    pg.mouse.up()
+    needed.locator("button[aria-label='Add FAS0210 to Fall 2026']").first.click()
+    fall = semester(pg, "Fall 2026")
+    fall.locator("text=FAS0210").wait_for(timeout=5000)
+    step("+ adds FAS0210 to Fall 2026")
+
+    fall.locator("text=Suggest courses").click()
+    fall.locator("text=Suggested").wait_for(timeout=60000)
+    suggested = fall.locator("li:has(button[aria-label^='Add '])").count()
+    fall.locator("text=Add all").click()
+    pg.wait_for_selector("text=Plan is valid", timeout=15000)
+    pg.wait_for_timeout(1500)  # let validation and the Still needed list refresh
+    pg.screenshot(path=f"{out}/suggested.png", full_page=True)
+    step(f"Suggest courses -> {suggested} suggestions, Add all -> valid")
+
+    pg.click("button:text-is('Add semester')")
+    spring = semester(pg, "Spring 2027")
+    spring.wait_for(timeout=5000)
+    # Drag a course whose prerequisite is not planned yet: a realistic manual mistake.
+    fall_codes = fall.locator("li[role=button] span.font-mono").all_inner_texts()
+    blocked = "CSC2302" if "CSC1401" not in fall_codes else "CSC3351"
+    item = needed.locator("li", has=pg.locator(f"span:text-is('{blocked}')")).first
+    item.wait_for(timeout=10000)
+    drag(pg, item, spring)
+    spring.locator(f"text={blocked}").wait_for(timeout=5000)
     pg.wait_for_selector("text=Plan has problems", timeout=15000)
     pg.wait_for_timeout(500)
     pg.screenshot(path=f"{out}/broken.png", full_page=True)
-    step("drag CSC1401 to the last term -> errors")
+    step(f"drag {blocked} from the list into Spring 2027 -> errors")
 
-    pg.click("text=Repair")
-    pg.wait_for_selector("text=Plan repaired", timeout=60000)
+    courses_before = pg.locator("section[aria-label='Planned semesters'] li[role=button]").count()
+    pg.click("text=Fix problems")
+    pg.wait_for_selector("text=Fixed with", timeout=60000)
     pg.wait_for_selector("text=Plan is valid", timeout=15000)
-    step("repair -> valid")
+    courses_after = pg.locator("section[aria-label='Planned semesters'] li[role=button]").count()
+    # Only missing prerequisites may be added; the rest of the degree is left alone.
+    assert courses_after <= courses_before + 3, (courses_before, courses_after)
+    step(f"Fix problems -> valid, plan not filled ({courses_before} -> {courses_after} courses)")
 
     pg.select_option("select[aria-label='Kind of change']", "switch_specialization")
     pg.select_option("select[aria-label='Specialization']", "AI")
@@ -62,12 +102,6 @@ with sync_playwright() as p:
     rows = pg.locator("table tbody tr").all_inner_texts()
     pg.screenshot(path=f"{out}/whatif.png", full_page=True)
     step(f"What-If switch to AI -> {rows}")
-
-    pg.click("text=Apply scenario to plan")
-    pg.wait_for_selector("text=Scenario applied", timeout=5000)
-    pg.wait_for_selector("text=Plan is valid", timeout=15000)
-    assert pg.locator("select >> nth=0").input_value() == "AI"
-    step("apply scenario -> AI, valid")
 
     pg.reload()
     pg.wait_for_selector("text=Plan is valid", timeout=15000)

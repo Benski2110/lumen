@@ -1,6 +1,6 @@
 ---
 name: ui-check
-description: Check the Lumen planner UI end to end in a real browser (generate, drag-and-drop, live validation, repair, What-If, persistence) and take screenshots. Use after changing anything in frontend/ or behaviour the planner shows, before shipping.
+description: Check the Lumen planner UI end to end in a real browser (Still needed list, suggestions, drag-and-drop, live validation, Fix problems, What-If, persistence) and take screenshots. Use after changing anything in frontend/ or behaviour the planner shows, before shipping.
 ---
 
 # Check the planner UI in a browser
@@ -18,11 +18,13 @@ description: Check the Lumen planner UI end to end in a real browser (generate, 
    uv run --with playwright python .claude/skills/ui-check/ui_check.py <scratch-dir>
    ```
 
-   It clears saved state, generates a Computer Systems plan, drags CSC1401 to the last
-   term (expects an error), repairs (expects a valid plan), runs a What-If (switch to
-   AI), applies it, reloads (expects the plan to persist) and reports console errors.
+   It clears saved state, starts a Computer Systems plan, adds a course with the list's
+   + button, takes the Fall 2026 suggestions, drags a course whose prerequisite is not
+   planned from the list into Spring 2027 (expects an error), runs Fix problems (expects
+   a valid plan that was not filled in), runs a What-If, reloads (expects the plan to
+   persist) and reports console errors.
    Each step prints `ok` or raises with the failing step.
-3. **Look at the screenshots** it writes to `<scratch-dir>` (`generated.png`,
+3. **Look at the screenshots** it writes to `<scratch-dir>` (`suggested.png`,
    `broken.png`, `whatif.png`) with the Read tool. Check layout, colours in the issue
    states and that nothing overlaps.
 4. If you change the UI's labels or ARIA names, update the selectors in `ui_check.py`
