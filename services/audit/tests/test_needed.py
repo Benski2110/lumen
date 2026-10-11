@@ -60,3 +60,20 @@ def test_satisfied_groups_are_left_out(catalog):
 def test_no_semester_and_no_plan_is_an_error(catalog):
     with pytest.raises(ValueError, match="Give a semester"):
         needed_courses(catalog, plan())
+
+
+def test_completed_courses_count_and_failed_ones_come_back(catalog):
+    p = plan(completed=[{"course": "CSC1401", "grade": "B"}, {"course": "MTH1311", "grade": "F"}])
+    result = needed_courses(catalog, p, TermRef(term="fall", year=2026))
+    core = {c.code: c for c in groups(result)["core"].courses}
+    assert "CSC1401" not in core  # passed
+    assert "MTH1311" in core  # failed: needs a retake
+    assert core["CSC2306"].ready is False  # spring only, but no longer blocked by CSC1401
+    assert core["CSC2306"].blockers == ["not offered in fall"]
+
+
+def test_a_low_grade_blocks_a_course_that_needs_more(catalog):
+    p = plan(completed=[{"course": "CSC1401", "grade": "D"}, {"course": "MTH1304", "grade": "A"}])
+    result = needed_courses(catalog, p, TermRef(term="fall", year=2026))
+    core = {c.code: c for c in groups(result)["core"].courses}
+    assert not core["CSC2302"].ready  # needs CSC1401 with C or better

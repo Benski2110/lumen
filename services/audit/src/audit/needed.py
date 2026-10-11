@@ -71,7 +71,9 @@ def needed_courses(catalog: Catalog, plan: Plan, term: TermRef | None = None) ->
         credits_earned=credits,
     )
 
-    in_plan = {c.course for c in plan.completed} | {c for t in plan.terms for c in t.courses}
+    # A failed completed course is still needed (a retake), so it stays in the list.
+    passed = {c.course for c in plan.completed if _passes(c.grade)}
+    in_plan = passed | {c for t in plan.terms for c in t.courses}
     # Courses another group requires by name never count as electives (A15).
     fixed = {c for g in groups.values() if g.kind == "all" for c in g.courses}
 
