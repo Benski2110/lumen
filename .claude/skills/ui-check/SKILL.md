@@ -1,0 +1,31 @@
+---
+name: ui-check
+description: Check the Lumen planner UI end to end in a real browser (generate, drag-and-drop, live validation, repair, What-If, persistence) and take screenshots. Use after changing anything in frontend/ or behaviour the planner shows, before shipping.
+---
+
+# Check the planner UI in a browser
+
+1. **Start the servers** if they are not already up (check with
+   `curl -s localhost:8001/health` and `curl -s -o /dev/null -w "%{http_code}" localhost:3000`):
+   - Audit API: `cd services/audit && uv run uvicorn audit.api:app --reload --port 8001`
+   - Web: `cd frontend && npm run dev`
+
+   Run both in the background. Without `REDIS_URL` the audit cache is simply disabled.
+2. **Run the smoke test.** It drives the system Chrome via Playwright and needs no browser
+   download:
+
+   ```bash
+   uv run --with playwright python .claude/skills/ui-check/ui_check.py <scratch-dir>
+   ```
+
+   It clears saved state, generates a Computer Systems plan, drags CSC1401 to the last
+   term (expects an error), repairs (expects a valid plan), runs a What-If (switch to
+   AI), applies it, reloads (expects the plan to persist) and reports console errors.
+   Each step prints `ok` or raises with the failing step.
+3. **Look at the screenshots** it writes to `<scratch-dir>` (`generated.png`,
+   `broken.png`, `whatif.png`) with the Read tool. Check layout, colours in the issue
+   states and that nothing overlaps.
+4. If you change the UI's labels or ARIA names, update the selectors in `ui_check.py`
+   in the same commit.
+
+Keep screenshots out of the repo; they go in the session scratchpad.
