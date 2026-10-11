@@ -13,7 +13,9 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { gsap } from "gsap";
+import { Flip } from "gsap/Flip";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import {
   getCourses,
@@ -36,13 +38,16 @@ import {
   termLabel,
 } from "@/lib/plan";
 import CompletedColumn from "./CompletedColumn";
+import { prefersReducedMotion } from "@/lib/motion";
 import { loadSaved, PROGRAM, save } from "@/lib/storage";
 import NeededPanel from "./NeededPanel";
 import RequirementsPanel from "./RequirementsPanel";
 import SetupBar from "./SetupBar";
-import SummaryPanel from "./SummaryPanel";
+import PlannerHero, { AREA_TAGS } from "./PlannerHero";
 import TermColumn from "./TermColumn";
 import WhatIfPanel from "./WhatIfPanel";
+
+gsap.registerPlugin(Flip);
 
 // A semester below this many credits is still being filled (summer sessions are shorter).
 const FULL = { fall: 12, spring: 12, summer: 6 };
@@ -121,7 +126,8 @@ export default function Planner() {
         setNotice({ kind: "error", text: result.message ?? "No fix found." });
         return;
       }
-      setPlan(result.plan);
+      const fixed = result.plan;
+      withFlip(() => setPlan(fixed));
       // Say exactly what changed: a fix can move, add or (rarely) remove a course.
       const said = result.changes.map((c) =>
         c.kind === "added"
@@ -158,8 +164,28 @@ export default function Planner() {
     onError,
   });
 
+  // GSAP Flip: record where every course is, apply the change, then glide each course
+  // from its old spot to its new one (new ones fade in). Drags skip this.
+  const flipState = useRef<Flip.FlipState | null>(null);
+  const withFlip = (change: () => void) => {
+    if (!prefersReducedMotion()) flipState.current = Flip.getState("[data-flip-id]");
+    change();
+  };
+  useLayoutEffect(() => {
+    const state = flipState.current;
+    if (!state) return;
+    flipState.current = null;
+    Flip.from(state, {
+      targets: "[data-flip-id]",
+      duration: 0.6,
+      ease: "power3.inOut",
+      stagger: 0.015,
+      onEnter: (els) => gsap.fromTo(els, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }),
+    });
+  }, [plan]);
+
   const addTo = (key: string, codes: string[]) =>
-    setPlan((p) => codes.reduce((acc, code) => addCourse(acc, key, code), p));
+    withFlip(() => setPlan((p) => codes.reduce((acc, code) => addCourse(acc, key, code), p)));
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -213,46 +239,42 @@ export default function Planner() {
   const addSemester = () => setPlan((p) => appendTerm(p, start, allowSummer));
   const specTitle = degree?.specializations.find((s) => s.code === plan.specialization)?.title;
 
-  return (
-    <main className="mx-auto w-full max-w-[1500px] flex-1 px-5 py-10 md:px-8 md:py-12">
-      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="eyebrow">Degree Planner</p>
-          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight md:text-4xl">
-            {specTitle ? `${specTitle} plan` : "Your degree plan"}
-          </h1>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" className="btn btn-primary" onClick={addSemester}>
-            Add semester
-          </button>
-          <button
-            type="button"
-            className="btn"
-            disabled={busy || plan.terms.length === 0}
-            onClick={() => {
-              setNotice(null);
-              repair.mutate();
-            }}
-            title="Fix prerequisite and load problems, moving as little as possible"
-          >
-            {repair.isPending ? "Fixing…" : "Fix problems"}
-          </button>
-          <button
-            type="button"
-            className="btn"
-            disabled={plan.terms.length === 0}
-            onClick={() => {
-              setSuggestions(null);
-              setPlan((p) => ({ ...p, terms: [] }));
-            }}
-          >
-            Clear
-          </button>
-        </div>
-      </div>
+  // Course -> requirement area tag, from how the audit allocated each course.
+  const areaOf = new Map(
+    (result?.requirements ?? []).flatMap((g) => g.courses.map((c) => [c, AREA_TAGS[g.area] ?? g.area] as const)),
+  );
+  // Plan-wide notices (load, missing specialization); unmet requirements live in the
+  // hero bar and the Requirements tab, course problems on their rows.
+  const progressCodes = new Set(["REQUIREMENT_UNMET", "CREDITS_SHORT"]);
+  const general = (result?.issues ?? []).filter(
+    (i) => !i.course && !i.term && i.severity !== "info" && !progressCodes.has(i.code),
+  );
+  const years = groupByYear(plan.terms);
 
-      <div className="mt-8">
+  return (
+    <main className="w-full flex-1">
+      <PlannerHero
+        plan={plan}
+        result={result}
+        minCredits={degree?.min_credits}
+        specialization={specTitle}
+        checking={validation.isFetching}
+        error={validation.error}
+        busy={busy}
+        fixing={repair.isPending}
+        onAddSemester={addSemester}
+        onFix={() => {
+          setNotice(null);
+          repair.mutate();
+        }}
+        onClear={() => {
+          setSuggestions(null);
+          setPlan((p) => ({ ...p, terms: [] }));
+        }}
+      />
+
+      <div className="mx-auto max-w-[1500px] px-5 pb-16 md:px-8">
+      <div className="border-b border-line py-6">
         <SetupBar
           plan={plan}
           specializations={degree?.specializations ?? []}
@@ -264,20 +286,20 @@ export default function Planner() {
         />
       </div>
 
-      <div className="mt-6">
-        <SummaryPanel
-          result={result}
-          minCredits={degree?.min_credits}
-          specialization={specTitle}
-          checking={validation.isFetching}
-          error={validation.error}
-        />
-      </div>
+      {general.length > 0 && (
+        <div className="flex flex-wrap gap-x-6 gap-y-1 pt-4 text-xs">
+          {general.map((i, n) => (
+            <span key={n} className={i.severity === "error" ? "text-danger" : "text-warn"}>
+              {i.message}
+            </span>
+          ))}
+        </div>
+      )}
 
       {notice && (
         <p
           role="status"
-          className={`mt-2 border px-4 py-3 text-sm ${
+          className={`mt-4 border px-4 py-3 text-sm ${
             notice.kind === "ok"
               ? "border-ok-line bg-ok-soft text-ok"
               : "border-danger-line bg-danger-soft text-danger"
@@ -295,15 +317,17 @@ export default function Planner() {
         accessibility={{ announcements }}
       >
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_360px]">
-          <section aria-label="Planned semesters">
-            <div className="grid items-start gap-4 md:grid-cols-2 2xl:grid-cols-3">
+          <section aria-label="Planned semesters" className="flex flex-col">
+            <YearRow numeral="00" label="Completed">
               <CompletedColumn
                 plan={plan}
                 catalog={catalog}
                 issues={result?.issues ?? []}
-                onChange={(completed) => setPlan((p) => ({ ...p, completed }))}
+                onChange={(completed) => withFlip(() => setPlan((p) => ({ ...p, completed })))}
               />
-              {plan.terms.length === 0 && (
+            </YearRow>
+            {plan.terms.length === 0 && (
+              <YearRow numeral="01" label="Year 1">
                 <div className="flex flex-col justify-center border border-dashed border-ink/30 p-8">
                   <p className="eyebrow">Start here</p>
                   <p className="mt-3 text-sm leading-relaxed text-mute">
@@ -314,36 +338,47 @@ export default function Planner() {
                     Add {termLabel(start)}
                   </button>
                 </div>
-              )}
-              {plan.terms.map((t) => {
-                const key = termKey(t);
-                return (
-                  <TermColumn
-                    key={key}
-                    term={t}
-                    catalog={catalog}
-                    issues={result?.issues ?? []}
-                    isTarget={key === targetKey}
-                    suggestions={suggestions?.key === key ? suggestions.codes : null}
-                    suggesting={suggest.isPending && suggest.variables === key}
-                    onSuggest={() => {
-                      setNotice(null);
-                      setSuggestions(null);
-                      suggest.mutate(key);
-                    }}
-                    onAcceptSuggestions={(codes) => {
-                      addTo(key, codes);
-                      const rest = (suggestions?.codes ?? []).filter((c) => !codes.includes(c));
-                      setSuggestions(rest.length ? { key, codes: rest } : null);
-                    }}
-                    onDismissSuggestions={() => setSuggestions(null)}
-                    onAdd={(code) => addTo(key, [code])}
-                    onRemove={(code) => setPlan((p) => removeCourse(p, key, code))}
-                    onRemoveTerm={() => setPlan((p) => removeTerm(p, key))}
-                  />
-                );
-              })}
-            </div>
+              </YearRow>
+            )}
+            {years.map((y, yi) => (
+              <YearRow
+                key={y.year}
+                numeral={String(yi + 1).padStart(2, "0")}
+                label={`Year ${yi + 1}`}
+                sub={`${y.year}–${String(y.year + 1).slice(2)}`}
+              >
+                {y.terms.map((t) => {
+                  const key = termKey(t);
+                  return (
+                    <TermColumn
+                      key={key}
+                      term={t}
+                      catalog={catalog}
+                      issues={result?.issues ?? []}
+                      areaOf={areaOf}
+                      isLast={t === plan.terms.at(-1)}
+                      isTarget={key === targetKey}
+                      suggestions={suggestions?.key === key ? suggestions.codes : null}
+                      suggesting={suggest.isPending && suggest.variables === key}
+                      onSuggest={() => {
+                        setNotice(null);
+                        setSuggestions(null);
+                        suggest.mutate(key);
+                      }}
+                      onAcceptSuggestions={(codes) => {
+                        addTo(key, codes);
+                        const rest = (suggestions?.codes ?? []).filter((c) => !codes.includes(c));
+                        setSuggestions(rest.length ? { key, codes: rest } : null);
+                      }}
+                      onDismissSuggestions={() => setSuggestions(null)}
+                      onAdd={(code) => addTo(key, [code])}
+                      onRemove={(code) => withFlip(() => setPlan((p) => removeCourse(p, key, code)))}
+                      onRemoveTerm={() => withFlip(() => setPlan((p) => removeTerm(p, key)))}
+                    />
+                  );
+                })}
+              </YearRow>
+            ))}
             <datalist id="lumen-courses">
               {(courses.data ?? []).map((c) => (
                 <option key={c.code} value={c.code}>
@@ -395,7 +430,7 @@ export default function Planner() {
                   specializations={degree?.specializations ?? []}
                   allowSummer={allowSummer}
                   onApply={(next) => {
-                    setPlan(next);
+                    withFlip(() => setPlan(next));
                     setTool("needed");
                     setNotice({ kind: "ok", text: "Scenario applied. Plan what is still needed from the list." });
                   }}
@@ -419,10 +454,55 @@ export default function Planner() {
           )}
         </DragOverlay>
       </DndContext>
+      </div>
     </main>
   );
 }
 
 function termKeyOrNull(t: TermRef | undefined): string | null {
   return t ? termKey(t) : null;
+}
+
+// Academic years: a fall semester starts one; the following spring and summer belong to it.
+function groupByYear(terms: Plan["terms"]) {
+  const years: { year: number; terms: Plan["terms"] }[] = [];
+  for (const t of terms) {
+    const year = t.term === "fall" ? t.year : t.year - 1;
+    const row = years.find((y) => y.year === year);
+    if (row) row.terms.push(t);
+    else years.push({ year, terms: [t] });
+  }
+  return years;
+}
+
+// One academic year: a huge outlined numeral beside its semesters.
+function YearRow({
+  numeral,
+  label,
+  sub,
+  children,
+}: {
+  numeral: string;
+  label: string;
+  sub?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="grid gap-4 border-b border-line py-8 first:pt-6 md:grid-cols-[170px_1fr]">
+      <div className="flex items-baseline gap-3 md:block">
+        <p
+          aria-hidden
+          className="font-display text-5xl font-extrabold leading-none tracking-[-0.04em] text-transparent md:text-6xl"
+          style={{ WebkitTextStroke: "1.5px var(--ink)" }}
+        >
+          {numeral}
+        </p>
+        <p className="eyebrow md:mt-3">
+          {label}
+          {sub && <span className="ml-2 font-semibold tracking-[0.08em]">{sub}</span>}
+        </p>
+      </div>
+      <div className="grid items-start gap-4 xl:grid-cols-2 2xl:grid-cols-3">{children}</div>
+    </div>
+  );
 }

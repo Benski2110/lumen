@@ -8,6 +8,8 @@ interface Props {
   term: PlannedTerm;
   catalog: Map<string, Course>;
   issues: Issue[];
+  areaOf: Map<string, string>; // course -> requirement area tag (CS, MSE, GE...)
+  isLast: boolean; // the final semester may be light (A18)
   isTarget: boolean; // the semester the Still needed list adds to
   suggestions: string[] | null; // proposed courses, null when none were asked for
   suggesting: boolean;
@@ -28,6 +30,12 @@ export default function TermColumn(props: Props) {
   const [error, setError] = useState<string | null>(null);
 
   const credits = termCredits(term, (c) => catalog.get(c)?.credits ?? 0);
+  // Load meter on a 0-19 scale (summer: 0-7), with the 12-credit minimum and 17-credit
+  // normal maximum marked. Amber outside the band, red above the overload ceiling.
+  const summer = term.term === "summer";
+  const [lo, hi, cap] = summer ? [0, 7, 7] : [12, 17, 19];
+  const tone =
+    credits > cap ? "bg-danger" : credits > hi || (credits < lo && !props.isLast && credits > 0) ? "bg-warn" : "bg-ink";
   const termIssues = issues.filter((i) => i.term === label);
   const loadIssue = termIssues.find((i) => !i.course);
 
@@ -51,8 +59,9 @@ export default function TermColumn(props: Props) {
         isOver ? "border-ink ring-1 ring-ink" : props.isTarget ? "border-ink" : "border-line"
       }`}
     >
-      <header className="flex items-center justify-between gap-2 border-b border-line bg-paper px-4 py-3">
-        <h3 className="text-sm font-bold">{label}</h3>
+      <header className="border-b border-line bg-paper px-4 pb-2.5 pt-3">
+        <div className="flex items-center justify-between gap-2">
+        <h3 className="font-display text-base font-bold tracking-tight">{label}</h3>
         <div className="flex items-center gap-3">
           <span
             className={`text-xs tabular-nums ${loadIssue ? "font-semibold text-warn" : "text-mute"}`}
@@ -68,6 +77,16 @@ export default function TermColumn(props: Props) {
           >
             ✕
           </button>
+        </div>
+        </div>
+        <div className="relative mt-2.5 h-1 bg-line" aria-hidden>
+          <div className={`h-full transition-[width] duration-500 ${tone}`} style={{ width: `${Math.min(credits / (summer ? cap : 19), 1) * 100}%` }} />
+          {!summer && (
+            <>
+              <span className="absolute -top-0.5 h-2 w-px bg-mute" style={{ left: `${(12 / 19) * 100}%` }} />
+              <span className="absolute -top-0.5 h-2 w-px bg-mute" style={{ left: `${(17 / 19) * 100}%` }} />
+            </>
+          )}
         </div>
       </header>
 
@@ -85,6 +104,7 @@ export default function TermColumn(props: Props) {
             title={catalog.get(code)?.title}
             credits={catalog.get(code)?.credits}
             prereq={catalog.get(code)?.prereq}
+            area={props.areaOf.get(code)}
             issues={termIssues.filter((i) => i.course === code)}
             onRemove={() => onRemove(code)}
           />
@@ -169,11 +189,12 @@ interface RowProps {
   title?: string;
   credits?: number;
   prereq?: string | null;
+  area?: string;
   issues: Issue[];
   onRemove: () => void;
 }
 
-function CourseRow({ code, termKey, title, credits, prereq, issues, onRemove }: RowProps) {
+function CourseRow({ code, termKey, title, credits, prereq, area, issues, onRemove }: RowProps) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `${termKey}:${code}`,
     data: { code, from: termKey },
@@ -186,12 +207,21 @@ function CourseRow({ code, termKey, title, credits, prereq, issues, onRemove }: 
       ref={setNodeRef}
       {...attributes}
       {...listeners}
-      className={`group relative flex cursor-grab touch-none items-start justify-between gap-3 border-b border-line px-4 py-3 last:border-b-0 active:cursor-grabbing ${
+      data-flip-id={code}
+      className={`group relative flex cursor-grab touch-none items-start gap-3 border-b border-line px-4 py-3 last:border-b-0 active:cursor-grabbing ${
         error ? "bg-danger-soft/60" : warning ? "bg-warn-soft/60" : ""
       } ${isDragging ? "opacity-40" : ""}`}
       title={prereq ? `Prerequisites: ${prereq}` : undefined}
     >
-      <div className="min-w-0">
+      <span
+        className={`mt-0.5 w-10 shrink-0 border px-1 py-0.5 text-center text-[9px] font-bold tracking-[0.08em] ${
+          area ? "border-ink/25 text-ink" : "border-dashed border-line text-mute"
+        }`}
+        title={area ? `Counts toward ${area}` : "Not counted toward a requirement yet"}
+      >
+        {area ?? "—"}
+      </span>
+      <div className="min-w-0 flex-1">
         <div className={`text-[11px] tracking-wide ${error ? "font-semibold text-danger" : "text-mute"}`}>
           {code}
           {isPlaceholder(code) && <span className="ml-2 text-mute">· slot</span>}
