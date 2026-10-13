@@ -883,7 +883,7 @@ courses:
   FRN3210:
     title: Advanced French Writing and Speaking Skills
     credits: 2
-    prereq: {placement: FRN3210_ELIGIBLE}
+    prereq: {any: [{placement: FRN3210_ELIGIBLE}, {course: FRN2310}]}
   FRN3310:
     title: Advanced French Writing and Speaking Skills
     credits: 3
@@ -1692,7 +1692,19 @@ courses:
     credits: 3
     coreq: [FAS1220]
   SPEC1:
-    title: Specialization elective slot
+    title: Specialization course 1
+    credits: 3
+    placeholder: True
+  SPEC2:
+    title: Specialization course 2
+    credits: 3
+    placeholder: True
+  SPEC3:
+    title: Specialization course 3
+    credits: 3
+    placeholder: True
+  SPEC4:
+    title: Specialization course 4
     credits: 3
     placeholder: True
   SPN1301:

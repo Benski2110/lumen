@@ -49,6 +49,23 @@ def test_a_complete_plan_can_be_generated_and_is_clean(year, code, spec):
     assert result.validation.total_credits >= catalog.degrees[code].min_credits
 
 
+PROGRAMS_WITH_CHOICE = [
+    (year, code)
+    for year, catalog in CATALOGS.editions.items()
+    for code, degree in catalog.degrees.items()
+    if degree.specializations
+]
+
+
+@pytest.mark.parametrize(("year", "code"), PROGRAMS_WITH_CHOICE)
+def test_a_plan_can_be_built_before_the_specialization_is_chosen(year, code):
+    plan = Plan(program=code, catalog_year=year, placements=["FRN3210_ELIGIBLE"])
+    result = solve_plan(CATALOGS.get(year), plan, PlanOptions(start=(2026, "fall"), max_terms=20))
+    assert result.status in ("optimal", "feasible"), result.message
+    assert any(c.startswith("SPEC") for t in result.plan.terms for c in t.courses)
+    assert [i for i in result.validation.issues if i.severity == "error"] == []
+
+
 @pytest.mark.parametrize("year", CATALOGS.years)
 def test_every_edition_lists_its_entry_years(year):
     assert CATALOGS.get(year).entry_years

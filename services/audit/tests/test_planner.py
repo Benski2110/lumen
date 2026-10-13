@@ -1,5 +1,7 @@
 """Stage 2 engine tests: CP-SAT plan generation and repair on the sample catalog."""
 
+from dataclasses import replace
+
 import pytest
 
 from audit.planner import PlannerError, PlanOptions, solve_plan
@@ -118,11 +120,32 @@ def test_after_pushes_a_course_later(catalog):
     assert where["CSC1401"] != "Fall 2026"
 
 
+def test_without_a_specialization_a_stand_in_slot_is_planned(catalog):
+    result = generate(catalog, make_plan(specialization=None))
+    assert result.status == "optimal"
+    assert "SPEC1" in placed(result)
+    # Everything but the specialization is met; the plan still warns that none is chosen.
+    unmet = [g.id for g in result.validation.requirements if not g.satisfied]
+    assert unmet == []
+    assert {i.code for i in result.validation.issues if i.severity == "error"} == set()
+
+
+def test_fixing_errors_works_before_a_specialization_is_chosen(catalog):
+    plan = make_plan([("fall", 2026, ["CSC2302"])], specialization=None)
+    result = generate(catalog, plan, complete=False)
+    assert result.plan is not None
+
+
+def test_without_stand_in_slots_a_specialization_must_be_chosen(catalog):
+    bare = replace(catalog, courses={c: k for c, k in catalog.courses.items() if c != "SPEC1"})
+    with pytest.raises(PlannerError, match="Choose a specialization"):
+        generate(bare, make_plan(specialization=None))
+
+
 @pytest.mark.parametrize(
     ("plan", "message"),
     [
         (Plan(program="NOPE"), "not in the catalog"),
-        (Plan(program="BSCS"), "Choose a specialization"),
         (Plan(program="BSCS", specialization="NOPE"), "not a specialization"),
         (
             Plan(program="BSCS", specialization="THY", completed=[{"course": "X1", "grade": "A"}]),

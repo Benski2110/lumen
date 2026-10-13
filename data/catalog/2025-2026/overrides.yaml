@@ -125,8 +125,11 @@ extra_courses:
   FRN3210:
     title: Advanced French Writing and Speaking Skills
     credits: 2
+    # No placement: the catalog's French course sequence FRN 1305 -> 1308 -> 2310 leads here. # A41
     prereq:
-      placement: FRN3210_ELIGIBLE
+      any:
+        - placement: FRN3210_ELIGIBLE
+        - course: FRN2310
   CSC4399:
     title: Special Topics in Computer Science
     credits: 3
@@ -151,6 +154,18 @@ extra_courses:
     title: Special Topics in Mechanical Engineering
     credits: 3
   SPEC1:
-    title: Specialization elective slot
+    title: Specialization course 1
+    credits: 3
+    placeholder: true
+  SPEC2:
+    title: Specialization course 2
+    credits: 3
+    placeholder: true
+  SPEC3:
+    title: Specialization course 3
+    credits: 3
+    placeholder: true
+  SPEC4:
+    title: Specialization course 4
     credits: 3
     placeholder: true

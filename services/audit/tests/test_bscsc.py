@@ -135,6 +135,16 @@ def test_generated_plan_is_clean_for_every_specialization(bscsc, spec):
         assert sum(bscsc.courses[c].placeholder for c in term.courses) <= 2, term.label
 
 
+def test_without_a_french_placement_the_french_sequence_is_planned(bscsc):
+    # A41: FRN 1305 -> 1308 -> 2310 leads to FRN 3210 when no placement is set.
+    plan = Plan(program="BSCSC", specialization="CSYS")
+    result = solve_plan(bscsc, plan, PlanOptions(start=(2026, "fall")))
+    assert result.status in ("optimal", "feasible"), result.message
+    order = [c for t in result.plan.terms for c in t.courses if c.startswith("FRN")]
+    assert order == ["FRN1305", "FRN1308", "FRN2310", "FRN3210"]
+    assert result.validation.valid
+
+
 def test_repair_keeps_the_clean_sample_plan(bscsc):
     result = solve_plan(bscsc, csys_plan())
     assert result.changes == []

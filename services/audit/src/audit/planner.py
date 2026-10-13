@@ -28,7 +28,7 @@ from dataclasses import dataclass, field
 
 from ortools.sat.python import cp_model
 
-from audit.catalog import TERMS, Catalog, Course
+from audit.catalog import TERMS, Catalog, Course, Degree, Group
 from audit.requirements import (
     PASSING_GRADE,
     AllOf,
@@ -59,6 +59,7 @@ W_EARLY = 1  # tie-break: per term of delay, times (5 - course level), so 1000-l
 
 DEFAULT_CAP = 18  # term load cap when the degree gives no bounds for a term
 MAX_SLOTS = 2  # placeholder slots per term before W_SLOTS applies
+SPEC_SLOT = "SPEC"  # prefix of the placeholder courses that stand in for a specialization (A40)
 
 Slot = tuple[int, str]  # (year, term)
 Lit = bool | cp_model.IntVar
@@ -142,9 +143,7 @@ class _Planner:
                 )
             groups += spec.groups
         elif degree.specializations:
-            raise PlannerError(
-                f"Choose a specialization to plan: {', '.join(degree.specializations)}."
-            )
+            groups.append(self._specialization_stand_in(degree))
         self.placements = frozenset(plan.placements)
         self.groups = [g for g in groups if not (g.waived_by and g.waived_by in self.placements)]
 
@@ -155,6 +154,32 @@ class _Planner:
         self._read_history()
         self._read_horizon()
         self._pick_candidates()
+
+    def _specialization_stand_in(self, degree: Degree) -> Group:
+        """Placeholder slots for the specialization that is not chosen yet (A40).
+
+        Sized to the smallest specialization, so choosing any of them later only adds
+        courses. Without such slots in the catalog the plan cannot be completed.
+        """
+        courses = self.catalog.courses
+        slots = sorted(c for c, k in courses.items() if k.placeholder and c.startswith(SPEC_SLOT))
+        smallest = min(sum(g.credits for g in s.groups) for s in degree.specializations.values())
+        chosen: list[str] = []
+        for code in slots:
+            if sum(courses[c].credits for c in chosen) + courses[code].credits <= smallest:
+                chosen.append(code)
+        if not chosen:
+            raise PlannerError(
+                f"Choose a specialization to plan: {', '.join(degree.specializations)}."
+            )
+        return Group(
+            id="spec-stand-in",
+            name="Specialization (not chosen yet)",
+            area="Specialization",
+            kind="choose",
+            credits=sum(courses[c].credits for c in chosen),
+            courses=tuple(chosen),
+        )
 
     # ---------- input ----------
 
@@ -213,6 +238,9 @@ class _Planner:
             return list(group.courses)
         if group.kind == "open":
             codes = [c for c, k in courses.items() if k.placeholder or c in self.passed]
+            # Specialization slots fill only a specialization's own open group (A34, A40).
+            if not group.id.startswith("spec"):
+                codes = [c for c in codes if not c.startswith(SPEC_SLOT)]
         else:
             codes = list(group.courses)
             if group.pattern:
