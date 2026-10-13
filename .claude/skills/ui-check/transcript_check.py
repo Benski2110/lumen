@@ -1,0 +1,54 @@
+"""Transcript import smoke test. Needs the audit service (8001) and `next dev`.
+
+    uv run --with playwright python transcript_check.py <scratch-dir> <transcript.pdf>
+
+Pass a real AUI unofficial transcript PDF. Screenshots show its contents, so they go in the
+scratch directory, never the repo."""
+
+import sys
+
+from playwright.sync_api import sync_playwright
+
+out, pdf = sys.argv[1], sys.argv[2]
+errors = []
+
+with sync_playwright() as p:
+    b = p.chromium.launch(channel="chrome")
+    pg = b.new_page(viewport={"width": 1500, "height": 1000})
+    pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    pg.on("pageerror", lambda e: errors.append(str(e)))
+    requests = []
+    pg.on("request", lambda r: requests.append((r.method, r.url)))
+
+    pg.goto("http://localhost:3000/planner")
+    pg.evaluate("localStorage.clear()")
+    pg.reload()
+    pg.get_by_label("Transcript PDF").set_input_files(pdf)
+    dialog = pg.locator("dialog[open]")
+    dialog.wait_for(timeout=30000)
+    print("ok  dialog opened:", dialog.locator("section[aria-label='Completed courses'] h3").inner_text())
+    pg.screenshot(path=f"{out}/transcript_dialog.png")
+
+    # Nothing about the file may have been sent anywhere.
+    uploads = [r for r in requests if r[0] == "POST" and "localhost:3000" not in r[1] and "8001" not in r[1]]
+    assert not uploads, uploads
+    print("ok  no upload requests")
+
+    selects = dialog.locator("select")
+    n = selects.count()
+    for i in range(n):
+        selects.nth(i).select_option("minor" if i < 3 else "free")
+    print(f"ok  chose slots for {n} outside-catalog courses")
+    dialog.get_by_role("button", name="Add to plan").click()
+    pg.locator("dialog[open]").wait_for(state="detached", timeout=5000)
+    note = pg.locator("p[role=status]").first.inner_text()
+    print("ok  imported:", note)
+    pg.wait_for_timeout(1200)
+    pg.screenshot(path=f"{out}/transcript_planner.png", full_page=False)
+
+    pg.reload()
+    pg.wait_for_selector("text=Completed")
+    print("ok  completed courses persist after reload")
+    b.close()
+
+print("console problems:", errors or "none")

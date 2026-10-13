@@ -1,0 +1,100 @@
+// Turns a parsed transcript into plan edits.
+//
+// The audit catalog only holds the courses the B.Sc. in Computer Science names, but a real
+// transcript has many more (minor courses, free electives). Courses outside the catalog
+// cannot be audited, so the mentor chooses what each one counts as: a minor slot, a free
+// elective slot (credit totals only, ASSUMPTIONS A16) or nothing.
+
+import type { Plan } from "@/lib/audit";
+import { addCourse, ensureTerm, isPlaceholder, termKey } from "@/lib/plan";
+import type { ParsedTranscript, TranscriptCourse } from "./parse";
+
+export type Slot = "skip" | "minor" | "free";
+
+export const SLOT_CODES: Record<Exclude<Slot, "skip">, string[]> = {
+  minor: ["MINOR1", "MINOR2", "MINOR3", "MINOR4", "MINOR5"],
+  free: ["FREE1", "FREE2"],
+};
+
+const NOT_PASSED = new Set(["F", "NRP", "W"]);
+export const passed = (c: TranscriptCourse) => !NOT_PASSED.has(c.grade);
+
+// Placement key in bscsc.yaml for "a course with a service-learning component".
+export const CIVIC_PLACEMENT = "CIVIC_ENGAGEMENT_MET";
+
+export interface Review {
+  known: TranscriptCourse[]; // completed, in the catalog
+  unknown: TranscriptCourse[]; // completed, outside the catalog
+  progressKnown: TranscriptCourse[];
+  progressUnknown: TranscriptCourse[];
+}
+
+export function review(parsed: ParsedTranscript, catalog: ReadonlySet<string>): Review {
+  const split = (courses: TranscriptCourse[]) => ({
+    yes: courses.filter((c) => catalog.has(c.code)),
+    no: courses.filter((c) => !catalog.has(c.code)),
+  });
+  const done = split(parsed.completed);
+  const doing = split(parsed.inProgress);
+  return { known: done.yes, unknown: done.no, progressKnown: doing.yes, progressUnknown: doing.no };
+}
+
+export interface Applied {
+  plan: Plan;
+  slotted: number; // unknown courses placed in a slot
+  noRoom: string[]; // unknown courses the mentor chose a slot for but none was left
+}
+
+// Merge the transcript into the plan. The transcript wins on grades; everything else the
+// mentor entered stays. `choices` maps an unknown course code to the slot it should fill.
+export function applyTranscript(
+  plan: Plan,
+  parsed: ParsedTranscript,
+  catalog: ReadonlySet<string>,
+  choices: Record<string, Slot>,
+): Applied {
+  const r = review(parsed, catalog);
+  let completed = [...(plan.completed ?? [])];
+  const setGrade = (course: string, grade: string) => {
+    completed = [...completed.filter((c) => c.course !== course), { course, grade }];
+  };
+
+  for (const c of r.known) setGrade(c.code, c.grade);
+
+  // Unknown courses the mentor wants counted take the next free slot of their kind.
+  const used = new Set(completed.filter((c) => isPlaceholder(c.course)).map((c) => c.course));
+  const noRoom: string[] = [];
+  let slotted = 0;
+  for (const c of r.unknown) {
+    const kind = choices[c.code] ?? "skip";
+    if (kind === "skip" || !passed(c)) continue;
+    const slot = SLOT_CODES[kind].find((s) => !used.has(s));
+    if (!slot) {
+      noRoom.push(c.code);
+      continue;
+    }
+    used.add(slot);
+    setGrade(slot, c.grade);
+    slotted += 1;
+  }
+
+  let next: Plan = { ...plan, completed };
+  // A course passed on the transcript is no longer something to plan.
+  const done = new Set(r.known.filter(passed).map((c) => c.code));
+  next = {
+    ...next,
+    terms: next.terms.map((t) => ({ ...t, courses: t.courses.filter((c) => !done.has(c)) })),
+  };
+
+  // Courses in progress belong in the semester they are being taken.
+  for (const c of r.progressKnown) {
+    if (next.terms.some((t) => t.courses.includes(c.code))) continue;
+    next = ensureTerm(next, c.term);
+    next = addCourse(next, termKey(c.term), c.code);
+  }
+
+  if (parsed.serviceLearning && !(next.placements ?? []).includes(CIVIC_PLACEMENT)) {
+    next = { ...next, placements: [...(next.placements ?? []), CIVIC_PLACEMENT] };
+  }
+  return { plan: next, slotted, noRoom };
+}

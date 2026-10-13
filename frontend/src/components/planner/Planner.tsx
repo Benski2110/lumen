@@ -345,6 +345,10 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
                 catalog={catalog}
                 issues={result?.issues ?? []}
                 onChange={(completed) => withFlip(() => setPlan((p) => ({ ...p, completed })))}
+                onImport={(next, text) => {
+                  withFlip(() => setPlan(next));
+                  setNotice({ kind: "ok", text });
+                }}
               />
             </YearRow>
             {plan.terms.length === 0 && (

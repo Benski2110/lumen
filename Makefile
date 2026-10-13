@@ -4,6 +4,7 @@ SERVICES := audit users recommendations
 
 test:  ## Run every service's tests
 	@for s in $(SERVICES); do echo "== $$s"; (cd services/$$s && uv run pytest -q) || exit 1; done
+	@echo "== frontend"; cd frontend && npm test --silent
 
 lint:
 	@for s in $(SERVICES); do (cd services/$$s && uv run ruff check . && uv run ruff format --check .) || exit 1; done

@@ -1,0 +1,187 @@
+import { describe, expect, it } from "vitest";
+
+import { buildTranscript, type FixtureRow, type FixtureTerm } from "./fixture";
+import { parseTranscript } from "./parse";
+
+const row = (dept: string, number: string, grade: string, extra: Partial<FixtureRow> = {}): FixtureRow => ({
+  dept,
+  number,
+  section: "01",
+  title: `${dept} ${number} title`,
+  grade,
+  credits: 3,
+  ...extra,
+});
+
+const fall22: FixtureTerm = {
+  heading: "2022-2023 Academic Year - Fall Semester",
+  rows: [row("CSC", "1401", "B+", { credits: 4 }), row("ENG", "1301", "A-")],
+};
+
+const codes = (cs: { code: string }[]) => cs.map((c) => c.code);
+
+describe("parseTranscript", () => {
+  it("reads codes, grades, credits and semesters", () => {
+    const r = parseTranscript(buildTranscript([fall22]));
+    expect(r.warnings).toEqual([]);
+    expect(r.completed).toEqual([
+      { code: "CSC1401", title: "CSC 1401 title", credits: 4, grade: "B+", term: { term: "fall", year: 2022 } },
+      { code: "ENG1301", title: "ENG 1301 title", credits: 3, grade: "A-", term: { term: "fall", year: 2022 } },
+    ]);
+  });
+
+  it("puts spring and summer in the second year of the academic year", () => {
+    const r = parseTranscript(
+      buildTranscript([
+        fall22,
+        { heading: "2022-2023 Academic Year - Spring Semester", rows: [row("MTH", "1303", "C")] },
+        { heading: "2022-2023 Academic Year - Summer Session", rows: [row("MTH", "1304", "A+")] },
+      ]),
+    );
+    const when = Object.fromEntries(r.completed.map((c) => [c.code, `${c.term.term} ${c.term.year}`]));
+    expect(when).toMatchObject({ CSC1401: "fall 2022", MTH1303: "spring 2023", MTH1304: "summer 2023" });
+  });
+
+  it("reads wrapped titles and a grade glued to the title", () => {
+    const r = parseTranscript(
+      buildTranscript([
+        {
+          heading: "2023-2024 Academic Year - Fall Semester",
+          rows: [
+            row("CSC", "2305", "B+", { title: ["Computer", "Organization and", "Architect"], glue: true }),
+            row("CSC", "3329", "C+", { title: "IoT and Big Data Streaming", glue: true }),
+            row("COM", "2404", "A", { title: ["Introduction to", "Film Making"] }),
+          ],
+        },
+      ]),
+    );
+    expect(r.warnings).toEqual([]);
+    const byCode = Object.fromEntries(r.completed.map((c) => [c.code, c]));
+    expect(byCode.CSC2305).toMatchObject({ grade: "B+", title: "Computer Organization and Architect" });
+    expect(byCode.CSC3329).toMatchObject({ grade: "C+", title: "IoT and Big Data Streaming" });
+    expect(byCode.COM2404.grade).toBe("A");
+  });
+
+  it("keeps the counting attempt of a repeated course and lists the replaced one", () => {
+    const r = parseTranscript(
+      buildTranscript([
+        {
+          heading: "2022-2023 Academic Year - Spring Semester",
+          rows: [row("CSC", "2302", "D", { repeat: "*" }), row("MTH", "1303", "F", { repeat: "*" })],
+        },
+        {
+          heading: "2023-2024 Academic Year - Fall Semester",
+          rows: [row("CSC", "2302", "A-", { repeat: "R" }), row("MTH", "1303", "B", { repeat: "R" })],
+        },
+      ]),
+    );
+    expect(r.completed.map((c) => `${c.code}:${c.grade}`).sort()).toEqual(["CSC2302:A-", "MTH1303:B"]);
+    expect(r.superseded.map((c) => `${c.code}:${c.grade}`).sort()).toEqual(["CSC2302:D", "MTH1303:F"]);
+  });
+
+  it("keeps the latest of two attempts that are both unmarked", () => {
+    const r = parseTranscript(
+      buildTranscript([
+        { heading: "2022-2023 Academic Year - Fall Semester", rows: [row("CSC", "2302", "F")] },
+        { heading: "2023-2024 Academic Year - Spring Semester", rows: [row("CSC", "2302", "B")] },
+      ]),
+    );
+    expect(r.completed.map((c) => c.grade)).toEqual(["B"]);
+    expect(r.superseded.map((c) => c.grade)).toEqual(["F"]);
+  });
+
+  it("keeps failed and withdrawn courses, and reads CR as P", () => {
+    const r = parseTranscript(
+      buildTranscript([
+        {
+          heading: "2022-2023 Academic Year - Fall Semester",
+          rows: [row("MTH", "1304", "F"), row("CSC", "2305", "W"), row("FRN", "3210", "CR", { credits: 2 }), row("FYE", "1101", "P", { credits: 1 })],
+        },
+      ]),
+    );
+    expect(Object.fromEntries(r.completed.map((c) => [c.code, c.grade]))).toEqual({
+      MTH1304: "F",
+      CSC2305: "W",
+      FRN3210: "P",
+      FYE1101: "P",
+    });
+  });
+
+  it("reads courses in progress separately and does not check that semester's total", () => {
+    const r = parseTranscript(
+      buildTranscript([
+        {
+          heading: "2026-2027 Academic Year - Fall Semester",
+          rows: [row("CSC", "3328", "WIP"), row("EGR", "4402", "WIP", { credits: 4 })],
+          total: 0,
+        },
+      ]),
+    );
+    expect(r.completed).toEqual([]);
+    expect(codes(r.inProgress)).toEqual(["CSC3328", "EGR4402"]);
+    expect(r.inProgress[0].term).toEqual({ term: "fall", year: 2026 });
+    expect(r.warnings).toEqual([]);
+  });
+
+  it("skips lab rows and notes a service-learning component", () => {
+    const r = parseTranscript(
+      buildTranscript([
+        {
+          heading: "2024-2025 Academic Year - Spring Semester",
+          rows: [
+            row("COM", "2301", "A", { section: "03" }),
+            row("COM", "2301", "P", { section: "03 SL", credits: 1 }),
+            row("PHY", "1401", "B-", { credits: 4 }),
+            row("PHY", "1401", "NG", { section: "09 L", credits: 0 }),
+          ],
+        },
+      ]),
+    );
+    expect(r.warnings).toEqual([]);
+    expect(codes(r.completed)).toEqual(["COM2301", "PHY1401"]);
+    expect(r.serviceLearning).toBe(true);
+  });
+
+  it("follows a table over a page break", () => {
+    const r = parseTranscript(
+      buildTranscript([
+        {
+          heading: "2023-2024 Academic Year - Fall Semester",
+          rows: [row("CSC", "2302", "A"), row("CSC", "2306", "B"), row("MTH", "2301", "C"), row("PHY", "1401", "D")],
+          pageBreakAfter: 2,
+        },
+      ]),
+    );
+    expect(r.warnings).toEqual([]);
+    expect(codes(r.completed)).toEqual(["CSC2302", "CSC2306", "MTH2301", "PHY1401"]);
+  });
+
+  it("warns when the rows do not add up to the transcript's own total", () => {
+    const r = parseTranscript(buildTranscript([{ ...fall22, total: 10 }]));
+    expect(r.warnings).toHaveLength(1);
+    expect(r.warnings[0]).toMatch(/Fall 2022.*7 credits.*10/);
+  });
+
+  it("warns about a grade Lumen does not use and about transfer credits", () => {
+    const r = parseTranscript(
+      buildTranscript(
+        [{ heading: "2022-2023 Academic Year - Fall Semester", rows: [row("CSC", "1401", "AU", { credits: 4 })] }],
+        { transfer: 6 },
+      ),
+    );
+    expect(r.completed).toEqual([]);
+    expect(r.warnings.join("\n")).toMatch(/grade "AU"/);
+    expect(r.warnings.join("\n")).toMatch(/Transfer credits/);
+  });
+
+  it("never carries the student's name into the result", () => {
+    const r = parseTranscript(buildTranscript([fall22]));
+    expect(JSON.stringify(r)).not.toMatch(/STUDENT|Invented/i);
+  });
+
+  it("says so when the file is not a transcript", () => {
+    const r = parseTranscript([{ page: 1, x: 10, y: 10, text: "Quarterly report" }]);
+    expect(r.completed).toEqual([]);
+    expect(r.warnings[0]).toMatch(/No semesters found/);
+  });
+});

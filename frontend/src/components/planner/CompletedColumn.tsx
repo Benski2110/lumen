@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import type { Course, Issue, Plan } from "@/lib/audit";
+import TranscriptImport from "./TranscriptImport";
 
 // AUI grades, highest first (services/audit requirements.GRADE_SCALE plus pass/fail).
 const GRADES = ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "F", "P", "NRP", "W"];
@@ -15,9 +16,10 @@ interface Props {
   catalog: Map<string, Course>;
   issues: Issue[];
   onChange: (completed: NonNullable<Plan["completed"]>) => void;
+  onImport: (plan: Plan, message: string) => void;
 }
 
-export default function CompletedColumn({ plan, catalog, issues, onChange }: Props) {
+export default function CompletedColumn({ plan, catalog, issues, onChange, onImport }: Props) {
   const completed = plan.completed ?? [];
   const [code, setCode] = useState("");
   const [grade, setGrade] = useState("");
@@ -138,6 +140,9 @@ export default function CompletedColumn({ plan, catalog, issues, onChange }: Pro
         </div>
         {error && <p className="mt-1 text-xs text-danger">{error}</p>}
       </form>
+      <div className="border-t border-line px-4 pb-3 pt-1">
+        <TranscriptImport plan={plan} catalog={catalog} onImport={onImport} />
+      </div>
     </article>
   );
 }
