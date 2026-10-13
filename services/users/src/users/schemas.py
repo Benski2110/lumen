@@ -35,6 +35,17 @@ class UserPatch(BaseModel):
     name: str = Field(min_length=1, max_length=120)
 
 
+class MentorOut(BaseModel):
+    """What a student sees of a mentor when choosing one."""
+
+    id: uuid.UUID
+    name: str
+
+
+class MentorChoice(BaseModel):
+    mentor_id: uuid.UUID | None  # None removes the mentor
+
+
 class TokenOut(BaseModel):
     access_token: str
     token_type: Literal["bearer"] = "bearer"
@@ -54,3 +65,13 @@ class PlanSummary(BaseModel):
 
 class PlanOut(PlanSummary):
     data: dict[str, Any]
+
+
+class StudentOut(BaseModel):
+    """One of a mentor's students, with the plan they saved most recently."""
+
+    id: uuid.UUID
+    name: str
+    email: str
+    linked_at: datetime
+    plan: PlanOut | None

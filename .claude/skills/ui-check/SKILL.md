@@ -41,6 +41,21 @@ browser, then profile, sign out and a wrong password. It leaves `check*@example.
 in Postgres; delete them with
 `docker compose exec -T postgres psql -U lumen -c "delete from users.account where email like 'check%@example.com'"`.
 
+## Mentor dashboard (users service)
+
+Mentor sign-up is closed unless the users service has `MENTOR_INVITE_CODE`. Start it with a
+throwaway code, run the check with the same code, then restart it without one:
+
+```bash
+MENTOR_INVITE_CODE=check-code docker compose up -d users
+MENTOR_INVITE_CODE=check-code uv run --with playwright python .claude/skills/ui-check/mentor_check.py <scratch-dir>
+docker compose up -d users   # closes mentor sign-up again
+```
+
+It makes a mentor through the API, registers a student who saves a plan and picks that mentor
+on Profile, then signs in as the mentor and opens the dashboard from the menu. Delete the
+`check%@example.com` accounts afterwards (same command as above; their mentor links go with them).
+
 ## Advisor tab (recommendations service)
 
 With the recommendations service up as well (`docker compose up -d audit recommendations`,

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { useAuth } from "@/lib/auth";
-import { getPlan, listPlans, updateMe } from "@/lib/users";
+import { getMyMentor, getPlan, listMentors, listPlans, setMyMentor, updateMe, type Mentor } from "@/lib/users";
 
 interface PlanFacts {
   specialization: string | null;
@@ -26,6 +26,78 @@ function summarize(data: unknown, updated: string): PlanFacts {
     completed: Array.isArray(plan.completed) ? plan.completed.length : 0,
     updated,
   };
+}
+
+// A student picks their peer mentor from the list; the mentor can then read their plan.
+function MentorPicker({ token }: { token: string }) {
+  const [mentors, setMentors] = useState<Mentor[] | null>(null);
+  const [chosen, setChosen] = useState<string>("");
+  const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    Promise.all([listMentors(token), getMyMentor(token)])
+      .then(([all, mine]) => {
+        if (!live) return;
+        setMentors(all);
+        setChosen(mine?.id ?? "");
+      })
+      .catch((e) => live && setError((e as Error).message));
+    return () => {
+      live = false;
+    };
+  }, [token]);
+
+  const choose = async (id: string) => {
+    setChosen(id);
+    setError(null);
+    setState("saving");
+    try {
+      await setMyMentor(token, id || null);
+      setState("saved");
+    } catch (e) {
+      setError((e as Error).message);
+      setState("idle");
+    }
+  };
+
+  return (
+    <section aria-labelledby="mentor-h" className="border border-line bg-card p-6 md:p-8 md:col-span-2">
+      <h2 id="mentor-h" className="eyebrow">Your mentor</h2>
+      <p className="mt-3 max-w-xl text-sm leading-relaxed text-mute">
+        Choose your peer mentor. They can then see your saved plan on their dashboard. You can
+        change or remove them at any time.
+      </p>
+      <div className="mt-5 flex flex-wrap items-center gap-4">
+        <select
+          aria-label="Choose your mentor"
+          className="field min-w-64"
+          value={chosen}
+          disabled={mentors === null || state === "saving"}
+          onChange={(e) => choose(e.target.value)}
+        >
+          <option value="">{mentors === null ? "Loading…" : "No mentor"}</option>
+          {mentors?.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.name}
+            </option>
+          ))}
+        </select>
+        {state === "saved" && (
+          <span role="status" className="text-sm text-mute">
+            {chosen ? "Saved. Your mentor can now see your plan." : "Saved. No mentor can see your plan."}
+          </span>
+        )}
+        {mentors?.length === 0 && <span className="text-sm text-mute">No mentors have signed up yet.</span>}
+      </div>
+      {error && (
+        <p role="alert" className="mt-4 border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
+          {error}
+        </p>
+      )}
+    </section>
+  );
 }
 
 export default function Profile() {
@@ -92,6 +164,15 @@ export default function Profile() {
       </p>
 
       <div className="mt-12 grid gap-6 md:grid-cols-2">
+        {user.role === "student" && <MentorPicker token={token} />}
+        {user.role === "mentor" && (
+          <section className="flex flex-wrap items-center justify-between gap-4 border border-line bg-card p-6 md:col-span-2 md:p-8">
+            <p className="text-sm text-mute">Students who choose you as their mentor appear on your dashboard.</p>
+            <Link href="/mentor" className="btn btn-primary">
+              Open mentor dashboard
+            </Link>
+          </section>
+        )}
         <section aria-labelledby="account-h" className="border border-line bg-card p-6 md:p-8">
           <h2 id="account-h" className="eyebrow">Account</h2>
           <form onSubmit={rename} className="mt-5 flex flex-col gap-5">

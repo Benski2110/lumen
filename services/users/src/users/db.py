@@ -56,6 +56,24 @@ class SavedPlan(Base):
     )
 
 
+class Mentorship(Base):
+    """A student's chosen peer mentor; one mentor per student, set by the student.
+
+    A separate table rather than a column on `account`, because tables are created at
+    startup without migrations and an existing table would not gain a new column.
+    """
+
+    __tablename__ = "mentorship"
+
+    student_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(f"{SCHEMA}.account.id", ondelete="CASCADE"), primary_key=True
+    )
+    mentor_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(f"{SCHEMA}.account.id", ondelete="CASCADE"), index=True
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
 def make_engine(url: str) -> Engine:
     if url.startswith("sqlite"):
         # SQLite has no schemas; tests map `users` away.

@@ -18,13 +18,16 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from users import config, security
-from users.db import Account, SavedPlan, create_tables, make_engine
+from users.db import Account, Mentorship, SavedPlan, create_tables, make_engine
 from users.schemas import (
     LoginIn,
+    MentorChoice,
+    MentorOut,
     PlanIn,
     PlanOut,
     PlanSummary,
     RegisterIn,
+    StudentOut,
     TokenOut,
     UserOut,
     UserPatch,
@@ -182,3 +185,70 @@ def delete_plan(plan_id: uuid.UUID, account: Me, db: DB) -> Response:
     db.delete(_own_plan(db, account, plan_id))
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# ---------- mentors and their students ----------
+
+
+@app.get("/mentors", response_model=list[MentorOut])
+def list_mentors(account: Me, db: DB) -> list[Account]:
+    """Every mentor, by name, for a student choosing one (signed-in users only)."""
+    stmt = select(Account).where(Account.role == "mentor").order_by(Account.name)
+    return list(db.scalars(stmt))
+
+
+@app.get("/me/mentor", response_model=MentorOut | None)
+def my_mentor(account: Me, db: DB) -> Account | None:
+    link = db.get(Mentorship, account.id)
+    return db.get(Account, link.mentor_id) if link else None
+
+
+@app.put("/me/mentor", response_model=MentorOut | None)
+def choose_mentor(body: MentorChoice, account: Me, db: DB) -> Account | None:
+    """A student picks their mentor (or none); the mentor can then read the student's plan."""
+    if account.role != "student":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Only students choose a mentor")
+    mentor = db.get(Account, body.mentor_id) if body.mentor_id else None
+    if body.mentor_id and (mentor is None or mentor.role != "mentor"):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Mentor not found")
+    link = db.get(Mentorship, account.id)
+    if mentor is None:
+        if link:
+            db.delete(link)
+    elif link:
+        link.mentor_id = mentor.id
+    else:
+        db.add(Mentorship(student_id=account.id, mentor_id=mentor.id))
+    db.commit()
+    return mentor
+
+
+@app.get("/mentor/students", response_model=list[StudentOut])
+def my_students(account: Me, db: DB) -> list[StudentOut]:
+    """A mentor's students (those who chose them), each with their latest saved plan."""
+    if account.role != "mentor":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Only mentors have students")
+    rows = db.execute(
+        select(Account, Mentorship.created_at)
+        .join(Mentorship, Mentorship.student_id == Account.id)
+        .where(Mentorship.mentor_id == account.id)
+        .order_by(Account.name)
+    ).all()
+    students = []
+    for student, linked_at in rows:
+        plan = db.scalars(
+            select(SavedPlan)
+            .where(SavedPlan.owner_id == student.id)
+            .order_by(SavedPlan.updated_at.desc())
+            .limit(1)
+        ).first()
+        students.append(
+            StudentOut(
+                id=student.id,
+                name=student.name,
+                email=student.email,
+                linked_at=linked_at,
+                plan=PlanOut.model_validate(plan, from_attributes=True) if plan else None,
+            )
+        )
+    return students

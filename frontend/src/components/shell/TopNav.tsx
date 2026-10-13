@@ -17,12 +17,11 @@ import ThemeToggle from "./ThemeToggle";
 
 type Item = { href?: string; label: string; note?: string };
 
-// Mentor dashboard becomes a link once its page exists.
 const BASE_ITEMS: Item[] = [
   { href: "/", label: "Home" },
   { href: "/planner", label: "Degree planner" },
   { href: "/planner?tool=advisor", label: "Advisor" },
-  { label: "Mentor dashboard", note: "Soon" },
+  { href: "/mentor", label: "Mentor dashboard" },
 ];
 
 // Behind the black panel, two grey layers sweep in first.

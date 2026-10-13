@@ -25,6 +25,21 @@ export interface SavedPlanRecord<T = unknown> extends PlanSummary {
   data: T;
 }
 
+// A mentor as a student sees them when choosing one.
+export interface Mentor {
+  id: string;
+  name: string;
+}
+
+// One of a mentor's students, with the plan they saved most recently.
+export interface Student<T = unknown> {
+  id: string;
+  name: string;
+  email: string;
+  linked_at: string;
+  plan: SavedPlanRecord<T> | null;
+}
+
 export interface RegisterInput {
   email: string;
   password: string;
@@ -96,3 +111,12 @@ export const createPlan = <T>(token: string, name: string, data: T) =>
 
 export const replacePlan = <T>(token: string, id: string, name: string, data: T) =>
   request<SavedPlanRecord<T>>(`/plans/${id}`, { method: "PUT", body: json({ name, data }) }, token);
+
+export const listMentors = (token: string) => request<Mentor[]>("/mentors", {}, token);
+
+export const getMyMentor = (token: string) => request<Mentor | null>("/me/mentor", {}, token);
+
+export const setMyMentor = (token: string, mentorId: string | null) =>
+  request<Mentor | null>("/me/mentor", { method: "PUT", body: json({ mentor_id: mentorId }) }, token);
+
+export const listStudents = <T>(token: string) => request<Student<T>[]>("/mentor/students", {}, token);
