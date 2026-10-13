@@ -79,6 +79,9 @@ class Degree:
     specializations: dict[str, Specialization] = field(default_factory=dict)
     # What the program calls them: "Specialization", or "Thematic area" in engineering.
     specialization_label: str = "Specialization"
+    # Prefixes of the major's own courses (e.g. CSC); the planner prefers at least
+    # MAJOR_PER_TERM of them in each fall/spring term (A43).
+    major_prefixes: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -217,6 +220,7 @@ def parse_catalog(raw: dict) -> Catalog:
             },
             specializations=specializations,
             specialization_label=str(data.get("specialization_label", "Specialization")),
+            major_prefixes=tuple(str(p) for p in data.get("major_prefixes") or ()),
         )
 
     return Catalog(

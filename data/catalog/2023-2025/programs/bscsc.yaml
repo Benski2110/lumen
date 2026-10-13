@@ -4,6 +4,8 @@ degrees:
   BSCSC:
     title: Bachelor of Science in Computer Science
     min_credits: 134
+    # Preferred: at least two CSC courses in each fall/spring semester, not a rule. # A43
+    major_prefixes: [CSC]
     # Normal load 12-17 SCH; up to 20 with CGPA >= 3.00; summer max 7 (p. 116).
     term_credits:
       fall: {min: 12, max: 17, overload_max: 20}

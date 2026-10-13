@@ -14,7 +14,8 @@ The model places every course a student still needs into a horizon of terms:
 Objective, most important first: keep the student's existing plan (repair only),
 finish as early as possible, avoid underloaded terms, avoid unneeded courses and
 more than two minor/free-elective slots in one term, avoid summer terms, prefer
-three core courses in each fall/spring term (A42), and spread the load evenly.
+three core courses and two of the major's own (e.g. CSC) in each fall/spring term
+(A42, A43), and spread the load evenly.
 
 Simplifications: a passed course is never retaken to raise its grade; the total
 credit rule is left to the validator (groups already sum to the degree total).
@@ -54,12 +55,14 @@ W_EXTRA = 15_000  # per course taken that counts toward no requirement
 W_SUMMER = 4_000  # per summer term used
 W_PEAK = 1_000  # per credit of the heaviest fall/spring term
 W_SLOTS = 15_000  # per minor/free-elective slot beyond MAX_SLOTS in one term (A22)
-W_CORE = 3_000  # per core course below CORE_PER_TERM in a fall/spring term, not the last (A42)
+W_CORE = 3_000  # per core course below CORE_PER_TERM in a fall/spring term (A42)
+W_MAJOR = 3_000  # per major-prefix course (e.g. CSC) below MAJOR_PER_TERM, same terms (A43)
 W_EARLY = 1  # tie-break: per term of delay, times (5 - course level), so 1000-level
 #              courses come first. Without it nothing stops FYE 1101 landing last.
 
 DEFAULT_CAP = 18  # term load cap when the degree gives no bounds for a term
 MAX_SLOTS = 2  # placeholder slots per term before W_SLOTS applies
+MAJOR_PER_TERM = 2  # preferred courses of the major's own prefix per fall/spring term (A43)
 SPEC_SLOT = "SPEC"  # prefix of the placeholder courses that stand in for a specialization (A40)
 
 Slot = tuple[int, str]  # (year, term)
@@ -148,6 +151,14 @@ class _Planner:
         self.placements = frozenset(plan.placements)
         self.groups = [g for g in groups if not (g.waived_by and g.waived_by in self.placements)]
         self.core = core_courses(catalog, self.groups)
+        # Full courses (3+ SCH, so not labs) of the major's own prefix, and specialization slots.
+        self.major = frozenset(
+            c
+            for c, k in catalog.courses.items()
+            if degree.major_prefixes
+            and k.credits >= 3
+            and (c.startswith(degree.major_prefixes) or (k.placeholder and c.startswith(SPEC_SLOT)))
+        )
 
         for code in [*options.forbid, *options.require, *options.pin, *options.after]:
             if code not in catalog.courses:
@@ -439,6 +450,13 @@ class _Planner:
                 m.Add(y <= self._taken(code))
                 assigned[code].append(y)
                 ys.append((courses[code].credits if courses[code].degree_credit else 0, y))
+            if group.kind != "all":
+                # A course counts toward a choice only if the group would fall short without
+                # it; anything beyond is an unneeded course (and costs as one), so preferences
+                # such as A43 cannot pile extra electives into a group for free.
+                for cr, y in ys:
+                    if cr:
+                        m.Add(sum(c * v for c, v in ys) - cr <= group.credits - 1).OnlyEnforceIf(y)
             if not self.opt.complete:
                 continue
             if group.kind == "all":
@@ -484,9 +502,13 @@ class _Planner:
                 cost += W_SUMMER * u
             else:
                 m.Add(peak >= load)
+                # Preferences for every used fall/spring term, the last one too: three core
+                # courses (A42) and two of the major's own prefix (A43).
+                cost += self._few(u, here, self.core, CORE_PER_TERM, W_CORE, f"core[{t}]")
+                if self.major:
+                    cost += self._few(u, here, self.major, MAJOR_PER_TERM, W_MAJOR, f"major[{t}]")
             used.append(u)
-            core = sum(v for c, v in here if c in self.core)
-            loads.append((load, bounds.min if bounds else 0, core))
+            loads.append((load, bounds.min if bounds else 0))
             cost += sum(W_EARLY * t * _urgency(self.catalog.courses[c]) * v for c, v in here)
             slots = [v for c, v in here if self.catalog.courses[c].placeholder]
             if len(slots) > MAX_SLOTS:
@@ -495,9 +517,7 @@ class _Planner:
                 cost += W_SLOTS * over
 
         # Shortfall below the minimum load counts for every used term but the last.
-        # So does a core-course count below CORE_PER_TERM (a preference, A42); summers have
-        # no minimum and are skipped with it.
-        for t, (load, minimum, core) in enumerate(loads):
+        for t, (load, minimum) in enumerate(loads):
             if minimum <= 0 or t == len(self.slots) - 1:
                 continue
             later = m.NewBoolVar(f"later[{t}]")
@@ -508,10 +528,13 @@ class _Planner:
             short = m.NewIntVar(0, minimum, f"short[{t}]")
             m.Add(short >= minimum - load).OnlyEnforceIf(gate)
             cost += W_SHORT * short
-            few = m.NewIntVar(0, CORE_PER_TERM, f"few_core[{t}]")
-            m.Add(few >= CORE_PER_TERM - core).OnlyEnforceIf(gate)
-            cost += W_CORE * few
         return cost + W_LAST * last + W_PEAK * peak
+
+    def _few(self, used, here, codes, want: int, weight: int, name: str):
+        """Cost of a used term holding fewer than `want` of `codes`."""
+        few = self.m.NewIntVar(0, want, f"few_{name}")
+        self.m.Add(few >= want * used - sum(v for c, v in here if c in codes))
+        return weight * few
 
     def _build_keep(self):
         cost = 0

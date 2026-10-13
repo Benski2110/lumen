@@ -135,6 +135,23 @@ def test_generated_plan_is_clean_for_every_specialization(bscsc, spec):
         assert sum(bscsc.courses[c].placeholder for c in term.courses) <= 2, term.label
 
 
+@pytest.mark.parametrize("spec", [*SPECIALIZATIONS, None])
+def test_generated_plans_prefer_two_csc_courses_a_semester(bscsc, spec):
+    # A43: from the third fall/spring semester on (the first two can hold only one CSC
+    # course), every semester has at least two full CSC courses.
+    assert bscsc.degrees["BSCSC"].major_prefixes == ("CSC",)
+    plan = Plan(program="BSCSC", specialization=spec, placements=["FRN3210_ELIGIBLE"])
+    result = solve_plan(bscsc, plan, PlanOptions(start=(2026, "fall")))
+    regular = [t for t in result.plan.terms if t.term != "summer"]
+    counts = {
+        t.label: sum(
+            1 for c in t.courses if c.startswith(("CSC", "SPEC")) and bscsc.courses[c].credits >= 3
+        )
+        for t in regular[2:]
+    }
+    assert all(n >= 2 for n in counts.values()), counts
+
+
 def test_without_a_french_placement_the_french_sequence_is_planned(bscsc):
     # A41: FRN 1305 -> 1308 -> 2310 leads to FRN 3210 when no placement is set.
     plan = Plan(program="BSCSC", specialization="CSYS")
