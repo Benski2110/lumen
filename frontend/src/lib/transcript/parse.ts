@@ -45,8 +45,24 @@ const HEADING = /^(\d{4})-(\d{4}) Academic Year - (Fall|Spring|Summer) (?:Semest
 const COURSE = /^([A-Z]{2,4})\s*(\d{4})\s+(\d{1,3})(?:\s*([A-Z]{1,3}))?$/;
 const NUMBER = /^-?\d+\.\d\d$/;
 const TOTALS = /^(Term|Career) Totals:\s*(-?\d+\.\d\d)?/;
-const PAGE_NOISE =
-  /^(\d+ of \d+|https?:\/\/\S+|\d{1,2}\/\d{1,2}\/\d{4}, .*|My Unofficial Transcript - .*|Transcript report|Server: \d+)$/;
+// What the browser prints on every page: a date and time (any locale: "30/9/2026, 2:26 pm",
+// "9/28/26, 3:16 AM"), the page title and address, and "1 of 6" or "1/3" page numbers. The date
+// sits just above the first row of a page, so it must not be taken for part of that row.
+const PAGE_NOISE = new RegExp(
+  [
+    String.raw`\d+\s*(of|/)\s*\d+`,
+    String.raw`https?:\/\/\S+`,
+    String.raw`\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4},?\s+\d{1,2}:\d{2}(:\d{2})?\s*([ap]\.?m\.?)?`,
+    "My Unofficial Transcript - .*",
+    "Transcript report",
+    String.raw`Server: \d+`,
+  ]
+    .map((alternative) => `(?:${alternative})`)
+    .join("|")
+    .replace(/^/, "^(?:")
+    .concat(")$"),
+  "i",
+);
 
 const HEADER_ROW_SPAN = 12; // header words ("Attempted" / "Credits") sit within this of "Course"
 const SAME_LINE = 3;

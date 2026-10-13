@@ -156,6 +156,30 @@ describe("parseTranscript", () => {
     expect(codes(r.completed)).toEqual(["CSC2302", "CSC2306", "MTH2301", "PHY1401"]);
   });
 
+  it("ignores the printed date and page numbers, whatever their format", () => {
+    // The first row of a page sits right under the browser's date line ("9/28/26, 3:16 AM").
+    const r = parseTranscript(
+      buildTranscript([
+        {
+          heading: "2025-2026 Academic Year - Fall Semester",
+          rows: [row("CSC", "2302", "A"), row("MTH", "1311", "C+")],
+          pageBreakAfter: 1,
+        },
+      ]),
+    );
+    expect(r.warnings).toEqual([]);
+    expect(codes(r.completed)).toEqual(["CSC2302", "MTH1311"]);
+  });
+
+  it.each(["30/9/2026, 2:26 pm", "9/28/26, 3:16 AM", "2026-09-28, 15:16", "28.09.2026, 3:16:05 PM", "3/3", "1 of 6"])(
+    "treats %s as page noise",
+    (text) => {
+      const pieces = buildTranscript([fall22]);
+      pieces.push({ page: 1, x: 24, y: 744 + 14, text });
+      expect(parseTranscript(pieces).warnings).toEqual([]);
+    },
+  );
+
   it("warns when the rows do not add up to the transcript's own total", () => {
     const r = parseTranscript(buildTranscript([{ ...fall22, total: 10 }]));
     expect(r.warnings).toHaveLength(1);

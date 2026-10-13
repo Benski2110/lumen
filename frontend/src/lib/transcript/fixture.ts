@@ -64,6 +64,10 @@ export function buildTranscript(terms: FixtureTerm[], opts: { transfer?: number 
         put(58, 30, `${page} of 9`);
         page += 1;
         y = 743;
+        // What the browser prints at the top of every page, close above the first row.
+        put(24, 770, "9/28/26, 3:16 AM");
+        put(191, 770, "My Unofficial Transcript - Unofficial Transcript Details | Portal");
+        put(577, 17, `${page}/9`);
       }
       n += 1;
       const lines = Array.isArray(row.title) ? row.title : [row.title];
