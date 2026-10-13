@@ -52,9 +52,11 @@ SPECIALIZATIONS = list(SPEC_TERMS)
 
 def full_plan_terms(spec):
     spring, fall, final = SPEC_TERMS[spec]
+    # The internship is done in Summer 2029 and EGR 4300 registered the fall after (A44).
+    fall = ["EGR4300" if c == "ART1301" else c for c in fall]
     return COMMON_TERMS + [
         ("spring", 2029, spring),
-        ("summer", 2029, ["EGR4300"]),
+        ("summer", 2029, ["ART1301"]),
         ("fall", 2029, fall),
         ("spring", 2030, final),
     ]

@@ -15,7 +15,8 @@ Objective, most important first: keep the student's existing plan (repair only),
 finish as early as possible, avoid underloaded terms, avoid unneeded courses and
 more than two minor/free-elective slots in one term, avoid summer terms, prefer
 three core courses and two of the major's own (e.g. CSC) in each fall/spring term
-(A42, A43), and spread the load evenly.
+(A42, A43), and spread the load evenly. A separate internship course goes in fall,
+never in summer; a combined one shares the capstone's semester (A44).
 
 Simplifications: a passed course is never retaken to raise its grade; the total
 credit rule is left to the validator (groups already sum to the degree total).
@@ -56,6 +57,7 @@ W_SUMMER = 4_000  # per summer term used
 W_PEAK = 1_000  # per credit of the heaviest fall/spring term
 W_SLOTS = 15_000  # per minor/free-elective slot beyond MAX_SLOTS in one term (A22)
 W_CORE = 3_000  # per core course below CORE_PER_TERM in a fall/spring term (A42)
+W_INTERN = 5_000  # separate internship course in spring rather than the fall after a summer (A44)
 W_MAJOR = 3_000  # per major-prefix course (e.g. CSC) below MAJOR_PER_TERM, same terms (A43)
 W_EARLY = 1  # tie-break: per term of delay, times (5 - course level), so 1000-level
 #              courses come first. Without it nothing stops FYE 1101 landing last.
@@ -294,6 +296,7 @@ class _Planner:
             for coreq in course.coreqs:
                 self._require(v, self._coreq_lit(coreq, t))
         objective = self._build_groups() + self._build_terms() + self._build_keep()
+        objective += self._build_internship()
         m.Minimize(objective)
 
         solver = cp_model.CpSolver()
@@ -535,6 +538,33 @@ class _Planner:
         few = self.m.NewIntVar(0, want, f"few_{name}")
         self.m.Add(few >= want * used - sum(v for c, v in here if c in codes))
         return weight * few
+
+    def _build_internship(self):
+        """Internship and capstone (A44); return the cost of a separate internship off-fall.
+
+        The internship course is never registered in a summer: separate, the summer is the
+        internship itself and the course follows (preferably in fall); combined, it is
+        taken with the capstone in the same fall or spring semester.
+        """
+        m, intern, cap = self.m, self.degree.internship, self.degree.capstone
+        if intern not in self.by_course:  # no internship in this program, or already passed
+            return 0
+        for (code, t), v in self.x.items():
+            if code == intern and self.slots[t][1] == "summer":
+                m.Add(v == 0)
+        if self.plan.internship == "combined" and cap in self.by_course:
+            for t in range(len(self.slots)):
+                a, b = self.x.get((intern, t)), self.x.get((cap, t))
+                if a is not None and b is not None:
+                    m.Add(a == b)
+                elif a is not None or b is not None:
+                    m.Add((a if a is not None else b) == 0)
+            return 0
+        return sum(
+            W_INTERN * v
+            for (code, t), v in self.x.items()
+            if code == intern and self.slots[t][1] == "spring"
+        )
 
     def _build_keep(self):
         cost = 0

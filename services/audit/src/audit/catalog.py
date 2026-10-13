@@ -82,6 +82,9 @@ class Degree:
     # Prefixes of the major's own courses (e.g. CSC); the planner prefers at least
     # MAJOR_PER_TERM of them in each fall/spring term (A43).
     major_prefixes: tuple[str, ...] = ()
+    # The internship course and the capstone it may be combined with (A44).
+    internship: str | None = None
+    capstone: str | None = None
 
 
 @dataclass(frozen=True)
@@ -197,6 +200,10 @@ def parse_catalog(raw: dict) -> Catalog:
 
     degrees: dict[str, Degree] = {}
     for code, data in (raw.get("degrees") or {}).items():
+        internship = data.get("internship") or {}
+        for ref in (internship.get("course"), internship.get("capstone")):
+            if ref and ref not in courses:
+                raise CatalogError(f"{code}: internship lists unknown course {ref}")
         specializations = {
             spec_code: Specialization(
                 code=spec_code,
@@ -221,6 +228,8 @@ def parse_catalog(raw: dict) -> Catalog:
             specializations=specializations,
             specialization_label=str(data.get("specialization_label", "Specialization")),
             major_prefixes=tuple(str(p) for p in data.get("major_prefixes") or ()),
+            internship=internship.get("course"),
+            capstone=internship.get("capstone"),
         )
 
     return Catalog(

@@ -25,6 +25,7 @@ class Plan(BaseModel):
     catalog_year: str | None = None  # catalog edition; the audit service resolves it
     specialization: str | None = None
     placements: list[str] = []
+    internship: Literal["separate", "combined"] = "separate"  # internship with the capstone or not
     completed: list[CompletedCourse] = []
     terms: list[PlannedTerm] = []
 

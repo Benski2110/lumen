@@ -25,6 +25,9 @@ export interface Plan {
   catalog_year?: string | null;
   specialization?: string | null;
   placements?: string[];
+  // Internship and capstone apart (internship in a summer, its course the fall after) or
+  // combined in one semester, 7 SCH with approval (A44). Unset means "separate".
+  internship?: "separate" | "combined";
   completed?: CompletedEntry[];
   terms: PlannedTerm[];
 }
@@ -134,6 +137,8 @@ export interface Degree {
   min_credits: number;
   specializations: { code: string; title: string; required: string[] }[];
   specialization_label: string; // "Specialization" or, in engineering, "Thematic area"
+  internship?: string | null; // internship course, e.g. EGR4300 (A44)
+  capstone?: string | null; // the capstone it may be combined with, e.g. EGR4402
 }
 
 const AUDIT_URL = process.env.NEXT_PUBLIC_AUDIT_URL ?? "http://localhost:8001";

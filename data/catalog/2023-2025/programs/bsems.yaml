@@ -4,6 +4,9 @@ degrees:
   BSEMS:
     title: Bachelor of Science in Engineering and Management Science
     min_credits: 134
+    # EGR 4300 Internship "may be combined with EGR 4402 for 7 SCH with approval" (p. 254). Taken
+    # apart, the internship is done in a summer and its course registered the fall after. # A44
+    internship: {course: EGR4300, capstone: EGR4402}
     # Normal load 12-17 SCH; up to 20 with CGPA >= 3.00; summer max 7 (p. 116).
     term_credits:
       fall: {min: 12, max: 17, overload_max: 20}

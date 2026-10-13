@@ -49,6 +49,31 @@ def test_a_complete_plan_can_be_generated_and_is_clean(year, code, spec):
     assert result.validation.total_credits >= catalog.degrees[code].min_credits
     # Three core courses in every fall/spring semester is preferred, and reachable (A42).
     assert [i.term for i in result.validation.issues if i.code == "FEW_CORE_COURSES"] == []
+    # A separate internship course is taken in fall, after the summer internship (A44).
+    intern = catalog.degrees[code].internship
+    assert [t.term for t in result.plan.terms if intern in t.courses] == ["fall"]
+
+
+PROGRAMS = [(year, code) for year, cat in CATALOGS.editions.items() for code in cat.degrees]
+
+
+@pytest.mark.parametrize(("year", "code"), PROGRAMS)
+def test_a_combined_internship_and_capstone_plan_can_be_generated(year, code):
+    catalog = CATALOGS.get(year)
+    degree = catalog.degrees[code]
+    spec = next(iter(degree.specializations), None)
+    plan = Plan(
+        program=code,
+        catalog_year=year,
+        specialization=spec,
+        placements=["FRN3210_ELIGIBLE"],
+        internship="combined",
+    )
+    result = solve_plan(catalog, plan, PlanOptions(start=(2026, "fall"), max_terms=20))
+    assert result.status in ("optimal", "feasible"), result.message
+    terms = {c: t.label for t in result.plan.terms for c in t.courses}
+    assert terms[degree.internship] == terms[degree.capstone]
+    assert [i for i in result.validation.issues if i.severity != "info"] == []
 
 
 PROGRAMS_WITH_CHOICE = [

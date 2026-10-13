@@ -237,7 +237,9 @@ function CourseRow({ code, termKey, title, credits, prereq, area, issues, onRemo
         {issues.map((i, n) => (
           <p
             key={n}
-            className={`mt-1 text-[11px] font-semibold ${i.severity === "error" ? "text-danger" : "text-warn"}`}
+            className={`mt-1 text-[11px] ${
+              i.severity === "error" ? "font-semibold text-danger" : i.severity === "warning" ? "font-semibold text-warn" : "text-mute"
+            }`}
           >
             {i.message}
           </p>

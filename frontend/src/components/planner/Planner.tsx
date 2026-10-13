@@ -356,6 +356,7 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
           onCatalogChange={changeCatalog}
           onProgramChange={(code) => setPlan((p) => ({ ...p, program: code, specialization: null }))}
           specializations={degree?.specializations ?? []}
+          degree={degree}
           start={start}
           allowSummer={allowSummer}
           onPlanChange={setPlan}

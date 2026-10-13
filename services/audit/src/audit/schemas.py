@@ -37,6 +37,9 @@ class Plan(BaseModel):
     catalog_year: str | None = None
     specialization: str | None = None
     placements: list[str] = Field(default_factory=list)
+    # Internship and capstone taken apart (internship in a summer, its course registered
+    # in the fall after) or combined in one semester, 7 SCH with approval (A44).
+    internship: Literal["separate", "combined"] = "separate"
     completed: list[CompletedCourse] = Field(default_factory=list)
     terms: list[PlannedTerm] = Field(default_factory=list)
 
@@ -166,6 +169,8 @@ class DegreeOut(BaseModel):
     min_credits: int
     specializations: list[SpecializationOut]
     specialization_label: str = "Specialization"
+    internship: str | None = None  # internship course, e.g. EGR4300 (A44)
+    capstone: str | None = None  # the capstone it may be combined with, e.g. EGR4402
 
 
 class CatalogOut(BaseModel):

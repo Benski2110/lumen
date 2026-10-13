@@ -202,6 +202,8 @@ def validate_plan(catalog: Catalog, plan: Plan) -> ValidationResult:
             if code in catalog.courses:
                 history[code] = None
 
+    _check_internship(degree, plan, flag)
+
     passed_codes = [c for c, grade in history.items() if _passes(grade)]
     statuses = allocate(catalog, groups, passed_codes, placements)
     for status in statuses:
@@ -225,6 +227,54 @@ def validate_plan(catalog: Catalog, plan: Plan) -> ValidationResult:
         )
 
     return result(credits_earned, statuses)
+
+
+def _check_internship(degree: Degree, plan: Plan, flag) -> None:
+    """Where the internship course sits (A44): never in a summer, preferably in fall when
+    taken apart, in the capstone's semester when combined."""
+    intern, cap = degree.internship, degree.capstone
+    where = {}
+    for term in plan.terms:
+        for code in term.courses:
+            where.setdefault(code, term)
+    if not intern or intern not in where:
+        return
+    term = where[intern]
+    if plan.internship == "combined":
+        if cap in where and where[cap] is not term:
+            flag(
+                "INTERNSHIP_NOT_COMBINED",
+                "warning",
+                f"Combined internship and capstone: take {intern} in the same semester as "
+                f"{cap} (7 SCH, with approval).",
+                intern,
+                term.label,
+            )
+        elif term.term == "summer":
+            flag(
+                "INTERNSHIP_IN_SUMMER",
+                "warning",
+                f"A combined {intern} is taken with {cap} in a fall or spring semester.",
+                intern,
+                term.label,
+            )
+    elif term.term == "summer":
+        flag(
+            "INTERNSHIP_IN_SUMMER",
+            "warning",
+            f"{intern} is registered in the semester after the summer internship, not in the "
+            "summer itself.",
+            intern,
+            term.label,
+        )
+    elif term.term == "spring":
+        flag(
+            "INTERNSHIP_NOT_FALL",
+            "info",
+            f"{intern} usually follows a summer internship, so it is taken in fall.",
+            intern,
+            term.label,
+        )
 
 
 def allocate(

@@ -20,6 +20,7 @@ interface Props {
   onCatalogChange: (year: string) => void;
   onProgramChange: (code: string) => void;
   specializations: { code: string; title: string }[];
+  degree: Degree | undefined; // the chosen program, for its internship and capstone
   start: TermRef;
   allowSummer: boolean;
   onPlanChange: (plan: Plan) => void;
@@ -89,6 +90,23 @@ export default function SetupBar(props: Props) {
           ))}
         </select>
       </label>
+
+      {props.degree?.internship && props.degree.capstone && (
+        <label className="flex flex-col gap-1.5">
+          <span className="eyebrow">Internship &amp; capstone</span>
+          <select
+            aria-label="Internship and capstone"
+            className="field min-w-56"
+            value={plan.internship ?? "separate"}
+            onChange={(e) =>
+              props.onPlanChange({ ...plan, internship: e.target.value as "separate" | "combined" })
+            }
+          >
+            <option value="separate">Separate (internship in summer)</option>
+            <option value="combined">Combined, 7 SCH (needs approval)</option>
+          </select>
+        </label>
+      )}
 
       <fieldset className="flex flex-col gap-1.5">
         <legend className="eyebrow mb-1.5">Placements</legend>

@@ -4,6 +4,9 @@ degrees:
   BSRESE:
     title: Bachelor of Science in Renewable Energy Systems Engineering
     min_credits: 136
+    # EGR 4300 Internship "may be combined with EGR 4402 for 7 SCH with approval" (p. 238). Taken
+    # apart, the internship is done in a summer and its course registered the fall after. # A44
+    internship: {course: EGR4300, capstone: EGR4402}
     # Normal load 12-17 SCH; up to 20 with CGPA >= 3.00 (p. 104). The summer base of 7 SCH is carried
     # over from the 2023-2025 edition; this catalog allows up to 10 with CGPA >= 3.00 (A33).
     term_credits:
