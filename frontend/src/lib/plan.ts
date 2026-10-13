@@ -1,6 +1,6 @@
 // Pure helpers for editing a Plan in the planner UI. Every function returns a new Plan.
 
-import type { Plan, PlanChange, PlannedTerm, Term, TermRef } from "./audit";
+import type { CompletedEntry, Plan, PlanChange, PlannedTerm, Term, TermRef } from "./audit";
 
 const ORDER: Term[] = ["spring", "summer", "fall"]; // within a calendar year
 
@@ -59,6 +59,37 @@ export function parseLabel(label: string): TermRef {
 }
 
 const order = (t: TermRef) => t.year * 10 + ORDER.indexOf(t.term);
+
+// The semester under way (or the next one to start): fall from August, summer in June and
+// July, spring from January to May.
+export function currentTerm(now: Date = new Date()): TermRef {
+  const month = now.getMonth() + 1;
+  const year = now.getFullYear();
+  if (month >= 8) return { term: "fall", year };
+  if (month >= 6) return { term: "summer", year };
+  return { term: "spring", year };
+}
+
+export const compareTerms = (a: TermRef, b: TermRef) => order(a) - order(b);
+
+// A semester in the past, with the courses taken in it.
+export interface TakenSemester extends TermRef {
+  entries: CompletedEntry[];
+}
+
+// Completed courses grouped by the semester they were taken in, oldest first. Entries
+// without a known semester (added by hand) are not part of any.
+export function takenSemesters(completed: CompletedEntry[] = []): TakenSemester[] {
+  const groups = new Map<string, TakenSemester>();
+  for (const entry of completed) {
+    if (!entry.term || !entry.year) continue;
+    const ref = { term: entry.term, year: entry.year };
+    const group = groups.get(termKey(ref)) ?? { ...ref, entries: [] };
+    group.entries.push(entry);
+    groups.set(termKey(ref), group);
+  }
+  return [...groups.values()].sort(compareTerms);
+}
 
 // Add an empty semester for `ref` in date order, unless it is already planned.
 export function ensureTerm(plan: Plan, ref: TermRef): Plan {

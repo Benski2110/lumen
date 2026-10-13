@@ -1,0 +1,31 @@
+import { describe, expect, it } from "vitest";
+
+import { currentTerm, takenSemesters } from "./plan";
+
+describe("takenSemesters", () => {
+  it("groups completed courses by the semester they were taken in, oldest first", () => {
+    const done = [
+      { course: "CSC2302", grade: "A", term: "fall" as const, year: 2023 },
+      { course: "CSC1401", grade: "B", term: "summer" as const, year: 2023 },
+      { course: "ENG1301", grade: "A", term: "spring" as const, year: 2023 },
+      { course: "MTH1304", grade: "A", term: "spring" as const, year: 2023 },
+    ];
+    const out = takenSemesters(done);
+    expect(out.map((s) => `${s.term} ${s.year}`)).toEqual(["spring 2023", "summer 2023", "fall 2023"]);
+    expect(out[0].entries.map((e) => e.course)).toEqual(["ENG1301", "MTH1304"]);
+  });
+
+  it("leaves out courses without a known semester", () => {
+    expect(takenSemesters([{ course: "CSC1401", grade: "A" }])).toEqual([]);
+    expect(takenSemesters(undefined)).toEqual([]);
+  });
+});
+
+describe("currentTerm", () => {
+  it("follows the academic calendar", () => {
+    expect(currentTerm(new Date(2026, 9, 13))).toEqual({ term: "fall", year: 2026 }); // October
+    expect(currentTerm(new Date(2027, 0, 20))).toEqual({ term: "spring", year: 2027 });
+    expect(currentTerm(new Date(2027, 5, 15))).toEqual({ term: "summer", year: 2027 });
+    expect(currentTerm(new Date(2026, 7, 1))).toEqual({ term: "fall", year: 2026 });
+  });
+});

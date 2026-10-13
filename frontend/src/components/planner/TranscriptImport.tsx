@@ -3,10 +3,19 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 
-import { getCatalogs, getCourses, type Course, type Plan } from "@/lib/audit";
+import { getCatalogs, getCourses, repairPlan, type Course, type Plan } from "@/lib/audit";
 import { academicYearStart, describeEdition, editionForEntry } from "@/lib/catalog";
-import { termLabel } from "@/lib/plan";
-import { applyTranscript, firstTerm, passed, review, SLOT_CODES, type Slot } from "@/lib/transcript/apply";
+import { compareTerms, currentTerm, nextTerm, termLabel } from "@/lib/plan";
+import {
+  applyTranscript,
+  firstTerm,
+  lastTerm,
+  passed,
+  review,
+  SLOT_CODES,
+  suggestSpecialization,
+  type Slot,
+} from "@/lib/transcript/apply";
 import { parseTranscript, type ParsedTranscript, type TranscriptCourse } from "@/lib/transcript/parse";
 import { readPdfPieces, TranscriptFileError } from "@/lib/transcript/read";
 
@@ -14,6 +23,7 @@ interface Props {
   plan: Plan;
   catalog: Map<string, Course>;
   onImport: (plan: Plan, message: string) => void;
+  allowSummer: boolean; // whether the plan that is built may use summer sessions
 }
 
 const gradeClass = (g: string) => (g ? `grade grade-${g[0].toLowerCase()}` : "grade");
@@ -21,7 +31,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 // Import completed courses from the AUI unofficial transcript (PDF). The file is read in
 // the browser; only course codes and grades reach the plan.
-export default function TranscriptImport({ plan, catalog, onImport }: Props) {
+export default function TranscriptImport({ plan, catalog, onImport, allowSummer }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [parsed, setParsed] = useState<ParsedTranscript | null>(null);
@@ -29,6 +39,9 @@ export default function TranscriptImport({ plan, catalog, onImport }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [editionPick, setEditionPick] = useState<string | null>(null);
+  const [specPick, setSpecPick] = useState<string | null>(null);
+  const [buildPlan, setBuildPlan] = useState(true);
+  const [planning, setPlanning] = useState(false);
 
   // The catalog edition the student entered under, read from their first semester. The
   // mentor can change it; the course list used below is that edition's.
@@ -36,6 +49,13 @@ export default function TranscriptImport({ plan, catalog, onImport }: Props) {
   const first = parsed ? firstTerm(parsed) : null;
   const entry = first && catalogs.data ? editionForEntry(catalogs.data, academicYearStart(first)) : null;
   const editionYear = editionPick ?? entry?.year ?? plan.catalog_year ?? undefined;
+  // The program's specializations (thematic areas in engineering): the plan cannot be built
+  // without one, so the one the courses already taken point to is suggested.
+  const degree = catalogs.data?.find((c) => c.year === editionYear)?.degrees.find((d) => d.code === plan.program);
+  const specs = degree?.specializations ?? [];
+  const suggested = parsed && specs.length ? suggestSpecialization(parsed, specs) : null;
+  const specChoice = specPick ?? plan.specialization ?? suggested ?? "";
+  const specLabel = degree?.specialization_label ?? "Specialization";
   const editionCourses = useQuery({
     queryKey: ["courses", editionYear],
     queryFn: () => getCourses(editionYear),
@@ -52,6 +72,7 @@ export default function TranscriptImport({ plan, catalog, onImport }: Props) {
     setParsed(null);
     setChoices({});
     setEditionPick(null);
+    setSpecPick(null);
   };
 
   const choose = async (file: File | undefined) => {
@@ -65,6 +86,7 @@ export default function TranscriptImport({ plan, catalog, onImport }: Props) {
       } else {
         setChoices({});
         setEditionPick(null);
+        setSpecPick(null);
         setParsed(result);
       }
     } catch (e) {
@@ -84,17 +106,50 @@ export default function TranscriptImport({ plan, catalog, onImport }: Props) {
     SLOT_CODES[kind].filter((s) => !used.has(s)).length -
     Object.entries(choices).filter(([code, k]) => k === kind && r?.unknown.some((c) => c.code === code && passed(c))).length;
 
-  const apply = () => {
+  const apply = async () => {
     if (!parsed) return;
-    const { plan: next, slotted, noRoom } = applyTranscript(plan, parsed, codes, choices, editionYear);
-    const done = r!.known.length;
+    const { plan: applied, slotted, noRoom } = applyTranscript(plan, parsed, codes, choices, editionYear);
+    let next: Plan = { ...applied, specialization: specChoice || applied.specialization || null };
     const parts = [
-      `Imported ${plural(done, "course")} from the transcript`,
+      `Imported ${plural(r!.known.length, "course")} from the transcript`,
       r!.progressKnown.length ? `${r!.progressKnown.length} in progress planned` : "",
       slotted ? `${plural(slotted, "course")} counted as minor or free electives` : "",
     ].filter(Boolean);
-    const note = noRoom.length ? ` No free slot was left for ${noRoom.join(", ")}.` : "";
-    onImport(next, `${parts.join(", ")}.${note}`);
+    let message = `${parts.join(", ")}.`;
+    if (noRoom.length) message += ` No free slot was left for ${noRoom.join(", ")}.`;
+
+    // Plan the semesters still ahead: the planner fills what the degree still needs, keeping
+    // the courses in progress where they are.
+    if (buildPlan && next.specialization) {
+      setPlanning(true);
+      try {
+        // The plan starts at the first semester in progress; with none, at the semester after the
+        // last one on the transcript, but never in the past.
+        const latest = lastTerm(parsed);
+        const after = latest ? nextTerm(latest, allowSummer) : currentTerm();
+        const first = next.terms[0];
+        const start = first
+          ? { term: first.term, year: first.year }
+          : compareTerms(after, currentTerm()) < 0
+            ? currentTerm()
+            : after;
+        const result = await repairPlan(next, { allow_summer: allowSummer, start });
+        if (result.plan) {
+          const added = result.plan.terms.length - next.terms.length;
+          next = result.plan;
+          message += result.plan.terms.length
+            ? ` Planned ${plural(Math.max(added, 0), "more semester")}, to ${termLabel(result.plan.terms.at(-1)!)}.`
+            : " Nothing is left to plan.";
+        } else {
+          message += ` The remaining plan could not be built: ${result.message ?? "no plan found"}.`;
+        }
+      } catch (e) {
+        message += ` The remaining plan could not be built: ${(e as Error).message}`;
+      } finally {
+        setPlanning(false);
+      }
+    }
+    onImport(next, message);
     close();
   };
 
@@ -166,6 +221,47 @@ export default function TranscriptImport({ plan, catalog, onImport }: Props) {
                       student.
                     </span>
                   )}
+                </section>
+              )}
+
+              {specs.length > 0 && (
+                <section aria-label="Plan the rest" className="space-y-3 border border-line px-4 py-4">
+                  <label className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+                    <span className="eyebrow">{specLabel}</span>
+                    <select
+                      aria-label={`${specLabel} for the plan`}
+                      className="field px-2 py-1 text-sm"
+                      value={specChoice}
+                      onChange={(e) => setSpecPick(e.target.value)}
+                    >
+                      <option value="">Not chosen yet</option>
+                      {specs.map((sp) => (
+                        <option key={sp.code} value={sp.code}>
+                          {sp.title}
+                        </option>
+                      ))}
+                    </select>
+                    {suggested && !specPick && !plan.specialization && (
+                      <span className="text-xs text-mute">Suggested from the courses already taken.</span>
+                    )}
+                  </label>
+                  <label className="flex items-start gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      className="mt-0.5 size-4 accent-ink"
+                      checked={buildPlan}
+                      disabled={!specChoice}
+                      onChange={(e) => setBuildPlan(e.target.checked)}
+                    />
+                    <span>
+                      Also plan my remaining semesters
+                      <span className="block text-xs text-mute">
+                        {specChoice
+                          ? "Fills what the degree still needs, semester by semester, after the ones you are in. You can change it afterwards."
+                          : `Choose a ${specLabel.toLowerCase()} to plan the rest.`}
+                      </span>
+                    </span>
+                  </label>
                 </section>
               )}
 
@@ -254,11 +350,11 @@ export default function TranscriptImport({ plan, catalog, onImport }: Props) {
             </div>
 
             <footer className="flex items-center justify-end gap-3 border-t border-line px-6 py-4">
-              <button type="button" className="btn" onClick={close}>
+              <button type="button" className="btn" onClick={close} disabled={planning}>
                 Cancel
               </button>
-              <button type="button" className="btn btn-primary" onClick={apply}>
-                Add to plan
+              <button type="button" className="btn btn-primary" onClick={() => void apply()} disabled={planning}>
+                {planning ? "Planning…" : "Add to plan"}
               </button>
             </footer>
           </div>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Plan } from "@/lib/audit";
-import { applyTranscript, firstTerm, review, type Slot } from "./apply";
+import { applyTranscript, firstTerm, lastTerm, review, suggestSpecialization, type Slot } from "./apply";
 import type { ParsedTranscript, TranscriptCourse } from "./parse";
 
 import type { TermRef } from "@/lib/audit";
@@ -61,8 +61,8 @@ describe("applyTranscript", () => {
     const { plan, slotted } = applyTranscript(empty, p, CATALOG, choices);
     expect(slotted).toBe(2);
     expect(plan.completed).toEqual([
-      { course: "FREE1", grade: "B" },
-      { course: "MINOR1", grade: "A" },
+      { course: "FREE1", grade: "B", term: "fall", year: 2022, title: "GER1301 · GER1301" },
+      { course: "MINOR1", grade: "A", term: "fall", year: 2022, title: "COM2404 · COM2404" },
     ]);
   });
 
@@ -122,5 +122,40 @@ describe("applyTranscript catalog year", () => {
     const next = applyTranscript(empty, parsed({}), CATALOG, {}, "2023-2025").plan;
     expect(next.catalog_year).toBe("2023-2025");
     expect(applyTranscript(empty, parsed({}), CATALOG, {}).plan.catalog_year).toBeUndefined();
+  });
+});
+
+describe("completed courses keep the semester they were taken in", () => {
+  it("records term and year so history can be shown by semester", () => {
+    const spring23: TermRef = { term: "spring", year: 2023 };
+    const { plan } = applyTranscript(empty, parsed({ completed: [course("CSC1401", "A", spring23)] }), CATALOG, {});
+    expect(plan.completed).toEqual([{ course: "CSC1401", grade: "A", term: "spring", year: 2023 }]);
+  });
+});
+
+describe("lastTerm", () => {
+  it("is the latest semester across completed and in-progress courses", () => {
+    const p = parsed({
+      completed: [course("CSC1401", "A", { term: "summer", year: 2025 })],
+      inProgress: [course("CSC3328", "", { term: "fall", year: 2026 })],
+    });
+    expect(lastTerm(p)).toEqual({ term: "fall", year: 2026 });
+    expect(lastTerm(parsed({}))).toBeNull();
+  });
+});
+
+describe("suggestSpecialization", () => {
+  const specs = [
+    { code: "CSYS", required: ["CSC3373", "CSC3328"] },
+    { code: "AI", required: ["CSC3309", "CSC3347"] },
+  ];
+  it("picks the one whose required courses are already taken or in progress", () => {
+    const p = parsed({ completed: [course("CSC3373", "C")], inProgress: [course("CSC3328", "", fall22)] });
+    expect(suggestSpecialization(p, specs)).toBe("CSYS");
+  });
+  it("makes no suggestion when nothing points to one, or two tie", () => {
+    expect(suggestSpecialization(parsed({ completed: [course("CSC1401", "A")] }), specs)).toBeNull();
+    const tie = parsed({ completed: [course("CSC3373", "A"), course("CSC3309", "A")] });
+    expect(suggestSpecialization(tie, specs)).toBeNull();
   });
 });

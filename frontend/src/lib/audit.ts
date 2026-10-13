@@ -8,6 +8,16 @@ export interface PlannedTerm {
   courses: string[];
 }
 
+// A course the student has taken. Where it was taken is recorded when known (a transcript
+// import does); the audit service ignores it and the planner shows history by semester.
+export interface CompletedEntry {
+  course: string;
+  grade: string;
+  term?: Term;
+  year?: number;
+  title?: string;
+}
+
 export interface Plan {
   program: string;
   // Catalog edition whose rules apply (the one in force when the student entered). Unset
@@ -15,7 +25,7 @@ export interface Plan {
   catalog_year?: string | null;
   specialization?: string | null;
   placements?: string[];
-  completed?: { course: string; grade: string }[];
+  completed?: CompletedEntry[];
   terms: PlannedTerm[];
 }
 
@@ -122,7 +132,7 @@ export interface Degree {
   code: string;
   title: string;
   min_credits: number;
-  specializations: { code: string; title: string }[];
+  specializations: { code: string; title: string; required: string[] }[];
   specialization_label: string; // "Specialization" or, in engineering, "Thematic area"
 }
 

@@ -49,3 +49,12 @@ port 8003; the first start downloads the embedding model), run
 It opens `?tool=advisor`, asks for suggestions, adds one and checks the menu link. Without
 Ollama the cards are ranked by similarity and show an info note; that is expected.
 
+## Transcript import with an invented student
+
+`transcript_check.py` needs a real PDF. For a student at a chosen point in the degree, without a
+real record, build an invented transcript with the parser's own fixture geometry:
+`node --experimental-strip-types dump.mjs > pieces.json` (call `buildTranscript` from
+`frontend/src/lib/transcript/fixture.ts` and print `JSON.stringify`), then
+`uv run --with reportlab python .claude/skills/ui-check/make_transcript.py pieces.json out.pdf`.
+Import it in the planner (set the French placement first, or the rest of the plan cannot be built).
+

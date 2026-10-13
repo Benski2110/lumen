@@ -16,7 +16,7 @@ import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { gsap } from "gsap";
 import { Flip } from "gsap/Flip";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import {
   getCatalogs,
@@ -31,6 +31,8 @@ import {
 import {
   addCourse,
   appendTerm,
+  compareTerms,
+  takenSemesters,
   moveCourse,
   removeCourse,
   removeTerm,
@@ -48,6 +50,7 @@ import SaveNote, { type SaveStatus } from "./SaveNote";
 import RequirementsPanel from "./RequirementsPanel";
 import SetupBar from "./SetupBar";
 import PlannerHero, { AREA_TAGS } from "./PlannerHero";
+import TakenColumn from "./TakenColumn";
 import TermColumn from "./TermColumn";
 import WhatIfPanel from "./WhatIfPanel";
 
@@ -303,7 +306,9 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
   const general = (result?.issues ?? []).filter(
     (i) => !i.course && !i.term && i.severity !== "info" && !progressCodes.has(i.code),
   );
-  const years = groupByYear(plan.terms);
+  // History and plan on one timeline: the semesters already taken, then the planned ones.
+  const taken = takenSemesters(plan.completed);
+  const years = groupByYear([...plan.terms, ...taken]);
 
   return (
     <main className="w-full flex-1">
@@ -390,13 +395,14 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
                 catalog={catalog}
                 issues={result?.issues ?? []}
                 onChange={(completed) => withFlip(() => setPlan((p) => ({ ...p, completed })))}
+                allowSummer={allowSummer}
                 onImport={(next, text) => {
                   withFlip(() => setPlan(next));
                   setNotice({ kind: "ok", text });
                 }}
               />
             </YearRow>
-            {plan.terms.length === 0 && (
+            {plan.terms.length === 0 && taken.length === 0 && (
               <YearRow numeral="01" label="Year 1">
                 <div className="flex flex-col justify-center border border-dashed border-ink/30 p-8">
                   <p className="eyebrow">Start here</p>
@@ -417,9 +423,34 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
                 label={`Year ${yi + 1}`}
                 sub={`${y.year}–${String(y.year + 1).slice(2)}`}
               >
-                {y.terms.map((t) => {
-                  const key = termKey(t);
+                {y.terms.map((ref) => {
+                  const key = termKey(ref);
+                  const t = plan.terms.find((p) => termKey(p) === key);
+                  const done = taken.find((d) => termKey(d) === key);
                   return (
+                    <Fragment key={key}>
+                      {done && (
+                        <TakenColumn
+                          semester={done}
+                          catalog={catalog}
+                          issues={result?.issues ?? []}
+                          onGrade={(course, grade) =>
+                            setPlan((p) => ({
+                              ...p,
+                              completed: (p.completed ?? []).map((c) => (c.course === course ? { ...c, grade } : c)),
+                            }))
+                          }
+                          onRemove={(course) =>
+                            withFlip(() =>
+                              setPlan((p) => ({
+                                ...p,
+                                completed: (p.completed ?? []).filter((c) => c.course !== course),
+                              })),
+                            )
+                          }
+                        />
+                      )}
+                      {t && (
                     <TermColumn
                       key={key}
                       term={t}
@@ -445,6 +476,8 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
                       onRemove={(code) => withFlip(() => setPlan((p) => removeCourse(p, key, code)))}
                       onRemoveTerm={() => withFlip(() => setPlan((p) => removeTerm(p, key)))}
                     />
+                      )}
+                    </Fragment>
                   );
                 })}
               </YearRow>
@@ -546,9 +579,11 @@ function termKeyOrNull(t: TermRef | undefined): string | null {
 }
 
 // Academic years: a fall semester starts one; the following spring and summer belong to it.
-function groupByYear(terms: Plan["terms"]) {
-  const years: { year: number; terms: Plan["terms"] }[] = [];
-  for (const t of terms) {
+// Every semester that has a card (taken or planned) appears once, oldest year first.
+function groupByYear(refs: TermRef[]) {
+  const unique = new Map(refs.map((r) => [termKey(r), { term: r.term, year: r.year }]));
+  const years: { year: number; terms: TermRef[] }[] = [];
+  for (const t of [...unique.values()].sort(compareTerms)) {
     const year = t.term === "fall" ? t.year : t.year - 1;
     const row = years.find((y) => y.year === year);
     if (row) row.terms.push(t);

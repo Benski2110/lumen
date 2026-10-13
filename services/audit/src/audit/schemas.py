@@ -13,6 +13,11 @@ Severity = Literal["error", "warning", "info"]
 class CompletedCourse(BaseModel):
     course: str
     grade: str
+    # Where the course was taken, when known (a transcript import records it). The audit ignores
+    # these; they are kept so the planner can show history by semester.
+    term: Term | None = None
+    year: int | None = None
+    title: str | None = None
 
 
 class PlannedTerm(BaseModel):
@@ -152,6 +157,7 @@ class CourseOut(BaseModel):
 class SpecializationOut(BaseModel):
     code: str
     title: str
+    required: list[str] = Field(default_factory=list)  # courses every student of it must take
 
 
 class DegreeOut(BaseModel):

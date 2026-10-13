@@ -19,6 +19,8 @@ def test_health_and_validate():
         specs = {s["code"] for s in degrees["BSCSC"]["specializations"]}
         assert specs == {"ACS", "AI", "BDA", "CSYS", "SE"}
         assert degrees["BSGE"]["specialization_label"] == "Thematic area"
+        csys = next(s for s in degrees["BSCSC"]["specializations"] if s["code"] == "CSYS")
+        assert set(csys["required"]) == {"CSC3373", "CSC3328"}
         newest = {d["code"]: d for d in client.get("/degrees?catalog_year=2025-2026").json()}
         assert "CSEC" in {s["code"] for s in newest["BSCSC"]["specializations"]}
 
@@ -87,3 +89,29 @@ def test_repair_can_fix_without_completing(monkeypatch):
         kinds = {(c["course"], c["kind"]) for c in res.json()["changes"]}
         assert ("CSC2302", "moved") in kinds
         assert all(k != "added" or c == "MTH1304" for c, k in kinds)
+
+
+def test_completed_courses_keep_where_they_were_taken(monkeypatch):
+    monkeypatch.setenv("LUMEN_CATALOG", str(SAMPLE_PATH))
+    plan = {
+        "program": "BSCS",
+        "specialization": "THY",
+        "placements": ["MATH_ADVANCED"],
+        "completed": [
+            {
+                "course": "CSC1401",
+                "grade": "A",
+                "term": "summer",
+                "year": 2023,
+                "title": "Programming",
+            }
+        ],
+        "terms": [{"term": "fall", "year": 2026, "courses": ["CSC2302"]}],
+    }
+    with TestClient(app) as client:
+        assert client.post("/validate", json=plan).status_code == 200
+        res = client.post(
+            "/plan/repair", json={"plan": plan, "options": {"complete": False}}
+        ).json()
+    kept = res["plan"]["completed"][0]
+    assert (kept["term"], kept["year"], kept["title"]) == ("summer", 2023, "Programming")

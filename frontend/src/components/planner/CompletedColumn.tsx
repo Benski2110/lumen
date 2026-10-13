@@ -17,10 +17,14 @@ interface Props {
   issues: Issue[];
   onChange: (completed: NonNullable<Plan["completed"]>) => void;
   onImport: (plan: Plan, message: string) => void;
+  allowSummer: boolean; // for the plan an import can build
 }
 
-export default function CompletedColumn({ plan, catalog, issues, onChange, onImport }: Props) {
+export default function CompletedColumn({ plan, catalog, issues, onChange, onImport, allowSummer }: Props) {
   const completed = plan.completed ?? [];
+  // Courses with a known semester are shown in that semester's card below; the rest are listed here.
+  const listed = completed.filter((c) => !c.term);
+  const inSemesters = completed.length - listed.length;
   const [code, setCode] = useState("");
   const [grade, setGrade] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -51,14 +55,15 @@ export default function CompletedColumn({ plan, catalog, issues, onChange, onImp
         <span className="text-xs tabular-nums text-on-panel/60">{credits} SCH</span>
       </header>
 
-      {completed.length === 0 ? (
+      {listed.length === 0 ? (
         <p className="px-4 py-6 text-sm text-mute">
-          Courses already taken, with their grades. They count toward requirements and are never
-          moved.
+          {inSemesters > 0
+            ? `${inSemesters} courses are shown in the semesters they were taken, below. Courses without a known semester appear here.`
+            : "Courses already taken, with their grades. They count toward requirements and are never moved."}
         </p>
       ) : (
         <ul className="flex flex-col">
-          {completed.map((c) => {
+          {listed.map((c) => {
             const failed = FAILED.has(c.grade);
             const own = issues.filter((i) => i.course === c.course && !i.term);
             return (
@@ -141,7 +146,7 @@ export default function CompletedColumn({ plan, catalog, issues, onChange, onImp
         {error && <p className="mt-1 text-xs text-danger">{error}</p>}
       </form>
       <div className="border-t border-line px-4 pb-3 pt-1">
-        <TranscriptImport plan={plan} catalog={catalog} onImport={onImport} />
+        <TranscriptImport plan={plan} catalog={catalog} onImport={onImport} allowSummer={allowSummer} />
       </div>
     </article>
   );

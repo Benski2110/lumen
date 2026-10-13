@@ -123,7 +123,12 @@ def _degrees_out(catalog: Catalog) -> list[DegreeOut]:
             title=d.title,
             min_credits=d.min_credits,
             specializations=[
-                SpecializationOut(code=s.code, title=s.title) for s in d.specializations.values()
+                SpecializationOut(
+                    code=s.code,
+                    title=s.title,
+                    required=[c for g in s.groups if g.kind == "all" for c in g.courses],
+                )
+                for s in d.specializations.values()
             ],
             specialization_label=d.specialization_label,
         )

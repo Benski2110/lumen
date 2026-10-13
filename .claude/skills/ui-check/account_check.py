@@ -36,7 +36,8 @@ with sync_playwright() as p:
 
     # Edit: choose a specialization, wait for the save, reload.
     pg.get_by_label("Specialization").first.select_option("CSYS")
-    pg.wait_for_selector("text=Saving…")
+    # "Saving…" can be gone before we look; what matters is that it ends saved.
+    pg.wait_for_timeout(300)
     pg.wait_for_selector("text=Saved to your account")
     pg.reload()
     pg.wait_for_selector("text=Saved to your account")

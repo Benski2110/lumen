@@ -32,6 +32,29 @@ export function firstTerm(parsed: ParsedTranscript): TermRef | null {
   return all.reduce((a, b) => (when(b) < when(a) ? b : a));
 }
 
+// The latest semester on the transcript: where the rest of the plan starts after.
+export function lastTerm(parsed: ParsedTranscript): TermRef | null {
+  const all = [...parsed.completed, ...parsed.inProgress].map((c) => c.term);
+  if (all.length === 0) return null;
+  const when = (t: TermRef) => t.year * 10 + SEASON[t.term];
+  return all.reduce((a, b) => (when(b) > when(a) ? b : a));
+}
+
+// The specialization whose required courses the student has already taken or is taking
+// the most of; none when nothing points to one or two tie.
+export function suggestSpecialization(
+  parsed: ParsedTranscript,
+  specializations: { code: string; required: string[] }[],
+): string | null {
+  const have = new Set([...parsed.completed, ...parsed.inProgress].map((c) => c.code));
+  const scored = specializations
+    .map((s) => ({ code: s.code, score: s.required.filter((c) => have.has(c)).length }))
+    .filter((s) => s.score > 0)
+    .sort((a, b) => b.score - a.score);
+  if (scored.length === 0) return null;
+  return scored.length > 1 && scored[1].score === scored[0].score ? null : scored[0].code;
+}
+
 export interface Review {
   known: TranscriptCourse[]; // completed, in the catalog
   unknown: TranscriptCourse[]; // completed, outside the catalog
@@ -67,11 +90,15 @@ export function applyTranscript(
 ): Applied {
   const r = review(parsed, catalog);
   let completed = [...(plan.completed ?? [])];
-  const setGrade = (course: string, grade: string) => {
-    completed = [...completed.filter((c) => c.course !== course), { course, grade }];
+  // The semester is kept so the planner can lay history out by semester.
+  const setGrade = (course: string, grade: string, from: TranscriptCourse, title?: string) => {
+    completed = [
+      ...completed.filter((c) => c.course !== course),
+      { course, grade, term: from.term.term, year: from.term.year, ...(title ? { title } : {}) },
+    ];
   };
 
-  for (const c of r.known) setGrade(c.code, c.grade);
+  for (const c of r.known) setGrade(c.code, c.grade, c);
 
   // Unknown courses the mentor wants counted take the next free slot of their kind.
   const used = new Set(completed.filter((c) => isPlaceholder(c.course)).map((c) => c.course));
@@ -86,7 +113,7 @@ export function applyTranscript(
       continue;
     }
     used.add(slot);
-    setGrade(slot, c.grade);
+    setGrade(slot, c.grade, c, `${c.code} · ${c.title}`);
     slotted += 1;
   }
 
