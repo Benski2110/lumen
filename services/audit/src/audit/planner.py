@@ -13,8 +13,8 @@ The model places every course a student still needs into a horizon of terms:
 
 Objective, most important first: keep the student's existing plan (repair only),
 finish as early as possible, avoid underloaded terms, avoid unneeded courses and
-more than two minor/free-elective slots in one term, avoid summer terms, and spread
-the load evenly.
+more than two minor/free-elective slots in one term, avoid summer terms, prefer
+three core courses in each fall/spring term (A42), and spread the load evenly.
 
 Simplifications: a passed course is never retaken to raise its grade; the total
 credit rule is left to the validator (groups already sum to the degree total).
@@ -41,7 +41,7 @@ from audit.requirements import (
     meets_grade,
 )
 from audit.schemas import Plan, PlanChange, PlannedTerm, PlanResult
-from audit.validator import validate_plan
+from audit.validator import CORE_PER_TERM, core_courses, validate_plan
 
 # Objective weights. Each tier should outweigh any realistic sum of the tiers below.
 # Repair tier: a change to the student's plan outweighs every quality concern below,
@@ -54,6 +54,7 @@ W_EXTRA = 15_000  # per course taken that counts toward no requirement
 W_SUMMER = 4_000  # per summer term used
 W_PEAK = 1_000  # per credit of the heaviest fall/spring term
 W_SLOTS = 15_000  # per minor/free-elective slot beyond MAX_SLOTS in one term (A22)
+W_CORE = 3_000  # per core course below CORE_PER_TERM in a fall/spring term, not the last (A42)
 W_EARLY = 1  # tie-break: per term of delay, times (5 - course level), so 1000-level
 #              courses come first. Without it nothing stops FYE 1101 landing last.
 
@@ -146,6 +147,7 @@ class _Planner:
             groups.append(self._specialization_stand_in(degree))
         self.placements = frozenset(plan.placements)
         self.groups = [g for g in groups if not (g.waived_by and g.waived_by in self.placements)]
+        self.core = core_courses(catalog, self.groups)
 
         for code in [*options.forbid, *options.require, *options.pin, *options.after]:
             if code not in catalog.courses:
@@ -483,7 +485,8 @@ class _Planner:
             else:
                 m.Add(peak >= load)
             used.append(u)
-            loads.append((load, bounds.min if bounds else 0))
+            core = sum(v for c, v in here if c in self.core)
+            loads.append((load, bounds.min if bounds else 0, core))
             cost += sum(W_EARLY * t * _urgency(self.catalog.courses[c]) * v for c, v in here)
             slots = [v for c, v in here if self.catalog.courses[c].placeholder]
             if len(slots) > MAX_SLOTS:
@@ -492,7 +495,9 @@ class _Planner:
                 cost += W_SLOTS * over
 
         # Shortfall below the minimum load counts for every used term but the last.
-        for t, (load, minimum) in enumerate(loads):
+        # So does a core-course count below CORE_PER_TERM (a preference, A42); summers have
+        # no minimum and are skipped with it.
+        for t, (load, minimum, core) in enumerate(loads):
             if minimum <= 0 or t == len(self.slots) - 1:
                 continue
             later = m.NewBoolVar(f"later[{t}]")
@@ -503,6 +508,9 @@ class _Planner:
             short = m.NewIntVar(0, minimum, f"short[{t}]")
             m.Add(short >= minimum - load).OnlyEnforceIf(gate)
             cost += W_SHORT * short
+            few = m.NewIntVar(0, CORE_PER_TERM, f"few_core[{t}]")
+            m.Add(few >= CORE_PER_TERM - core).OnlyEnforceIf(gate)
+            cost += W_CORE * few
         return cost + W_LAST * last + W_PEAK * peak
 
     def _build_keep(self):

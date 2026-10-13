@@ -1,5 +1,6 @@
+from audit.catalog import Group
 from audit.schemas import Plan
-from audit.validator import validate_plan
+from audit.validator import core_courses, validate_plan
 
 
 def codes(result, severity=None):
@@ -115,3 +116,36 @@ def test_load_needing_approval_vs_hard_maximum(catalog):
     heavier = heavy + ["CSC4401"]  # 23 credits
     result = validate_plan(catalog, plan([{"term": "fall", "year": 2026, "courses": heavier}]))
     assert ("CREDIT_OVERLOAD", None) in codes(result, "error")
+
+
+def test_a_semester_with_fewer_than_three_core_courses_gets_an_info_note(catalog):
+    result = validate_plan(catalog, plan(GOOD_PLAN, specialization="THY"))
+    notes = {i.term for i in result.issues if i.code == "FEW_CORE_COURSES"}
+    # Fall 2027 and Spring 2028 have two core courses; summers are never noted.
+    assert notes == {"Fall 2027", "Spring 2028"}
+    assert all(i.severity == "info" for i in result.issues if i.code == "FEW_CORE_COURSES")
+    assert result.valid
+
+
+def test_general_education_minor_and_free_electives_are_not_core(catalog):
+    groups = [
+        Group(
+            id="ge",
+            name="GE",
+            area="General Education",
+            kind="all",
+            credits=3,
+            courses=("MTH1303",),
+        ),
+        Group(
+            id="major",
+            name="Major",
+            area="Computer Science Core",
+            kind="all",
+            credits=3,
+            courses=("CSC1401",),
+        ),
+    ]
+    core = core_courses(catalog, groups)
+    assert "CSC1401" in core and "MTH1303" not in core
+    assert "SPEC1" in core  # specialization slots always count

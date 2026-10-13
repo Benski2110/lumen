@@ -37,7 +37,9 @@ export default function TermColumn(props: Props) {
   const tone =
     credits > cap ? "bg-danger" : credits > hi || (credits < lo && !props.isLast && credits > 0) ? "bg-warn" : "bg-ink";
   const termIssues = issues.filter((i) => i.term === label);
-  const loadIssue = termIssues.find((i) => !i.course);
+  const loadIssue = termIssues.find((i) => !i.course && i.severity !== "info");
+  // Preferences (e.g. three core courses a semester) are shown quietly, never as problems.
+  const notes = termIssues.filter((i) => !i.course && i.severity === "info");
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,6 +93,11 @@ export default function TermColumn(props: Props) {
       </header>
 
       {loadIssue && <p className="border-b border-line bg-warn-soft px-4 py-2 text-xs text-warn">{loadIssue.message}</p>}
+      {notes.map((i) => (
+        <p key={i.code} className="border-b border-line px-4 py-2 text-xs text-mute" data-note={i.code}>
+          {i.message}
+        </p>
+      ))}
 
       <ul className="flex min-h-16 flex-col">
         {term.courses.length === 0 && (

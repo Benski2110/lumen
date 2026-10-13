@@ -47,6 +47,8 @@ def test_a_complete_plan_can_be_generated_and_is_clean(year, code, spec):
     assert result.status in ("optimal", "feasible"), result.message
     assert [i for i in result.validation.issues if i.severity != "info"] == []
     assert result.validation.total_credits >= catalog.degrees[code].min_credits
+    # Three core courses in every fall/spring semester is preferred, and reachable (A42).
+    assert [i.term for i in result.validation.issues if i.code == "FEW_CORE_COURSES"] == []
 
 
 PROGRAMS_WITH_CHOICE = [

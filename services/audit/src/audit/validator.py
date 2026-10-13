@@ -3,6 +3,7 @@
 Errors make a plan invalid (unmet prerequisites, unknown courses, overloads).
 Warnings flag things a mentor should look at but that do not block a partial
 plan (unmet degree requirements, light terms, terms needing load approval).
+Info notes are preferences only (fewer than three core courses in a semester).
 """
 
 from __future__ import annotations
@@ -10,6 +11,25 @@ from __future__ import annotations
 from audit.catalog import TERMS, Catalog, Degree, Group
 from audit.requirements import PASSING_GRADE, StudentContext, meets_grade, unmet
 from audit.schemas import GroupStatus, Issue, Plan, PlannedTerm, ValidationResult
+
+# Areas that are not the major: everything else counts as a core course (A42).
+NON_CORE_AREAS = frozenset({"General Education", "Minor", "Free Electives"})
+CORE_PER_TERM = 3  # preferred number of core courses in a fall or spring semester (A42)
+
+
+def core_courses(catalog: Catalog, groups: list[Group]) -> frozenset[str]:
+    """Courses of the major (core, mathematics and sciences, specialization) for `groups`.
+
+    Specialization slots (SPEC*) always count, also before a specialization is chosen.
+    """
+    codes = {c for c, k in catalog.courses.items() if k.placeholder and c.startswith("SPEC")}
+    for group in groups:
+        if group.area in NON_CORE_AREAS:
+            continue
+        codes.update(group.courses)
+        if group.pattern:
+            codes.update(c for c in catalog.courses if group.pattern.match(c))
+    return frozenset(codes)
 
 
 def _term_key(t: PlannedTerm) -> tuple[int, int]:
@@ -79,6 +99,7 @@ def validate_plan(catalog: Catalog, plan: Plan) -> ValidationResult:
             credits_earned += course.credits
 
     placements = frozenset(plan.placements)
+    core = core_courses(catalog, groups)
     seen_terms: set[tuple[int, int]] = set()
 
     for term in sorted(plan.terms, key=_term_key):
@@ -163,6 +184,16 @@ def validate_plan(catalog: Catalog, plan: Plan) -> ValidationResult:
                 "CREDIT_UNDERLOAD",
                 "warning",
                 f"{term_load} credits is below the {bounds.min}-credit minimum.",
+                term=term.label,
+            )
+
+        core_here = sum(1 for c in term.courses if c in core)
+        if term.term != "summer" and term.courses and core_here < CORE_PER_TERM:
+            flag(
+                "FEW_CORE_COURSES",
+                "info",
+                f"{core_here} core course{'' if core_here == 1 else 's'} this semester; "
+                f"{CORE_PER_TERM} is preferred.",
                 term=term.label,
             )
 
