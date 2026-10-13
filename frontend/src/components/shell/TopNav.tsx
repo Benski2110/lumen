@@ -11,13 +11,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
+import { useAuth } from "@/lib/auth";
 import { prefersReducedMotion } from "@/lib/motion";
 import ThemeToggle from "./ThemeToggle";
 
 type Item = { href?: string; label: string; note?: string };
 
 // Advisor and Mentor Dashboard become links once their services exist.
-const ITEMS: Item[] = [
+const BASE_ITEMS: Item[] = [
   { href: "/", label: "Home" },
   { href: "/planner", label: "Degree Planner" },
   { label: "AI Advisor", note: "Soon" },
@@ -27,8 +28,18 @@ const ITEMS: Item[] = [
 // Behind the black panel, two grey layers sweep in first.
 const LAYERS = ["#d4d4d4", "#737373"];
 
+// The last entry is the account: Profile when signed in, Sign in otherwise.
+function useMenuItems(): Item[] {
+  const { status } = useAuth();
+  return [
+    ...BASE_ITEMS,
+    status === "signed-in" ? { href: "/profile", label: "Profile" } : { href: "/login", label: "Sign in" },
+  ];
+}
+
 export default function TopNav() {
   const path = usePathname();
+  const ITEMS = useMenuItems();
   const lenis = useLenis();
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);

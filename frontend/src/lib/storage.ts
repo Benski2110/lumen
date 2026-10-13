@@ -1,4 +1,5 @@
-// The planner's working state, kept in the browser until the users service stores plans.
+// The planner's working state for visitors who are not signed in. Signed-in users' plans
+// live in the users service (see PlannerApp); a local plan moves there on first sign-in.
 
 import type { Plan, TermRef } from "./audit";
 
@@ -33,3 +34,13 @@ export function save(state: Saved): void {
     // Storage can be unavailable (private mode); the planner still works without it.
   }
 }
+
+export function clearSaved(): void {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Nothing to clear.
+  }
+}
+
+export { DEFAULTS as SAVED_DEFAULTS };

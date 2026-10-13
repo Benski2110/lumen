@@ -31,3 +31,12 @@ description: Check the Lumen planner UI end to end in a real browser (Still need
    in the same commit.
 
 Keep screenshots out of the repo; they go in the session scratchpad.
+
+## Account flow (users service)
+
+With the users service up as well (`docker compose up -d postgres users`, port 8002), run
+`uv run --with playwright python .claude/skills/ui-check/account_check.py <scratch-dir>`.
+It registers a throwaway account, checks the plan is saved to it and follows to a second
+browser, then profile, sign out and a wrong password. It leaves `check*@example.com` rows
+in Postgres; delete them with
+`docker compose exec -T postgres psql -U lumen -c "delete from users.account where email like 'check%@example.com'"`.

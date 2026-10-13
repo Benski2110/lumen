@@ -1,0 +1,169 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+
+import { useAuth } from "@/lib/auth";
+import { getPlan, listPlans, updateMe } from "@/lib/users";
+
+interface PlanFacts {
+  specialization: string | null;
+  semesters: number;
+  courses: number;
+  completed: number;
+  updated: string;
+}
+
+// The saved plan's data is the planner's state ({ plan: { specialization, terms, completed } }).
+function summarize(data: unknown, updated: string): PlanFacts {
+  const plan = (data as { plan?: Record<string, unknown> } | null)?.plan ?? {};
+  const terms = Array.isArray(plan.terms) ? (plan.terms as { courses?: unknown[] }[]) : [];
+  return {
+    specialization: typeof plan.specialization === "string" ? plan.specialization : null,
+    semesters: terms.length,
+    courses: terms.reduce((n, t) => n + (t.courses?.length ?? 0), 0),
+    completed: Array.isArray(plan.completed) ? plan.completed.length : 0,
+    updated,
+  };
+}
+
+export default function Profile() {
+  const { status, user, token, logout, setUser } = useAuth();
+  const router = useRouter();
+  // What has been typed; null until the person edits, so the field follows the saved name.
+  const [draft, setDraft] = useState<string | null>(null);
+  const [saved, setSaved] = useState<"idle" | "saving" | "done">("idle");
+  const [error, setError] = useState<string | null>(null);
+  const [facts, setFacts] = useState<PlanFacts | null | undefined>(undefined);
+
+  // Signing out goes home; only a visitor who was never signed in is sent to the login page.
+  const signedOut = useRef(false);
+  useEffect(() => {
+    if (status === "anonymous" && !signedOut.current) router.replace("/login");
+  }, [status, router]);
+
+  useEffect(() => {
+    if (!token) return;
+    let live = true;
+    listPlans(token)
+      .then(async ([first]) => {
+        if (!first) return null;
+        const record = await getPlan(token, first.id);
+        return summarize(record.data, record.updated_at);
+      })
+      .then((f) => live && setFacts(f))
+      .catch(() => live && setFacts(null));
+    return () => {
+      live = false;
+    };
+  }, [token]);
+
+  if (!user || !token) return <p className="px-8 py-12 text-sm text-mute">Loading…</p>;
+  const name = draft ?? user.name;
+
+  const rename = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSaved("saving");
+    try {
+      setUser(await updateMe(token, name.trim()));
+      setDraft(null);
+      setSaved("done");
+    } catch (err) {
+      setError((err as Error).message);
+      setSaved("idle");
+    }
+  };
+
+  const unchanged = name.trim() === user.name;
+
+  return (
+    <main className="mx-auto w-full max-w-[1100px] flex-1 px-5 py-16 md:px-8 md:py-20">
+      <p className="eyebrow">Profile</p>
+      <h1 className="mt-3 font-display text-[clamp(2.4rem,5.5vw,4.5rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.04em]">
+        {user.name}
+      </h1>
+      <p className="mt-4 flex items-center gap-3 text-sm text-mute">
+        {user.email}
+        <span className="border border-line px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-ink">
+          {user.role}
+        </span>
+      </p>
+
+      <div className="mt-12 grid gap-6 md:grid-cols-2">
+        <section aria-labelledby="account-h" className="border border-line bg-card p-6 md:p-8">
+          <h2 id="account-h" className="eyebrow">Account</h2>
+          <form onSubmit={rename} className="mt-5 flex flex-col gap-5">
+            <label className="flex flex-col gap-1.5">
+              <span className="eyebrow">Name</span>
+              <input
+                className="field"
+                required
+                maxLength={120}
+                value={name}
+                onChange={(e) => {
+                  setDraft(e.target.value);
+                  setSaved("idle");
+                }}
+              />
+            </label>
+            {error && (
+              <p role="alert" className="border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
+                {error}
+              </p>
+            )}
+            <div className="flex items-center gap-4">
+              <button type="submit" className="btn btn-primary" disabled={unchanged || !name.trim() || saved === "saving"}>
+                Save name
+              </button>
+              {saved === "done" && <span role="status" className="text-xs text-mute">Saved</span>}
+            </div>
+          </form>
+          <button
+            type="button"
+            className="btn mt-8"
+            onClick={() => {
+              signedOut.current = true;
+              logout();
+              router.replace("/");
+            }}
+          >
+            Sign out
+          </button>
+        </section>
+
+        <section aria-labelledby="plan-h" className="flex flex-col border border-line bg-card p-6 md:p-8">
+          <h2 id="plan-h" className="eyebrow">Saved plan</h2>
+          {facts === undefined ? (
+            <p className="mt-5 text-sm text-mute">Loading…</p>
+          ) : facts === null ? (
+            <p className="mt-5 text-sm leading-relaxed text-mute">
+              Nothing saved yet. Your plan is saved to this account as you build it in the planner.
+            </p>
+          ) : (
+            <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5">
+              {[
+                ["Specialization", facts.specialization ?? "Not chosen"],
+                ["Semesters planned", String(facts.semesters)],
+                ["Courses planned", String(facts.courses)],
+                ["Courses completed", String(facts.completed)],
+                ["Last saved", new Date(facts.updated).toLocaleString()],
+              ].map(([label, value]) => (
+                <div key={label}>
+                  <dt className="eyebrow">{label}</dt>
+                  <dd className="mt-1.5 text-sm">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <div className="mt-auto pt-8">
+            <Link href="/planner" className="btn">
+              Open planner
+            </Link>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}

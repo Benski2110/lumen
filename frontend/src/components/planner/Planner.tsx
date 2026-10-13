@@ -39,8 +39,9 @@ import {
 } from "@/lib/plan";
 import CompletedColumn from "./CompletedColumn";
 import { prefersReducedMotion } from "@/lib/motion";
-import { loadSaved, PROGRAM, save } from "@/lib/storage";
+import { PROGRAM, type Saved } from "@/lib/storage";
 import NeededPanel from "./NeededPanel";
+import SaveNote, { type SaveStatus } from "./SaveNote";
 import RequirementsPanel from "./RequirementsPanel";
 import SetupBar from "./SetupBar";
 import PlannerHero, { AREA_TAGS } from "./PlannerHero";
@@ -70,8 +71,13 @@ function useDebounced<T>(value: T, ms: number): T {
 
 type DragData = { code: string; from: string | null; takeWith?: string[] };
 
-export default function Planner() {
-  const [initial] = useState(loadSaved);
+interface PlannerProps {
+  initial: Saved;
+  onChange: (state: Saved) => void;
+  saveStatus: SaveStatus;
+}
+
+export default function Planner({ initial, onChange, saveStatus }: PlannerProps) {
   const [plan, setPlan] = useState<Plan>(initial.plan);
   const [start, setStart] = useState<TermRef>(initial.start);
   const [allowSummer, setAllowSummer] = useState(initial.allowSummer);
@@ -81,7 +87,7 @@ export default function Planner() {
   const [dragging, setDragging] = useState<DragData | null>(null);
   const [tool, setTool] = useState<Tool>("needed");
 
-  useEffect(() => save({ plan, start, allowSummer }), [plan, start, allowSummer]);
+  useEffect(() => onChange({ plan, start, allowSummer }), [plan, start, allowSummer, onChange]);
 
   const courses = useQuery({ queryKey: ["courses"], queryFn: getCourses });
   const degrees = useQuery({ queryKey: ["degrees"], queryFn: getDegrees });
@@ -274,7 +280,7 @@ export default function Planner() {
       />
 
       <div className="mx-auto max-w-[1500px] px-5 pb-16 md:px-8">
-      <div className="border-b border-line py-6">
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b border-line py-6">
         <SetupBar
           plan={plan}
           specializations={degree?.specializations ?? []}
@@ -284,6 +290,7 @@ export default function Planner() {
           onStartChange={setStart}
           onAllowSummerChange={setAllowSummer}
         />
+        <SaveNote status={saveStatus} />
       </div>
 
       {general.length > 0 && (
