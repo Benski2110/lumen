@@ -1,0 +1,113 @@
+# BSRESE degree rules, catalog edition 2025-2026 (pp. 191-193).
+# Courses are in ../courses.yaml; General Education is the same for every SSE program.
+degrees:
+  BSRESE:
+    title: Bachelor of Science in Renewable Energy Systems Engineering
+    min_credits: 136
+    # Normal load 12-17 SCH; up to 20 with CGPA >= 3.00 (p. 104). The summer base of 7 SCH is carried
+    # over from the 2023-2025 edition; this catalog allows up to 10 with CGPA >= 3.00 (A33).
+    term_credits:
+      fall: {min: 12, max: 17, overload_max: 20}
+      spring: {min: 12, max: 17, overload_max: 20}
+      summer: {min: 0, max: 7, overload_max: 10}
+
+    groups:
+      # Area 1: General Education for SSE programs (30 SCH), Academic Catalog 2025-2026 pp. 168-169
+      - {id: fye, area: General Education, name: First Year Experience, all: [FYE1101, FYE1102]}
+      - id: fas-skills
+        area: General Education
+        name: Strategic Academic Skills
+        all: [FAS0210]
+        waived_by: FAS0210_WAIVED
+        note: Non-degree credit and a graduation requirement unless tested out (p. 168).
+      - {id: fas, area: General Education, name: Critical Thinking, all: [FAS1220]}
+      - {id: eng-comp, area: General Education, name: English Composition, all: [ENG1301]}
+      - {id: eng-writing, area: General Education, name: Technical Writing, all: [ENG2303]}
+      - id: arabic
+        area: General Education
+        name: Arabic
+        choose:
+          credits: 2
+          from: [ARA1201, ARA1202, ARA1203, ARA3299, ARB1201, ARB1202, ARB1203, ARB1241]
+        note: The course depends on the Arabic placement test (p. 168).
+      - id: french
+        area: General Education
+        name: French
+        all: [FRN3210]
+        waived_by: FRN_EXEMPT
+        note: Lower French levels may be required first as non-degree courses.
+      - {id: communication, area: General Education, name: Communication, all: [COM1301]}
+      - id: history
+        area: General Education
+        name: History or Political Science
+        choose: {credits: 3, from: [HIS1301, HIS2301, PSC2301, HUM1310, HUM2302]}
+      - id: humanities
+        area: General Education
+        name: Humanities
+        choose: {credits: 3, from: [LIT2301, HUM2305, HUM2306, HUM2307, PHI2301, PHI2302]}
+      - id: art
+        area: General Education
+        name: Art Appreciation & Creation
+        choose:
+          credits: 3
+          from: [HUM2301, ART1301, ART1302, ART1303, ART1304, ART1305, ART3399, COM2427, ENG2320, LIT3370]
+      - id: social-sciences
+        area: General Education
+        name: Social Sciences
+        choose: {credits: 3, from: [GEO1301, PSY1301, SOC1301, SSC1310, ECO1300]}
+      - id: civic
+        area: General Education
+        name: Civic Engagement
+        choose: {credits: 1, from: [CIP2100]}
+        waived_by: CIVIC_ENGAGEMENT_MET
+        note: Met by CIP 2100 or by a service-learning (SL) component linked to a course (p. 169).
+
+      # Area 2: Mathematics and Basic Sciences (31 SCH), p. 191
+      - id: math
+        area: Mathematics and Basic Sciences
+        name: Mathematics
+        all: [MTH1311, MTH1312, MTH2301, MTH2304, MTH2320]
+      - id: basic-science
+        area: Mathematics and Basic Sciences
+        name: Basic Sciences
+        all: [CHE1401, CHE1402, PHY1401, PHY1402]
+
+      # Area 3: General Engineering (50 SCH), p. 192
+      - id: eng-core
+        area: General Engineering
+        name: General Engineering Core
+        all:
+          - CSC1402
+          - CSC3308
+          - EGR2201
+          - EGR2210
+          - EGR2301
+          - EGR2311
+          - EGR3393
+          - EGR2402
+          - EGR3401
+          - EGR3302
+          - EGR3304
+          - EGR3305
+          - EGR3306
+          - EGR3331
+          - EGR4300
+          - EGR4402
+
+      # Area 4: Renewable Energy Major (19 SCH), p. 192
+      - id: res-required
+        area: Renewable Energy Major
+        name: Renewable Energy Major (required)
+        all: [RES3311, RES4323, RES4425]
+      - id: res-elective
+        area: Renewable Energy Major
+        name: Renewable Energy Major (elective)
+        choose: {credits: 9, from: [RES3301, RES4315, RES4317, RES3321, RES4326, RES4324, RES4327]}
+
+      # Area 5: Free Electives (6 SCH), p. 193
+      - id: free-electives
+        area: Free Electives
+        name: Free Electives
+        open: {credits: 6}
+        note: CHE 1400, CSC 1300, GBU 3311, MTH 1305, MTH 1388 and PHY 1400 do not count (p. 186).
+

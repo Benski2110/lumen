@@ -123,6 +123,7 @@ export interface Degree {
   title: string;
   min_credits: number;
   specializations: { code: string; title: string }[];
+  specialization_label: string; // "Specialization" or, in engineering, "Thematic area"
 }
 
 const AUDIT_URL = process.env.NEXT_PUBLIC_AUDIT_URL ?? "http://localhost:8001";

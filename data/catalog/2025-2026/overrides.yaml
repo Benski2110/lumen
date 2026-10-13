@@ -1,0 +1,151 @@
+# Hand decisions the catalog wording cannot give (see scripts/build_catalog.py): placements
+# for tests and waivers, bundles such as "all FAS courses", typos in the catalog, and the
+# slots for minor and free electives. Carried over from the 2023-2025 modelling (A6, A14, A16).
+# Courses the programs list but the catalog has no description page for are added under
+# extra_courses with the credits from the program table; where even that is missing the
+# credits are assumed to be 3 (A36) and no prerequisite is known.
+entry_years:
+- 2025
+- 2026
+macros:
+  Successful completion of all FAS courses:
+    all:
+    - any:
+      - course: FAS0210
+      - placement: FAS0210_WAIVED
+    - course: FAS1220
+  Completion of the GER Arabic/French language requirement:
+    all:
+    - any:
+      - course: ARA1201
+      - course: ARA1202
+      - course: ARA1203
+      - course: ARA3299
+      - course: ARB1201
+      - course: ARB1202
+      - course: ARB1203
+      - course: ARB1241
+    - any:
+      - course: FRN3210
+      - placement: FRN_EXEMPT
+courses:
+  FAS0210:
+    degree_credit: false
+  FAS1220:
+    prereq:
+      any:
+      - course: FAS0210
+      - placement: FAS0210_WAIVED
+    note: 'Catalog: FAS 0210. A student who tested out of FAS 0210 holds the FAS0210_WAIVED placement
+      (A6).'
+  CSC3061:
+    prereq:
+      classification: junior
+    note: 'Catalog: "Junior or Senior classification"; senior implies junior. The "computing related major"
+      condition is not modelled.'
+  EGR4392:
+    prereq:
+      all:
+      - course: EGR3393
+      - classification: junior
+    note: Catalog text runs the words together ("EGR 3393 andJunior classification").
+  CSC4351:
+    prereq:
+      any:
+      - course: EGR3393
+      - course: MTH3301
+    note: Catalog prints "MTH301"; read as MTH 3301 (assumption A32).
+  ALS1000:
+    coreq:
+    - ARD1000
+    - AWG1000
+    note: 'Catalog: concurrent enrollment in ARD and AWG.'
+  ARD1000:
+    coreq:
+    - ALS1000
+    - AWG1000
+    note: 'Catalog: concurrent enrollment in ALS and AWG.'
+  AWG1000:
+    coreq:
+    - ALS1000
+    - ARD1000
+    note: 'Catalog: concurrent enrollment in ALS and ARD.'
+  EGR4300:
+    prereq:
+      course: ENG2303
+    note: 'Catalog: "ENG 2303, FRN 3310, FRN 3210, or equivalent". Read as ENG 2303 only, the language
+      courses having equivalents that are not on the AUI record (assumption A13, revisit with the program
+      lead).'
+  RES4324:
+    prereq:
+      course: EGR2402
+    note: Catalog lists three prerequisite lines (EGR 2402; Freshman classification with SSE approval;
+      Junior classification with SSE approval). Read as EGR 2402; the classification and approval alternatives
+      are not modelled (A38).
+extra_courses:
+  MINOR1:
+    title: Minor course 1
+    credits: 3
+    placeholder: true
+  MINOR2:
+    title: Minor course 2
+    credits: 3
+    placeholder: true
+  MINOR3:
+    title: Minor course 3
+    credits: 3
+    placeholder: true
+  MINOR4:
+    title: Minor course 4
+    credits: 3
+    placeholder: true
+  MINOR5:
+    title: Minor course 5
+    credits: 3
+    placeholder: true
+  FREE1:
+    title: Free elective 1
+    credits: 3
+    placeholder: true
+  FREE2:
+    title: Free elective 2
+    credits: 3
+    placeholder: true
+  FYE1101:
+    title: First Year Experience Seminar I
+    credits: 1
+  FYE1102:
+    title: First Year Experience Seminar II
+    credits: 1
+  FRN3210:
+    title: Advanced French Writing and Speaking Skills
+    credits: 2
+    prereq:
+      placement: FRN3210_ELIGIBLE
+  CSC4399:
+    title: Special Topics in Computer Science
+    credits: 3
+    prereq:
+      classification: junior
+  COM2427:
+    title: Graphic Design
+    credits: 4
+  RES4327:
+    title: Applied Thermal Science
+    credits: 3
+  RES4425:
+    title: Introduction to Renewable Energy Technologies and Sustainability
+    credits: 4
+  BIO3301:
+    title: Cellular and Molecular Biology
+    credits: 3
+  EDS4302:
+    title: Systems Simulation
+    credits: 3
+  EGR4399:
+    title: Special Topics in Mechanical Engineering
+    credits: 3
+  SPEC1:
+    title: Specialization elective slot
+    credits: 3
+    placeholder: true

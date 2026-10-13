@@ -15,7 +15,7 @@ export function nextTerm(t: TermRef, allowSummer = true): TermRef {
   return { term: "fall", year: t.year };
 }
 
-export const isPlaceholder = (code: string) => /^(MINOR|FREE)\d+$/.test(code);
+export const isPlaceholder = (code: string) => /^(MINOR|FREE|SPEC)\d+$/.test(code);
 
 function mapTerms(plan: Plan, fn: (t: PlannedTerm) => PlannedTerm): Plan {
   return { ...plan, terms: plan.terms.map(fn) };

@@ -159,6 +159,7 @@ class DegreeOut(BaseModel):
     title: str
     min_credits: int
     specializations: list[SpecializationOut]
+    specialization_label: str = "Specialization"
 
 
 class CatalogOut(BaseModel):

@@ -1,0 +1,138 @@
+# BSEMS degree rules, catalog edition 2025-2026 (pp. 183-186).
+# Courses are in ../courses.yaml; General Education is the same for every SSE program.
+degrees:
+  BSEMS:
+    title: Bachelor of Science in Engineering and Management Science
+    min_credits: 134
+    # Normal load 12-17 SCH; up to 20 with CGPA >= 3.00 (p. 104). The summer base of 7 SCH is carried
+    # over from the 2023-2025 edition; this catalog allows up to 10 with CGPA >= 3.00 (A33).
+    term_credits:
+      fall: {min: 12, max: 17, overload_max: 20}
+      spring: {min: 12, max: 17, overload_max: 20}
+      summer: {min: 0, max: 7, overload_max: 10}
+
+    groups:
+      # Area 1: General Education for SSE programs (30 SCH), Academic Catalog 2025-2026 pp. 168-169
+      - {id: fye, area: General Education, name: First Year Experience, all: [FYE1101, FYE1102]}
+      - id: fas-skills
+        area: General Education
+        name: Strategic Academic Skills
+        all: [FAS0210]
+        waived_by: FAS0210_WAIVED
+        note: Non-degree credit and a graduation requirement unless tested out (p. 168).
+      - {id: fas, area: General Education, name: Critical Thinking, all: [FAS1220]}
+      - {id: eng-comp, area: General Education, name: English Composition, all: [ENG1301]}
+      - {id: eng-writing, area: General Education, name: Technical Writing, all: [ENG2303]}
+      - id: arabic
+        area: General Education
+        name: Arabic
+        choose:
+          credits: 2
+          from: [ARA1201, ARA1202, ARA1203, ARA3299, ARB1201, ARB1202, ARB1203, ARB1241]
+        note: The course depends on the Arabic placement test (p. 168).
+      - id: french
+        area: General Education
+        name: French
+        all: [FRN3210]
+        waived_by: FRN_EXEMPT
+        note: Lower French levels may be required first as non-degree courses.
+      - {id: communication, area: General Education, name: Communication, all: [COM1301]}
+      - id: history
+        area: General Education
+        name: History or Political Science
+        choose: {credits: 3, from: [HIS1301, HIS2301, PSC2301, HUM1310, HUM2302]}
+      - id: humanities
+        area: General Education
+        name: Humanities
+        choose: {credits: 3, from: [LIT2301, HUM2305, HUM2306, HUM2307, PHI2301, PHI2302]}
+      - id: art
+        area: General Education
+        name: Art Appreciation & Creation
+        choose:
+          credits: 3
+          from: [HUM2301, ART1301, ART1302, ART1303, ART1304, ART1305, ART3399, COM2427, ENG2320, LIT3370]
+      - id: social-sciences
+        area: General Education
+        name: Social Sciences
+        choose: {credits: 3, from: [GEO1301, PSY1301, SOC1301, SSC1310, ECO1300]}
+      - id: civic
+        area: General Education
+        name: Civic Engagement
+        choose: {credits: 1, from: [CIP2100]}
+        waived_by: CIVIC_ENGAGEMENT_MET
+        note: Met by CIP 2100 or by a service-learning (SL) component linked to a course (p. 169).
+
+      # Area 2: Mathematics and Basic Sciences (31 SCH), p. 184
+      - id: math
+        area: Mathematics and Basic Sciences
+        name: Mathematics
+        all: [MTH1311, MTH1312, MTH2301, MTH2304, MTH2320]
+      - id: basic-science
+        area: Mathematics and Basic Sciences
+        name: Basic Sciences
+        all: [CHE1401, CHE1402, PHY1401, PHY1402]
+
+      # Area 3: Engineering Core (37 SCH), p. 184
+      - id: eng-core
+        area: Engineering Core
+        name: Engineering Core
+        all:
+          - CSC1402
+          - CSC3308
+          - CSC3326
+          - EGR2201
+          - EGR2210
+          - EGR2302
+          - EGR2402
+          - EGR3302
+          - EGR3304
+          - EGR3393
+          - EGR4300
+          - EGR4402
+
+      # Area 4: Engineering Management (21 SCH), p. 185
+      - id: eng-mgmt
+        area: Engineering Management
+        name: Engineering Management
+        all:
+          - EGR2391
+          - EGR3391
+          - EGR3392
+          - EGR4392
+          - EGR4393
+          - EGR4394
+          - EGR4395
+
+      # Area 6: Free Electives (6 SCH), p. 186
+      - id: free-electives
+        area: Free Electives
+        name: Free Electives
+        open: {credits: 6}
+        note: CHE 1400, CSC 1300, GBU 3311, MTH 1305, MTH 1388 and PHY 1400 do not count (p. 186).
+
+    # Area 5: Engineering Thematic Area (9 SCH), pp. 185-186. Other areas can be agreed with the advisor
+    # and the Program Lead; those are not modelled (choose none and plan the 9 SCH as free slots).
+    specialization_label: Thematic area
+    specializations:
+      MLE:
+        title: Manufacturing and Logistics Engineering
+        groups:
+          - {id: thematic, area: Engineering Thematic Area, name: Manufacturing and Logistics (required),
+             all: [MLE3301, MLE4305, MLE3305]}
+      DSS:
+        title: Decision Support Systems
+        groups:
+          - {id: thematic, area: Engineering Thematic Area, name: Decision Support Systems (required),
+             all: [EDS3302, EDS4302, EDS4306]}
+      BIOT:
+        title: Biotechnology
+        groups:
+          - {id: thematic, area: Engineering Thematic Area, name: Biotechnology,
+             all: [BIO1401, BIO3301, BTC3355]}
+      FIN:
+        title: Finance
+        groups:
+          - {id: thematic-required, area: Engineering Thematic Area, name: Finance (required),
+             all: [FIN3302]}
+          - {id: thematic-elective, area: Engineering Thematic Area, name: Finance (elective),
+             choose: {credits: 6, from: [FIN3303, FIN4304, GBU3302], pattern: "^FIN[34]\\d{3}$"}}

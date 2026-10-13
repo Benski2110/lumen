@@ -1,0 +1,60 @@
+"""Checks that hold for every program of every catalog edition in data/catalog."""
+
+import pytest
+from conftest import BSCSC_PATH
+
+from audit.catalog import load_catalogs
+from audit.planner import PlanOptions, solve_plan
+from audit.schemas import Plan
+
+CATALOGS = load_catalogs(BSCSC_PATH.parent)
+
+# Every (edition, program, specialization or thematic area) we have data for.
+CASES = [
+    (year, code, spec)
+    for year, catalog in CATALOGS.editions.items()
+    for code, degree in catalog.degrees.items()
+    for spec in (degree.specializations or {None: None})
+]
+IDS = [f"{y}-{c}-{s or 'none'}" for y, c, s in CASES]
+
+# The catalog counts the Biotechnology thematic areas as 9 SCH (BSEMS) and 12 SCH (BSGE) but the
+# courses it lists add up to one more (BIO 1401 is 4 SCH). We require every listed course (A37).
+OVER_BY_ONE = {("2025-2026", "BSEMS", "BIOT"), ("2025-2026", "BSGE", "BIOT")}
+
+
+@pytest.mark.parametrize(("year", "code", "spec"), CASES, ids=IDS)
+def test_group_credits_add_up_to_the_stated_degree_total(year, code, spec):
+    degree = CATALOGS.get(year).degrees[code]
+    extra = sum(g.credits for g in degree.specializations[spec].groups) if spec else 0
+    total = sum(g.credits for g in degree.groups) + extra
+    expected = degree.min_credits + (1 if (year, code, spec) in OVER_BY_ONE else 0)
+    assert total == expected
+
+
+@pytest.mark.parametrize(("year", "code", "spec"), CASES, ids=IDS)
+def test_a_complete_plan_can_be_generated_and_is_clean(year, code, spec):
+    catalog = CATALOGS.get(year)
+    plan = Plan(
+        program=code,
+        catalog_year=year,
+        specialization=spec,
+        placements=["FRN3210_ELIGIBLE"],
+    )
+    result = solve_plan(catalog, plan, PlanOptions(start=(2026, "fall"), max_terms=20))
+    assert result.status in ("optimal", "feasible"), result.message
+    assert [i for i in result.validation.issues if i.severity != "info"] == []
+    assert result.validation.total_credits >= catalog.degrees[code].min_credits
+
+
+@pytest.mark.parametrize("year", CATALOGS.years)
+def test_every_edition_lists_its_entry_years(year):
+    assert CATALOGS.get(year).entry_years
+
+
+def test_editions_do_not_share_entry_years():
+    seen: dict[int, str] = {}
+    for year, catalog in CATALOGS.editions.items():
+        for entry in catalog.entry_years:
+            assert entry not in seen, f"{entry} is in both {seen[entry]} and {year}"
+            seen[entry] = year

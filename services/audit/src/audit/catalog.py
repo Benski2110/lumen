@@ -77,6 +77,8 @@ class Degree:
     groups: tuple[Group, ...]
     term_credits: dict[str, CreditBounds]
     specializations: dict[str, Specialization] = field(default_factory=dict)
+    # What the program calls them: "Specialization", or "Thematic area" in engineering.
+    specialization_label: str = "Specialization"
 
 
 @dataclass(frozen=True)
@@ -214,6 +216,7 @@ def parse_catalog(raw: dict) -> Catalog:
                 for term, b in (data.get("term_credits") or {}).items()
             },
             specializations=specializations,
+            specialization_label=str(data.get("specialization_label", "Specialization")),
         )
 
     return Catalog(

@@ -15,6 +15,7 @@ interface Props {
   catalogs: Catalog[];
   catalogYear: string | undefined;
   programs: Degree[]; // the degrees of the chosen catalog edition
+  specializationLabel: string;
   entryNote: string | null; // why this edition was picked, when the entry year had none of its own
   onCatalogChange: (year: string) => void;
   onProgramChange: (code: string) => void;
@@ -73,8 +74,9 @@ export default function SetupBar(props: Props) {
       </label>
 
       <label className="flex flex-col gap-1.5">
-        <span className="eyebrow">Specialization</span>
+        <span className="eyebrow">{props.specializationLabel}</span>
         <select
+          aria-label={props.specializationLabel}
           className="field min-w-56"
           value={plan.specialization ?? ""}
           onChange={(e) => props.onPlanChange({ ...plan, specialization: e.target.value || null })}

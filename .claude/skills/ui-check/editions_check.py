@@ -1,0 +1,48 @@
+"""Catalog edition and program selection smoke test. Needs the audit service (8001) and
+`next dev`. Run: uv run --with playwright python editions_check.py <scratch-dir>"""
+
+import sys
+
+from playwright.sync_api import sync_playwright
+
+out = sys.argv[1]
+errors = []
+
+with sync_playwright() as p:
+    b = p.chromium.launch(channel="chrome")
+    pg = b.new_page(viewport={"width": 1500, "height": 1000})
+    pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    pg.on("pageerror", lambda e: errors.append(str(e)))
+
+    pg.goto("http://localhost:3000/planner")
+    pg.evaluate("localStorage.clear()")
+    pg.reload()
+    catalog = pg.get_by_label("Catalog", exact=True)
+    catalog.wait_for()
+    options = catalog.locator("option").all_inner_texts()
+    assert len(options) >= 2, options
+    print("ok  catalog editions:", options)
+
+    catalog.select_option(index=len(options) - 1)  # the newest
+    program = pg.get_by_label("Program")
+    programs = program.locator("option").all_inner_texts()
+    assert any("General Engineering" in t for t in programs), programs
+    print("ok  newest edition offers:", programs)
+
+    program.select_option(label=[t for t in programs if "General Engineering" in t][0])
+    area = pg.get_by_label("Thematic area").first
+    area.wait_for()
+    print("ok  engineering programs say 'Thematic area':", area.locator("option").all_inner_texts())
+    area.select_option(label="Mechatronics")
+    pg.get_by_role("tab", name="Requirements").click()
+    pg.wait_for_selector("text=Mechatronics (required)")
+    print("ok  Requirements tab shows the thematic area's groups")
+    pg.screenshot(path=f"{out}/editions.png")
+
+    pg.reload()
+    pg.get_by_label("Program").wait_for()
+    assert "General Engineering" in pg.get_by_label("Program").locator("option:checked").inner_text()
+    print("ok  program and edition persist after reload")
+    b.close()
+
+print("console problems:", errors or "none")

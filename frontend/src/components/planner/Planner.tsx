@@ -334,6 +334,7 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
           catalogs={catalogs.data ?? []}
           catalogYear={catalogYear}
           programs={edition?.degrees ?? []}
+          specializationLabel={degree?.specialization_label ?? "Specialization"}
           entryNote={stored.catalog_year === null && entry && !entry.exact ? entryNote(start, entry.year) : null}
           onCatalogChange={changeCatalog}
           onProgramChange={(code) => setPlan((p) => ({ ...p, program: code, specialization: null }))}

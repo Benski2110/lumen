@@ -1,0 +1,156 @@
+# BSCSC degree rules, catalog edition 2025-2026 (pp. 176-182).
+# Courses are in ../courses.yaml; General Education is the same for every SSE program.
+degrees:
+  BSCSC:
+    title: Bachelor of Science in Computer Science
+    min_credits: 134
+    # Normal load 12-17 SCH; up to 20 with CGPA >= 3.00 (p. 104). The summer base of 7 SCH is carried
+    # over from the 2023-2025 edition; this catalog allows up to 10 with CGPA >= 3.00 (A33).
+    term_credits:
+      fall: {min: 12, max: 17, overload_max: 20}
+      spring: {min: 12, max: 17, overload_max: 20}
+      summer: {min: 0, max: 7, overload_max: 10}
+
+    groups:
+      # Area 1: General Education for SSE programs (30 SCH), Academic Catalog 2025-2026 pp. 168-169
+      - {id: fye, area: General Education, name: First Year Experience, all: [FYE1101, FYE1102]}
+      - id: fas-skills
+        area: General Education
+        name: Strategic Academic Skills
+        all: [FAS0210]
+        waived_by: FAS0210_WAIVED
+        note: Non-degree credit and a graduation requirement unless tested out (p. 168).
+      - {id: fas, area: General Education, name: Critical Thinking, all: [FAS1220]}
+      - {id: eng-comp, area: General Education, name: English Composition, all: [ENG1301]}
+      - {id: eng-writing, area: General Education, name: Technical Writing, all: [ENG2303]}
+      - id: arabic
+        area: General Education
+        name: Arabic
+        choose:
+          credits: 2
+          from: [ARA1201, ARA1202, ARA1203, ARA3299, ARB1201, ARB1202, ARB1203, ARB1241]
+        note: The course depends on the Arabic placement test (p. 168).
+      - id: french
+        area: General Education
+        name: French
+        all: [FRN3210]
+        waived_by: FRN_EXEMPT
+        note: Lower French levels may be required first as non-degree courses.
+      - {id: communication, area: General Education, name: Communication, all: [COM1301]}
+      - id: history
+        area: General Education
+        name: History or Political Science
+        choose: {credits: 3, from: [HIS1301, HIS2301, PSC2301, HUM1310, HUM2302]}
+      - id: humanities
+        area: General Education
+        name: Humanities
+        choose: {credits: 3, from: [LIT2301, HUM2305, HUM2306, HUM2307, PHI2301, PHI2302]}
+      - id: art
+        area: General Education
+        name: Art Appreciation & Creation
+        choose:
+          credits: 3
+          from: [HUM2301, ART1301, ART1302, ART1303, ART1304, ART1305, ART3399, COM2427, ENG2320, LIT3370]
+      - id: social-sciences
+        area: General Education
+        name: Social Sciences
+        choose: {credits: 3, from: [GEO1301, PSY1301, SOC1301, SSC1310, ECO1300]}
+      - id: civic
+        area: General Education
+        name: Civic Engagement
+        choose: {credits: 1, from: [CIP2100]}
+        waived_by: CIVIC_ENGAGEMENT_MET
+        note: Met by CIP 2100 or by a service-learning (SL) component linked to a course (p. 169).
+
+      # Area 2: Mathematics, Sciences and Engineering (30 SCH), p. 177
+      - id: mse
+        area: Mathematics, Sciences and Engineering
+        name: Mathematics, Sciences and Engineering Requirements
+        all: [MTH1311, MTH1312, MTH1304, MTH2301, MTH2320, EGR3393, PHY1401, PHY1402]
+      - id: basic-science
+        area: Mathematics, Sciences and Engineering
+        name: Basic Sciences Elective
+        choose: {credits: 4, from: [BIO1401, CHE1401]}
+
+      # Area 3: Computer Science Major (53 SCH): core 41 + specialization 9 + elective 3, pp. 177-182
+      - id: cs-core
+        area: Computer Science Core
+        name: Computer Science Core
+        all:
+          - CSC1401
+          - CSC2302
+          - CSC2305
+          - CSC2306
+          - CSC3315
+          - CSC3323
+          - CSC3324
+          - CSC3326
+          - CSC3351
+          - CSC3371
+          - CSC3374
+          - EGR4300
+          - EGR4402
+      - id: computing-elective
+        area: Computer Science Core
+        name: Computing Elective
+        choose: {credits: 3, pattern: "^CSC[34]\\d{3}$"}
+        note: Any 3000/4000-level CSC course not used elsewhere, 1-2 SCH specials (CSC 4199, 4299) combined (p. 182).
+
+      # Area 4: Minor (15 SCH), outside Computing; Area 5: Free Electives (6 SCH), p. 182
+      - id: minor
+        area: Minor
+        name: Minor (outside Computing)
+        open: {credits: 15}
+        note: Content is not checked; confirm the minor's own requirements with the advisor.
+      - id: free-electives
+        area: Free Electives
+        name: Free Electives
+        open: {credits: 6}
+        note: CHE 1400, CSC 1300, GBU 3311, MTH 1305, MTH 1388 and PHY 1400 do not count (p. 186).
+
+    # Area 3b: Computing Specializations (9 SCH): 6 SCH required + 3 SCH elective, pp. 178-181.
+    specializations:
+      CSYS:
+        title: Computer Systems
+        groups:
+          - {id: spec-required, area: Specialization, name: Computer Systems (required),
+             all: [CSC3373, CSC3328]}
+          - {id: spec-elective, area: Specialization, name: Computer Systems (elective),
+             choose: {credits: 3, from: [CSC3329, CSC3331, CSC3376]}}
+      ACS:
+        title: Advanced Computer Science
+        groups:
+          - {id: spec-required, area: Specialization, name: Advanced CS (required),
+             all: [CSC3309, CSC4308]}
+          - {id: spec-elective, area: Specialization, name: Advanced CS (elective),
+             choose: {credits: 3, from: [CSC3328, CSC4307, CSC4391, CSC4399]}}
+      AI:
+        title: Artificial Intelligence
+        groups:
+          - {id: spec-required, area: Specialization, name: AI (required),
+             all: [CSC3309, CSC3347]}
+          - {id: spec-elective, area: Specialization, name: AI (elective),
+             choose: {credits: 3, from: [CSC3310, CSC3311, CSC3348]}}
+      BDA:
+        title: Big Data Analytics
+        groups:
+          - {id: spec-required, area: Specialization, name: Big Data Analytics (required),
+             all: [CSC3331, CSC4352]}
+          - {id: spec-elective, area: Specialization, name: Big Data Analytics (elective),
+             choose: {credits: 3, from: [CSC3329, CSC3346, CSC3349, CSC4351]}}
+      CSEC:
+        title: Cybersecurity
+        groups:
+          - {id: spec-required, area: Specialization, name: Cybersecurity (required),
+             all: [CSC4308, CSC4310]}
+          # The electives are three 1-SCH courses listed as "CSC 41xx" (p. 181), none of them in the
+          # catalog yet, so they are an open slot (SPEC1) the planner can fill. # A34
+          - {id: spec-elective, area: Specialization, name: Cybersecurity (elective, 3 SCH of CSC 41xx),
+             open: {credits: 3}}
+      SE:
+        title: Software Engineering
+        groups:
+          - {id: spec-required, area: Specialization, name: Software Engineering (required),
+             all: [CSC4307, CSC4309]}
+          - {id: spec-elective, area: Specialization, name: Software Engineering (elective),
+             choose: {credits: 3, from: [CSC3357, CSC3358, CSC3359, CSC4306]}}

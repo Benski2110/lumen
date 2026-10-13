@@ -23,9 +23,13 @@ ROOT = Path(__file__).resolve().parents[1]
 FIRST_PAGE, LAST_PAGE = 222, 434
 
 HEADER = re.compile(r"^([A-Z]{2,4}) (\d{4})\b(.*)$")
-NOISE = re.compile(r"^(2025\s+w w w\. a u i \. m a|2024-|Al Akhawayn University\s+\d+)\s*$")
+NOISE = re.compile(
+    r"^((2024|2025|2026)\s+w w w\. ?a u i ?\. ?m a|2024-|2025-|2026|Al Akhawayn University\s+\d+)\s*$"
+)
+# The margin label of the page header ("2025-") can share a line with the first text line.
+MARGIN = re.compile(r"^(2024-|2025-)\s{2,}")
 HOURS = re.compile(r"\b(lecture|lab|hours|studio|practicum|variable)\b", re.I)
-PREREQ = re.compile(r"^(Pre-?requisites?|Co-?requisites?)\b", re.I)
+PREREQ = re.compile(r"^(Pre-?requisites?|Co-?requisites?)\s*:", re.I)
 
 
 def pages(pdf: Path) -> list[tuple[int, list[str]]]:
@@ -37,7 +41,7 @@ def pages(pdf: Path) -> list[tuple[int, list[str]]]:
     ).stdout
     out = []
     for i, page in enumerate(text.split("\f")):
-        lines = [ln.strip() for ln in page.splitlines()]
+        lines = [MARGIN.sub("", ln.strip()) for ln in page.splitlines()]
         out.append((FIRST_PAGE + i, [ln for ln in lines if ln and not NOISE.match(ln)]))
     return out
 

@@ -125,6 +125,7 @@ def _degrees_out(catalog: Catalog) -> list[DegreeOut]:
             specializations=[
                 SpecializationOut(code=s.code, title=s.title) for s in d.specializations.values()
             ],
+            specialization_label=d.specialization_label,
         )
         for d in catalog.degrees.values()
     ]
