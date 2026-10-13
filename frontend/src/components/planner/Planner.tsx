@@ -15,6 +15,7 @@ import {
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { gsap } from "gsap";
 import { Flip } from "gsap/Flip";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -40,6 +41,7 @@ import {
 import CompletedColumn from "./CompletedColumn";
 import { prefersReducedMotion } from "@/lib/motion";
 import { PROGRAM, type Saved } from "@/lib/storage";
+import AdvisorPanel from "./AdvisorPanel";
 import NeededPanel from "./NeededPanel";
 import SaveNote, { type SaveStatus } from "./SaveNote";
 import RequirementsPanel from "./RequirementsPanel";
@@ -57,6 +59,7 @@ const TOOLS = [
   { id: "needed", label: "Still needed" },
   { id: "requirements", label: "Requirements" },
   { id: "whatif", label: "What-If" },
+  { id: "advisor", label: "Advisor" },
 ] as const;
 type Tool = (typeof TOOLS)[number]["id"];
 
@@ -85,7 +88,18 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
   const [chosenTarget, setChosenTarget] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<{ key: string; codes: string[] } | null>(null);
   const [dragging, setDragging] = useState<DragData | null>(null);
-  const [tool, setTool] = useState<Tool>("needed");
+  const [tool, setTool] = useState<Tool>(
+    () => TOOLS.find((t) => t.id === new URLSearchParams(window.location.search).get("tool"))?.id ?? "needed",
+  );
+
+  // The menu's "AI Advisor" link opens this page with ?tool=advisor, also when already here.
+  const toolParam = useSearchParams().get("tool");
+  const [seenToolParam, setSeenToolParam] = useState(toolParam);
+  if (toolParam !== seenToolParam) {
+    setSeenToolParam(toolParam);
+    const wanted = TOOLS.find((t) => t.id === toolParam);
+    if (wanted) setTool(wanted.id);
+  }
 
   useEffect(() => onChange({ plan, start, allowSummer }), [plan, start, allowSummer, onChange]);
 
@@ -445,6 +459,15 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
               ) : (
                 <p className="p-5 text-sm text-mute">Add a semester to try What-If scenarios.</p>
               )}
+            </div>
+            <div role="tabpanel" id="panel-advisor" aria-labelledby="tab-advisor" hidden={tool !== "advisor"} className={tool === "advisor" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+              <AdvisorPanel
+                plan={plan}
+                semesters={plan.terms}
+                targetKey={targetKey}
+                onTargetChange={setChosenTarget}
+                onAdd={(codes) => targetKey && addTo(targetKey, codes)}
+              />
             </div>
           </aside>
         </div>

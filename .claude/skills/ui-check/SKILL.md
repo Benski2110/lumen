@@ -40,3 +40,12 @@ It registers a throwaway account, checks the plan is saved to it and follows to 
 browser, then profile, sign out and a wrong password. It leaves `check*@example.com` rows
 in Postgres; delete them with
 `docker compose exec -T postgres psql -U lumen -c "delete from users.account where email like 'check%@example.com'"`.
+
+## Advisor tab (recommendations service)
+
+With the recommendations service up as well (`docker compose up -d audit recommendations`,
+port 8003; the first start downloads the embedding model), run
+`uv run --with playwright python .claude/skills/ui-check/advisor_check.py <scratch-dir>`.
+It opens `?tool=advisor`, asks for suggestions, adds one and checks the menu link. Without
+Ollama the cards are ranked by similarity and show an info note; that is expected.
+

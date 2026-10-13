@@ -17,11 +17,11 @@ import ThemeToggle from "./ThemeToggle";
 
 type Item = { href?: string; label: string; note?: string };
 
-// Advisor and Mentor Dashboard become links once their services exist.
+// Mentor Dashboard becomes a link once its page exists.
 const BASE_ITEMS: Item[] = [
   { href: "/", label: "Home" },
   { href: "/planner", label: "Degree Planner" },
-  { label: "AI Advisor", note: "Soon" },
+  { href: "/planner?tool=advisor", label: "AI Advisor" },
   { label: "Mentor Dashboard", note: "Soon" },
 ];
 

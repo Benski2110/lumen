@@ -26,7 +26,7 @@ Stretch (only if on schedule): real-time student/mentor plan sync.
 - [x] Next.js planner, manual by design: Still needed list, per-semester suggestions, drag-and-drop, live validation, Completed column, What-If (done 2026-10-11, ahead of weeks 4–5)
 - [x] Frontend redesign after the user's draft: Home (animated hero, scroll-driven degree animation), staggered menu, dark mode, planner dashboard; GSAP + Lenis + React Bits (done 2026-10-11; UI design wrapped up for now)
 - [x] Users service (accounts, student/mentor roles with invite code, JWT, saved plans) and frontend login, Profile and plan saving (done 2026-10-13, ahead of weeks 4–5)
-- [ ] Recommendations service (pgvector, RAG with citations, audit-filtered) and Advisor page
+- [x] Recommendations service (pgvector, RAG with catalog-page citations, audit-filtered, Ollama with retrieval fallback) and Advisor tab in the planner (done 2026-10-13, ahead of weeks 6–7)
 - [ ] Mentor dashboard
 - [ ] Locust load tests
 - [ ] Course offering terms (not in the catalog; need registrar schedules)
