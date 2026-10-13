@@ -30,7 +30,8 @@ class FastEmbedder:
         self._model = TextEmbedding(model_name=model)
 
     def embed(self, texts: list[str]) -> list[list[float]]:
-        return [v.tolist() for v in self._model.embed(texts)]
+        # Small batches keep memory low: the corpus is hundreds of long course descriptions.
+        return [v.tolist() for v in self._model.embed(texts, batch_size=16)]
 
     def embed_query(self, text: str) -> list[float]:
         # bge models are trained to see questions with an instruction prefix (query_embed adds it).
