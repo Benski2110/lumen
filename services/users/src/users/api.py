@@ -1,10 +1,184 @@
 """User Management service HTTP API."""
 
-from fastapi import FastAPI
+from __future__ import annotations
 
-app = FastAPI(title="Lumen User Management Service", version="0.1.0")
+import hmac
+import os
+import uuid
+from collections.abc import Iterator
+from contextlib import asynccontextmanager
+from typing import Annotated
+
+from fastapi import Depends, FastAPI, HTTPException, Response, status
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy import select
+from sqlalchemy.engine import Engine
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from users import config, security
+from users.db import Account, SavedPlan, create_tables, make_engine
+from users.schemas import (
+    LoginIn,
+    PlanIn,
+    PlanOut,
+    PlanSummary,
+    RegisterIn,
+    TokenOut,
+    UserOut,
+    UserPatch,
+)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Tests install their own engine before startup.
+    if getattr(app.state, "engine", None) is None:
+        app.state.engine = make_engine(config.database_url())
+    create_tables(app.state.engine)
+    yield
+
+
+app = FastAPI(title="Lumen User Management Service", version="0.2.0", lifespan=lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=os.environ.get("LUMEN_CORS_ORIGINS", "http://localhost:3000").split(","),
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allow_headers=["*"],
+)
+
+bearer = HTTPBearer(auto_error=False)
+
+
+def _engine() -> Engine:
+    return app.state.engine
+
+
+def get_session() -> Iterator[Session]:
+    with Session(_engine()) as session:
+        yield session
+
+
+DB = Annotated[Session, Depends(get_session)]
+
+
+def current_account(
+    db: DB, credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]
+) -> Account:
+    claims = security.decode_token(credentials.credentials) if credentials else None
+    account = db.get(Account, uuid.UUID(claims["sub"])) if claims else None
+    if account is None:
+        raise HTTPException(
+            status.HTTP_401_UNAUTHORIZED,
+            "Not signed in",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return account
+
+
+Me = Annotated[Account, Depends(current_account)]
+
+
+def _user_out(account: Account) -> UserOut:
+    return UserOut(id=account.id, email=account.email, name=account.name, role=account.role)
+
+
+def _token_out(account: Account) -> TokenOut:
+    return TokenOut(
+        access_token=security.issue_token(account.id, account.role), user=_user_out(account)
+    )
 
 
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok"}
+
+
+@app.post("/auth/register", response_model=TokenOut, status_code=status.HTTP_201_CREATED)
+def register(body: RegisterIn, db: DB) -> TokenOut:
+    if body.role == "mentor":
+        expected = config.mentor_invite_code()
+        if expected is None or not hmac.compare_digest(body.invite_code or "", expected):
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "A valid mentor invite code is required")
+    account = Account(
+        email=body.email.lower(),
+        name=body.name.strip(),
+        password_hash=security.hash_password(body.password),
+        role=body.role,
+    )
+    db.add(account)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status.HTTP_409_CONFLICT, "That email is already registered") from None
+    return _token_out(account)
+
+
+@app.post("/auth/login", response_model=TokenOut)
+def login(body: LoginIn, db: DB) -> TokenOut:
+    account = db.scalar(select(Account).where(Account.email == body.email.lower()))
+    # Same error for an unknown email and a wrong password, so emails cannot be probed.
+    if account is None or not security.verify_password(body.password, account.password_hash):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Wrong email or password")
+    return _token_out(account)
+
+
+@app.get("/me", response_model=UserOut)
+def me(account: Me) -> UserOut:
+    return _user_out(account)
+
+
+@app.patch("/me", response_model=UserOut)
+def update_me(body: UserPatch, account: Me, db: DB) -> UserOut:
+    account.name = body.name.strip()
+    db.commit()
+    return _user_out(account)
+
+
+def _own_plan(db: Session, account: Account, plan_id: uuid.UUID) -> SavedPlan:
+    plan = db.get(SavedPlan, plan_id)
+    # 404 rather than 403 for someone else's plan, so ids cannot be probed.
+    if plan is None or plan.owner_id != account.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Plan not found")
+    return plan
+
+
+@app.get("/plans", response_model=list[PlanSummary])
+def list_plans(account: Me, db: DB) -> list[SavedPlan]:
+    stmt = (
+        select(SavedPlan)
+        .where(SavedPlan.owner_id == account.id)
+        .order_by(SavedPlan.updated_at.desc())
+    )
+    return list(db.scalars(stmt))
+
+
+@app.post("/plans", response_model=PlanOut, status_code=status.HTTP_201_CREATED)
+def create_plan(body: PlanIn, account: Me, db: DB) -> SavedPlan:
+    plan = SavedPlan(owner_id=account.id, name=body.name.strip(), data=body.data)
+    db.add(plan)
+    db.commit()
+    return plan
+
+
+@app.get("/plans/{plan_id}", response_model=PlanOut)
+def get_plan(plan_id: uuid.UUID, account: Me, db: DB) -> SavedPlan:
+    return _own_plan(db, account, plan_id)
+
+
+@app.put("/plans/{plan_id}", response_model=PlanOut)
+def replace_plan(plan_id: uuid.UUID, body: PlanIn, account: Me, db: DB) -> SavedPlan:
+    plan = _own_plan(db, account, plan_id)
+    plan.name = body.name.strip()
+    plan.data = body.data
+    db.commit()
+    return plan
+
+
+@app.delete("/plans/{plan_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_plan(plan_id: uuid.UUID, account: Me, db: DB) -> Response:
+    db.delete(_own_plan(db, account, plan_id))
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

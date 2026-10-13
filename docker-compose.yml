@@ -32,7 +32,7 @@ services:
     build: ./services/users
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-lumen}:${POSTGRES_PASSWORD:-lumen}@postgres:5432/${POSTGRES_DB:-lumen}
-      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me-dev-only-change-me}
     ports: ["8002:8000"]
     depends_on:
       postgres: {condition: service_healthy}
