@@ -43,7 +43,8 @@ Postgres 5432, Redis 6379.
 
 ## Catalog format
 
-See the header of [`data/catalog/bscsc.yaml`](data/catalog/bscsc.yaml): the BSCSC
-degree (134 SCH) with all five specializations, transcribed from the AUI Academic
-Catalog 2024-2025. Interpretations of unclear rules are in
+One folder per catalog edition, `data/catalog/<edition>/`: `courses.yaml` (every course; see
+its header for the sources and syntax) and `programs/<code>.yaml` (one degree each). The
+2023-2025 edition has the BSCSC degree (134 SCH) with all five specializations,
+transcribed from the AUI Academic Catalog 2024-2025. Interpretations of unclear rules are in
 [`docs/ASSUMPTIONS.md`](docs/ASSUMPTIONS.md).

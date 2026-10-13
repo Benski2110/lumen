@@ -1,11 +1,12 @@
 ---
 name: catalog-rule
-description: Add or change a degree rule in Lumen's BSCSC catalog (course, prerequisite, requirement group, specialization, credit bound). Use whenever data/catalog/bscsc.yaml needs editing or a catalog interpretation question comes up.
+description: Add or change a degree rule in a Lumen catalog edition (any program) (course, prerequisite, requirement group, specialization, credit bound). Use whenever a file under data/catalog/<edition>/ needs editing or a catalog interpretation question comes up.
 ---
 
 # Change a catalog rule
 
-`data/catalog/bscsc.yaml` is the source of truth. Rules come from the AUI Academic
+`data/catalog/<edition>/courses.yaml` (courses, shared by every program of the edition) and
+`data/catalog/<edition>/programs/<code>.yaml` (one degree) are the source of truth. Rules come from the AUI Academic
 Catalog 2024-2025.
 
 1. **Find the source.** Note the catalog page for the rule. If the user gives no page,

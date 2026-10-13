@@ -7,13 +7,16 @@ import { useState } from "react";
 import CountUp from "@/components/motion/CountUp";
 import { getDegrees, validatePlan } from "@/lib/audit";
 import { termLabel } from "@/lib/plan";
-import { loadSaved, PROGRAM } from "@/lib/storage";
+import { loadSaved } from "@/lib/storage";
 
 export default function HomeStatusLive() {
   const [{ plan }] = useState(loadSaved);
-  const degrees = useQuery({ queryKey: ["degrees"], queryFn: getDegrees });
+  const degrees = useQuery({
+    queryKey: ["degrees", plan.catalog_year],
+    queryFn: () => getDegrees(plan.catalog_year),
+  });
   const validation = useQuery({ queryKey: ["validate", plan], queryFn: () => validatePlan(plan) });
-  const degree = degrees.data?.find((d) => d.code === PROGRAM);
+  const degree = degrees.data?.find((d) => d.code === plan.program);
   const spec = degree?.specializations.find((s) => s.code === plan.specialization)?.title;
   const result = validation.data;
   const met = result?.requirements.filter((g) => g.satisfied).length;

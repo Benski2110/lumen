@@ -3,7 +3,7 @@
 Interpretations made where the catalog is unclear or the engine simplifies a rule.
 Source: AUI Academic Catalog 2024-2025 (V2). Each item should be confirmed with the
 CLE or the SSE; mark it confirmed with the date and who confirmed it.
-Tags like `# A7` in `data/catalog/bscsc.yaml` point here.
+Tags like `# A7` in the files under `data/catalog/` point here.
 
 | # | Assumption | Status |
 |---|---|---|
@@ -33,5 +33,7 @@ Tags like `# A7` in `data/catalog/bscsc.yaml` point here.
 | A24 | Not modelled: a rule that D+ and D earn credit but do not satisfy major or prerequisite requirements until retaken (from an early draft, source unknown). Lumen applies only the minimum grades the catalog lists per prerequisite (e.g. C in CSC 1401 for CSC 2302). | Open: ask the program lead |
 | A25 | Transcript import (layout learned from one AUI "Unofficial Transcript" printed from my.aui.ma): the Repeat column's `*` marks an attempt a later repeat replaced and is ignored, `R` is the attempt that counts; for a course attempted twice without marks the later one counts. A repeat does not need to be passed to replace the earlier attempt. | Reading of the printout |
 | A26 | Transcript grades: `CR` is read as `P`; `WIP` rows are courses in progress and are planned in their semester, not completed; `NG` rows (lab sections, section ending in `L`) have no credit and are skipped; other grades Lumen does not use (for example `I`) are skipped with a warning. | Reading of the printout |
-| A27 | A transcript row whose section ends in `SL` is a service-learning component; it marks civic engagement as met (placement `CIVIC_ENGAGEMENT_MET`, catalog p. 197 note in bscsc.yaml). | Matches the note in bscsc.yaml |
+| A27 | A transcript row whose section ends in `SL` is a service-learning component; it marks civic engagement as met (placement `CIVIC_ENGAGEMENT_MET`, catalog p. 197 note in the BSCSC program file). | Matches the note in the BSCSC program file |
 | A28 | Courses on a transcript that are not in the catalog file cannot be audited. The mentor decides whether each passed one fills a minor slot, a free elective slot (credits only, A16) or nothing; a 4-SCH course fills a 3-SCH slot. Transfer credits are not read. | Design choice |
+| A29 | Catalog editions: a student follows the edition in force when they entered (fall 2023 and 2024 entrants: 2023-2025; later ones: their own edition). Students who entered before 2023 are held to the oldest supported edition, 2023-2025, and the planner says so. A plan with no catalog year means the oldest edition. | Design choice, confirm with the program lead |
+| A30 | The existing rules were transcribed from the 2024-2025 catalog and serve as the 2023-2025 edition, whose course-sequence chart agrees apart from eight courses it lists that the file does not model: ART1399, COM2327 (see the note in the BSCSC program file), COM2403, CSC2309, CSC3308 (A10), CSC4301, ECO2301, ECO2302. Check these against the 2023-2025 catalog. | To verify |

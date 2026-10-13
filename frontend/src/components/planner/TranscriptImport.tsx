@@ -1,10 +1,12 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 
-import type { Course, Plan } from "@/lib/audit";
+import { getCatalogs, getCourses, type Course, type Plan } from "@/lib/audit";
+import { academicYearStart, describeEdition, editionForEntry } from "@/lib/catalog";
 import { termLabel } from "@/lib/plan";
-import { applyTranscript, passed, review, SLOT_CODES, type Slot } from "@/lib/transcript/apply";
+import { applyTranscript, firstTerm, passed, review, SLOT_CODES, type Slot } from "@/lib/transcript/apply";
 import { parseTranscript, type ParsedTranscript, type TranscriptCourse } from "@/lib/transcript/parse";
 import { readPdfPieces, TranscriptFileError } from "@/lib/transcript/read";
 
@@ -26,6 +28,19 @@ export default function TranscriptImport({ plan, catalog, onImport }: Props) {
   const [choices, setChoices] = useState<Record<string, Slot>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [editionPick, setEditionPick] = useState<string | null>(null);
+
+  // The catalog edition the student entered under, read from their first semester. The
+  // mentor can change it; the course list used below is that edition's.
+  const catalogs = useQuery({ queryKey: ["catalogs"], queryFn: getCatalogs });
+  const first = parsed ? firstTerm(parsed) : null;
+  const entry = first && catalogs.data ? editionForEntry(catalogs.data, academicYearStart(first)) : null;
+  const editionYear = editionPick ?? entry?.year ?? plan.catalog_year ?? undefined;
+  const editionCourses = useQuery({
+    queryKey: ["courses", editionYear],
+    queryFn: () => getCourses(editionYear),
+    enabled: !!parsed && !!editionYear,
+  });
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -36,6 +51,7 @@ export default function TranscriptImport({ plan, catalog, onImport }: Props) {
     dialogRef.current?.close();
     setParsed(null);
     setChoices({});
+    setEditionPick(null);
   };
 
   const choose = async (file: File | undefined) => {
@@ -48,6 +64,7 @@ export default function TranscriptImport({ plan, catalog, onImport }: Props) {
         setError(result.warnings[0] ?? "No courses were found in that file.");
       } else {
         setChoices({});
+        setEditionPick(null);
         setParsed(result);
       }
     } catch (e) {
@@ -58,7 +75,7 @@ export default function TranscriptImport({ plan, catalog, onImport }: Props) {
     }
   };
 
-  const codes = new Set(catalog.keys());
+  const codes = new Set(editionCourses.data ? editionCourses.data.map((c) => c.code) : catalog.keys());
   const r = parsed ? review(parsed, codes) : null;
 
   // Slots still open for each kind, counting what the mentor has already assigned above.
@@ -69,7 +86,7 @@ export default function TranscriptImport({ plan, catalog, onImport }: Props) {
 
   const apply = () => {
     if (!parsed) return;
-    const { plan: next, slotted, noRoom } = applyTranscript(plan, parsed, codes, choices);
+    const { plan: next, slotted, noRoom } = applyTranscript(plan, parsed, codes, choices, editionYear);
     const done = r!.known.length;
     const parts = [
       `Imported ${plural(done, "course")} from the transcript`,
@@ -124,6 +141,34 @@ export default function TranscriptImport({ plan, catalog, onImport }: Props) {
             </header>
 
             <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-5" data-lenis-prevent>
+              {catalogs.data && editionYear && (
+                <section aria-label="Catalog" className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <label className="flex items-center gap-2 text-sm">
+                    <span className="eyebrow">
+                      {first ? `Started ${termLabel(first)} · catalog` : "Catalog"}
+                    </span>
+                    <select
+                      aria-label="Catalog of the transcript"
+                      className="field px-2 py-1 text-sm"
+                      value={editionYear}
+                      onChange={(e) => setEditionPick(e.target.value)}
+                    >
+                      {catalogs.data.map((c) => (
+                        <option key={c.year} value={c.year}>
+                          {describeEdition(c)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {entry && !entry.exact && !editionPick && (
+                    <span className="text-xs text-warn">
+                      No catalog covers that start, so the nearest edition is used; its rules may differ for this
+                      student.
+                    </span>
+                  )}
+                </section>
+              )}
+
               {parsed.warnings.length > 0 && (
                 <ul className="space-y-1 border border-warn-line bg-warn-soft px-4 py-3 text-xs text-warn">
                   {parsed.warnings.map((w) => (

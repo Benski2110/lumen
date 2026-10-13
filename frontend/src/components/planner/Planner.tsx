@@ -19,8 +19,8 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import {
+  getCatalogs,
   getCourses,
-  getDegrees,
   getNeeded,
   repairPlan,
   validatePlan,
@@ -40,7 +40,8 @@ import {
 } from "@/lib/plan";
 import CompletedColumn from "./CompletedColumn";
 import { prefersReducedMotion } from "@/lib/motion";
-import { PROGRAM, type Saved } from "@/lib/storage";
+import { academicYearStart, editionForEntry } from "@/lib/catalog";
+import { type Saved } from "@/lib/storage";
 import AdvisorPanel from "./AdvisorPanel";
 import NeededPanel from "./NeededPanel";
 import SaveNote, { type SaveStatus } from "./SaveNote";
@@ -72,6 +73,11 @@ function useDebounced<T>(value: T, ms: number): T {
   return debounced;
 }
 
+// The stored plan with the edition filled in; the same object until either changes.
+function useWithEdition(stored: Plan, catalogYear: string | undefined): Plan {
+  return useMemo(() => ({ ...stored, catalog_year: catalogYear }), [stored, catalogYear]);
+}
+
 type DragData = { code: string; from: string | null; takeWith?: string[] };
 
 interface PlannerProps {
@@ -81,7 +87,7 @@ interface PlannerProps {
 }
 
 export default function Planner({ initial, onChange, saveStatus }: PlannerProps) {
-  const [plan, setPlan] = useState<Plan>(initial.plan);
+  const [stored, setPlan] = useState<Plan>(initial.plan);
   const [start, setStart] = useState<TermRef>(initial.start);
   const [allowSummer, setAllowSummer] = useState(initial.allowSummer);
   const [notice, setNotice] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
@@ -101,15 +107,30 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
     if (wanted) setTool(wanted.id);
   }
 
-  useEffect(() => onChange({ plan, start, allowSummer }), [plan, start, allowSummer, onChange]);
+  useEffect(() => onChange({ plan: stored, start, allowSummer }), [stored, start, allowSummer, onChange]);
 
-  const courses = useQuery({ queryKey: ["courses"], queryFn: getCourses });
-  const degrees = useQuery({ queryKey: ["degrees"], queryFn: getDegrees });
+  // The catalog edition whose rules apply: the plan's own choice; a plan saved before editions
+  // existed (no key at all) is the oldest; a fresh plan (null) follows the first semester,
+  // read as the year the student entered.
+  const catalogs = useQuery({ queryKey: ["catalogs"], queryFn: getCatalogs });
+  const entry = catalogs.data ? editionForEntry(catalogs.data, academicYearStart(start)) : null;
+  const catalogYear =
+    stored.catalog_year ??
+    (stored.catalog_year === null ? entry?.year : catalogs.data?.[0]?.year);
+  // Everything sent to the audit service carries the edition.
+  const plan = useWithEdition(stored, catalogYear);
+  const edition = catalogs.data?.find((c) => c.year === catalogYear);
+
+  const courses = useQuery({
+    queryKey: ["courses", catalogYear],
+    queryFn: () => getCourses(catalogYear),
+    enabled: !!catalogYear,
+  });
   const catalog = useMemo(
     () => new Map((courses.data ?? []).map((c) => [c.code, c])),
     [courses.data],
   );
-  const degree = degrees.data?.find((d) => d.code === PROGRAM);
+  const degree = edition?.degrees.find((d) => d.code === plan.program);
   const credits = (code: string) => catalog.get(code)?.credits ?? 0;
 
   // The semester the "Still needed" list checks readiness for and adds to: the one the
@@ -126,13 +147,14 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
   const validation = useQuery({
     queryKey: ["validate", checkedPlan],
     queryFn: () => validatePlan(checkedPlan),
+    enabled: !!checkedPlan.catalog_year,
     placeholderData: keepPreviousData,
   });
   const targetRef = target ? { term: target.term, year: target.year } : null;
   const needed = useQuery({
     queryKey: ["needed", checkedPlan, targetRef],
     queryFn: () => getNeeded(checkedPlan, targetRef),
-    enabled: targetRef !== null,
+    enabled: targetRef !== null && !!checkedPlan.catalog_year,
     placeholderData: keepPreviousData,
   });
 
@@ -242,7 +264,7 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
   const result = validation.data;
   const busy = repair.isPending || suggest.isPending;
 
-  if (courses.isError || degrees.isError) {
+  if (courses.isError || catalogs.isError) {
     return (
       <main className="mx-auto max-w-xl px-5 py-20">
         <p className="eyebrow">Degree Planner</p>
@@ -256,6 +278,18 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
     );
   }
 
+  // A different edition may not have the program (or specialization) the plan is set to.
+  const changeCatalog = (year: string) =>
+    setPlan((p) => {
+      const programs = catalogs.data?.find((c) => c.year === year)?.degrees ?? [];
+      const keep = programs.some((d) => d.code === p.program);
+      return {
+        ...p,
+        catalog_year: year,
+        program: keep ? p.program : (programs[0]?.code ?? p.program),
+        specialization: keep ? p.specialization : null,
+      };
+    });
   const addSemester = () => setPlan((p) => appendTerm(p, start, allowSummer));
   const specTitle = degree?.specializations.find((s) => s.code === plan.specialization)?.title;
 
@@ -297,11 +331,21 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b border-line py-6">
         <SetupBar
           plan={plan}
+          catalogs={catalogs.data ?? []}
+          catalogYear={catalogYear}
+          programs={edition?.degrees ?? []}
+          entryNote={stored.catalog_year === null && entry && !entry.exact ? entryNote(start, entry.year) : null}
+          onCatalogChange={changeCatalog}
+          onProgramChange={(code) => setPlan((p) => ({ ...p, program: code, specialization: null }))}
           specializations={degree?.specializations ?? []}
           start={start}
           allowSummer={allowSummer}
           onPlanChange={setPlan}
-          onStartChange={setStart}
+          onStartChange={(next) => {
+            // Moving the first semester must not silently change the rules: pin the edition first.
+            setPlan((p) => (p.catalog_year === null ? { ...p, catalog_year: catalogYear } : p));
+            setStart(next);
+          }}
           onAllowSummerChange={setAllowSummer}
         />
         <SaveNote status={saveStatus} />
@@ -492,6 +536,9 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
     </main>
   );
 }
+
+const entryNote = (start: TermRef, edition: string) =>
+  `Entry year ${academicYearStart(start)} has no catalog of its own; the ${edition} catalog is used.`;
 
 function termKeyOrNull(t: TermRef | undefined): string | null {
   return t ? termKey(t) : null;

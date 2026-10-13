@@ -1,6 +1,7 @@
-import type { Plan, Term, TermRef } from "@/lib/audit";
+import type { Catalog, Degree, Plan, Term, TermRef } from "@/lib/audit";
+import { describeEdition } from "@/lib/catalog";
 
-// Placement keys used by data/catalog/bscsc.yaml prerequisites.
+// Placement keys used by the prerequisites in data/catalog/<edition>/courses.yaml.
 const PLACEMENTS = [
   { key: "FAS0210_WAIVED", label: "FAS 0210 waived" },
   { key: "FRN3210_ELIGIBLE", label: "Placed into FRN 3210" },
@@ -11,6 +12,12 @@ const TERMS: Term[] = ["spring", "summer", "fall"];
 
 interface Props {
   plan: Plan;
+  catalogs: Catalog[];
+  catalogYear: string | undefined;
+  programs: Degree[]; // the degrees of the chosen catalog edition
+  entryNote: string | null; // why this edition was picked, when the entry year had none of its own
+  onCatalogChange: (year: string) => void;
+  onProgramChange: (code: string) => void;
   specializations: { code: string; title: string }[];
   start: TermRef;
   allowSummer: boolean;
@@ -32,6 +39,39 @@ export default function SetupBar(props: Props) {
 
   return (
     <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
+      <label className="flex flex-col gap-1.5">
+        <span className="eyebrow">Catalog (year entered)</span>
+        <select
+          aria-label="Catalog"
+          className="field min-w-56"
+          value={props.catalogYear ?? ""}
+          onChange={(e) => props.onCatalogChange(e.target.value)}
+        >
+          {props.catalogs.map((c) => (
+            <option key={c.year} value={c.year}>
+              {describeEdition(c)}
+            </option>
+          ))}
+        </select>
+        {props.entryNote && <span className="max-w-64 text-[11px] text-warn">{props.entryNote}</span>}
+      </label>
+
+      <label className="flex flex-col gap-1.5">
+        <span className="eyebrow">Program</span>
+        <select
+          aria-label="Program"
+          className="field min-w-56"
+          value={plan.program}
+          onChange={(e) => props.onProgramChange(e.target.value)}
+        >
+          {props.programs.map((d) => (
+            <option key={d.code} value={d.code}>
+              {d.title}
+            </option>
+          ))}
+        </select>
+      </label>
+
       <label className="flex flex-col gap-1.5">
         <span className="eyebrow">Specialization</span>
         <select

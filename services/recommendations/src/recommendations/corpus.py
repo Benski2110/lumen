@@ -22,12 +22,14 @@ class Chunk:
         return hashlib.sha256(f"{self.code}|{self.title}|{self.text}".encode()).hexdigest()
 
 
-def load_corpus(data_dir: Path) -> list[Chunk]:
-    """One chunk per course in bscsc.yaml that has a catalog description. Placeholder slots are
-    not courses, and a course without catalog text cannot be searched or cited, so the
-    advisor leaves it to the "Still needed" list."""
-    catalog = yaml.safe_load((data_dir / "catalog" / "bscsc.yaml").read_text())["courses"]
-    descriptions = yaml.safe_load((data_dir / "catalog" / "descriptions.yaml").read_text()) or {}
+def load_corpus(data_dir: Path, edition: str) -> list[Chunk]:
+    """One chunk per course of the catalog edition that has a catalog description.
+
+    Placeholder slots are not courses, and a course without catalog text cannot be searched
+    or cited, so the advisor leaves it to the "Still needed" list."""
+    folder = data_dir / "catalog" / edition
+    catalog = yaml.safe_load((folder / "courses.yaml").read_text())["courses"]
+    descriptions = yaml.safe_load((folder / "descriptions.yaml").read_text()) or {}
     chunks = []
     for code, course in catalog.items():
         if code.startswith(("MINOR", "FREE")):

@@ -55,7 +55,7 @@ class FakeLLM:
 
 @pytest.fixture(scope="session")
 def corpus():
-    return load_corpus(DATA)
+    return load_corpus(DATA, "2023-2025")
 
 
 @pytest.fixture

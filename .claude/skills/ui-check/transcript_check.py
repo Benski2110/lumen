@@ -34,7 +34,7 @@ with sync_playwright() as p:
     assert not uploads, uploads
     print("ok  no upload requests")
 
-    selects = dialog.locator("select")
+    selects = dialog.locator("select[aria-label^='What ']")
     n = selects.count()
     for i in range(n):
         selects.nth(i).select_option("minor" if i < 3 else "free")

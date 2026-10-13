@@ -10,6 +10,9 @@ export interface PlannedTerm {
 
 export interface Plan {
   program: string;
+  // Catalog edition whose rules apply (the one in force when the student entered). Unset
+  // means the oldest edition, for plans saved before editions existed.
+  catalog_year?: string | null;
   specialization?: string | null;
   placements?: string[];
   completed?: { course: string; grade: string }[];
@@ -138,9 +141,20 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-export const getCourses = () => request<Course[]>("/courses");
+// A catalog edition: the rules students who entered in `entry_years` (fall of) follow.
+export interface Catalog {
+  year: string;
+  entry_years: number[];
+  degrees: Degree[];
+}
 
-export const getDegrees = () => request<Degree[]>("/degrees");
+const forYear = (year?: string | null) => (year ? `?catalog_year=${encodeURIComponent(year)}` : "");
+
+export const getCatalogs = () => request<Catalog[]>("/catalogs");
+
+export const getCourses = (year?: string | null) => request<Course[]>(`/courses${forYear(year)}`);
+
+export const getDegrees = (year?: string | null) => request<Degree[]>(`/degrees${forYear(year)}`);
 
 export const validatePlan = (plan: Plan) =>
   request<ValidationResult>("/validate", { method: "POST", body: JSON.stringify(plan) });

@@ -24,7 +24,7 @@ async def lifespan(app: FastAPI):
     if getattr(app.state, "advisor", None) is None:
         embedder = FastEmbedder(config.embed_model())
         store = PgVectorStore(make_engine(config.database_url()))
-        store.sync(load_corpus(config.data_dir()), embedder)
+        store.sync(load_corpus(config.data_dir(), config.catalog_edition()), embedder)
         llm = OllamaLLM(config.ollama_url(), config.ollama_model())
         app.state.advisor = Advisor(store, embedder, llm, HttpAudit(config.audit_url()))
     yield

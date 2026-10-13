@@ -27,6 +27,9 @@ class PlannedTerm(BaseModel):
 
 class Plan(BaseModel):
     program: str
+    # Catalog edition whose rules apply (the one in force when the student entered); none
+    # means the oldest edition, for plans saved before editions existed.
+    catalog_year: str | None = None
     specialization: str | None = None
     placements: list[str] = Field(default_factory=list)
     completed: list[CompletedCourse] = Field(default_factory=list)
@@ -156,6 +159,12 @@ class DegreeOut(BaseModel):
     title: str
     min_credits: int
     specializations: list[SpecializationOut]
+
+
+class CatalogOut(BaseModel):
+    year: str
+    entry_years: list[int]  # first-year entry years (fall of) whose students follow this edition
+    degrees: list[DegreeOut]
 
 
 class NeededRequest(BaseModel):

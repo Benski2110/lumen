@@ -32,3 +32,8 @@ def data_dir() -> Path:
     if env := os.environ.get("LUMEN_DATA"):
         return Path(env)
     return Path(__file__).resolve().parents[4] / "data"
+
+
+def catalog_edition() -> str:
+    """The catalog edition whose course descriptions the advisor searches."""
+    return os.environ.get("CATALOG_EDITION", "2023-2025")

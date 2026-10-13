@@ -11,11 +11,12 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from audit.cache import ValidationCache
-from audit.catalog import TERMS, Catalog, load_catalog
+from audit.catalog import TERMS, Catalog, CatalogSet, UnknownCatalog, load_catalogs
 from audit.needed import needed_courses
 from audit.planner import PlannerError, PlanOptions, solve_plan
 from audit.requirements import describe
 from audit.schemas import (
+    CatalogOut,
     CourseOut,
     DegreeOut,
     NeededRequest,
@@ -34,22 +35,32 @@ from audit.whatif import run_whatif
 
 
 def catalog_path() -> Path:
-    """LUMEN_CATALOG if set (Docker), else the repo's data/catalog when run from source."""
+    """LUMEN_CATALOG if set (Docker): a folder of catalog editions, one edition folder or one
+    file. Else the repo's data/catalog when run from source."""
     if env := os.environ.get("LUMEN_CATALOG"):
         return Path(env)
-    return Path(__file__).resolve().parents[4] / "data" / "catalog" / "bscsc.yaml"
+    return Path(__file__).resolve().parents[4] / "data" / "catalog"
+
+
+def _digest(path: Path) -> str:
+    """A fingerprint of every catalog file, so cached results go stale when a rule changes."""
+    files = sorted(path.rglob("*.yaml")) if path.is_dir() else [path]
+    h = hashlib.sha256()
+    for f in files:
+        h.update(f.name.encode())
+        h.update(f.read_bytes())
+    return h.hexdigest()[:16]
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     path = catalog_path()
-    app.state.catalog = load_catalog(path)
-    digest = hashlib.sha256(path.read_bytes()).hexdigest()[:16]
-    app.state.cache = ValidationCache.from_url(os.environ.get("REDIS_URL"), digest)
+    app.state.catalogs = load_catalogs(path)
+    app.state.cache = ValidationCache.from_url(os.environ.get("REDIS_URL"), _digest(path))
     yield
 
 
-app = FastAPI(title="Lumen Audit Service", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="Lumen Audit Service", version="0.2.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=os.environ.get("LUMEN_CORS_ORIGINS", "http://localhost:3000").split(","),
@@ -59,37 +70,53 @@ app.add_middleware(
 )
 
 
-def _catalog(request: Request) -> Catalog:
-    return request.app.state.catalog
+def _catalog(request: Request, year: str | None = None) -> Catalog:
+    """The edition a request is about; no year means the oldest (plans saved before editions)."""
+    catalogs: CatalogSet = request.app.state.catalogs
+    try:
+        return catalogs.get(year)
+    except UnknownCatalog as e:
+        raise HTTPException(422, str(e)) from None
 
 
 @app.get("/health")
 def health(request: Request) -> dict:
-    catalog = _catalog(request)
+    catalogs: CatalogSet = request.app.state.catalogs
+    catalog = catalogs.default
     redis_up = request.app.state.cache.ping()
     return {
         "status": "ok",
         "catalog_year": catalog.year,
+        "catalog_years": catalogs.years,
         "courses": len(catalog.courses),
         "cache": {None: "disabled", True: "up", False: "down"}[redis_up],
     }
 
 
+@app.get("/catalogs", response_model=list[CatalogOut])
+def list_catalogs(request: Request) -> list[CatalogOut]:
+    """The catalog editions, oldest first, with the first-year entry years each one covers."""
+    catalogs: CatalogSet = request.app.state.catalogs
+    return [
+        CatalogOut(year=c.year, entry_years=list(c.entry_years), degrees=_degrees_out(c))
+        for c in catalogs.editions.values()
+    ]
+
+
 @app.get("/courses", response_model=list[CourseOut])
-def list_courses(request: Request) -> list[CourseOut]:
-    return [_course_out(c) for c in _catalog(request).courses.values()]
+def list_courses(request: Request, catalog_year: str | None = None) -> list[CourseOut]:
+    return [_course_out(c) for c in _catalog(request, catalog_year).courses.values()]
 
 
 @app.get("/courses/{code}", response_model=CourseOut)
-def get_course(code: str, request: Request) -> CourseOut:
-    course = _catalog(request).courses.get(code.upper())
+def get_course(code: str, request: Request, catalog_year: str | None = None) -> CourseOut:
+    course = _catalog(request, catalog_year).courses.get(code.upper())
     if course is None:
         raise HTTPException(404, f"Course {code} not found")
     return _course_out(course)
 
 
-@app.get("/degrees", response_model=list[DegreeOut])
-def list_degrees(request: Request) -> list[DegreeOut]:
+def _degrees_out(catalog: Catalog) -> list[DegreeOut]:
     return [
         DegreeOut(
             code=d.code,
@@ -99,8 +126,13 @@ def list_degrees(request: Request) -> list[DegreeOut]:
                 SpecializationOut(code=s.code, title=s.title) for s in d.specializations.values()
             ],
         )
-        for d in _catalog(request).degrees.values()
+        for d in catalog.degrees.values()
     ]
+
+
+@app.get("/degrees", response_model=list[DegreeOut])
+def list_degrees(request: Request, catalog_year: str | None = None) -> list[DegreeOut]:
+    return _degrees_out(_catalog(request, catalog_year))
 
 
 @app.post("/validate", response_model=ValidationResult)
@@ -109,7 +141,7 @@ def validate(plan: Plan, request: Request, response: Response) -> ValidationResu
     if (cached := cache.get(plan)) is not None:
         response.headers["X-Cache"] = "HIT"
         return cached
-    result = validate_plan(_catalog(request), plan)
+    result = validate_plan(_catalog(request, plan.catalog_year), plan)
     cache.set(plan, result)
     response.headers["X-Cache"] = "MISS"
     return result
@@ -119,7 +151,7 @@ def validate(plan: Plan, request: Request, response: Response) -> ValidationResu
 def needed(body: NeededRequest, request: Request) -> NeededResult:
     """Unsatisfied requirements with their courses, each marked ready or not for `term`."""
     try:
-        return needed_courses(_catalog(request), body.plan, body.term)
+        return needed_courses(_catalog(request, body.plan.catalog_year), body.plan, body.term)
     except ValueError as e:
         raise HTTPException(422, str(e)) from None
 
@@ -128,20 +160,21 @@ def needed(body: NeededRequest, request: Request) -> NeededResult:
 def generate_plan(body: PlanRequest, request: Request) -> PlanResult:
     """Build a full plan from scratch; any planned terms in the request are ignored."""
     plan = body.plan.model_copy(update={"terms": []})
-    return _planning(lambda: solve_plan(_catalog(request), plan, _options(body.options)))
+    catalog = _catalog(request, plan.catalog_year)
+    return _planning(lambda: solve_plan(catalog, plan, _options(body.options)))
 
 
 @app.post("/plan/repair", response_model=PlanResult)
 def repair_plan(body: PlanRequest, request: Request) -> PlanResult:
     """Fix and complete the planned terms while moving as little as possible."""
-    return _planning(lambda: solve_plan(_catalog(request), body.plan, _options(body.options)))
+    catalog = _catalog(request, body.plan.catalog_year)
+    return _planning(lambda: solve_plan(catalog, body.plan, _options(body.options)))
 
 
 @app.post("/plan/whatif", response_model=WhatIfResult)
 def whatif(body: WhatIfRequest, request: Request) -> WhatIfResult:
-    return _planning(
-        lambda: run_whatif(_catalog(request), body.plan, body.changes, _options(body.options))
-    )
+    catalog = _catalog(request, body.plan.catalog_year)
+    return _planning(lambda: run_whatif(catalog, body.plan, body.changes, _options(body.options)))
 
 
 def _options(opts: PlanOptionsIn) -> PlanOptions:

@@ -5,7 +5,7 @@
 // cannot be audited, so the mentor chooses what each one counts as: a minor slot, a free
 // elective slot (credit totals only, ASSUMPTIONS A16) or nothing.
 
-import type { Plan } from "@/lib/audit";
+import type { Plan, TermRef } from "@/lib/audit";
 import { addCourse, ensureTerm, isPlaceholder, termKey } from "@/lib/plan";
 import type { ParsedTranscript, TranscriptCourse } from "./parse";
 
@@ -19,8 +19,18 @@ export const SLOT_CODES: Record<Exclude<Slot, "skip">, string[]> = {
 const NOT_PASSED = new Set(["F", "NRP", "W"]);
 export const passed = (c: TranscriptCourse) => !NOT_PASSED.has(c.grade);
 
-// Placement key in bscsc.yaml for "a course with a service-learning component".
+// Placement key in the catalog YAML for "a course with a service-learning component".
 export const CIVIC_PLACEMENT = "CIVIC_ENGAGEMENT_MET";
+
+const SEASON = { spring: 0, summer: 1, fall: 2 } as const;
+
+// The earliest semester on the transcript: when the student started.
+export function firstTerm(parsed: ParsedTranscript): TermRef | null {
+  const all = [...parsed.completed, ...parsed.inProgress].map((c) => c.term);
+  if (all.length === 0) return null;
+  const when = (t: TermRef) => t.year * 10 + SEASON[t.term];
+  return all.reduce((a, b) => (when(b) < when(a) ? b : a));
+}
 
 export interface Review {
   known: TranscriptCourse[]; // completed, in the catalog
@@ -46,12 +56,14 @@ export interface Applied {
 }
 
 // Merge the transcript into the plan. The transcript wins on grades; everything else the
-// mentor entered stays. `choices` maps an unknown course code to the slot it should fill.
+// mentor entered stays. `choices` maps an unknown course code to the slot it should fill;
+// `catalogYear` (the edition the student entered under) is recorded on the plan.
 export function applyTranscript(
   plan: Plan,
   parsed: ParsedTranscript,
   catalog: ReadonlySet<string>,
   choices: Record<string, Slot>,
+  catalogYear?: string,
 ): Applied {
   const r = review(parsed, catalog);
   let completed = [...(plan.completed ?? [])];
@@ -78,7 +90,7 @@ export function applyTranscript(
     slotted += 1;
   }
 
-  let next: Plan = { ...plan, completed };
+  let next: Plan = { ...plan, completed, ...(catalogYear ? { catalog_year: catalogYear } : {}) };
   // A course passed on the transcript is no longer something to plan.
   const done = new Set(r.known.filter(passed).map((c) => c.code));
   next = {

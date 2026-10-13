@@ -6,7 +6,7 @@ from audit.catalog import load_catalog
 
 TESTS = Path(__file__).resolve().parent
 SAMPLE_PATH = TESTS / "fixtures" / "sample.yaml"
-BSCSC_PATH = TESTS.parents[2] / "data" / "catalog" / "bscsc.yaml"
+BSCSC_PATH = TESTS.parents[2] / "data" / "catalog" / "2023-2025"
 
 
 @pytest.fixture(scope="session")

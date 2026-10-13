@@ -1,4 +1,5 @@
-# Lumen catalog — B.Sc. in Computer Science (BSCSC), 134 SCH
+# Lumen catalog edition 2023-2025: every course the supported programs name.
+# Programs (degree rules) live in programs/<code>.yaml; BSCSC is 134 SCH.
 #
 # SOURCE: Al Akhawayn University Academic Catalog 2024-2025 (V2),
 #   https://aui.ma/hubfs/Academic%20Catalog%202024-2025%20V2.pdf
@@ -24,7 +25,10 @@
 #   FRN_EXEMPT         C2 French certificate; French requirement waived
 #   CIVIC_ENGAGEMENT_MET  civic engagement met through an SL course or CIP 2000
 
-catalog_year: "2024-2025"
+catalog_year: "2023-2025"
+# First-year entry years (fall of) whose students follow this edition. Students who entered
+# earlier than the first listed edition are held to the oldest edition (ASSUMPTIONS A29).
+entry_years: [2023, 2024]
 
 x-fas-complete: &fas_complete
   all:
@@ -384,153 +388,3 @@ courses:
   MINOR5: {title: Minor course 5, credits: 3, placeholder: true}
   FREE1: {title: Free elective 1, credits: 3, placeholder: true}
   FREE2: {title: Free elective 2, credits: 3, placeholder: true}
-
-degrees:
-  BSCSC:
-    title: Bachelor of Science in Computer Science
-    min_credits: 134
-    # Normal load 12-17 SCH; up to 20 with CGPA >= 3.00; summer max 7 (p. 116).
-    term_credits:
-      fall: {min: 12, max: 17, overload_max: 20}
-      spring: {min: 12, max: 17, overload_max: 20}
-      summer: {min: 0, max: 7}
-
-    groups:
-      # Area 1: General Education (30 SCH)
-      - {id: fye, area: General Education, name: First Year Experience, all: [FYE1101, FYE1102]}
-      - id: fas-skills
-        area: General Education
-        name: Strategic Academic Skills
-        all: [FAS0210]
-        waived_by: FAS0210_WAIVED
-        note: Non-degree credit; graduation requirement unless tested out.
-      - {id: fas, area: General Education, name: Critical Thinking, all: [FAS1220]}
-      - {id: eng-comp, area: General Education, name: English Composition, all: [ENG1301]}
-      - id: eng-writing
-        area: General Education
-        name: English Writing
-        choose: {credits: 3, from: [ENG2303, ENG2301, ENG2302]}
-        note: ENG 2303 is a prerequisite of EGR 4300 and EGR 4402, so it is effectively required.
-      - id: arabic
-        area: General Education
-        name: Arabic
-        choose:
-          credits: 2
-          from: [ARA1201, ARA1202, ARA1203, ARA3299, ARB1201, ARB1202, ARB1203, ARB1241]
-        note: Course depends on the Arabic placement test.
-      - id: french
-        area: General Education
-        name: French
-        all: [FRN3210]
-        waived_by: FRN_EXEMPT
-        note: Lower French levels may be required first as non-degree courses.
-      - {id: communication, area: General Education, name: Communication, all: [COM1301]}
-      - id: history
-        area: General Education
-        name: History or Political Science
-        choose: {credits: 3, from: [HIS1301, HIS2301, PSC2301, HUM2302, HUM1310]}
-      - id: humanities
-        area: General Education
-        name: Humanities
-        choose: {credits: 3, from: [LIT2301, HUM2305, HUM2306, HUM2307, PHI2301, PHI2302]}
-      - id: art
-        area: General Education
-        name: Art Appreciation & Creation
-        choose:
-          credits: 3
-          from: [HUM2301, ART1301, ART1302, ART1303, ART1304, ART1305, ART3399, ENG2320, LIT3370]
-        note: COM 2327 also counts but is not modelled (its prerequisite is outside this catalog).
-      - id: social-sciences
-        area: General Education
-        name: Social Sciences
-        choose: {credits: 3, from: [ECO1300, GEO1301, PSY1301, SOC1301, SSC1310]}
-      - id: civic
-        area: General Education
-        name: Civic Engagement
-        choose: {credits: 1, from: [SLP1101]}
-        waived_by: CIVIC_ENGAGEMENT_MET
-        note: Also met by a course with a service-learning (SL) component or by CIP 2000.
-
-      # Area 2: Mathematics, Sciences and Engineering (30 SCH)
-      - id: mse
-        area: Mathematics, Sciences and Engineering
-        name: Mathematics, Sciences and Engineering Requirements
-        all: [EGR2302, MTH1303, MTH1304, MTH2301, MTH2320, MTH3301, PHY1401, PHY1402]
-      - id: basic-science
-        area: Mathematics, Sciences and Engineering
-        name: Basic Sciences Elective
-        choose: {credits: 4, from: [BIO1401, BIO1402, CHE1401]}
-
-      # Area 3: Computer Science Core (44 SCH)
-      - id: cs-core
-        area: Computer Science Core
-        name: Computer Science Core
-        all:
-          - CSC1401
-          - CSC2302
-          - CSC2305
-          - CSC2306
-          - CSC3315
-          - CSC3323
-          - CSC3324
-          - CSC3326
-          - CSC3351
-          - CSC3371
-          - CSC3374
-          - EGR4300
-          - EGR4402
-      - id: computing-elective
-        area: Computer Science Core
-        name: Computing Elective
-        choose: {credits: 3, pattern: "^CSC[34]\\d{3}$"}
-        note: Any 3000/4000-level CSC course not used elsewhere.
-
-      # Area 5: Minor (15 SCH) and Area 6: Free Electives (6 SCH)
-      - id: minor
-        area: Minor
-        name: Minor (outside Computing)
-        open: {credits: 15}
-        note: Content is not checked; confirm the minor's own requirements with the advisor.
-      - id: free-electives
-        area: Free Electives
-        name: Free Electives
-        open: {credits: 6}
-        note: CHE 1400, CSC 1300, GBU 3311, MTH 1305, MTH 1388 and PHY 1400 do not count.
-
-    # Area 4: Computing Specializations (9 SCH): 6 SCH required + 3 SCH elective.
-    specializations:
-      CSYS:
-        title: Computer Systems
-        groups:
-          - {id: spec-required, area: Specialization, name: Computer Systems (required),
-             all: [CSC3373, CSC3328]}
-          - {id: spec-elective, area: Specialization, name: Computer Systems (elective),
-             choose: {credits: 3, from: [CSC3329, CSC3331, CSC3376]}}
-      ACS:
-        title: Advanced Computer Science
-        groups:
-          - {id: spec-required, area: Specialization, name: Advanced CS (required),
-             all: [CSC3309, CSC4308]}
-          - {id: spec-elective, area: Specialization, name: Advanced CS (elective),
-             choose: {credits: 3, from: [CSC3328, CSC4399]}}
-      AI:
-        title: Artificial Intelligence
-        groups:
-          - {id: spec-required, area: Specialization, name: AI (required),
-             all: [CSC3309, CSC3347]}
-          - {id: spec-elective, area: Specialization, name: AI (elective),
-             choose: {credits: 3, from: [CSC3310, CSC3311, CSC3348]}}
-      BDA:
-        title: Big Data Analytics
-        groups:
-          - {id: spec-required, area: Specialization, name: Big Data (required),
-             all: [CSC3331, CSC4352]}
-          - {id: spec-elective, area: Specialization, name: Big Data (elective),
-             choose: {credits: 3, from: [CSC3329, CSC3346, CSC3349, CSC4351]}}
-      SE:
-        title: Software Engineering
-        groups:
-          - {id: spec-required, area: Specialization, name: Software Engineering (required),
-             all: [CSC4307, CSC4309]}
-          - {id: spec-elective, area: Specialization, name: Software Engineering (elective),
-             choose: {credits: 3, from: [CSC3357, CSC3358, CSC3359, CSC4306]}}

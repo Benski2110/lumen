@@ -22,6 +22,7 @@ class CompletedCourse(BaseModel):
 
 class Plan(BaseModel):
     program: str
+    catalog_year: str | None = None  # catalog edition; the audit service resolves it
     specialization: str | None = None
     placements: list[str] = []
     completed: list[CompletedCourse] = []

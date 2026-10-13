@@ -81,20 +81,86 @@ class Degree:
 
 @dataclass(frozen=True)
 class Catalog:
-    year: str
+    """One catalog edition: the courses and degree rules students who entered in its
+    `entry_years` follow."""
+
+    year: str  # edition id, e.g. "2023-2025"
     courses: dict[str, Course]
     degrees: dict[str, Degree]
+    entry_years: tuple[int, ...] = ()
 
 
-def load_catalog(path: str | Path) -> Catalog:
-    with open(path, encoding="utf-8") as f:
-        raw = yaml.safe_load(f)
-    catalog = parse_catalog(raw)
+class UnknownCatalog(CatalogError):
+    pass
+
+
+@dataclass(frozen=True)
+class CatalogSet:
+    """Every catalog edition the service knows, oldest first."""
+
+    editions: dict[str, Catalog]
+
+    @property
+    def years(self) -> list[str]:
+        return list(self.editions)
+
+    @property
+    def default(self) -> Catalog:
+        """The oldest edition: plans saved before editions existed carry no year."""
+        return self.editions[self.years[0]]
+
+    def get(self, year: str | None) -> Catalog:
+        if year is None:
+            return self.default
+        if year not in self.editions:
+            raise UnknownCatalog(f"Unknown catalog year {year}; available: {', '.join(self.years)}")
+        return self.editions[year]
+
+
+def _check(catalog: Catalog) -> Catalog:
     # Imported here to avoid a cycle: graph builds on Catalog.
     from audit.graph import check_acyclic
 
     check_acyclic(catalog)
     return catalog
+
+
+def _read(path: Path) -> dict:
+    with open(path, encoding="utf-8") as f:
+        return yaml.safe_load(f) or {}
+
+
+def load_catalog(path: str | Path) -> Catalog:
+    """A single-file catalog (courses and degrees together), or an edition folder:
+    `courses.yaml` plus one `programs/<code>.yaml` per degree."""
+    path = Path(path)
+    if path.is_dir():
+        raw = _read(path / "courses.yaml")
+        degrees: dict = dict(raw.get("degrees") or {})
+        for program in sorted((path / "programs").glob("*.yaml")):
+            for code, data in (_read(program).get("degrees") or {}).items():
+                if code in degrees:
+                    raise CatalogError(f"{path.name}: degree {code} is defined twice")
+                degrees[code] = data
+        raw["degrees"] = degrees
+    else:
+        raw = _read(path)
+    return _check(parse_catalog(raw))
+
+
+def load_catalogs(path: str | Path) -> CatalogSet:
+    """Load what `path` holds: a root folder of editions, one edition folder or one file."""
+    path = Path(path)
+    if path.is_dir() and not (path / "courses.yaml").exists():
+        found = [load_catalog(d) for d in sorted(path.iterdir()) if (d / "courses.yaml").exists()]
+    else:
+        found = [load_catalog(path)]
+    if not found:
+        raise CatalogError(f"No catalog editions found in {path}")
+    years = [c.year for c in found]
+    if len(set(years)) != len(years):
+        raise CatalogError(f"Duplicate catalog years in {path}: {years}")
+    return CatalogSet({c.year: c for c in sorted(found, key=lambda c: c.year)})
 
 
 def parse_catalog(raw: dict) -> Catalog:
@@ -150,7 +216,12 @@ def parse_catalog(raw: dict) -> Catalog:
             specializations=specializations,
         )
 
-    return Catalog(year=str(raw.get("catalog_year", "")), courses=courses, degrees=degrees)
+    return Catalog(
+        year=str(raw.get("catalog_year", "")),
+        courses=courses,
+        degrees=degrees,
+        entry_years=tuple(int(y) for y in raw.get("entry_years") or ()),
+    )
 
 
 def _parse_group(raw: dict, courses: dict[str, Course], where: str) -> Group:

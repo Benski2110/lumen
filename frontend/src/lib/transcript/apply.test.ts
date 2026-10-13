@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Plan } from "@/lib/audit";
-import { applyTranscript, review, type Slot } from "./apply";
+import { applyTranscript, firstTerm, review, type Slot } from "./apply";
 import type { ParsedTranscript, TranscriptCourse } from "./parse";
 
 import type { TermRef } from "@/lib/audit";
@@ -102,5 +102,25 @@ describe("applyTranscript", () => {
     const once = applyTranscript(empty, p, CATALOG, {}).plan;
     expect(once.placements).toEqual(["CIVIC_ENGAGEMENT_MET"]);
     expect(applyTranscript(once, p, CATALOG, {}).plan.placements).toEqual(["CIVIC_ENGAGEMENT_MET"]);
+  });
+});
+
+describe("firstTerm", () => {
+  it("is the earliest semester across completed and in-progress courses", () => {
+    const spring23: TermRef = { term: "spring", year: 2023 };
+    const p = parsed({
+      completed: [course("CSC1401", "A", spring23), course("ENG1301", "A", { term: "fall", year: 2023 })],
+      inProgress: [course("CSC3328", "", { term: "fall", year: 2026 })],
+    });
+    expect(firstTerm(p)).toEqual(spring23);
+    expect(firstTerm(parsed({}))).toBeNull();
+  });
+});
+
+describe("applyTranscript catalog year", () => {
+  it("records the edition the student entered under", () => {
+    const next = applyTranscript(empty, parsed({}), CATALOG, {}, "2023-2025").plan;
+    expect(next.catalog_year).toBe("2023-2025");
+    expect(applyTranscript(empty, parsed({}), CATALOG, {}).plan.catalog_year).toBeUndefined();
   });
 });

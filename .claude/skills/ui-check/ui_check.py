@@ -53,7 +53,7 @@ with sync_playwright() as p:
     assert pg.locator("text=Generate plan").count() == 0
     step("page loads, no Generate button")
 
-    pg.select_option("select >> nth=0", "CSYS")
+    pg.get_by_label("Specialization").first.select_option("CSYS")
     pg.check("text=Placed into FRN 3210")
     pg.fill("input[aria-label='First year']", "2026")
     pg.click("text=Add Fall 2026")
@@ -121,7 +121,7 @@ with sync_playwright() as p:
     pg.wait_for_selector("text=Scenario applied", timeout=5000)
     pg.wait_for_timeout(1000)
     after = pg.locator(planned).count()
-    assert pg.locator("select >> nth=0").input_value() == "AI"
+    assert pg.get_by_label("Specialization").first.input_value() == "AI"
     assert was_in.locator(f"text={failed}").count() == 0, f"{failed} should have moved"
     assert after == before, f"Apply filled in courses: {before} -> {after}"
     step(f"Apply -> AI, {failed} moved later, no fill-ins ({before} -> {after} courses)")

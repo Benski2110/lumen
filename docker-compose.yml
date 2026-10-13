@@ -21,7 +21,7 @@ services:
   audit:
     build: ./services/audit
     environment:
-      LUMEN_CATALOG: /data/catalog/bscsc.yaml
+      LUMEN_CATALOG: /data/catalog
       REDIS_URL: redis://redis:6379/0
     volumes:
       - ./data:/data:ro
