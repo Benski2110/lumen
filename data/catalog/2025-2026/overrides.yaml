@@ -82,6 +82,11 @@ courses:
     note: Catalog lists three prerequisite lines (EGR 2402; Freshman classification with SSE approval;
       Junior classification with SSE approval). Read as EGR 2402; the classification and approval alternatives
       are not modelled (A38).
+  AER3302:
+    prereq:
+      course: EGR3401
+    note: Catalog prints "EGR 3301", which is not a course; the BSGE chart (thematic areas) shows EGR
+      3401 Fluid Mechanics (A38).
 extra_courses:
   MINOR1:
     title: Minor course 1

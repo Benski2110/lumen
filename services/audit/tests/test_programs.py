@@ -18,9 +18,11 @@ CASES = [
 ]
 IDS = [f"{y}-{c}-{s or 'none'}" for y, c, s in CASES]
 
-# The catalog counts the Biotechnology thematic areas as 9 SCH (BSEMS) and 12 SCH (BSGE) but the
+# The catalogs count the Biotechnology thematic areas as 9 SCH (BSEMS) and 12 SCH (BSGE) but the
 # courses it lists add up to one more (BIO 1401 is 4 SCH). We require every listed course (A37).
-OVER_BY_ONE = {("2025-2026", "BSEMS", "BIOT"), ("2025-2026", "BSGE", "BIOT")}
+OVER_BY_ONE = {
+    (year, program, "BIOT") for year in ("2023-2025", "2025-2026") for program in ("BSEMS", "BSGE")
+}
 
 
 @pytest.mark.parametrize(("year", "code", "spec"), CASES, ids=IDS)

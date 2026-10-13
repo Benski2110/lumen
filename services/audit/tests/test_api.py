@@ -13,9 +13,14 @@ def test_health_and_validate():
         assert client.get("/courses/csc2302").json()["code"] == "CSC2302"
         assert client.get("/courses/NOPE").status_code == 404
 
-        (degree,) = client.get("/degrees").json()
-        assert degree["code"] == "BSCSC"
-        assert {s["code"] for s in degree["specializations"]} == {"ACS", "AI", "BDA", "CSYS", "SE"}
+        # No catalog year means the oldest edition.
+        degrees = {d["code"]: d for d in client.get("/degrees").json()}
+        assert set(degrees) == {"BSCSC", "BSEMS", "BSGE", "BSRESE"}
+        specs = {s["code"] for s in degrees["BSCSC"]["specializations"]}
+        assert specs == {"ACS", "AI", "BDA", "CSYS", "SE"}
+        assert degrees["BSGE"]["specialization_label"] == "Thematic area"
+        newest = {d["code"]: d for d in client.get("/degrees?catalog_year=2025-2026").json()}
+        assert "CSEC" in {s["code"] for s in newest["BSCSC"]["specializations"]}
 
         res = client.post(
             "/validate",

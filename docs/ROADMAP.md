@@ -30,7 +30,8 @@ Stretch (only if on schedule): real-time student/mentor plan sync.
 - [x] Transcript import (PDF read in the browser; completed, in-progress and outside-catalog courses; done 2026-10-13, so current students can use the planner, not only new ones)
 - [x] Multi-program, multi-edition foundation (catalog editions, `/catalogs`, Catalog and Program selects; done 2026-10-13). Data to add: BSCSC 2025-2026, BSGE, BSRESE, BSEMS (2023-2025 and 2025-2026), then Communication Studies and Business Administration
 - [x] Catalog 2025-2026: BSCSC (six specializations), BSEMS, BSGE, BSRESE (done 2026-10-13)
-- [ ] BSEMS, BSGE, BSRESE for 2023-2025; Communication Studies and Business Administration
+- [x] BSEMS, BSGE, BSRESE for 2023-2025 (done 2026-10-13)
+- [ ] Communication Studies and Business Administration (tables or booklets)
 - [ ] Mentor dashboard
 - [ ] Locust load tests
 - [ ] Course offering terms (not in the catalog; need registrar schedules)

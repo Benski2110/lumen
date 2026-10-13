@@ -1,0 +1,190 @@
+# Hand decisions for the 2023-2025 edition (see scripts/build_catalog.py). The courses were first
+# transcribed by hand; every difference between that transcription and the generated text reading
+# is carried here as an override so the earlier modelling (A6-A16) is unchanged.
+# Courses the programs list but the catalog has no description page for: credits assumed to be 3 (A36),
+# no prerequisite known.
+entry_years:
+- 2023
+- 2024
+macros:
+  Successful completion of all FAS courses:
+    all:
+    - any:
+      - course: FAS0210
+      - placement: FAS0210_WAIVED
+    - course: FAS1220
+  Completion of the GER Arabic/French language requirement:
+    all:
+    - any:
+      - course: ARA1201
+      - course: ARA1202
+      - course: ARA1203
+      - course: ARA3299
+      - course: ARB1201
+      - course: ARB1202
+      - course: ARB1203
+      - course: ARB1241
+    - any:
+      - course: FRN3210
+      - placement: FRN_EXEMPT
+courses:
+  FAS0210:
+    degree_credit: false
+  FAS1220:
+    note: 'A6: FAS 0210 or the waiver placement.'
+    prereq:
+      any:
+      - course: FAS0210
+      - placement: FAS0210_WAIVED
+    coreq: []
+  ENG1301:
+    note: 'A6: FAS 0210 may be taken together; or the waiver placement.'
+    prereq:
+      any:
+      - course: FAS0210
+        concurrent: true
+      - placement: FAS0210_WAIVED
+    coreq: []
+  HIS1301:
+    note: Catalog corequisite FAS 1220, modelled as a concurrent prerequisite.
+    prereq:
+      course: FAS1220
+      concurrent: true
+    coreq: []
+  HUM1310:
+    note: Catalog corequisite FAS 1220, modelled as a concurrent prerequisite.
+    prereq:
+      course: FAS1220
+      concurrent: true
+    coreq: []
+  GEO1301:
+    note: Catalog corequisite FAS 1220, modelled as a concurrent prerequisite.
+    prereq:
+      course: FAS1220
+      concurrent: true
+    coreq: []
+  SOC1301:
+    note: Catalog corequisite FAS 1220, modelled as a concurrent prerequisite.
+    prereq:
+      course: FAS1220
+      concurrent: true
+    coreq: []
+  SSC1310:
+    note: Catalog corequisite FAS 1220, modelled as a concurrent prerequisite.
+    prereq:
+      course: FAS1220
+      concurrent: true
+    coreq: []
+  PSY1301:
+    note: FAS 0210 or the waiver placement.
+    prereq:
+      any:
+      - course: FAS0210
+      - placement: FAS0210_WAIVED
+    coreq: []
+  ART3399:
+    note: FAS 1220 (from the Art Appreciation list).
+    prereq:
+      course: FAS1220
+    coreq: []
+  CSC3326:
+    note: 'A9: BAI 3301 (a business course) is not modelled as an alternative.'
+    prereq:
+      all:
+      - any:
+        - course: CSC2306
+        - course: CSC1402
+      - classification: junior
+    coreq: []
+  CSC3347:
+    note: 'A10: read as CSC 3309 only.'
+    prereq:
+      course: CSC3309
+    coreq: []
+  CSC3348:
+    note: 'A10: read as CSC 3309 only.'
+    prereq:
+      course: CSC3309
+    coreq: []
+  CSC4307:
+    note: 'A11: read as all of CSC 3326, CSC 3351 and Junior classification.'
+    prereq:
+      all:
+      - course: CSC3326
+      - course: CSC3351
+      - classification: junior
+    coreq: []
+extra_courses:
+  MINOR1:
+    title: Minor course 1
+    credits: 3
+    placeholder: true
+  MINOR2:
+    title: Minor course 2
+    credits: 3
+    placeholder: true
+  MINOR3:
+    title: Minor course 3
+    credits: 3
+    placeholder: true
+  MINOR4:
+    title: Minor course 4
+    credits: 3
+    placeholder: true
+  MINOR5:
+    title: Minor course 5
+    credits: 3
+    placeholder: true
+  FREE1:
+    title: Free elective 1
+    credits: 3
+    placeholder: true
+  FREE2:
+    title: Free elective 2
+    credits: 3
+    placeholder: true
+  FYE1101:
+    title: First Year Experience Seminar I
+    credits: 1
+  FYE1102:
+    title: First Year Experience Seminar II
+    credits: 1
+  FRN3210:
+    title: Advanced French Writing and Speaking Skills
+    credits: 2
+    prereq:
+      placement: FRN3210_ELIGIBLE
+  SLP1101:
+    title: Service Learning Project
+    credits: 1
+  CSC3357:
+    title: Object Oriented Design
+    credits: 3
+    prereq:
+      all:
+      - course: CSC2306
+      - classification: junior
+  CSC3359:
+    title: Software Testing and Analysis
+    credits: 3
+    prereq:
+      all:
+      - course: CSC2306
+      - classification: junior
+  CSC4399:
+    title: Special Topics in Computer Science
+    credits: 3
+    prereq:
+      classification: junior
+  BTC2301:
+    title: Cellular and Molecular Biology
+    credits: 3
+  BTC3351:
+    title: Biotechnology
+    credits: 3
+  EDS4302:
+    title: Systems Simulation
+    credits: 3
+  EGR3393:
+    title: Engineering Probability and Statistics
+    credits: 3

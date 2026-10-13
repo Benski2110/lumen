@@ -31,9 +31,11 @@ courses:
     title: Aircraft Structure
     credits: 3
     prereq: {course: EGR2412}
+  # Catalog prints "EGR 3301", which is not a course; the BSGE chart (thematic areas) shows EGR 3401 Fluid Mechanics (A38).
   AER3302:
     title: Aerodynamics
     credits: 3
+    prereq: {course: EGR3401}
   AER3303:
     title: Applied Thermal Sciences
     credits: 3
