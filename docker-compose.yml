@@ -23,6 +23,7 @@ services:
     environment:
       LUMEN_CATALOG: /data/catalog
       REDIS_URL: redis://redis:6379/0
+      AUDIT_WORKERS: ${AUDIT_WORKERS:-4}  # processes; see docs/LOADTEST.md
     volumes:
       - ./data:/data:ro
     ports: ["8001:8000"]

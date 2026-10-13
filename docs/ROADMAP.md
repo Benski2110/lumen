@@ -33,6 +33,6 @@ Stretch (only if on schedule): real-time student/mentor plan sync.
 - [x] BSEMS, BSGE, BSRESE for 2023-2025 (done 2026-10-13)
 - [ ] Communication Studies and Business Administration (tables or booklets)
 - [ ] Mentor dashboard
-- [ ] Locust load tests
+- [x] Locust load tests (2026-10-13, docs/LOADTEST.md: p95 15 ms at 50 users)
 - [ ] Course offering terms (not in the catalog; need registrar schedules)
 - [ ] CLE data-use approval (docs/DATA_PROVENANCE.md)
