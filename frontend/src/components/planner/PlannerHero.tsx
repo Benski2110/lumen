@@ -103,7 +103,12 @@ export default function PlannerHero(props: Props) {
             <button
               type="button"
               className="btn border-on-panel/30 bg-transparent text-on-panel hover:border-on-panel"
-              disabled={plan.terms.length === 0}
+              disabled={
+                plan.terms.length === 0 &&
+                !plan.completed?.length &&
+                !plan.specialization &&
+                !plan.placements?.length
+              }
               onClick={props.onClear}
             >
               Clear

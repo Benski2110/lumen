@@ -327,8 +327,20 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
           repair.mutate();
         }}
         onClear={() => {
+          // Start over: planned semesters, completed courses (an imported transcript too),
+          // specialization and placements all go. The catalog, program and setup choices stay.
+          if (!window.confirm("Clear the whole plan, including completed courses? This cannot be undone.")) return;
           setSuggestions(null);
-          setPlan((p) => ({ ...p, terms: [] }));
+          setChosenTarget(null);
+          setNotice(null);
+          setPlan((p) => ({
+            program: p.program,
+            catalog_year: p.catalog_year,
+            specialization: null,
+            placements: [],
+            completed: [],
+            terms: [],
+          }));
         }}
       />
 
