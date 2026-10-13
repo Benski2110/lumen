@@ -1,0 +1,52 @@
+"""The language model behind one small interface, so it can be swapped (Ollama today)."""
+
+from __future__ import annotations
+
+from typing import Protocol
+
+import httpx
+
+
+class LLMUnavailable(Exception):
+    """The model could not be reached or did not answer; the advisor falls back to retrieval."""
+
+
+class LLM(Protocol):
+    def complete(self, system: str, prompt: str) -> str:
+        """The model's reply, expected to be a JSON object."""
+        ...
+
+
+class OllamaLLM:
+    def __init__(self, base_url: str, model: str, timeout: float = 120.0):
+        self.base_url = base_url.rstrip("/")
+        self.model = model
+        self.timeout = timeout
+
+    def complete(self, system: str, prompt: str) -> str:
+        body = {
+            "model": self.model,
+            "stream": False,
+            "format": "json",
+            "options": {"temperature": 0.2},
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": prompt},
+            ],
+        }
+        try:
+            res = httpx.post(f"{self.base_url}/api/chat", json=body, timeout=self.timeout)
+            res.raise_for_status()
+            return res.json()["message"]["content"]
+        except (httpx.HTTPError, KeyError, ValueError) as e:
+            raise LLMUnavailable(str(e)) from e
+
+    def available(self) -> bool:
+        """Is Ollama running with the configured model pulled?"""
+        try:
+            res = httpx.get(f"{self.base_url}/api/tags", timeout=3.0)
+            res.raise_for_status()
+            names = {m["name"] for m in res.json().get("models", [])}
+        except (httpx.HTTPError, ValueError, KeyError):
+            return False
+        return self.model in names or f"{self.model}:latest" in names

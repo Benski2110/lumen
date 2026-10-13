@@ -43,6 +43,16 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-lumen}:${POSTGRES_PASSWORD:-lumen}@postgres:5432/${POSTGRES_DB:-lumen}
       AUDIT_URL: http://audit:8000
+      LUMEN_DATA: /data
+      FASTEMBED_CACHE_PATH: /cache # the embedding model downloads once, then lives in this volume
+      # Ollama runs on the Mac itself (install it from ollama.com; `ollama pull llama3.2:3b`).
+      OLLAMA_URL: http://host.docker.internal:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data:/data:ro
+      - modelcache:/cache
     ports: ["8003:8000"]
     depends_on:
       postgres: {condition: service_healthy}
@@ -50,3 +60,4 @@ services:
 
 volumes:
   pgdata:
+  modelcache:
