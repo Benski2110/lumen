@@ -16,7 +16,7 @@ with sync_playwright() as p:
 
     pg.goto("http://localhost:3000/planner")
     pg.evaluate("localStorage.clear()")
-    pg.goto("http://localhost:3000/planner?tool=advisor")  # what the menu's AI Advisor link opens
+    pg.goto("http://localhost:3000/planner?tool=advisor")  # what the menu's Advisor link opens
     pg.get_by_role("button", name="Add Fall").first.click()
     assert pg.get_by_role("tab", name="Advisor").get_attribute("aria-selected") == "true"
     print("ok  ?tool=advisor opens the Advisor tab")
@@ -42,7 +42,7 @@ with sync_playwright() as p:
 
     # Via the menu, while already on the planner.
     pg.get_by_label("Open menu").click()
-    pg.get_by_role("link", name="AI Advisor").click()
+    pg.get_by_role("link", name="Advisor", exact=True).click()
     pg.wait_for_timeout(500)
     print("ok  menu link works on the planner page")
     b.close()

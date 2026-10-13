@@ -28,7 +28,7 @@ export default function TakenColumn({ semester, catalog, issues, onGrade, onRemo
       <header className="flex items-center justify-between gap-2 border-b border-line bg-tint px-4 py-3">
         <h3 className="text-sm font-bold">{label}</h3>
         <span className="flex items-center gap-2 text-xs tabular-nums text-mute">
-          <span className="border border-line px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em]">
+          <span className="border border-line px-1.5 py-0.5 text-[12px] font-medium">
             Taken
           </span>
           {credits} SCH

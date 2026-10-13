@@ -58,24 +58,12 @@ export default function PlannerHero(props: Props) {
       data-status={result ? (errors ? "problems" : "ok") : undefined}
       aria-label="Plan summary"
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-[0.06]"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, var(--on-panel) 1px, transparent 1px), linear-gradient(to bottom, var(--on-panel) 1px, transparent 1px)",
-          backgroundSize: "48px 48px",
-        }}
-      />
       <div className="relative mx-auto max-w-[1500px] px-5 pb-8 pt-10 md:px-8 md:pt-12">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-on-panel/50">
-              Degree Planner · BSCSC
-            </p>
-            <h1 className="mt-3 font-display text-[clamp(2.2rem,5vw,4rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.03em]">
-              {props.specialization ?? "Your degree"}
-              <span className="block text-on-panel/35">plan</span>
+            <p className="text-[13px] font-medium text-on-panel/55">Degree planner</p>
+            <h1 className="mt-2 font-display text-[clamp(2rem,4.2vw,3.25rem)] font-semibold leading-[1.05] tracking-[-0.025em]">
+              {props.specialization ? `${props.specialization} plan` : "Your degree plan"}
             </h1>
             <p className="mt-4 text-sm text-on-panel/55">
               {first ? `Starts ${termLabel(first)}` : "No semesters yet"}
@@ -119,12 +107,12 @@ export default function PlannerHero(props: Props) {
         <dl className="mt-10 grid grid-cols-2 gap-6 border-t border-on-panel/15 pt-6 md:grid-cols-4">
           {stats.map(([label, value, suffix, tone]) => (
             <div key={label}>
-              <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-on-panel/45">{label}</dt>
+              <dt className="text-[13px] font-medium text-on-panel/55">{label}</dt>
               <dd className="mt-1 flex items-baseline gap-2">
-                <span className={`font-display text-[clamp(2.2rem,4vw,3.4rem)] font-bold leading-none tracking-tight ${tone ?? ""}`}>
+                <span className={`font-display text-[clamp(2rem,3.4vw,2.75rem)] font-semibold leading-none tracking-[-0.03em] tabular-nums ${tone ?? ""}`}>
                   {value === undefined ? "—" : <CountUp to={value} duration={0.8} />}
                 </span>
-                <span className="text-sm font-semibold text-on-panel/40">{suffix}</span>
+                <span className="text-sm text-on-panel/50">{suffix}</span>
               </dd>
             </div>
           ))}
@@ -132,7 +120,7 @@ export default function PlannerHero(props: Props) {
 
         {areas.length > 0 && (
           <div className="mt-8" aria-label="Progress by requirement area">
-            <div className="flex h-2.5 gap-1">
+            <div className="flex h-1.5 gap-1">
               {areas.map((a) => (
                 <div
                   key={a.area}
@@ -151,10 +139,10 @@ export default function PlannerHero(props: Props) {
               {areas.map((a) => (
                 <p
                   key={a.area}
-                  className="truncate text-[10px] font-bold uppercase tracking-[0.12em] text-on-panel/45"
+                  className="truncate text-[11px] font-medium text-on-panel/55"
                   style={{ width: `${(a.required / totalRequired) * 100}%` }}
                 >
-                  {a.tag} <span className="font-semibold text-on-panel/30">{a.earned}/{a.required}</span>
+                  {a.tag} <span className="text-on-panel/40">{a.earned}/{a.required}</span>
                 </p>
               ))}
             </div>

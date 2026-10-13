@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Instrument_Sans, Syne } from "next/font/google";
 import SmoothScroll from "@/components/motion/SmoothScroll";
-import TopoBackground from "@/components/motion/TopoBackground";
 import { THEME_SCRIPT } from "@/components/shell/ThemeToggle";
 import TopNav from "@/components/shell/TopNav";
 import Providers from "./providers";
@@ -16,7 +15,7 @@ const instrument = Instrument_Sans({
 const syne = Syne({
   variable: "--font-syne",
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  weight: ["800"], // wordmark only
 });
 
 export const metadata: Metadata = {
@@ -36,7 +35,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <Providers>
           <SmoothScroll>
-            <TopoBackground />
             <TopNav />
             {children}
           </SmoothScroll>

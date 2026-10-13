@@ -198,19 +198,10 @@ export default function PathScroll() {
       aria-label="How a degree comes together"
       className="relative overflow-hidden bg-panel text-on-panel lg:h-screen"
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-[0.06]"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, var(--on-panel) 1px, transparent 1px), linear-gradient(to bottom, var(--on-panel) 1px, transparent 1px)",
-          backgroundSize: "48px 48px",
-        }}
-      />
       <div className="relative mx-auto flex h-full max-w-[1500px] flex-col px-5 py-14 md:px-10 lg:py-10">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="lg:max-w-xl">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-on-panel/50">
+            <p className="text-[13px] font-medium text-on-panel/50">
               A degree, assembled · Computer Systems
             </p>
             {/* Chapters swap as the plan grows; on phones they read as one list. */}
@@ -229,7 +220,7 @@ export default function PathScroll() {
             </div>
           </div>
           <div className="lg:w-80">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-on-panel/45">Credits</p>
+            <p className="text-[13px] font-medium text-on-panel/45">Credits</p>
             <p className="font-display text-6xl font-bold tracking-tight">
               <span data-counter className="tabular-nums">
                 {TOTAL}
@@ -257,7 +248,7 @@ export default function PathScroll() {
             </svg>
             {PATH_SEMESTERS.map((sem, i) => (
               <div key={sem.label} data-sem={i} className="relative flex flex-col gap-2">
-                <p data-sem-head={i} className="mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-on-panel/70">
+                <p data-sem-head={i} className="mb-1 text-[13px] font-medium text-on-panel/70">
                   {sem.label}
                   <span className="ml-2 text-on-panel/35">Y{Math.floor(i / 2) + 1}</span>
                 </p>
@@ -288,10 +279,10 @@ export default function PathScroll() {
             className="pointer-events-none absolute inset-0 z-20 hidden place-items-center opacity-0 lg:grid"
           >
             <div className="-rotate-6 border-4 border-on-panel px-10 py-5 text-center">
-              <p className="font-display text-[clamp(3rem,7vw,6.5rem)] font-extrabold uppercase leading-none tracking-[-0.04em]">
+              <p className="font-display text-[clamp(3rem,7vw,6.5rem)] font-semibold leading-none tracking-[-0.03em]">
                 Graduated
               </p>
-              <p className="mt-2 text-[11px] font-bold uppercase tracking-[0.2em] text-on-panel/70">
+              <p className="mt-2 text-[13px] font-medium text-on-panel/70">
                 {TOTAL} SCH · Spring 2030 · every rule checked
               </p>
             </div>

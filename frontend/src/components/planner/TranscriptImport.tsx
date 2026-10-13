@@ -186,7 +186,7 @@ export default function TranscriptImport({ plan, catalog, onImport, allowSummer 
           <div className="flex max-h-[90vh] flex-col">
             <header className="border-b border-line px-6 py-5">
               <p className="eyebrow">Import transcript</p>
-              <h2 id="transcript-title" className="mt-1 font-display text-2xl font-extrabold uppercase tracking-tight">
+              <h2 id="transcript-title" className="mt-1 font-display text-2xl font-semibold tracking-[-0.01em]">
                 Check what was found
               </h2>
               <p className="mt-2 text-xs text-mute">

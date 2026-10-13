@@ -26,7 +26,7 @@ export default function HomeStatusLive() {
   return (
     <>
       <div className="relative">
-        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-on-panel/55">
+        <p className="text-[13px] font-medium text-on-panel/55">
           {hasPlan ? "Plan finishes" : "Get started"}
         </p>
         <p className="mt-3 font-display text-4xl font-bold tracking-tight md:text-5xl">
@@ -40,14 +40,14 @@ export default function HomeStatusLive() {
       <div className="relative mt-12 space-y-6 border-t border-on-panel/15 pt-8">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-on-panel/45">Credits</p>
+            <p className="text-[13px] font-medium text-on-panel/45">Credits</p>
             <p className="font-display text-5xl font-bold tracking-tight">
               {result ? <CountUp to={result.total_credits} /> : "—"}
               <span className="ml-2 text-lg font-semibold text-on-panel/45">/ {degree?.min_credits ?? 134}</span>
             </p>
           </div>
           <div className="text-right">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-on-panel/45">Requirements</p>
+            <p className="text-[13px] font-medium text-on-panel/45">Requirements</p>
             <p className="font-display text-5xl font-bold tracking-tight">
               {met !== undefined ? <CountUp to={met} /> : "—"}
               <span className="ml-2 text-lg font-semibold text-on-panel/45">/ {result?.requirements.length ?? "—"}</span>

@@ -17,12 +17,12 @@ import ThemeToggle from "./ThemeToggle";
 
 type Item = { href?: string; label: string; note?: string };
 
-// Mentor Dashboard becomes a link once its page exists.
+// Mentor dashboard becomes a link once its page exists.
 const BASE_ITEMS: Item[] = [
   { href: "/", label: "Home" },
-  { href: "/planner", label: "Degree Planner" },
-  { href: "/planner?tool=advisor", label: "AI Advisor" },
-  { label: "Mentor Dashboard", note: "Soon" },
+  { href: "/planner", label: "Degree planner" },
+  { href: "/planner?tool=advisor", label: "Advisor" },
+  { label: "Mentor dashboard", note: "Soon" },
 ];
 
 // Behind the black panel, two grey layers sweep in first.
@@ -154,11 +154,11 @@ export default function TopNav() {
           >
             <span
               aria-hidden
-              className="grid size-[30px] place-items-center border-[1.5px] border-current font-display text-sm font-extrabold"
+              className="grid size-[30px] place-items-center border-[1.5px] border-current font-wordmark text-sm font-extrabold"
             >
               L
             </span>
-            <span className="font-display text-lg font-extrabold uppercase tracking-tight">Lumen</span>
+            <span className="font-wordmark text-lg font-extrabold uppercase tracking-tight">Lumen</span>
           </Link>
           <span className={`eyebrow mx-auto hidden transition-opacity md:block ${open ? "opacity-0" : ""}`}>
             {current?.label}
@@ -173,7 +173,7 @@ export default function TopNav() {
             aria-controls="site-menu"
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setMenu(!open)}
-            className={`flex items-center gap-2.5 text-[12px] font-bold uppercase tracking-[0.12em] transition-colors duration-300 ${
+            className={`flex items-center gap-2.5 text-[13px] font-medium transition-colors duration-300 ${
               open ? "text-on-panel" : "text-ink"
             }`}
           >
@@ -243,13 +243,8 @@ export default function TopNav() {
                   {item.label}
                 </span>
               );
-              const number = (
-                <span data-fade className="mr-4 align-top font-sans text-xs font-bold tracking-[0.14em] text-on-panel/45">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-              );
               const big =
-                "font-display text-[clamp(1.5rem,2.9vw,2.6rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.03em]";
+                "font-display text-[clamp(1.5rem,2.9vw,2.4rem)] font-semibold leading-[1.05] tracking-[-0.02em]";
               return (
                 <li key={item.label} className="overflow-hidden">
                   {item.href ? (
@@ -262,16 +257,14 @@ export default function TopNav() {
                         active ? "text-on-panel" : "text-on-panel/70 hover:text-on-panel"
                       }`}
                     >
-                      {number}
                       {label}
                       {active && <span data-fade className="ml-3 mt-2 size-2.5 shrink-0 rounded-full bg-on-panel" />}
                     </Link>
                   ) : (
                     <span className={`inline-flex items-start ${big} cursor-default text-on-panel/25`}>
-                      {number}
                       <span className="flex flex-col">
                         {label}
-                        <span data-fade className="mt-2 font-sans text-[11px] font-bold tracking-[0.14em] text-on-panel/45">
+                        <span data-fade className="mt-2 font-sans text-[13px] font-medium text-on-panel/45">
                           {item.note}
                         </span>
                       </span>
@@ -282,7 +275,7 @@ export default function TopNav() {
             })}
           </ol>
           <div data-fade className="mt-auto border-t border-on-panel/15 pt-6 text-sm text-on-panel/55">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-on-panel/40">AUI · SSE · Capstone 2026</p>
+            <p className="text-[13px] font-medium text-on-panel/40">AUI · SSE · Capstone 2026</p>
             <p className="mt-3 max-w-sm leading-relaxed">
               Lumen is advisory: confirm every plan with an official AUI advisor.
             </p>

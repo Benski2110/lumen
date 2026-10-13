@@ -402,7 +402,7 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
       >
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_360px]">
           <section aria-label="Planned semesters" className="flex flex-col">
-            <YearRow numeral="00" label="Completed">
+            <YearRow label="Completed">
               <CompletedColumn
                 plan={plan}
                 catalog={catalog}
@@ -416,7 +416,7 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
               />
             </YearRow>
             {plan.terms.length === 0 && taken.length === 0 && (
-              <YearRow numeral="01" label="Year 1">
+              <YearRow label="Year 1">
                 <div className="flex flex-col justify-center border border-dashed border-ink/30 p-8">
                   <p className="eyebrow">Start here</p>
                   <p className="mt-3 text-sm leading-relaxed text-mute">
@@ -432,7 +432,6 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
             {years.map((y, yi) => (
               <YearRow
                 key={y.year}
-                numeral={String(yi + 1).padStart(2, "0")}
                 label={`Year ${yi + 1}`}
                 sub={`${y.year}–${String(y.year + 1).slice(2)}`}
               >
@@ -514,7 +513,7 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
                   id={`tab-${t.id}`}
                   aria-selected={tool === t.id}
                   aria-controls={`panel-${t.id}`}
-                  className={`flex-1 px-3 py-3.5 text-[11px] font-bold uppercase tracking-[0.08em] transition-colors ${
+                  className={`flex-1 whitespace-nowrap px-3 py-3.5 text-[13px] font-medium transition-colors ${
                     tool === t.id ? "bg-ink text-paper" : "text-mute hover:text-ink"
                   }`}
                   onClick={() => setTool(t.id)}
@@ -605,14 +604,12 @@ function groupByYear(refs: TermRef[]) {
   return years;
 }
 
-// One academic year: a huge outlined numeral beside its semesters.
+// One academic year: its name beside its semesters.
 function YearRow({
-  numeral,
   label,
   sub,
   children,
 }: {
-  numeral: string;
   label: string;
   sub?: string;
   children: React.ReactNode;
@@ -620,17 +617,8 @@ function YearRow({
   return (
     <div className="grid gap-4 border-b border-line py-8 first:pt-6 md:grid-cols-[170px_1fr]">
       <div className="flex items-baseline gap-3 md:block">
-        <p
-          aria-hidden
-          className="font-display text-5xl font-extrabold leading-none tracking-[-0.04em] text-transparent md:text-6xl"
-          style={{ WebkitTextStroke: "1.5px var(--ink)" }}
-        >
-          {numeral}
-        </p>
-        <p className="eyebrow md:mt-3">
-          {label}
-          {sub && <span className="ml-2 font-semibold tracking-[0.08em]">{sub}</span>}
-        </p>
+        <h2 className="font-display text-xl font-semibold tracking-[-0.01em]">{label}</h2>
+        {sub && <p className="text-sm text-mute md:mt-1">{sub}</p>}
       </div>
       <div className="grid items-start gap-4 xl:grid-cols-2 2xl:grid-cols-3">{children}</div>
     </div>

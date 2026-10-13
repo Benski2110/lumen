@@ -60,7 +60,7 @@ export default function AuthForm() {
             type="button"
             role="tab"
             aria-selected={mode === m.id}
-            className={`flex-1 px-3 py-3.5 text-[11px] font-bold uppercase tracking-[0.08em] transition-colors ${
+            className={`flex-1 px-3 py-3.5 text-[13px] font-medium transition-colors ${
               mode === m.id ? "bg-ink text-paper" : "text-mute hover:text-ink"
             }`}
             onClick={() => {

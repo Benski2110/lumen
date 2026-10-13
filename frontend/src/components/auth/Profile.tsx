@@ -81,12 +81,12 @@ export default function Profile() {
   return (
     <main className="mx-auto w-full max-w-[1100px] flex-1 px-5 py-16 md:px-8 md:py-20">
       <p className="eyebrow">Profile</p>
-      <h1 className="mt-3 font-display text-[clamp(2.4rem,5.5vw,4.5rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.04em]">
+      <h1 className="mt-3 font-display text-[clamp(2.4rem,5.5vw,4.5rem)] font-semibold leading-[1.05] tracking-[-0.025em]">
         {user.name}
       </h1>
       <p className="mt-4 flex items-center gap-3 text-sm text-mute">
         {user.email}
-        <span className="border border-line px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-ink">
+        <span className="border border-line px-2 py-0.5 text-[12px] font-medium text-ink">
           {user.role}
         </span>
       </p>

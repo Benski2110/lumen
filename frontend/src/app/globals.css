@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
-/* Lumen design system: monochrome, editorial, square. Colour is reserved for meaning
+/* Lumen design system: monochrome, square, quiet. Syne is kept for the Lumen wordmark only;
+   everything else is Instrument Sans in sentence case. Colour is reserved for meaning
    (grades and plan states), in the soft green / blue / amber / red of the grade badges. */
 :root {
   color-scheme: light;
@@ -102,7 +103,9 @@
   --color-danger-soft: var(--danger-soft);
   --color-danger-line: var(--danger-line);
   --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
+  /* Headings: the text face, bold and tightly tracked. Syne is only for the wordmark. */
+  --font-display: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-wordmark: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -124,36 +127,11 @@
   }
 }
 
-/* Texture: a fine, static film grain over the whole site. A tiled fractal-noise SVG with
-   its contrast boosted, laid over everything at low opacity: it reads as grain on white
-   and on black alike, so light and dark surfaces in both themes get the same texture.
-   Purely decorative: it never takes clicks and is left out of print. */
-:root {
-  --grain-opacity: 0.075;
-}
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 2147483000;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2.4' intercept='-0.7'/%3E%3CfeFuncG type='linear' slope='2.4' intercept='-0.7'/%3E%3CfeFuncB type='linear' slope='2.4' intercept='-0.7'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 220px 220px;
-  opacity: var(--grain-opacity);
-}
-@media print {
-  body::after {
-    display: none;
-  }
-}
-
 @layer components {
-  /* Small uppercase label above a value ("CREDITS", "DEGREE PLANNER"). */
+  /* Small label above a value ("Credits", "Degree planner"), in sentence case. */
   .eyebrow {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-size: 12px;
+    font-weight: 500;
     color: var(--mute);
   }
   .btn {
@@ -163,11 +141,9 @@ body::after {
     gap: 0.5rem;
     border: 1px solid var(--line);
     background: var(--card);
-    padding: 0.5rem 0.9rem;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    padding: 0.5rem 1rem;
+    font-size: 14px;
+    font-weight: 500;
     color: var(--ink);
     transition: border-color 0.15s, background 0.15s, color 0.15s;
   }
@@ -196,10 +172,10 @@ body::after {
     border-color: var(--mute);
   }
   .link-arrow {
-    font-weight: 700;
+    font-weight: 600;
     text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 6px;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
   }
 
   /* Grade badges, as in the draft: A green, B blue, C amber, D/F red. */
@@ -237,14 +213,6 @@ body::after {
   }
 }
 
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
 @keyframes rise-in {
   from {
     opacity: 0;
@@ -255,14 +223,10 @@ body::after {
     transform: translateY(0);
   }
 }
-.animate-marquee {
-  animation: marquee 40s linear infinite;
-}
 .animate-rise {
   animation: rise-in 0.6s ease-out both;
 }
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee,
   .animate-rise {
     animation: none;
   }
