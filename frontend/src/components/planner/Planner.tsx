@@ -42,7 +42,7 @@ import {
 } from "@/lib/plan";
 import CompletedColumn from "./CompletedColumn";
 import { prefersReducedMotion } from "@/lib/motion";
-import { academicYearStart, editionForEntry } from "@/lib/catalog";
+import { academicYearStart, editionForEntry, planEdition } from "@/lib/catalog";
 import { type Saved } from "@/lib/storage";
 import AdvisorPanel from "./AdvisorPanel";
 import NeededPanel from "./NeededPanel";
@@ -117,9 +117,7 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
   // read as the year the student entered.
   const catalogs = useQuery({ queryKey: ["catalogs"], queryFn: getCatalogs });
   const entry = catalogs.data ? editionForEntry(catalogs.data, academicYearStart(start)) : null;
-  const catalogYear =
-    stored.catalog_year ??
-    (stored.catalog_year === null ? entry?.year : catalogs.data?.[0]?.year);
+  const catalogYear = planEdition(stored, start, catalogs.data);
   // Everything sent to the audit service carries the edition.
   const plan = useWithEdition(stored, catalogYear);
   const edition = catalogs.data?.find((c) => c.year === catalogYear);

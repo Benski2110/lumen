@@ -2,15 +2,21 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { useState } from "react";
 
 import CountUp from "@/components/motion/CountUp";
-import { getDegrees, validatePlan } from "@/lib/audit";
+import { getDegrees, validatePlan, type Plan } from "@/lib/audit";
 import { termLabel } from "@/lib/plan";
-import { loadSaved } from "@/lib/storage";
+import { useStudentPlan } from "@/lib/useStudentPlan";
 
+// The same plan the planner opens (the account's when signed in, this browser's otherwise),
+// checked against the same catalog edition, so the numbers match the planner's.
 export default function HomeStatusLive() {
-  const [{ plan }] = useState(loadSaved);
+  const mine = useStudentPlan();
+  if (mine.status === "loading") return <p className="text-sm text-on-panel/55">Loading your plan…</p>;
+  return <Status plan={mine.plan} hasPlan={mine.hasContent} />;
+}
+
+function Status({ plan, hasPlan }: { plan: Plan; hasPlan: boolean }) {
   const degrees = useQuery({
     queryKey: ["degrees", plan.catalog_year],
     queryFn: () => getDegrees(plan.catalog_year),
@@ -21,7 +27,6 @@ export default function HomeStatusLive() {
   const result = validation.data;
   const met = result?.requirements.filter((g) => g.satisfied).length;
   const last = plan.terms.findLast((t) => t.courses.length > 0);
-  const hasPlan = plan.terms.length > 0 || (plan.completed?.length ?? 0) > 0;
 
   return (
     <>
@@ -57,7 +62,7 @@ export default function HomeStatusLive() {
         <p className="max-w-xs text-sm leading-relaxed text-on-panel/55">
           {validation.isError
             ? "The audit service is not reachable; start it to see live numbers."
-            : "Completed and planned courses, checked against the 2024-2025 catalog."}
+            : `Completed and planned courses, checked against the ${plan.catalog_year ?? ""} catalog.`}
         </p>
         <Link
           href="/planner"

@@ -7,7 +7,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { getDegrees, validatePlan, type Degree, type Plan, type ValidationResult } from "@/lib/audit";
+import { getCatalogs, getDegrees, validatePlan, type Degree, type Plan, type ValidationResult } from "@/lib/audit";
+import { withEdition } from "@/lib/catalog";
 import { useAuth } from "@/lib/auth";
 import { compareTerms, termLabel } from "@/lib/plan";
 import type { Saved } from "@/lib/storage";
@@ -23,7 +24,10 @@ interface Row {
 }
 
 async function load(token: string): Promise<Row[]> {
-  const students = await listStudents<Saved>(token);
+  const [students, catalogs] = await Promise.all([
+    listStudents<Saved>(token),
+    getCatalogs().catch(() => undefined),
+  ]);
   const degrees = new Map<string, Promise<Degree[]>>();
   const degreesFor = (year: string | null | undefined) => {
     const key = year ?? "";
@@ -32,7 +36,9 @@ async function load(token: string): Promise<Row[]> {
   };
   return Promise.all(
     students.map(async (student) => {
-      const plan = student.plan?.data?.plan ?? null;
+      // Checked against the edition the student's planner uses, so the numbers match it.
+      const saved = student.plan?.data;
+      const plan = saved?.plan ? withEdition(saved.plan, saved.start ?? { term: "fall", year: new Date().getFullYear() }, catalogs) : null;
       if (!plan) return { student, plan, degree: undefined, check: null };
       const [check, all] = await Promise.all([validatePlan(plan).catch(() => null), degreesFor(plan.catalog_year)]);
       return { student, plan, degree: all.find((d) => d.code === plan.program), check };

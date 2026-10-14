@@ -1,40 +1,46 @@
 "use client";
 
-// The signed-in student's latest saved plan, or this browser's plan when signed out. Read
-// only: the planner is where plans change.
+// "My plan" outside the planner: the signed-in student's latest saved plan, or this browser's
+// plan when signed out (the same one the planner opens), with its catalog edition resolved as
+// the planner resolves it. Read only: the planner is where plans change.
 
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
-import type { Plan } from "./audit";
+import { getCatalogs, type Plan } from "./audit";
 import { useAuth } from "./auth";
-import { loadSaved, type Saved } from "./storage";
+import { withEdition } from "./catalog";
+import { loadSaved, SAVED_DEFAULTS, type Saved } from "./storage";
 import { getPlan, listPlans } from "./users";
 
-export type StudentPlan = { status: "loading" } | { status: "ready"; plan: Plan | null };
+export type StudentPlan = { status: "loading" } | { status: "ready"; plan: Plan; hasContent: boolean };
 
-const hasContent = (plan: Plan | undefined) =>
-  !!plan && (plan.terms.length > 0 || (plan.completed?.length ?? 0) > 0);
+export const hasContent = (plan: Plan) => plan.terms.length > 0 || (plan.completed?.length ?? 0) > 0;
 
 export function useStudentPlan(): StudentPlan {
   const { status, token } = useAuth();
-  const [loaded, setLoaded] = useState<{ token: string; plan: Plan | null } | null>(null);
+  const catalogs = useQuery({ queryKey: ["catalogs"], queryFn: getCatalogs });
+  const [loaded, setLoaded] = useState<{ token: string; saved: Saved } | null>(null);
 
   useEffect(() => {
     if (!token) return;
     let live = true;
     listPlans(token)
-      .then(async ([first]) => (first ? (await getPlan<Partial<Saved>>(token, first.id)).data.plan : undefined))
-      .then((plan) => live && setLoaded({ token, plan: hasContent(plan) ? plan! : null }))
-      .catch(() => live && setLoaded({ token, plan: null }));
+      .then(async ([first]) =>
+        first ? { ...SAVED_DEFAULTS, ...(await getPlan<Partial<Saved>>(token, first.id)).data } : SAVED_DEFAULTS,
+      )
+      .then((saved) => live && setLoaded({ token, saved: saved as Saved }))
+      .catch(() => live && setLoaded({ token, saved: SAVED_DEFAULTS }));
     return () => {
       live = false;
     };
   }, [token]);
 
-  if (status === "loading") return { status: "loading" };
-  if (status === "anonymous") {
-    const plan = loadSaved().plan;
-    return { status: "ready", plan: hasContent(plan) ? plan : null };
-  }
-  return loaded && loaded.token === token ? { status: "ready", plan: loaded.plan } : { status: "loading" };
+  let saved: Saved | null = null;
+  if (status === "anonymous") saved = loadSaved();
+  else if (status === "signed-in" && loaded?.token === token) saved = loaded.saved;
+  // The edition comes from the catalogs; without them the plan would be checked as the oldest.
+  if (!saved || (!catalogs.data && !catalogs.isError)) return { status: "loading" };
+  const plan = withEdition(saved.plan, saved.start, catalogs.data);
+  return { status: "ready", plan, hasContent: hasContent(plan) };
 }

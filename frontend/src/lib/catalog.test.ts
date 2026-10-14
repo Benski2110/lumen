@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Catalog } from "./audit";
-import { academicYearStart, describeEdition, editionForEntry } from "./catalog";
+import { academicYearStart, describeEdition, editionForEntry, planEdition } from "./catalog";
 
 const ed = (year: string, entry_years: number[]): Catalog => ({ year, entry_years, degrees: [] });
 const CATALOGS = [ed("2025-2026", [2025]), ed("2023-2025", [2023, 2024])];
@@ -38,3 +38,26 @@ describe("describeEdition", () => {
     expect(describeEdition(ed("X", []))).toBe("X");
   });
 });
+
+describe("planEdition", () => {
+  const plan = { program: "BSCSC", terms: [] };
+  const fall = (year: number) => ({ term: "fall" as const, year });
+
+  it("keeps an edition the plan chose", () => {
+    expect(planEdition({ ...plan, catalog_year: "2025-2026" }, fall(2023), CATALOGS)).toBe("2025-2026");
+  });
+
+  it("follows the first semester for a fresh plan (null)", () => {
+    expect(planEdition({ ...plan, catalog_year: null }, fall(2025), CATALOGS)).toBe("2025-2026");
+    expect(planEdition({ ...plan, catalog_year: null }, fall(2023), CATALOGS)).toBe("2023-2025");
+  });
+
+  it("holds a plan saved before editions existed (no key) to the oldest", () => {
+    expect(planEdition(plan, fall(2025), CATALOGS)).toBe("2023-2025");
+  });
+
+  it("waits for the catalogs", () => {
+    expect(planEdition({ ...plan, catalog_year: null }, fall(2025), undefined)).toBeUndefined();
+  });
+});
+

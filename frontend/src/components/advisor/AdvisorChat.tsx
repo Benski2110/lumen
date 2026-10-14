@@ -139,7 +139,8 @@ export default function AdvisorChat() {
   const [error, setError] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null);
 
-  const plan = studentPlan.status === "ready" ? studentPlan.plan : null;
+  // An empty plan tells the advisor nothing; it then answers from the catalog only.
+  const plan = studentPlan.status === "ready" && studentPlan.hasContent ? studentPlan.plan : null;
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end", behavior: "smooth" });
