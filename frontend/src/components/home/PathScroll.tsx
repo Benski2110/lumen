@@ -162,8 +162,9 @@ export default function PathScroll() {
 
           const chapter = CHAPTERS.findIndex((c) => c.at === i);
           if (chapter > 0) {
-            tl.to(chapters[chapter - 1], { opacity: 0, y: -24, duration: 0.25 }, at);
-            tl.to(chapters[chapter], { opacity: 1, y: 0, duration: 0.35 }, `${at}+=0.15`);
+            // The old chapter is fully gone before the new one appears, so they never overlap.
+            tl.to(chapters[chapter - 1], { opacity: 0, y: -24, duration: 0.2, ease: "power1.in" }, at);
+            tl.to(chapters[chapter], { opacity: 1, y: 0, duration: 0.35 }, `${at}+=0.25`);
           }
         });
 
@@ -202,7 +203,7 @@ export default function PathScroll() {
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="lg:max-w-xl">
             <p className="text-[13px] font-medium text-on-panel/50">
-              A degree, assembled · Computer Systems
+              A degree, assembled: Computer Systems, 2023-2025 catalog
             </p>
             {/* Chapters swap as the plan grows; on phones they read as one list. */}
             <div className="relative mt-4 grid lg:min-h-[8.5rem]">
@@ -283,7 +284,7 @@ export default function PathScroll() {
                 Graduated
               </p>
               <p className="mt-2 text-[13px] font-medium text-on-panel/70">
-                {TOTAL} SCH · Spring 2030 · every rule checked
+                {TOTAL} credits by Spring 2030, every rule checked
               </p>
             </div>
           </div>

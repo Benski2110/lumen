@@ -2,45 +2,52 @@ import Link from "next/link";
 import HomeStatus from "@/components/home/HomeStatus";
 import PathScroll from "@/components/home/PathScroll";
 
-const MODULES = [
+// Who does what in a planning session. Links go to the screens each person uses.
+const ROLES: { who: string; text: string; links: { label: string; href: string }[] }[] = [
   {
-    title: "Degree planner",
-    href: "/planner",
-    blurb: "Build a semester-by-semester plan with live prerequisite checks and suggestions.",
-    detail: "Computer science and engineering programs, What-If, transcript import",
+    who: "Student",
+    text: "Imports their unofficial transcript, which is read in the browser and never uploaded. Asks the Advisor what to take next, or what failing a course would change.",
+    links: [
+      { label: "Open the planner", href: "/planner" },
+      { label: "Ask the Advisor", href: "/advisor" },
+    ],
   },
   {
-    title: "Advisor",
-    href: "/planner?tool=advisor",
-    blurb: "Ask what to take next and get courses that fit the plan, with the catalog text behind each one.",
-    detail: "Suggestions cite the catalog page",
+    who: "Peer mentor",
+    text: "Builds the plan with the student from the list of courses still needed. Lumen checks prerequisites, credit limits and specialization rules as each course is placed.",
+    links: [{ label: "Mentor dashboard", href: "/mentor" }],
   },
   {
-    title: "Mentor dashboard",
-    blurb: "Peer mentors follow their students' plans and see who needs attention.",
-    detail: "Coming soon",
+    who: "AUI advisor",
+    text: "Confirms the plan. Lumen's suggestions are a starting point for that conversation, not an official degree audit.",
+    links: [],
   },
 ];
+
+const LINK = "text-sm font-semibold underline decoration-ink/30 underline-offset-[5px] hover:decoration-ink";
 
 export default function Home() {
   return (
     <main>
-      <section className="mx-auto grid min-h-[calc(100vh-58px)] max-w-[1500px] lg:grid-cols-[1.15fr_0.85fr]">
-        <div className="flex flex-col justify-end border-b border-line px-5 py-14 md:px-10 md:py-20 lg:border-r lg:border-b-0">
-          <p className="eyebrow mb-6">Al Akhawayn University · Capstone project, Fall 2026</p>
-          <h1 className="font-wordmark text-[clamp(3.5rem,11vw,7.5rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.05em]">
+      <section className="mx-auto grid min-h-[calc(100vh-58px)] max-w-[1500px] lg:grid-cols-[1.05fr_0.95fr]">
+        <div className="flex flex-col justify-center border-b border-line px-5 py-14 md:px-10 md:py-20 lg:border-r lg:border-b-0">
+          <p className="eyebrow mb-6">A capstone project at Al Akhawayn University, Fall 2026</p>
+          <h1 className="font-wordmark text-[clamp(3.5rem,10vw,7rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.05em]">
             Lumen
           </h1>
-          <p className="mt-6 max-w-[22ch] font-display text-[clamp(1.5rem,3vw,2.25rem)] font-semibold leading-tight tracking-[-0.02em]">
-            Degree planning for students and their peer mentors.
+          <p className="mt-8 max-w-[21ch] text-balance font-display text-[clamp(1.6rem,3vw,2.4rem)] font-semibold leading-[1.12] tracking-[-0.02em]">
+            Plan an AUI degree semester by semester, with every catalog rule checked as you go.
           </p>
           <p className="mt-5 max-w-md text-base leading-relaxed text-mute md:text-lg">
-            Every rule from the AUI Academic Catalog, checked as you plan, with suggestions that
-            always lead to graduation.
+            Built for students and their peer mentors. Lumen suggests and explains; you and your
+            mentor decide.
           </p>
-          <div className="mt-10">
+          <div className="mt-10 flex flex-wrap items-center gap-3">
             <Link href="/planner" className="btn btn-primary">
               Open the planner
+            </Link>
+            <Link href="/advisor" className="btn">
+              Ask the Advisor
             </Link>
           </div>
         </div>
@@ -49,55 +56,31 @@ export default function Home() {
 
       <PathScroll />
 
-      <section className="mx-auto grid max-w-[1500px] gap-10 border-b border-line px-5 py-16 md:grid-cols-12 md:px-10 md:py-28">
-        <p className="eyebrow md:col-span-3">Why Lumen</p>
-        <div className="md:col-span-9">
-          <h2 className="max-w-[24ch] font-display text-[clamp(1.8rem,4vw,3rem)] font-semibold leading-[1.1] tracking-[-0.02em]">
-            Stop checking PDFs by hand. Build a plan that already knows the catalog.
-          </h2>
-          <div className="mt-10 grid gap-8 md:grid-cols-2">
-            <p className="text-base leading-relaxed text-mute md:text-lg">
-              Prerequisites, grade minimums, specializations and credit limits are checked as you
-              plan, for each catalog edition a student may follow.
-            </p>
-            <p className="text-base leading-relaxed text-mute md:text-lg">
-              Peer mentors stay in charge: Lumen suggests and explains, the mentor and student
-              decide, and an official AUI advisor confirms.
-            </p>
-          </div>
+      <section className="mx-auto max-w-[1500px] px-5 py-16 md:px-10 md:py-24">
+        <h2 className="max-w-[22ch] font-display text-[clamp(1.8rem,3.5vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.02em]">
+          One plan, three people
+        </h2>
+        <div className="card mt-10 grid md:grid-cols-3">
+          {ROLES.map((r) => (
+            <div key={r.who} className="flex flex-col border-line p-6 max-md:border-b max-md:last:border-b-0 md:border-r md:p-8 md:last:border-r-0">
+              <h3 className="font-display text-xl font-semibold tracking-[-0.01em]">{r.who}</h3>
+              <p className="mt-3 flex-1 text-base leading-relaxed text-mute">{r.text}</p>
+              {r.links.length > 0 && (
+                <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2">
+                  {r.links.map((l) => (
+                    <Link key={l.href} href={l.href} className={LINK}>
+                      {l.label}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
         </div>
-      </section>
-
-      <section className="mx-auto max-w-[1500px] px-5 py-14 md:px-10 md:py-20">
-        <div className="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <h2 className="font-display text-[clamp(1.8rem,3.5vw,2.75rem)] font-semibold leading-[1.05] tracking-[-0.02em]">
-            What is inside
-          </h2>
-          <p className="max-w-sm text-sm leading-relaxed text-mute">
-            All advice is a starting point for a conversation with an official AUI advisor.
-          </p>
-        </div>
-        <div className="grid gap-4 lg:grid-cols-3">
-          {MODULES.map((m) => {
-            const body = (
-              <>
-                <h3 className="font-display text-2xl font-semibold tracking-[-0.01em]">{m.title}</h3>
-                <p className="mt-3 flex-1 text-base leading-relaxed text-mute">{m.blurb}</p>
-                <p className="eyebrow mt-6">{m.detail}</p>
-              </>
-            );
-            const box = "flex min-h-[220px] flex-col border border-line bg-card p-6 text-left md:p-8";
-            return m.href ? (
-              <Link key={m.title} href={m.href} className={`${box} transition-colors hover:border-ink`}>
-                {body}
-              </Link>
-            ) : (
-              <div key={m.title} className={`${box} opacity-60`}>
-                {body}
-              </div>
-            );
-          })}
-        </div>
+        <p className="mt-8 max-w-2xl text-sm leading-relaxed text-mute">
+          Covers Computer Science, Engineering and Management Science, General Engineering and
+          Renewable Energy Systems Engineering, in the 2023-2025 and 2025-2026 catalogs.
+        </p>
       </section>
     </main>
   );

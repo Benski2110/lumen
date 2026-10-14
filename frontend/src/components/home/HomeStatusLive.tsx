@@ -8,69 +8,68 @@ import { getDegrees, validatePlan, type Plan } from "@/lib/audit";
 import { termLabel } from "@/lib/plan";
 import { useStudentPlan } from "@/lib/useStudentPlan";
 
+const LINK = "text-sm font-bold underline decoration-on-panel/40 underline-offset-[6px] hover:decoration-on-panel";
+
 // The same plan the planner opens (the account's when signed in, this browser's otherwise),
 // checked against the same catalog edition, so the numbers match the planner's.
 export default function HomeStatusLive() {
   const mine = useStudentPlan();
   if (mine.status === "loading") return <p className="text-sm text-on-panel/55">Loading your plan…</p>;
-  return <Status plan={mine.plan} hasPlan={mine.hasContent} />;
+  if (!mine.hasContent) {
+    return (
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <p className="max-w-xs text-sm leading-relaxed text-on-panel/70">
+          You have no plan yet. Start one, or import your unofficial transcript in the planner.
+        </p>
+        <Link href="/planner" className={LINK}>
+          Start a plan
+        </Link>
+      </div>
+    );
+  }
+  return <Status plan={mine.plan} />;
 }
 
-function Status({ plan, hasPlan }: { plan: Plan; hasPlan: boolean }) {
+function Status({ plan }: { plan: Plan }) {
   const degrees = useQuery({
     queryKey: ["degrees", plan.catalog_year],
     queryFn: () => getDegrees(plan.catalog_year),
   });
   const validation = useQuery({ queryKey: ["validate", plan], queryFn: () => validatePlan(plan) });
   const degree = degrees.data?.find((d) => d.code === plan.program);
-  const spec = degree?.specializations.find((s) => s.code === plan.specialization)?.title;
   const result = validation.data;
   const met = result?.requirements.filter((g) => g.satisfied).length;
   const last = plan.terms.findLast((t) => t.courses.length > 0);
 
-  return (
-    <>
-      <div className="relative">
-        <p className="text-[13px] font-medium text-on-panel/55">
-          {hasPlan ? "Plan finishes" : "Get started"}
-        </p>
-        <p className="mt-3 font-display text-4xl font-bold tracking-tight md:text-5xl">
-          {hasPlan ? (last ? termLabel(last) : "Not planned yet") : "No plan yet"}
-        </p>
-        <p className="mt-2 text-sm text-on-panel/60">
-          {spec ?? "No specialization chosen"} · {degree?.title ?? "B.Sc. Computer Science"}
-        </p>
-      </div>
+  if (validation.isError) {
+    return <p className="text-sm text-on-panel/60">Your plan is saved, but the audit service is not reachable to check it.</p>;
+  }
 
-      <div className="relative mt-12 space-y-6 border-t border-on-panel/15 pt-8">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="text-[13px] font-medium text-on-panel/45">Credits</p>
-            <p className="font-display text-5xl font-bold tracking-tight">
-              {result ? <CountUp to={result.total_credits} /> : "—"}
-              <span className="ml-2 text-lg font-semibold text-on-panel/45">/ {degree?.min_credits ?? 134}</span>
-            </p>
-          </div>
-          <div className="text-right">
-            <p className="text-[13px] font-medium text-on-panel/45">Requirements</p>
-            <p className="font-display text-5xl font-bold tracking-tight">
-              {met !== undefined ? <CountUp to={met} /> : "—"}
-              <span className="ml-2 text-lg font-semibold text-on-panel/45">/ {result?.requirements.length ?? "—"}</span>
-            </p>
-          </div>
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+      <dl className="flex flex-wrap gap-x-8 gap-y-4">
+        <div>
+          <dt className="text-[13px] font-medium text-on-panel/55">Your plan finishes</dt>
+          <dd className="mt-1 font-display text-2xl font-bold tracking-tight">{last ? termLabel(last) : "Not planned"}</dd>
         </div>
-        <p className="max-w-xs text-sm leading-relaxed text-on-panel/55">
-          {validation.isError
-            ? "The audit service is not reachable; start it to see live numbers."
-            : `Completed and planned courses, checked against the ${plan.catalog_year ?? ""} catalog.`}
-        </p>
-        <Link
-          href="/planner"
-          className="inline-block text-sm font-bold text-on-panel underline decoration-on-panel/40 underline-offset-[6px] hover:decoration-on-panel"
-        >
-          {hasPlan ? "Continue planning →" : "Start a plan →"}
-        </Link>
-      </div>
-    </>
+        <div>
+          <dt className="text-[13px] font-medium text-on-panel/55">Credits</dt>
+          <dd className="mt-1 font-display text-2xl font-bold tracking-tight tabular-nums">
+            {result ? <CountUp to={result.total_credits} /> : "–"}
+            <span className="ml-1 text-sm font-semibold text-on-panel/50">of {degree?.min_credits ?? "–"}</span>
+          </dd>
+        </div>
+        <div>
+          <dt className="text-[13px] font-medium text-on-panel/55">Requirements met</dt>
+          <dd className="mt-1 font-display text-2xl font-bold tracking-tight tabular-nums">
+            {met !== undefined ? <CountUp to={met} /> : "–"}
+            <span className="ml-1 text-sm font-semibold text-on-panel/50">of {result?.requirements.length ?? "–"}</span>
+          </dd>
+        </div>
+      </dl>
+      <Link href="/planner" className={LINK}>
+        Continue planning
+      </Link>
+    </div>
   );
 }
