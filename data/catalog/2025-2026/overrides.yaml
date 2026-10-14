@@ -28,6 +28,7 @@ macros:
     - any:
       - course: FRN3210
       - placement: FRN_EXEMPT
+      - course: LANG1
 courses:
   FAS0210:
     degree_credit: false
@@ -108,6 +109,12 @@ extra_courses:
     title: Minor course 5
     credits: 3
     placeholder: true
+  LANG1:
+    title: Language course (international students)
+    credits: 3
+    placeholder: true
+    note: Any language course in place of French for an international student (A45).
+    prereq: {placement: INTL_STUDENT}
   FREE1:
     title: Free elective 1
     credits: 3

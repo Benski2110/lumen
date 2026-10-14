@@ -678,7 +678,7 @@ courses:
   EGR4402:
     title: Capstone Design
     credits: 4
-    prereq: {all: [{course: ENG2303}, {any: [{course: ARA1201}, {course: ARA1202}, {course: ARA1203}, {course: ARA3299}, {course: ARB1201}, {course: ARB1202}, {course: ARB1203}, {course: ARB1241}]}, {any: [{course: FRN3210}, {placement: FRN_EXEMPT}]}]}
+    prereq: {all: [{course: ENG2303}, {any: [{course: ARA1201}, {course: ARA1202}, {course: ARA1203}, {course: ARA3299}, {course: ARB1201}, {course: ARB1202}, {course: ARB1203}, {course: ARB1241}]}, {any: [{course: FRN3210}, {placement: FRN_EXEMPT}, {course: LANG1}]}]}
   # A6: FAS 0210 may be taken together; or the waiver placement.
   ENG1301:
     title: English Composition I
@@ -805,6 +805,12 @@ courses:
   FRE2301:
     title: Intermediate French
     credits: 3
+  LANG1:
+    title: Language course (international students)
+    credits: 3
+    placeholder: True
+    prereq: {placement: INTL_STUDENT}
+    note: Any language course in place of French for an international student (A45).
   FREE1:
     title: Free elective 1
     credits: 3

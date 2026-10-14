@@ -16,7 +16,8 @@ finish as early as possible, avoid underloaded terms, avoid unneeded courses and
 more than two minor/free-elective slots in one term, avoid summer terms, prefer
 three core courses and two of the major's own (e.g. CSC) in each fall/spring term
 (A42, A43), and spread the load evenly. A separate internship course goes in fall,
-never in summer; a combined one shares the capstone's semester (A44).
+never in summer; a combined one shares the capstone's semester (A44). The capstone is
+never in a summer and comes last (A14).
 
 Simplifications: a passed course is never retaken to raise its grade; the total
 credit rule is left to the validator (groups already sum to the degree total).
@@ -40,6 +41,7 @@ from audit.requirements import (
     PlacementReq,
     Requirement,
     course_refs,
+    earns_credit,
     meets_grade,
 )
 from audit.schemas import Plan, PlanChange, PlannedTerm, PlanResult
@@ -58,6 +60,7 @@ W_PEAK = 1_000  # per credit of the heaviest fall/spring term
 W_SLOTS = 15_000  # per minor/free-elective slot beyond MAX_SLOTS in one term (A22)
 W_CORE = 3_000  # per core course below CORE_PER_TERM in a fall/spring term (A42)
 W_INTERN = 5_000  # separate internship course in spring rather than the fall after a summer (A44)
+W_CAP_LAST = 20_000  # per used semester after the capstone's (A14)
 W_MAJOR = 3_000  # per major-prefix course (e.g. CSC) below MAJOR_PER_TERM, same terms (A43)
 W_EARLY = 1  # tie-break: per term of delay, times (5 - course level), so 1000-level
 #              courses come first. Without it nothing stops FYE 1101 landing last.
@@ -200,21 +203,25 @@ class _Planner:
 
     def _read_history(self) -> None:
         self.history: dict[str, str] = {}
-        self.passed: set[str] = set()
+        self.passed: set[str] = set()  # satisfy requirements (C- or better)
+        self.credited: set[str] = set()  # already earned their credits; a D or D+ is one (A24)
         for done in self.plan.completed:
             if done.course not in self.catalog.courses:
                 raise PlannerError(f"{done.course} is not in the catalog.")
             try:
                 ok = meets_grade(done.grade, PASSING_GRADE)
+                earned = earns_credit(done.grade)
             except ValueError as e:
                 raise PlannerError(f"{done.course}: {e}.") from None
             if ok or done.course not in self.passed:
                 self.history[done.course] = done.grade
             if ok:
                 self.passed.add(done.course)
+            if earned:
+                self.credited.add(done.course)
         self.base_credits = sum(
             self.catalog.courses[c].credits
-            for c in self.passed
+            for c in self.credited
             if self.catalog.courses[c].degree_credit
         )
 
@@ -252,7 +259,12 @@ class _Planner:
         if group.kind == "all":
             return list(group.courses)
         if group.kind == "open":
-            codes = [c for c, k in courses.items() if k.placeholder or c in self.passed]
+            # The language slot (LANG1, A45) only ever stands in for French.
+            codes = [
+                c
+                for c, k in courses.items()
+                if (k.placeholder and not c.startswith("LANG")) or c in self.passed
+            ]
             # Specialization slots fill only a specialization's own open group (A34, A40).
             if not group.id.startswith("spec"):
                 codes = [c for c in codes if not c.startswith(SPEC_SLOT)]
@@ -330,6 +342,8 @@ class _Planner:
             for t, (year, term) in enumerate(self.slots):
                 if term not in course.offered or (pin is not None and t != pin):
                     continue
+                if code == self.degree.capstone and term == "summer":
+                    continue  # the capstone needs a full semester (A14)
                 if after and (year, TERMS.index(term)) <= (after[0], TERMS.index(after[1])):
                     continue
                 v = self.m.NewBoolVar(f"x[{code},{t}]")
@@ -346,7 +360,12 @@ class _Planner:
         by_credits: dict[int, list[str]] = defaultdict(list)
         for code in self.candidates:
             course = self.catalog.courses[code]
-            if course.placeholder and code not in self.prev and code not in self.opt.pin:
+            if (
+                course.placeholder
+                and not code.startswith("LANG")  # not interchangeable with the others (A45)
+                and code not in self.prev
+                and code not in self.opt.pin
+            ):
                 by_credits[course.credits].append(code)
         horizon = len(self.slots)
         for codes in by_credits.values():
@@ -427,7 +446,7 @@ class _Planner:
         terms = [
             (self.catalog.courses[c].credits, self.x[c, s])
             for c in self.candidates
-            if self.catalog.courses[c].degree_credit
+            if self.catalog.courses[c].degree_credit and c not in self.credited
             for s in range(t)
             if (c, s) in self.x
         ]
@@ -487,6 +506,7 @@ class _Planner:
         last = m.NewIntVar(0, len(self.slots) - 1, "last")
         peak = m.NewIntVar(0, 40, "peak")
         used, loads, cost = [], [], 0
+        self.used = used
         for t, (_, term) in enumerate(self.slots):
             here = [(c, v) for (c, s), v in self.x.items() if s == t]
             load = sum(self.catalog.courses[c].credits * v for c, v in here)
@@ -531,7 +551,20 @@ class _Planner:
             short = m.NewIntVar(0, minimum, f"short[{t}]")
             m.Add(short >= minimum - load).OnlyEnforceIf(gate)
             cost += W_SHORT * short
-        return cost + W_LAST * last + W_PEAK * peak
+        return cost + W_LAST * last + W_PEAK * peak + self._capstone_last()
+
+    def _capstone_last(self):
+        """Cost of semesters after the capstone: it belongs in the student's last semester."""
+        cap = self.degree.capstone
+        if cap not in self.by_course:
+            return 0
+        m, cost = self.m, 0
+        for t in range(1, len(self.slots)):
+            before = sum(self.x[cap, s] for s in range(t) if (cap, s) in self.x)
+            after = m.NewBoolVar(f"after_cap[{t}]")
+            m.Add(after >= self.used[t] + before - 1)
+            cost += W_CAP_LAST * after
+        return cost
 
     def _few(self, used, here, codes, want: int, weight: int, name: str):
         """Cost of a used term holding fewer than `want` of `codes`."""

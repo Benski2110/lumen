@@ -9,7 +9,14 @@ Info notes are preferences only (fewer than three core courses in a semester).
 from __future__ import annotations
 
 from audit.catalog import TERMS, Catalog, Degree, Group
-from audit.requirements import PASSING_GRADE, StudentContext, meets_grade, unmet
+from audit.requirements import (
+    PASSING_GRADE,
+    StudentContext,
+    earns_credit,
+    grade_rank,
+    meets_grade,
+    unmet,
+)
 from audit.schemas import GroupStatus, Issue, Plan, PlannedTerm, ValidationResult
 
 # Areas that are not the major: everything else counts as a core course (A42).
@@ -34,6 +41,18 @@ def core_courses(catalog: Catalog, groups: list[Group]) -> frozenset[str]:
 
 def _term_key(t: PlannedTerm) -> tuple[int, int]:
     return (t.year, TERMS.index(t.term))
+
+
+def _better(new: str | None, old: str | None) -> bool:
+    """Whether `new` is a higher grade than `old` (a planned course, grade None, is highest)."""
+    if old is None:
+        return False
+    if new is None:
+        return True
+    try:
+        return grade_rank(new) > grade_rank(old)
+    except ValueError:  # P, NRP, W: the later entry stands
+        return True
 
 
 def _passes(grade: str | None) -> bool:
@@ -83,6 +102,9 @@ def validate_plan(catalog: Catalog, plan: Plan) -> ValidationResult:
         )
 
     history: dict[str, str | None] = {}
+    # Courses whose credits are already counted. A D or D+ earns them, so a retake of that
+    # course adds none (A24).
+    credited: set[str] = set()
     credits_earned = 0
     for done in plan.completed:
         course = catalog.courses.get(done.course)
@@ -90,12 +112,14 @@ def validate_plan(catalog: Catalog, plan: Plan) -> ValidationResult:
             flag("UNKNOWN_COURSE", "error", f"{done.course} is not in the catalog.", done.course)
             continue
         try:
-            passed = meets_grade(done.grade, PASSING_GRADE)
+            earned = earns_credit(done.grade)
         except ValueError as e:
             flag("INVALID_GRADE", "error", f"{done.course}: {e}.", done.course)
             continue
-        history[done.course] = done.grade
-        if passed and course.degree_credit:
+        if done.course not in history or _better(done.grade, history[done.course]):
+            history[done.course] = done.grade
+        if earned and course.degree_credit and done.course not in credited:
+            credited.add(done.course)
             credits_earned += course.credits
 
     placements = frozenset(plan.placements)
@@ -119,6 +143,7 @@ def validate_plan(catalog: Catalog, plan: Plan) -> ValidationResult:
         )
         term_load = 0
         term_degree_credits = 0
+        counted_now: set[str] = set()
 
         for code in term.courses:
             course = catalog.courses.get(code)
@@ -126,8 +151,9 @@ def validate_plan(catalog: Catalog, plan: Plan) -> ValidationResult:
                 flag("UNKNOWN_COURSE", "error", f"{code} is not in the catalog.", code, term.label)
                 continue
             term_load += course.credits
-            if course.degree_credit:
+            if course.degree_credit and code not in credited:
                 term_degree_credits += course.credits
+                counted_now.add(code)
 
             if code in history and _passes(history[code]):
                 flag(
@@ -198,10 +224,12 @@ def validate_plan(catalog: Catalog, plan: Plan) -> ValidationResult:
             )
 
         credits_earned += term_degree_credits
+        credited |= counted_now
         for code in term.courses:
             if code in catalog.courses:
                 history[code] = None
 
+    _check_capstone(degree, plan, flag)
     _check_internship(degree, plan, flag)
 
     passed_codes = [c for c, grade in history.items() if _passes(grade)]
@@ -227,6 +255,21 @@ def validate_plan(catalog: Catalog, plan: Plan) -> ValidationResult:
         )
 
     return result(credits_earned, statuses)
+
+
+def _check_capstone(degree: Degree, plan: Plan, flag) -> None:
+    """The capstone is only taken in a fall or spring semester, never in a summer (A14)."""
+    if not degree.capstone:
+        return
+    for term in plan.terms:
+        if term.term == "summer" and degree.capstone in term.courses:
+            flag(
+                "CAPSTONE_IN_SUMMER",
+                "error",
+                f"{degree.capstone} is only taken in a fall or spring semester, not in a summer.",
+                degree.capstone,
+                term.label,
+            )
 
 
 def _check_internship(degree: Degree, plan: Plan, flag) -> None:

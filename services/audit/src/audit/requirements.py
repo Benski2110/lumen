@@ -5,10 +5,14 @@ from __future__ import annotations
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
 
-# AUI letter grades, lowest to highest. Anything at or above D is a pass. A+ appears on
-# AUI transcripts though the catalog page is not cited yet (A23).
+# AUI letter grades, lowest to highest. A+ appears on AUI transcripts though the catalog
+# page is not cited yet (A23).
 GRADE_SCALE = ["F", "D", "D+", "C-", "C", "C+", "B-", "B", "B+", "A-", "A", "A+"]
-PASSING_GRADE = "D"
+# D and D+ earn their credits (CREDIT_GRADE) but do not satisfy a requirement or a
+# prerequisite until the course is retaken; C- and above do (PASSING_GRADE). A retake adds
+# no credits a second time (A24).
+CREDIT_GRADE = "D"
+PASSING_GRADE = "C-"
 # Non-letter grades. P (pass/fail courses such as FYE) passes but meets no letter-grade
 # minimum; NRP fails; W (withdrawal, A23) earns nothing, so the course is still needed.
 PASS_FAIL = {"P": True, "NRP": False, "W": False}
@@ -30,8 +34,13 @@ def meets_grade(grade: str | None, minimum: str) -> bool:
         return True
     grade = grade.strip().upper()
     if grade in PASS_FAIL:
-        return PASS_FAIL[grade] and minimum == PASSING_GRADE
+        return PASS_FAIL[grade] and minimum in (CREDIT_GRADE, PASSING_GRADE)
     return grade_rank(grade) >= grade_rank(minimum)
+
+
+def earns_credit(grade: str | None) -> bool:
+    """Whether the grade gives the course's credits (D and D+ do, though they must be retaken)."""
+    return meets_grade(grade, CREDIT_GRADE)
 
 
 @dataclass(frozen=True)

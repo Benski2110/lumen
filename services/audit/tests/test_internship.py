@@ -109,3 +109,19 @@ def test_the_api_takes_the_internship_choice():
         assert res.status_code == 200
         assert "INTERNSHIP_IN_SUMMER" in {i["code"] for i in res.json()["issues"]}
         assert client.post("/validate", json={**body, "internship": "both"}).status_code == 422
+
+
+def test_the_audit_rejects_a_capstone_in_a_summer(cat):
+    issues = validate_plan(cat, plan("separate", [("summer", 2029, ["EGR4402"])])).issues
+    assert ("CAPSTONE_IN_SUMMER", "error") in {(i.code, i.severity) for i in issues}
+
+
+def test_the_capstone_is_never_planned_in_a_summer_even_where_offered(cat):
+    courses = dict(cat.courses)
+    every_term = frozenset({"fall", "spring", "summer"})
+    courses["EGR4402"] = replace(courses["EGR4402"], offered=every_term)
+    summer_ok = replace(cat, courses=courses)
+    result = solve_plan(summer_ok, plan(), PlanOptions(start=FALL_2026))
+    assert where(result)["EGR4402"].term != "summer"
+    pinned = PlanOptions(start=FALL_2026, pin={"EGR4402": (2028, "summer")})
+    assert solve_plan(summer_ok, plan(), pinned).status == "infeasible"

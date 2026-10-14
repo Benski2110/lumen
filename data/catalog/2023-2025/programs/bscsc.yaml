@@ -41,9 +41,9 @@ degrees:
       - id: french
         area: General Education
         name: French
-        all: [FRN3210]
+        choose: {credits: 2, from: [FRN3210, LANG1]}  # LANG1: international students, A45
         waived_by: FRN_EXEMPT
-        note: Lower French levels may be required first as non-degree courses.
+        note: Lower French levels may be required first as non-degree courses. International students may take any language course instead.
       - {id: communication, area: General Education, name: Communication, all: [COM1301]}
       - id: history
         area: General Education

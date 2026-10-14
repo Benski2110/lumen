@@ -7,7 +7,7 @@ that would satisfy it, each marked ready or not for a chosen semester.
 from __future__ import annotations
 
 from audit.catalog import TERMS, Catalog, Course, Group
-from audit.requirements import PASSING_GRADE, StudentContext, meets_grade, unmet
+from audit.requirements import PASSING_GRADE, StudentContext, earns_credit, meets_grade, unmet
 from audit.schemas import NeededCourse, NeededGroup, NeededResult, Plan, TermRef
 from audit.validator import validate_plan
 
@@ -48,12 +48,21 @@ def needed_courses(catalog: Catalog, plan: Plan, term: TermRef | None = None) ->
     # The student's state at the start of `term`: completed courses plus everything
     # planned in earlier semesters (assumed passed), as the validator assumes.
     history: dict[str, str | None] = {}
+    credited: set[str] = set()  # a D or D+ earned its credits; a retake adds none (A24)
     credits = 0
     for done in plan.completed:
         course = catalog.courses.get(done.course)
-        if course and _passes(done.grade):
+        if course is None:
+            continue
+        if _passes(done.grade):
             history[done.course] = done.grade
-            credits += course.credits if course.degree_credit else 0
+        try:
+            earned = earns_credit(done.grade)
+        except ValueError:
+            continue
+        if earned and course.degree_credit and done.course not in credited:
+            credited.add(done.course)
+            credits += course.credits
     current: frozenset[str] = frozenset()
     for t in terms:
         if (t.year, TERMS.index(t.term)) >= _key(term):
@@ -63,7 +72,9 @@ def needed_courses(catalog: Catalog, plan: Plan, term: TermRef | None = None) ->
         for code in t.courses:
             if (course := catalog.courses.get(code)) is not None:
                 history[code] = None
-                credits += course.credits if course.degree_credit else 0
+                if course.degree_credit and code not in credited:
+                    credited.add(code)
+                    credits += course.credits
     ctx = StudentContext(
         history=history,
         current=current,
