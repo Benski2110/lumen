@@ -120,7 +120,7 @@ export default function PathScroll() {
           defaults: { ease: "power2.out" },
           scrollTrigger: {
             trigger: el,
-            start: "top top",
+            start: "top 20px", // pinned as a panel, with page showing above it
             end: () => `+=${window.innerHeight * 6}`,
             scrub: 1.6,
             pin: true,
@@ -198,9 +198,9 @@ export default function PathScroll() {
     <section
       ref={root}
       aria-label="How a degree comes together"
-      className="relative overflow-hidden bg-panel text-on-panel max-lg:mt-10 lg:h-screen"
+      className="relative overflow-hidden rounded-[28px] bg-panel text-on-panel lg:h-[calc(100vh-40px)]"
     >
-      <div className="relative mx-auto flex h-full max-w-[1500px] flex-col px-5 py-14 md:px-10 lg:justify-center lg:py-10">
+      <div className="relative mx-auto flex h-full max-w-[1500px] flex-col px-5 py-14 md:px-10 lg:pb-10 lg:pt-14">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="lg:max-w-xl">
             <p className="text-[13px] font-medium text-on-panel/70">
@@ -249,7 +249,7 @@ export default function PathScroll() {
               ))}
             </svg>
             {PATH_SEMESTERS.map((sem, i) => (
-              <div key={sem.label} data-sem={i} className="relative flex flex-col gap-2">
+              <div key={sem.label} data-sem={i} className="relative flex flex-col gap-2 lg:gap-2.5">
                 <p data-sem-head={i} className="mb-1 text-[13px] font-medium text-on-panel/70">
                   {sem.label}
                   <span className="ml-2 text-on-panel/70">Y{Math.floor(i / 2) + 1}</span>
@@ -260,7 +260,7 @@ export default function PathScroll() {
                     data-chip
                     data-code={code}
                     // Phones show three courses a semester; the full grid is for the desktop showpiece.
-                    className={`relative z-10 border bg-panel px-2.5 py-1.5 ${n >= PHONE_CHIPS ? "max-lg:hidden" : ""} ${
+                    className={`relative z-10 border bg-panel px-2.5 py-1.5 lg:py-2.5 ${n >= PHONE_CHIPS ? "max-lg:hidden" : ""} ${
                       isPlaceholder(code) ? "border-dashed border-on-panel/25" : "border-on-panel/20"
                     }`}
                   >

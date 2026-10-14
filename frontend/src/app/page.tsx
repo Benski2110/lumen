@@ -30,7 +30,7 @@ export default function Home() {
   return (
     <main>
       <section className="mx-auto grid min-h-[calc(100vh-58px)] max-w-[1500px] grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
-        <div className="flex flex-col justify-center border-b border-line px-5 py-14 md:px-10 md:py-20 lg:border-r lg:border-b-0">
+        <div className="flex flex-col justify-center px-5 py-14 md:px-10 md:py-20">
           <p className="eyebrow mb-6">A capstone project at Al Akhawayn University, Fall 2026</p>
           <h1 className="font-wordmark text-[clamp(2.5rem,13vw,7rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.05em]">
             Lumen
@@ -54,7 +54,10 @@ export default function Home() {
         <HomeStatus />
       </section>
 
-      <PathScroll />
+      {/* The showpiece is its own rounded panel, set apart from the hero's by a band of page. */}
+      <div className="mx-auto max-w-[1500px] px-3 md:px-5">
+        <PathScroll />
+      </div>
 
       <section className="mx-auto max-w-[1500px] px-5 py-16 md:px-10 md:py-24">
         <h2 className="max-w-[22ch] font-display text-[clamp(1.8rem,3.5vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.02em]">
