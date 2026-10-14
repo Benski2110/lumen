@@ -18,7 +18,7 @@ with sync_playwright() as p:
     sign_in_fresh(pg)
     pg.goto("http://localhost:3000/planner?tool=advisor")  # what the menu's Advisor link opens
     pg.get_by_role("button", name="Add Fall").first.click()
-    assert pg.get_by_role("tab", name="Advisor").get_attribute("aria-selected") == "true"
+    assert pg.get_by_role("tab", name="Ask Lumen").get_attribute("aria-selected") == "true"
     print("ok  ?tool=advisor opens the Advisor tab")
 
     pg.get_by_label("Interests").fill("programming and problem solving")
@@ -36,13 +36,13 @@ with sync_playwright() as p:
     print(f"ok  Add puts {code} in the semester and the card says In plan")
 
     pg.get_by_role("tab", name="Still needed").click()
-    pg.get_by_role("tab", name="Advisor").click()
+    pg.get_by_role("tab", name="Ask Lumen").click()
     assert pg.locator("#panel-advisor li").count() == n
     print("ok  suggestions survive switching tabs")
 
     # The menu's Advisor item opens the Advisor page (the conversation), not this tab.
     pg.get_by_label("Open menu").click()
-    pg.get_by_role("link", name="Advisor", exact=True).click()
+    pg.get_by_role("link", name="Ask Lumen", exact=True).click()
     pg.wait_for_url("**/advisor")
     pg.get_by_role("heading", name="Talk about your plan").wait_for()
     print("ok  menu link opens the Advisor page")

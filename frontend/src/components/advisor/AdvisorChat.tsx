@@ -173,7 +173,7 @@ export default function AdvisorChat() {
       {/* Inverse band, as on the planner: what this page is and which plan it reads. */}
       <section className="bg-panel text-on-panel">
         <div className="mx-auto max-w-[1000px] px-5 pb-10 pt-10 md:px-8 md:pt-12">
-          <p className="text-[13px] font-medium text-on-panel/55">Advisor</p>
+          <p className="text-[13px] font-medium text-on-panel/70">Ask Lumen</p>
           <h1 className="mt-2 font-display text-[clamp(2rem,4.2vw,3.25rem)] font-semibold leading-[1.05] tracking-[-0.025em]">
             Talk about your plan
           </h1>
@@ -182,7 +182,7 @@ export default function AdvisorChat() {
             your plan and the AUI catalog. For university rules such as retakes, your mentor or an
             official advisor has the final word.
           </p>
-          <p className="mt-6 border-t border-on-panel/15 pt-5 text-sm text-on-panel/60" aria-live="polite">
+          <p className="mt-6 border-t border-on-panel/15 pt-5 text-sm text-on-panel/70" aria-live="polite">
             {studentPlan.status === "loading"
               ? "Loading your plan…"
               : plan
@@ -221,14 +221,14 @@ export default function AdvisorChat() {
                 {t.content}
               </div>
             ) : (
-              <div key={i} aria-label="Advisor's answer" className="advisor-turn">
+              <div key={i} aria-label="Lumen's answer" className="advisor-turn">
                 <Answer turn={t} />
               </div>
             ),
           )}
           {busy && (
             <p className="advisor-turn card max-w-[46rem] px-5 py-4 text-sm text-mute" role="status">
-              The advisor is thinking… this can take about ten seconds.
+              Lumen is thinking… this can take about ten seconds.
             </p>
           )}
           {error && (

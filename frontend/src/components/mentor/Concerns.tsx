@@ -1,6 +1,6 @@
 "use client";
 
-// Advisor conversations students shared with this mentor: open ones first, each with the
+// Ask Lumen conversations students shared with this mentor: open ones first, each with the
 // student's note and the full conversation, and a way to mark it resolved.
 
 import { useEffect, useState } from "react";
@@ -55,7 +55,7 @@ function ConcernCard({ concern, token, onChange }: { concern: Concern; token: st
         <ol id={`concern-${concern.id}`} className="flex flex-col gap-3 border-t border-line bg-paper px-5 py-4">
           {concern.messages.map((m, i) => (
             <li key={i} className="text-sm leading-relaxed">
-              <span className="font-semibold">{m.role === "student" ? concern.student_name : "Advisor"}: </span>
+              <span className="font-semibold">{m.role === "student" ? concern.student_name : "Lumen"}: </span>
               <span className="whitespace-pre-line">{m.content}</span>
             </li>
           ))}
@@ -94,7 +94,7 @@ export default function Concerns({ token }: { token: string }) {
         {concerns === null
           ? error ?? "Loading…"
           : open.length === 0
-            ? "Nothing open. Students can share a conversation from the Advisor page."
+            ? "Nothing open. Students can share a conversation from Ask Lumen."
             : `${open.length} open ${open.length === 1 ? "concern" : "concerns"}.`}
       </p>
       {open.length > 0 && (

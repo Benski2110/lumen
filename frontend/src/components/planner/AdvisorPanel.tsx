@@ -31,7 +31,7 @@ export default function AdvisorPanel({ plan, semesters, targetKey, onTargetChang
   const result = ask.data?.term === (target ? termLabel(target) : null) ? ask.data : undefined;
 
   return (
-    <section aria-label="Advisor" className="flex min-h-0 flex-1 flex-col">
+    <section aria-label="Ask Lumen" className="flex min-h-0 flex-1 flex-col">
       <form
         className="space-y-3 border-b border-line p-5"
         onSubmit={(e) => {
@@ -39,7 +39,7 @@ export default function AdvisorPanel({ plan, semesters, targetKey, onTargetChang
           if (target) ask.mutate();
         }}
       >
-        <p className="text-sm text-mute">Describe the student’s interests; the Advisor suggests what fits.</p>
+        <p className="text-sm text-mute">Describe the student’s interests; Lumen suggests what fits.</p>
         <select
           aria-label="Suggest for"
           className="field w-full font-semibold"

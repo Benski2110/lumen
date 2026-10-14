@@ -63,7 +63,7 @@ const TOOLS = [
   { id: "needed", label: "Still needed" },
   { id: "requirements", label: "Requirements" },
   { id: "whatif", label: "What-If" },
-  { id: "advisor", label: "Advisor" },
+  { id: "advisor", label: "Ask Lumen" },
 ] as const;
 type Tool = (typeof TOOLS)[number]["id"];
 
@@ -101,7 +101,7 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
     () => TOOLS.find((t) => t.id === new URLSearchParams(window.location.search).get("tool"))?.id ?? "needed",
   );
 
-  // The menu's "AI Advisor" link opens this page with ?tool=advisor, also when already here.
+  // The menu's "Ask Lumen" link opens this page with ?tool=advisor, also when already here.
   const toolParam = useSearchParams().get("tool");
   const [seenToolParam, setSeenToolParam] = useState(toolParam);
   if (toolParam !== seenToolParam) {

@@ -12,7 +12,7 @@ export default function LoginPage() {
           Pick up where you left off.
         </h1>
         <p className="mt-6 max-w-md leading-relaxed text-mute">
-          Sign in or create an account to use the planner and the Advisor. Your plan is kept with
+          Sign in or create an account to use the planner and Ask Lumen. Your plan is kept with
           your account, so it follows you to any device.
         </p>
       </div>

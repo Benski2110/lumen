@@ -69,14 +69,14 @@ with sync_playwright() as p:
     st.on("pageerror", lambda e: errors.append(str(e)))
     sign_in(st, student_email)
     st.get_by_label("Open menu").click()
-    st.get_by_role("link", name="Advisor", exact=True).click()
+    st.get_by_role("link", name="Ask Lumen", exact=True).click()
     st.wait_for_url("**/advisor")
     st.get_by_text("Using your plan: BSCSC, CSYS").wait_for(timeout=20000)
     step("menu opens the Advisor page, which uses the student's plan")
 
     st.get_by_label("Your message").fill("I'm scared I'll fail CSC2302. What happens to my graduation?")
     st.get_by_role("button", name="Send").click()
-    answer = st.get_by_label("Advisor's answer").first
+    answer = st.get_by_label("Lumen's answer").first
     answer.wait_for(timeout=180000)
     text = answer.inner_text()
     assert "Lumen checked your plan" in text and "CSC2305" in text, text
