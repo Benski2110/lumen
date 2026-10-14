@@ -38,6 +38,20 @@ def test_complete_sends_a_json_chat_request_and_returns_the_reply(monkeypatch):
     assert '"format":"json"' in seen["body"].replace(" ", "")
     assert '"stream":false' in seen["body"].replace(" ", "")
     assert "llama3.2:3b" in seen["body"] and "be brief" in seen["body"]
+    assert "keep_alive" not in seen["body"]  # Ollama's default unless configured
+
+
+def test_keep_alive_is_sent_when_configured(monkeypatch):
+    seen = {}
+
+    def handler(request):
+        seen["body"] = request.read().decode()
+        return httpx.Response(200, json={"message": {"content": "{}"}})
+
+    post, _ = fake_post(handler)
+    monkeypatch.setattr(llm_module.httpx, "post", post)
+    OllamaLLM("http://ollama:11434", "m", keep_alive="30s").complete("s", "p")
+    assert '"keep_alive":"30s"' in seen["body"].replace(" ", "")
 
 
 @pytest.mark.parametrize(

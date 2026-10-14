@@ -49,6 +49,7 @@ services:
       # Ollama runs on the Mac itself (install it from ollama.com; `ollama pull llama3.2:3b`).
       OLLAMA_URL: http://host.docker.internal:11434
       OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-}  # e.g. 30s on an 8 GB laptop
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:

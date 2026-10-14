@@ -23,6 +23,12 @@ def ollama_model() -> str:
     return os.environ.get("OLLAMA_MODEL", "llama3.2:3b")
 
 
+def ollama_keep_alive() -> str | None:
+    """How long Ollama keeps the model in memory after answering ("30s", "0" to unload at
+    once); unset leaves Ollama's default (5 minutes). Short on a laptop with little memory."""
+    return os.environ.get("OLLAMA_KEEP_ALIVE") or None
+
+
 def embed_model() -> str:
     return os.environ.get("EMBED_MODEL", "BAAI/bge-small-en-v1.5")
 

@@ -139,3 +139,14 @@ def test_ready_courses_without_catalog_text_are_not_recommended(make_advisor):
     # FYE1101 is ready but has no description in the catalog text, so there is nothing to cite.
     res = make_advisor(FakeAudit([candidate("FYE1101")]), FakeLLM(down=True)).advise(request("x"))
     assert res.recommendations == [] and "catalog text" in res.message
+
+
+def test_parse_picks_reads_the_code_when_the_model_adds_the_title():
+    # What llama3.2:3b actually replied (2026-10-14): code and title in the course field.
+    raw = (
+        '{"summary": "s", "picks": [{"course": "CSC2305 Computer Organization and Architecture",'
+        ' "reason": "Fits."}, {"course": "csc 3326", "reason": "Also."},'
+        ' {"course": "MTH9999 Not a candidate", "reason": "No."}]}'
+    )
+    _, picks = parse_picks(raw, {"CSC2305", "CSC3326"})
+    assert picks == {"CSC2305": "Fits.", "CSC3326": "Also."}

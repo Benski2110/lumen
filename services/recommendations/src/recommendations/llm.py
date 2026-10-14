@@ -18,10 +18,13 @@ class LLM(Protocol):
 
 
 class OllamaLLM:
-    def __init__(self, base_url: str, model: str, timeout: float = 120.0):
+    def __init__(
+        self, base_url: str, model: str, timeout: float = 120.0, keep_alive: str | None = None
+    ):
         self.base_url = base_url.rstrip("/")
         self.model = model
         self.timeout = timeout
+        self.keep_alive = keep_alive  # how long Ollama keeps the model loaded afterwards
 
     def complete(self, system: str, prompt: str) -> str:
         body = {
@@ -34,6 +37,8 @@ class OllamaLLM:
                 {"role": "user", "content": prompt},
             ],
         }
+        if self.keep_alive is not None:
+            body["keep_alive"] = self.keep_alive
         try:
             res = httpx.post(f"{self.base_url}/api/chat", json=body, timeout=self.timeout)
             res.raise_for_status()

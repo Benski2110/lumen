@@ -18,6 +18,7 @@ reason, and the response says so.
 from __future__ import annotations
 
 import json
+import logging
 import re
 
 from recommendations import config
@@ -36,6 +37,8 @@ from recommendations.schemas import (
 )
 from recommendations.store import Hit, VectorStore
 
+log = logging.getLogger("recommendations.advisor")
+
 POOL = 8  # candidates shown to the model
 DEFAULT_QUERY = "core courses that build on the introductory programming sequence"
 COURSE_CODE = re.compile(r"\b[A-Z]{3}\s?\d{4}\b")
@@ -46,7 +49,7 @@ SYSTEM = (
     "ONLY from the numbered candidate list and explain each choice using ONLY the catalog "
     "text given. Never mention a course that is not in the list. Never invent facts. "
     'Reply with a JSON object: {"summary": "one sentence", "picks": [{"course": "CODE", '
-    '"reason": "one or two sentences"}]}.'
+    '"reason": "one or two sentences"}]}, where CODE is the course code only, e.g. CSC2305.'
 )
 
 
@@ -98,7 +101,9 @@ def parse_picks(raw: str, allowed: set[str]) -> tuple[str | None, dict[str, str]
     for item in data.get("picks") or []:
         if not isinstance(item, dict):
             continue
-        code = str(item.get("course", "")).replace(" ", "").upper()
+        # Small models often write "CSC2305 Computer Organization"; take the code from it.
+        found = COURSE_CODE.search(str(item.get("course", "")).upper())
+        code = found.group(0).replace(" ", "") if found else ""
         if code in allowed and code not in picks:
             picks[code] = clean(item.get("reason")) or ""
     return clean(data.get("summary")), picks
@@ -160,8 +165,11 @@ class Advisor:
             )
             summary, reasons = parse_picks(raw, set(by_code))
             llm_used = bool(reasons)
-        except LLMUnavailable:
-            pass
+            if not llm_used:
+                # Logged so a mentor session can tell a weak answer from a broken one.
+                log.warning("Model reply had no usable picks; ranking instead: %.500s", raw)
+        except LLMUnavailable as e:
+            log.warning("Model unavailable; ranking instead: %s", e)
 
         # The model's picks in its order; if it gave none, the top of the ranking.
         order = list(reasons) or [h.chunk.code for h in hits]
