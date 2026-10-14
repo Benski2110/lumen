@@ -131,7 +131,10 @@ function BacPicker() {
     setError(null);
     setState("saving");
     try {
-      setUser(await updateMe(token, user.name, bac));
+      const saved = await updateMe(token, user.name, bac);
+      setUser(saved);
+      // An out-of-date users service accepts the request but drops the field.
+      if (saved.bac !== bac) throw new Error("Your choice was not saved. The users service may need updating.");
       setState("saved");
     } catch (e) {
       setError((e as Error).message);

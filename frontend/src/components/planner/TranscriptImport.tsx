@@ -10,6 +10,7 @@ import { compareTerms, currentTerm, nextTerm, termLabel } from "@/lib/plan";
 import {
   applyTranscript,
   defaultChoices,
+  isLanguage,
   firstTerm,
   lastTerm,
   passed,
@@ -35,7 +36,8 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 // the browser; only course codes and grades reach the plan.
 export default function TranscriptImport({ plan, catalog, onImport, allowSummer }: Props) {
   // An international bac replaces French with any language course (A45); the profile says which.
-  const international = useAuth().user?.bac === "international";
+  const bac = useAuth().user?.bac;
+  const international = bac === "international";
   const fileRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [parsed, setParsed] = useState<ParsedTranscript | null>(null);
@@ -336,6 +338,15 @@ export default function TranscriptImport({ plan, catalog, onImport, allowSummer 
                     the minor (15 SCH) and free elective (6 SCH) slots, which are checked by credits only. Choose what
                     each passed course counts as; anything left on Skip is not added.
                   </p>
+                  {!bac && r.unknown.some((c) => isLanguage(c.code)) && (
+                    <p className="mt-2 text-xs leading-relaxed text-mute">
+                      International bac? Set it on your{" "}
+                      <a href="/profile" className="underline">
+                        profile
+                      </a>{" "}
+                      and import again: a language course then counts toward the French requirement.
+                    </p>
+                  )}
                   <p className="mt-2 text-[11px] font-semibold tabular-nums text-mute">
                     Slots left: {open("minor")} minor, {open("free")} free elective
                   </p>
