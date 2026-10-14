@@ -52,7 +52,7 @@ export default function AuthForm() {
   const create = mode === "create";
 
   return (
-    <div className="border border-line bg-card">
+    <div className="card">
       <div role="tablist" aria-label="Account" className="flex border-b border-line">
         {MODES.map((m) => (
           <button

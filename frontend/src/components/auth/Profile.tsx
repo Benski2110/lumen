@@ -63,7 +63,7 @@ function MentorPicker({ token }: { token: string }) {
   };
 
   return (
-    <section aria-labelledby="mentor-h" className="border border-line bg-card p-6 md:p-8 md:col-span-2">
+    <section aria-labelledby="mentor-h" className="card p-6 md:p-8 md:col-span-2">
       <h2 id="mentor-h" className="eyebrow">Your mentor</h2>
       <p className="mt-3 max-w-xl text-sm leading-relaxed text-mute">
         Choose your peer mentor. They can then see your saved plan on their dashboard. You can
@@ -158,7 +158,7 @@ export default function Profile() {
       </h1>
       <p className="mt-4 flex items-center gap-3 text-sm text-mute">
         {user.email}
-        <span className="border border-line px-2 py-0.5 text-[12px] font-medium text-ink">
+        <span className="rounded-md border border-line px-2 py-0.5 text-[12px] font-medium text-ink">
           {user.role}
         </span>
       </p>
@@ -166,14 +166,14 @@ export default function Profile() {
       <div className="mt-12 grid gap-6 md:grid-cols-2">
         {user.role === "student" && <MentorPicker token={token} />}
         {user.role === "mentor" && (
-          <section className="flex flex-wrap items-center justify-between gap-4 border border-line bg-card p-6 md:col-span-2 md:p-8">
+          <section className="flex flex-wrap items-center justify-between gap-4 card p-6 md:col-span-2 md:p-8">
             <p className="text-sm text-mute">Students who choose you as their mentor appear on your dashboard.</p>
             <Link href="/mentor" className="btn btn-primary">
               Open mentor dashboard
             </Link>
           </section>
         )}
-        <section aria-labelledby="account-h" className="border border-line bg-card p-6 md:p-8">
+        <section aria-labelledby="account-h" className="card p-6 md:p-8">
           <h2 id="account-h" className="eyebrow">Account</h2>
           <form onSubmit={rename} className="mt-5 flex flex-col gap-5">
             <label className="flex flex-col gap-1.5">
@@ -214,7 +214,7 @@ export default function Profile() {
           </button>
         </section>
 
-        <section aria-labelledby="plan-h" className="flex flex-col border border-line bg-card p-6 md:p-8">
+        <section aria-labelledby="plan-h" className="card flex flex-col p-6 md:p-8">
           <h2 id="plan-h" className="eyebrow">Saved plan</h2>
           {facts === undefined ? (
             <p className="mt-5 text-sm text-mute">Loading…</p>

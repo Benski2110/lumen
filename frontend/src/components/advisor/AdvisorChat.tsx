@@ -24,10 +24,10 @@ const STARTERS = [
 function Answer({ turn }: { turn: Turn }) {
   const r = turn.result;
   return (
-    <div className="max-w-[46rem] border border-line bg-card px-5 py-4">
+    <div className="card max-w-[46rem] px-5 py-4">
       <p className="whitespace-pre-line text-[15px] leading-relaxed">{turn.content}</p>
       {r && r.facts.length > 0 && (
-        <div className="mt-4 border-l-2 border-ink/30 bg-paper px-4 py-3 text-sm">
+        <div className="mt-4 rounded-[var(--radius-ctl)] border-l-2 border-ink/30 bg-paper px-4 py-3 text-sm">
           <p className="eyebrow">Lumen checked your plan</p>
           {r.facts.map((f) => (
             <p key={f} className="mt-1 leading-relaxed">
@@ -94,7 +94,7 @@ function Share({ turns }: { turns: Turn[] }) {
   };
 
   return (
-    <form onSubmit={send} className="flex max-w-[46rem] flex-col gap-3 border border-line bg-card p-5">
+    <form onSubmit={send} className="card flex max-w-[46rem] flex-col gap-3 p-5">
       <label className="flex flex-col gap-1.5">
         <span className="eyebrow">Anything to add for your mentor? (optional)</span>
         <textarea
@@ -208,7 +208,7 @@ export default function AdvisorChat() {
         )}
         {turns.map((t, i) =>
           t.role === "student" ? (
-            <div key={i} className="ml-auto max-w-[36rem] bg-ink px-5 py-3 text-[15px] leading-relaxed text-paper">
+            <div key={i} className="ml-auto max-w-[36rem] rounded-[var(--radius-card)] bg-ink px-5 py-3 text-[15px] leading-relaxed text-paper">
               <span className="sr-only">You: </span>
               {t.content}
             </div>
@@ -224,7 +224,7 @@ export default function AdvisorChat() {
           </p>
         )}
         {error && (
-          <p role="alert" className="border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
+          <p role="alert" className="rounded-[var(--radius-ctl)] border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
             {error}
           </p>
         )}

@@ -23,7 +23,7 @@ function ConcernCard({ concern, token, onChange }: { concern: Concern; token: st
   };
 
   return (
-    <li className={`border border-line bg-card ${resolved ? "opacity-70" : ""}`}>
+    <li className={`card ${resolved ? "opacity-70" : ""}`}>
       <div className="flex flex-wrap items-start justify-between gap-4 px-5 py-4">
         <div className="min-w-0 max-w-2xl">
           <p className="text-base font-semibold">

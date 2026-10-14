@@ -59,12 +59,12 @@ function Status({ row }: { row: Row }) {
   const errors = row.check.issues.filter((i) => i.severity === "error").length;
   if (errors)
     return (
-      <span className="border border-danger-line bg-danger-soft px-2 py-0.5 text-[13px] font-medium text-danger">
+      <span className="rounded-md border border-danger-line bg-danger-soft px-2 py-0.5 text-[13px] font-medium text-danger">
         {errors} {errors === 1 ? "problem" : "problems"}
       </span>
     );
   return (
-    <span className="border border-ok-line bg-ok-soft px-2 py-0.5 text-[13px] font-medium text-ok">Valid</span>
+    <span className="rounded-md border border-ok-line bg-ok-soft px-2 py-0.5 text-[13px] font-medium text-ok">Valid</span>
   );
 }
 
@@ -99,7 +99,7 @@ function PlanView({ row }: { row: Row }) {
       ) : (
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {terms.map((t) => (
-            <div key={`${t.term}-${t.year}`} className="border border-line bg-card">
+            <div key={`${t.term}-${t.year}`} className="rounded-[10px] border border-line bg-card">
               <p className="border-b border-line px-3 py-2 text-sm font-semibold">{termLabel(t)}</p>
               <ul className="px-3 py-2 text-sm">
                 {t.courses.length === 0 && <li className="text-mute">Empty</li>}
@@ -180,20 +180,20 @@ export default function MentorDashboard() {
             : `${rows.length} ${rows.length === 1 ? "student" : "students"} chose you as their mentor.`}
       </p>
       {error && (
-        <p role="alert" className="mt-6 border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
+        <p role="alert" className="mt-6 rounded-[var(--radius-ctl)] border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
           {error}
         </p>
       )}
       {token && <Concerns token={token} />}
       {rows && rows.length > 0 && (
-        <ul className="mt-10 border-t border-ink" aria-label="Students">
+        <ul className="card mt-10" aria-label="Students">
           {rows.map((row) => {
             const { student, plan, degree, check } = row;
             const expanded = open === student.id;
             const finish = plan ? lastTerm(plan) : null;
             return (
-              <li key={student.id} className="border-b border-line">
-                <div className="grid items-center gap-x-6 gap-y-2 py-5 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1.3fr)_minmax(0,0.9fr)_auto]">
+              <li key={student.id} className="border-b border-line last:border-b-0">
+                <div className="grid items-center gap-x-6 gap-y-2 px-5 py-5 md:px-6 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1.3fr)_minmax(0,0.9fr)_auto]">
                   <div className="min-w-0">
                     <p className="truncate text-base font-semibold">{student.name}</p>
                     <p className="truncate text-sm text-mute">{student.email}</p>

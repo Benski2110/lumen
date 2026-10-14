@@ -199,7 +199,7 @@ export default function PathScroll() {
       aria-label="How a degree comes together"
       className="relative overflow-hidden bg-panel text-on-panel lg:h-screen"
     >
-      <div className="relative mx-auto flex h-full max-w-[1500px] flex-col px-5 py-14 md:px-10 lg:py-10">
+      <div className="relative mx-auto flex h-full max-w-[1500px] flex-col px-5 py-14 md:px-10 lg:justify-center lg:py-10">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="lg:max-w-xl">
             <p className="text-[13px] font-medium text-on-panel/50">
@@ -234,8 +234,8 @@ export default function PathScroll() {
           </div>
         </div>
 
-        <div className="relative mt-8 flex-1 lg:mt-10">
-          <div data-grid className="relative grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-4 lg:h-full lg:grid-cols-8 lg:content-center lg:gap-x-4">
+        <div className="relative mt-8 lg:mt-12">
+          <div data-grid className="relative grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-4 lg:grid-cols-8 lg:gap-x-4">
             <svg data-lines aria-hidden className="pointer-events-none absolute inset-0 hidden h-full w-full text-on-panel/45 lg:block">
               {PATH_EDGES.map(([from, to]) => (
                 <path
