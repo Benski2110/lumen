@@ -117,7 +117,21 @@ export function applyTranscript(
     slotted += 1;
   }
 
-  let next: Plan = { ...plan, completed, ...(catalogYear ? { catalog_year: catalogYear } : {}) };
+  // Attempts a later repeat replaced stay in the history, so failed courses remain visible.
+  const earlier = [
+    ...(plan.earlier_attempts ?? []).filter(
+      (a) => !parsed.superseded.some((c) => c.code === a.course && c.term.term === a.term && c.term.year === a.year),
+    ),
+    ...parsed.superseded
+      .filter((c) => catalog.has(c.code) && c.grade !== "")
+      .map((c) => ({ course: c.code, grade: c.grade, term: c.term.term, year: c.term.year })),
+  ];
+  let next: Plan = {
+    ...plan,
+    completed,
+    ...(earlier.length ? { earlier_attempts: earlier } : {}),
+    ...(catalogYear ? { catalog_year: catalogYear } : {}),
+  };
   // A course passed on the transcript is no longer something to plan; a D or D+ earned its
   // credits but still has to be retaken for the requirement (A24).
   const done = new Set(r.known.filter((c) => passed(c) && !needsRetake(c.grade)).map((c) => c.code));

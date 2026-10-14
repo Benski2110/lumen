@@ -79,6 +79,19 @@ describe("parseTranscript", () => {
     expect(r.superseded.map((c) => `${c.code}:${c.grade}`).sort()).toEqual(["CSC2302:D", "MTH1303:F"]);
   });
 
+  it("reads the withdrawal grades W, WF and WP", () => {
+    const r = parseTranscript(
+      buildTranscript([
+        {
+          heading: "2022-2023 Academic Year - Fall Semester",
+          rows: [row("CSC", "2302", "WF"), row("MTH", "1303", "WP"), row("MTH", "1304", "W")],
+        },
+      ]),
+    );
+    expect(r.warnings).toEqual([]);
+    expect(r.completed.map((c) => `${c.code}:${c.grade}`).sort()).toEqual(["CSC2302:WF", "MTH1303:WP", "MTH1304:W"]);
+  });
+
   it("keeps the latest of two attempts that are both unmarked", () => {
     const r = parseTranscript(
       buildTranscript([

@@ -105,6 +105,13 @@ describe("applyTranscript", () => {
     expect(next.completed!.find((c) => c.course === "CSC2302")?.grade).toBe("D+");
   });
 
+  it("keeps the earlier attempt of a repeated course in the history", () => {
+    const fall25: TermRef = { term: "fall", year: 2025 };
+    const p = parsed({ completed: [course("CSC2302", "B")], superseded: [course("CSC2302", "F", fall25), course("XXX9999", "F")] });
+    const { plan } = applyTranscript(empty, p, CATALOG, {});
+    expect(plan.earlier_attempts).toEqual([{ course: "CSC2302", grade: "F", term: "fall", year: 2025 }]);
+  });
+
   it("notes the civic-engagement placement once", () => {
     const p = parsed({ serviceLearning: true });
     const once = applyTranscript(empty, p, CATALOG, {}).plan;

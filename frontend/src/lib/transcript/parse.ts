@@ -37,9 +37,9 @@ export interface ParsedTranscript {
 }
 
 // The grades the audit service knows.
-const GRADES = new Set(["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "F", "P", "NRP", "W"]);
+const GRADES = new Set(["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "F", "P", "NRP", "W", "WF", "WP"]);
 // Every grade token the transcript can print, for splitting a grade off a glued title.
-const TOKENS = new Set([...GRADES, "CR", "NG", "WIP", "IP", "I", "AU", "NP", "WP", "WF", "D-"]);
+const TOKENS = new Set([...GRADES, "CR", "NG", "WIP", "IP", "I", "AU", "NP", "D-"]);
 
 const HEADING = /^(\d{4})-(\d{4}) Academic Year - (Fall|Spring|Summer) (?:Semester|Session)/;
 const COURSE = /^([A-Z]{2,4})\s*(\d{4})\s+(\d{1,3})(?:\s*([A-Z]{1,3}))?$/;

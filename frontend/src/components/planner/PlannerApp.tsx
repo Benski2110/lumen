@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuth } from "@/lib/auth";
 import { clearSaved, loadSaved, SAVED_DEFAULTS, save, type Saved } from "@/lib/storage";
-import { createPlan, getPlan, listPlans, replacePlan, UsersError } from "@/lib/users";
+import { createPlan, getPlan, listPlans, replacePlan, UsersError, type Bac } from "@/lib/users";
 import type { SaveStatus } from "./SaveNote";
 
 // The planner reads its starting state on first render, so it is client-only.
@@ -17,6 +17,13 @@ const Planner = dynamic(() => import("./Planner"), {
 const PLAN_NAME = "My plan";
 const SAVE_DELAY_MS = 800;
 
+// The plan with INTL_STUDENT set when the account has an international bac, cleared otherwise.
+function withBac(saved: Saved, bac: Bac | null | undefined): Saved {
+  const rest = (saved.plan.placements ?? []).filter((p) => p !== "INTL_STUDENT");
+  const placements = bac === "international" ? [...rest, "INTL_STUDENT"] : rest;
+  return { ...saved, plan: { ...saved.plan, placements } };
+}
+
 function Loading({ text = "Loading planner…" }: { text?: string }) {
   return <p className="px-8 py-12 text-sm text-mute">{text}</p>;
 }
@@ -24,7 +31,7 @@ function Loading({ text = "Loading planner…" }: { text?: string }) {
 // Signed out: the plan stays in this browser. Signed in: it is stored in the account and
 // follows the person to any device; a plan built before signing in moves over once.
 export default function PlannerApp() {
-  const { status, token } = useAuth();
+  const { status, token, user } = useAuth();
   // The signed-in plan, tagged with the token it was loaded for (a different account
   // signing in must not see the previous one's plan).
   const [loaded, setLoaded] = useState<{ token: string; saved?: Saved; error?: string } | null>(null);
@@ -57,7 +64,10 @@ export default function PlannerApp() {
 
   const mine = loaded && loaded.token === token ? loaded : null;
   const loadError = mine?.error;
-  const initial = token ? mine?.saved : local;
+  // The profile's baccalaureate decides the international placement (any language course in
+  // place of French, A45); the planner follows it, and the saved plan carries it to mentors.
+  const saved = token ? mine?.saved : local;
+  const initial = useMemo(() => (saved ? withBac(saved, user?.bac) : saved), [saved, user?.bac]);
 
   if (loadError) {
     return (
@@ -68,7 +78,7 @@ export default function PlannerApp() {
       </main>
     );
   }
-  if (!initial) return <Loading />;
+  if (!initial || (token && !user)) return <Loading />;
   return <Saving key={token ?? "anonymous"} initial={initial} signedIn={!!token} planId={planId} token={token} />;
 }
 

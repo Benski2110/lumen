@@ -18,6 +18,13 @@ export interface CompletedEntry {
   title?: string;
 }
 
+export interface EarlierAttempt {
+  course: string;
+  grade: string;
+  term?: Term;
+  year?: number;
+}
+
 export interface Plan {
   program: string;
   // Catalog edition whose rules apply (the one in force when the student entered). Unset
@@ -29,6 +36,8 @@ export interface Plan {
   // combined in one semester, 7 SCH with approval (A44). Unset means "separate".
   internship?: "separate" | "combined";
   completed?: CompletedEntry[];
+  // Attempts a later repeat replaced (failed or withdrawn, then taken again); history only.
+  earlier_attempts?: EarlierAttempt[];
   terms: PlannedTerm[];
 }
 

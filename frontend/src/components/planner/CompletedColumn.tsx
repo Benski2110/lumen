@@ -5,7 +5,7 @@ import TranscriptImport from "./TranscriptImport";
 import { earnsCredit, needsRetake, retakeNote } from "@/lib/grades";
 
 // AUI grades, highest first (services/audit requirements.GRADE_SCALE plus pass/fail).
-const GRADES = ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "F", "P", "NRP", "W"];
+const GRADES = ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "F", "P", "NRP", "W", "WF", "WP"];
 // Not passed: the course is still needed. W (withdrawal) is not a fail, just not taken.
 
 // Badge colour by letter: A green, B blue, C amber, D/F/NRP red, P green, W neutral.

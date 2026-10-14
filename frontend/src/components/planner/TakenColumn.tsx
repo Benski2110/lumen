@@ -3,7 +3,7 @@ import { isPlaceholder, termLabel, type TakenSemester } from "@/lib/plan";
 import { earnsCredit, needsRetake, retakeNote } from "@/lib/grades";
 
 // AUI grades, highest first (the same list the Completed card uses).
-const GRADES = ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "F", "P", "NRP", "W"];
+const GRADES = ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "F", "P", "NRP", "W", "WF", "WP"];
 const gradeClass = (g: string) => (g ? `grade grade-${g[0].toLowerCase()}` : "grade");
 
 interface Props {

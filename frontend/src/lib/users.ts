@@ -3,11 +3,14 @@
 
 export type Role = "student" | "mentor";
 
+export type Bac = "moroccan" | "french" | "international";
+
 export interface User {
   id: string;
   email: string;
   name: string;
   role: Role;
+  bac?: Bac | null;
 }
 
 export interface Session {
@@ -110,8 +113,9 @@ export const login = (email: string, password: string) =>
 
 export const getMe = (token: string) => request<User>("/me", {}, token);
 
-export const updateMe = (token: string, name: string) =>
-  request<User>("/me", { method: "PATCH", body: json({ name }) }, token);
+// `bac` is left as it is when omitted; null clears it.
+export const updateMe = (token: string, name: string, bac?: Bac | null) =>
+  request<User>("/me", { method: "PATCH", body: json(bac === undefined ? { name } : { name, bac }) }, token);
 
 export const listPlans = (token: string) => request<PlanSummary[]>("/plans", {}, token);
 
