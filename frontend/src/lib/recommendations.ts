@@ -32,26 +32,42 @@ export interface AdviseResult {
 
 const URL = process.env.NEXT_PUBLIC_RECOMMENDATIONS_URL ?? "http://localhost:8003";
 
-export async function advise(
-  plan: Plan,
-  term: TermRef,
-  question: string,
-  limit = 4,
-): Promise<AdviseResult> {
+async function post<T>(path: string, body: unknown): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`${URL}/advise`, {
+    res = await fetch(`${URL}${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ plan, term, question, limit }),
+      body: JSON.stringify(body),
     });
   } catch {
     throw new Error("Can’t reach the Recommendations service. Start it with `make up`.");
   }
   if (!res.ok) {
-    const body = await res.json().catch(() => null);
-    const detail = typeof body?.detail === "string" ? body.detail : `Request failed (${res.status}).`;
+    const data = await res.json().catch(() => null);
+    const detail = typeof data?.detail === "string" ? data.detail : `Request failed (${res.status}).`;
     throw new Error(detail);
   }
-  return res.json() as Promise<AdviseResult>;
+  return res.json() as Promise<T>;
 }
+
+export const advise = (plan: Plan, term: TermRef, question: string, limit = 4) =>
+  post<AdviseResult>("/advise", { plan, term, question, limit });
+
+// The advisor conversation (POST /chat): the student talks about their plan and worries.
+export interface ChatMessage {
+  role: "student" | "advisor";
+  content: string;
+}
+
+export interface ChatResult {
+  reply: string;
+  facts: string[]; // what Lumen checked itself (e.g. what failing a course would push back)
+  sources: { code: string; title: string; page: number }[];
+  llm_used: boolean; // false: the model is unavailable and the reply says so
+  plan_checked: boolean;
+}
+
+export const chat = (plan: Plan | null, messages: ChatMessage[]) =>
+  post<ChatResult>("/chat", { plan, messages });
+

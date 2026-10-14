@@ -40,6 +40,18 @@ export interface Student<T = unknown> {
   plan: SavedPlanRecord<T> | null;
 }
 
+// An advisor conversation a student shared with their mentor.
+export interface Concern {
+  id: string;
+  student_id: string;
+  student_name: string;
+  mentor_name: string;
+  note: string;
+  messages: { role: "student" | "advisor"; content: string }[];
+  created_at: string;
+  resolved_at: string | null;
+}
+
 export interface RegisterInput {
   email: string;
   password: string;
@@ -120,3 +132,12 @@ export const setMyMentor = (token: string, mentorId: string | null) =>
   request<Mentor | null>("/me/mentor", { method: "PUT", body: json({ mentor_id: mentorId }) }, token);
 
 export const listStudents = <T>(token: string) => request<Student<T>[]>("/mentor/students", {}, token);
+
+export const shareConcern = (token: string, messages: Concern["messages"], note: string) =>
+  request<Concern>("/concerns", { method: "POST", body: json({ messages, note }) }, token);
+
+export const listMentorConcerns = (token: string) => request<Concern[]>("/mentor/concerns", {}, token);
+
+export const setConcernResolved = (token: string, id: string, resolved: boolean) =>
+  request<Concern>(`/mentor/concerns/${id}`, { method: "PATCH", body: json({ resolved }) }, token);
+

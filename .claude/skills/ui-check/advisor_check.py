@@ -40,11 +40,12 @@ with sync_playwright() as p:
     assert pg.locator("#panel-advisor li").count() == n
     print("ok  suggestions survive switching tabs")
 
-    # Via the menu, while already on the planner.
+    # The menu's Advisor item opens the Advisor page (the conversation), not this tab.
     pg.get_by_label("Open menu").click()
     pg.get_by_role("link", name="Advisor", exact=True).click()
-    pg.wait_for_timeout(500)
-    print("ok  menu link works on the planner page")
+    pg.wait_for_url("**/advisor")
+    pg.get_by_role("heading", name="Talk about your plan").wait_for()
+    print("ok  menu link opens the Advisor page")
     b.close()
 
 print("console problems:", errors or "none")

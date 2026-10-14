@@ -20,7 +20,7 @@ type Item = { href?: string; label: string; note?: string };
 const BASE_ITEMS: Item[] = [
   { href: "/", label: "Home" },
   { href: "/planner", label: "Degree planner" },
-  { href: "/planner?tool=advisor", label: "Advisor" },
+  { href: "/advisor", label: "Advisor" },
   { href: "/mentor", label: "Mentor dashboard" },
 ];
 

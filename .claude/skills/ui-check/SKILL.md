@@ -56,6 +56,14 @@ It makes a mentor through the API, registers a student who saves a plan and pick
 on Profile, then signs in as the mentor and opens the dashboard from the menu. Delete the
 `check%@example.com` accounts afterwards (same command as above; their mentor links go with them).
 
+## Advisor page and shared concerns
+
+With the full stack and Ollama running (`MENTOR_INVITE_CODE` in `.env`), run
+`uv run --with playwright python .claude/skills/ui-check/advisor_chat_check.py <scratch-dir>`.
+A student with a real four-semester plan asks about failing CSC2302 on `/advisor`, checks the
+"Lumen checked your plan" fact, shares the conversation, and the mentor reads and resolves it on
+`/mentor`. On the 8 GB Mac, do not run it together with load tests (memory).
+
 ## Advisor tab (recommendations service)
 
 With the recommendations service up as well (`docker compose up -d audit recommendations`,

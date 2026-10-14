@@ -13,6 +13,8 @@ import { compareTerms, termLabel } from "@/lib/plan";
 import type { Saved } from "@/lib/storage";
 import { listStudents, type Student } from "@/lib/users";
 
+import Concerns from "./Concerns";
+
 interface Row {
   student: Student<Saved>;
   plan: Plan | null;
@@ -176,6 +178,7 @@ export default function MentorDashboard() {
           {error}
         </p>
       )}
+      {token && <Concerns token={token} />}
       {rows && rows.length > 0 && (
         <ul className="mt-10 border-t border-ink" aria-label="Students">
           {rows.map((row) => {
