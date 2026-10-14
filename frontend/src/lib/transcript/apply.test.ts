@@ -97,6 +97,14 @@ describe("applyTranscript", () => {
     expect(next.terms[0].courses).toEqual(["CSC2302", "ENG1301"]);
   });
 
+  it("keeps a planned retake of a D, whose credits are already earned", () => {
+    const plan: Plan = { ...empty, terms: [{ term: "spring", year: 2027, courses: ["CSC2302", "ENG1301"] }] };
+    const p = parsed({ completed: [course("CSC2302", "D+")] });
+    const { plan: next } = applyTranscript(plan, p, CATALOG, {});
+    expect(next.terms[0].courses).toEqual(["CSC2302", "ENG1301"]);
+    expect(next.completed!.find((c) => c.course === "CSC2302")?.grade).toBe("D+");
+  });
+
   it("notes the civic-engagement placement once", () => {
     const p = parsed({ serviceLearning: true });
     const once = applyTranscript(empty, p, CATALOG, {}).plan;

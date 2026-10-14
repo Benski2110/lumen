@@ -2,11 +2,11 @@ import { useState } from "react";
 
 import type { Course, Issue, Plan } from "@/lib/audit";
 import TranscriptImport from "./TranscriptImport";
+import { earnsCredit, needsRetake, retakeNote } from "@/lib/grades";
 
 // AUI grades, highest first (services/audit requirements.GRADE_SCALE plus pass/fail).
 const GRADES = ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "F", "P", "NRP", "W"];
 // Not passed: the course is still needed. W (withdrawal) is not a fail, just not taken.
-const FAILED = new Set(["F", "NRP", "W"]);
 
 // Badge colour by letter: A green, B blue, C amber, D/F/NRP red, P green, W neutral.
 const gradeClass = (g: string) => (g ? `grade grade-${g[0].toLowerCase()}` : "grade");
@@ -30,7 +30,7 @@ export default function CompletedColumn({ plan, catalog, issues, onChange, onImp
   const [error, setError] = useState<string | null>(null);
 
   const credits = completed
-    .filter((c) => !FAILED.has(c.grade))
+    .filter((c) => earnsCredit(c.grade))
     .reduce((sum, c) => sum + (catalog.get(c.course)?.credits ?? 0), 0);
 
   const add = (e: React.FormEvent) => {
@@ -64,7 +64,7 @@ export default function CompletedColumn({ plan, catalog, issues, onChange, onImp
       ) : (
         <ul className="flex flex-col">
           {listed.map((c) => {
-            const failed = FAILED.has(c.grade);
+            const failed = needsRetake(c.grade);
             const own = issues.filter((i) => i.course === c.course && !i.term);
             return (
               <li
@@ -77,7 +77,7 @@ export default function CompletedColumn({ plan, catalog, issues, onChange, onImp
                   <div className="text-sm">{catalog.get(c.course)?.title ?? "Unknown course"}</div>
                   {failed && (
                     <p className="mt-1 text-[11px] font-semibold text-danger">
-                      {c.grade === "W" ? "Withdrawn: plan it again" : "Not passed: plan a retake"}
+                      {retakeNote(c.grade)}
                     </p>
                   )}
                   {own.map((i, n) => (

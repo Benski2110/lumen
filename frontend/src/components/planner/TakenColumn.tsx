@@ -1,9 +1,9 @@
 import type { Course, CompletedEntry, Issue } from "@/lib/audit";
 import { isPlaceholder, termLabel, type TakenSemester } from "@/lib/plan";
+import { earnsCredit, needsRetake, retakeNote } from "@/lib/grades";
 
 // AUI grades, highest first (the same list the Completed card uses).
 const GRADES = ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "F", "P", "NRP", "W"];
-const FAILED = new Set(["F", "NRP", "W"]);
 const gradeClass = (g: string) => (g ? `grade grade-${g[0].toLowerCase()}` : "grade");
 
 interface Props {
@@ -20,7 +20,7 @@ export default function TakenColumn({ semester, catalog, issues, onGrade, onRemo
   const label = termLabel(semester);
   // Passed courses count toward the semester's credits (failed and withdrawn ones earn none).
   const credits = semester.entries
-    .filter((e) => !FAILED.has(e.grade))
+    .filter((e) => earnsCredit(e.grade))
     .reduce((sum, e) => sum + (catalog.get(e.course)?.credits ?? 0), 0);
 
   return (
@@ -74,9 +74,9 @@ function Row({
           {slot ? (course?.title ?? e.course) : e.course}
         </div>
         <div className="text-sm">{title}</div>
-        {FAILED.has(e.grade) && (
+        {needsRetake(e.grade) && (
           <p className="mt-1 text-[11px] font-semibold text-danger">
-            {e.grade === "W" ? "Withdrawn: plan it again" : "Not passed: plan a retake"}
+            {retakeNote(e.grade)}
           </p>
         )}
         {problems.map((i, n) => (

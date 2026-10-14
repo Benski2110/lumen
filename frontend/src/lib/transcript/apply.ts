@@ -6,6 +6,7 @@
 // elective slot (credit totals only, ASSUMPTIONS A16) or nothing.
 
 import type { Plan, TermRef } from "@/lib/audit";
+import { earnsCredit, needsRetake } from "@/lib/grades";
 import { addCourse, ensureTerm, isPlaceholder, termKey } from "@/lib/plan";
 import type { ParsedTranscript, TranscriptCourse } from "./parse";
 
@@ -16,8 +17,7 @@ export const SLOT_CODES: Record<Exclude<Slot, "skip">, string[]> = {
   free: ["FREE1", "FREE2"],
 };
 
-const NOT_PASSED = new Set(["F", "NRP", "W"]);
-export const passed = (c: TranscriptCourse) => !NOT_PASSED.has(c.grade);
+export const passed = (c: TranscriptCourse) => earnsCredit(c.grade);
 
 // Placement key in the catalog YAML for "a course with a service-learning component".
 export const CIVIC_PLACEMENT = "CIVIC_ENGAGEMENT_MET";
@@ -118,8 +118,9 @@ export function applyTranscript(
   }
 
   let next: Plan = { ...plan, completed, ...(catalogYear ? { catalog_year: catalogYear } : {}) };
-  // A course passed on the transcript is no longer something to plan.
-  const done = new Set(r.known.filter(passed).map((c) => c.code));
+  // A course passed on the transcript is no longer something to plan; a D or D+ earned its
+  // credits but still has to be retaken for the requirement (A24).
+  const done = new Set(r.known.filter((c) => passed(c) && !needsRetake(c.grade)).map((c) => c.code));
   next = {
     ...next,
     terms: next.terms.map((t) => ({ ...t, courses: t.courses.filter((c) => !done.has(c)) })),

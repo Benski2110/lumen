@@ -6,6 +6,7 @@ const PLACEMENTS = [
   { key: "FAS0210_WAIVED", label: "FAS 0210 waived" },
   { key: "FRN3210_ELIGIBLE", label: "Placed into FRN 3210" },
   { key: "FRN_EXEMPT", label: "French exempt" },
+  { key: "INTL_STUDENT", label: "International student (any language instead of French)" },
 ];
 
 const TERMS: Term[] = ["spring", "summer", "fall"];

@@ -50,6 +50,7 @@ import SaveNote, { type SaveStatus } from "./SaveNote";
 import RequirementsPanel from "./RequirementsPanel";
 import SetupBar from "./SetupBar";
 import PlannerHero, { AREA_TAGS } from "./PlannerHero";
+import RetakeNotice from "./RetakeNotice";
 import TakenColumn from "./TakenColumn";
 import TermColumn from "./TermColumn";
 import WhatIfPanel from "./WhatIfPanel";
@@ -390,6 +391,8 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
           {notice.text}
         </p>
       )}
+
+      <RetakeNotice plan={plan} catalog={catalog} />
 
       <DndContext
         sensors={sensors}
