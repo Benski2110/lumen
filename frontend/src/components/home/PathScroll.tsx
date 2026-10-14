@@ -21,6 +21,7 @@ import { PATH_EDGES, PATH_SEMESTERS } from "./pathData";
 
 gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin, useGSAP);
 
+const PHONE_CHIPS = 3;
 const TOTAL = PATH_SEMESTERS.flatMap((s) => s.courses).reduce((n, c) => n + c[2], 0);
 
 const CHAPTERS = [
@@ -40,7 +41,7 @@ const CHAPTERS = [
     text: "Computer Systems joins the core: networks, cloud, embedded systems, distributed programming.",
   },
   {
-    at: 6,
+    at: 7,
     title: "Capstone",
     text: "An internship and Capstone Design complete the degree, every rule checked along the way.",
   },
@@ -197,12 +198,12 @@ export default function PathScroll() {
     <section
       ref={root}
       aria-label="How a degree comes together"
-      className="relative overflow-hidden bg-panel text-on-panel lg:h-screen"
+      className="relative overflow-hidden bg-panel text-on-panel max-lg:mt-10 lg:h-screen"
     >
       <div className="relative mx-auto flex h-full max-w-[1500px] flex-col px-5 py-14 md:px-10 lg:justify-center lg:py-10">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="lg:max-w-xl">
-            <p className="text-[13px] font-medium text-on-panel/50">
+            <p className="text-[13px] font-medium text-on-panel/70">
               A degree, assembled: Computer Systems, 2023-2025 catalog
             </p>
             {/* Chapters swap as the plan grows; on phones they read as one list. */}
@@ -210,23 +211,23 @@ export default function PathScroll() {
               {CHAPTERS.map((c, i) => (
                 <div key={c.title} data-chapter className="lg:col-start-1 lg:row-start-1 max-lg:mb-6">
                   <h2 className="font-display text-[clamp(1.8rem,3.4vw,3rem)] font-bold leading-[1.02] tracking-tight">
-                    <span className="mr-3 align-top font-sans text-xs font-bold tracking-[0.14em] text-on-panel/40">
+                    <span className="mr-3 align-top font-sans text-xs font-bold tracking-[0.14em] text-on-panel/70">
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     {c.title}
                   </h2>
-                  <p className="mt-3 max-w-md text-sm leading-relaxed text-on-panel/60 md:text-base">{c.text}</p>
+                  <p className="mt-3 max-w-md text-sm leading-relaxed text-on-panel/75 md:text-base">{c.text}</p>
                 </div>
               ))}
             </div>
           </div>
           <div className="lg:w-80">
-            <p className="text-[13px] font-medium text-on-panel/45">Credits</p>
+            <p className="text-[13px] font-medium text-on-panel/70">Credits</p>
             <p className="font-display text-6xl font-bold tracking-tight">
               <span data-counter className="tabular-nums">
                 {TOTAL}
               </span>
-              <span className="ml-2 text-xl font-semibold text-on-panel/40">/ {TOTAL}</span>
+              <span className="ml-2 text-xl font-semibold text-on-panel/65">/ {TOTAL}</span>
             </p>
             <div className="mt-3 h-[3px] bg-on-panel/15">
               <div data-bar className="h-full bg-on-panel" />
@@ -251,25 +252,29 @@ export default function PathScroll() {
               <div key={sem.label} data-sem={i} className="relative flex flex-col gap-2">
                 <p data-sem-head={i} className="mb-1 text-[13px] font-medium text-on-panel/70">
                   {sem.label}
-                  <span className="ml-2 text-on-panel/35">Y{Math.floor(i / 2) + 1}</span>
+                  <span className="ml-2 text-on-panel/70">Y{Math.floor(i / 2) + 1}</span>
                 </p>
-                {sem.courses.map(([code, title, cr]) => (
+                {sem.courses.map(([code, title, cr], n) => (
                   <div
                     key={code}
                     data-chip
                     data-code={code}
-                    className={`relative z-10 border bg-panel px-2.5 py-1.5 will-change-transform ${
+                    // Phones show three courses a semester; the full grid is for the desktop showpiece.
+                    className={`relative z-10 border bg-panel px-2.5 py-1.5 ${n >= PHONE_CHIPS ? "max-lg:hidden" : ""} ${
                       isPlaceholder(code) ? "border-dashed border-on-panel/25" : "border-on-panel/20"
                     }`}
                   >
                     <span data-lit aria-hidden className="pointer-events-none absolute -inset-px border border-on-panel/90 opacity-0" />
-                    <div className="flex items-baseline justify-between gap-2 text-[10px] tracking-wide text-on-panel/50">
-                      <span className="text-on-panel/85">{code}</span>
+                    <div className="flex items-baseline justify-between gap-2 text-[11px] tracking-wide text-on-panel/70">
+                      <span className="text-on-panel/90">{code}</span>
                       <span>{cr}</span>
                     </div>
-                    <p className="truncate text-[12px] leading-snug text-on-panel/70">{title}</p>
+                    <p className="truncate text-[12px] leading-snug text-on-panel/80">{title}</p>
                   </div>
                 ))}
+                {sem.courses.length > PHONE_CHIPS && (
+                  <p className="text-[13px] text-on-panel/70 lg:hidden">+{sem.courses.length - PHONE_CHIPS} more</p>
+                )}
               </div>
             ))}
           </div>
@@ -279,11 +284,11 @@ export default function PathScroll() {
             aria-hidden
             className="pointer-events-none absolute inset-0 z-20 hidden place-items-center opacity-0 lg:grid"
           >
-            <div className="-rotate-6 border-4 border-on-panel px-10 py-5 text-center">
+            <div className="-rotate-6 rounded-[var(--radius-card)] border-4 border-gold bg-panel px-10 py-5 text-center shadow-[0_24px_60px_-20px_rgb(0_0_0/0.5)]">
               <p className="font-display text-[clamp(3rem,7vw,6.5rem)] font-semibold leading-none tracking-[-0.03em]">
                 Graduated
               </p>
-              <p className="mt-2 text-[13px] font-medium text-on-panel/70">
+              <p className="mt-2 text-[13px] font-medium text-on-panel/80">
                 {TOTAL} credits by Spring 2030, every rule checked
               </p>
             </div>

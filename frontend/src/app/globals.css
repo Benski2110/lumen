@@ -142,6 +142,10 @@
     outline: 2px solid var(--ink);
     outline-offset: 2px;
   }
+  /* On the green panels the ink outline nearly vanishes; use the panel's own text colour. */
+  .bg-panel :focus-visible {
+    outline-color: var(--on-panel);
+  }
 }
 
 @layer components {

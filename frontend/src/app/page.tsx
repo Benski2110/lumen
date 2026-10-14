@@ -6,10 +6,10 @@ import PathScroll from "@/components/home/PathScroll";
 const ROLES: { who: string; text: string; links: { label: string; href: string }[] }[] = [
   {
     who: "Student",
-    text: "Imports their unofficial transcript, which is read in the browser and never uploaded. Asks the Advisor what to take next, or what failing a course would change.",
+    text: "Imports their unofficial transcript, which is read in the browser and never uploaded. Asks Lumen what to take next, or what failing a course would change.",
     links: [
       { label: "Open the planner", href: "/planner" },
-      { label: "Ask the Advisor", href: "/advisor" },
+      { label: "Ask Lumen", href: "/advisor" },
     ],
   },
   {
@@ -29,10 +29,10 @@ const LINK = "text-sm font-semibold underline decoration-ink/30 underline-offset
 export default function Home() {
   return (
     <main>
-      <section className="mx-auto grid min-h-[calc(100vh-58px)] max-w-[1500px] lg:grid-cols-[1.05fr_0.95fr]">
+      <section className="mx-auto grid min-h-[calc(100vh-58px)] max-w-[1500px] grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
         <div className="flex flex-col justify-center border-b border-line px-5 py-14 md:px-10 md:py-20 lg:border-r lg:border-b-0">
           <p className="eyebrow mb-6">A capstone project at Al Akhawayn University, Fall 2026</p>
-          <h1 className="font-wordmark text-[clamp(3.5rem,10vw,7rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.05em]">
+          <h1 className="font-wordmark text-[clamp(2.5rem,13vw,7rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.05em]">
             Lumen
           </h1>
           <p className="mt-8 max-w-[21ch] text-balance font-display text-[clamp(1.6rem,3vw,2.4rem)] font-semibold leading-[1.12] tracking-[-0.02em]">
@@ -47,7 +47,7 @@ export default function Home() {
               Open the planner
             </Link>
             <Link href="/advisor" className="btn">
-              Ask the Advisor
+              Ask Lumen
             </Link>
           </div>
         </div>

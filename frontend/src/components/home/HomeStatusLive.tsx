@@ -54,35 +54,61 @@ function Status({ plan }: { plan: Plan }) {
   const result = validation.data;
   const met = result?.requirements.filter((g) => g.satisfied).length;
   const last = plan.terms.findLast((t) => t.courses.length > 0);
+  // The first thing a student needs from Home: does the plan break a rule?
+  const problems = result?.issues.filter((i) => i.severity === "error").length;
 
   if (validation.isError) {
-    return <p className="text-sm text-on-panel/60">Your plan is saved, but the audit service is not reachable to check it.</p>;
+    return (
+      <p className="text-sm leading-relaxed text-on-panel/70">
+        Your plan is saved, but Lumen cannot check it right now. Try again in a minute, or{" "}
+        <Link href="/planner" className={LINK}>
+          open the planner
+        </Link>
+        .
+      </p>
+    );
   }
 
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
       <dl className="flex flex-wrap gap-x-8 gap-y-4">
         <div>
-          <dt className="text-[13px] font-medium text-on-panel/55">Your plan finishes</dt>
-          <dd className="mt-1 font-display text-2xl font-bold tracking-tight">{last ? termLabel(last) : "Not planned"}</dd>
-        </div>
-        <div>
-          <dt className="text-[13px] font-medium text-on-panel/55">Credits</dt>
-          <dd className="mt-1 font-display text-2xl font-bold tracking-tight tabular-nums">
-            {result ? <CountUp to={result.total_credits} /> : "–"}
-            <span className="ml-1 text-sm font-semibold text-on-panel/50">of {degree?.min_credits ?? "–"}</span>
+          <dt className="text-[13px] font-medium text-on-panel/70">Checked against the catalog</dt>
+          <dd className="mt-2">
+            {problems === undefined ? (
+              <span className="text-sm text-on-panel/70">Checking…</span>
+            ) : problems > 0 ? (
+              <span className="inline-block rounded-full border border-danger-line bg-danger-soft px-3 py-1 text-sm font-semibold text-danger">
+                {problems} {problems === 1 ? "problem" : "problems"}
+              </span>
+            ) : (
+              <span className="inline-block rounded-full border border-ok-line bg-ok-soft px-3 py-1 text-sm font-semibold text-ok">
+                No problems
+              </span>
+            )}
           </dd>
         </div>
         <div>
-          <dt className="text-[13px] font-medium text-on-panel/55">Requirements met</dt>
+          <dt className="text-[13px] font-medium text-on-panel/70">Last planned semester</dt>
+          <dd className="mt-1 font-display text-2xl font-bold tracking-tight">{last ? termLabel(last) : "Not planned"}</dd>
+        </div>
+        <div>
+          <dt className="text-[13px] font-medium text-on-panel/70">Credits</dt>
+          <dd className="mt-1 font-display text-2xl font-bold tracking-tight tabular-nums">
+            {result ? <CountUp to={result.total_credits} /> : "–"}
+            <span className="ml-1 text-sm font-semibold text-on-panel/70">of {degree?.min_credits ?? "–"}</span>
+          </dd>
+        </div>
+        <div>
+          <dt className="text-[13px] font-medium text-on-panel/70">Requirements met</dt>
           <dd className="mt-1 font-display text-2xl font-bold tracking-tight tabular-nums">
             {met !== undefined ? <CountUp to={met} /> : "–"}
-            <span className="ml-1 text-sm font-semibold text-on-panel/50">of {result?.requirements.length ?? "–"}</span>
+            <span className="ml-1 text-sm font-semibold text-on-panel/70">of {result?.requirements.length ?? "–"}</span>
           </dd>
         </div>
       </dl>
       <Link href="/planner" className={LINK}>
-        Continue planning
+        {problems ? "Fix them in the planner" : "Continue planning"}
       </Link>
     </div>
   );
