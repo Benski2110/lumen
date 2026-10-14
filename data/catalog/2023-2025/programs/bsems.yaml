@@ -56,8 +56,8 @@ degrees:
         name: Art Appreciation & Creation
         choose:
           credits: 3
-          from: [HUM2301, ART1301, ART1302, ART1303, ART1304, ART1305, ART3399, ENG2320, LIT3370]
-        note: COM 2327 also counts but is not modelled (its prerequisite is outside this catalog).
+          from: [HUM2301, ART1301, ART1302, ART1303, ART1304, ART1305, ART3399, COM2327, COM2427, ENG2320, LIT3370]  # A46
+        note: COM 2427 is COM 2327 under its newer number (4 SCH).
       - id: social-sciences
         area: General Education
         name: Social Sciences

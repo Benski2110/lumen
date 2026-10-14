@@ -116,6 +116,11 @@ courses:
       - classification: junior
     coreq: []
 extra_courses:
+  COM2427:
+    title: Art and Design Production
+    credits: 4
+    prereq: {course: COM2403}
+    note: COM 2327 under its newer number, as AUI transcripts show it from Fall 2024 (A46).
   MINOR1:
     title: Minor course 1
     credits: 3

@@ -198,3 +198,11 @@ def test_switching_specialization_does_not_pile_on_courses(bscsc, spec):
     csys = {c for g in bscsc.degrees["BSCSC"].specializations["CSYS"].groups for c in g.courses}
     kept = csys & {c for t in scenario.plan.terms for c in t.courses}
     assert kept <= counted
+
+
+def test_com_2427_counts_toward_art_in_the_2023_2025_edition(bscsc):
+    """COM 2427 is COM 2327 under its newer number (A46)."""
+    for code in ("COM2427", "COM2327"):
+        plan = Plan(program="BSCSC", completed=[{"course": code, "grade": "A"}])
+        art = next(g for g in validate_plan(bscsc, plan).requirements if g.id == "art")
+        assert art.satisfied and art.courses == [code]

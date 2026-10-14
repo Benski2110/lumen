@@ -202,6 +202,11 @@ courses:
     title: Art and Design Production
     credits: 3
     prereq: {course: COM2403}
+  COM2427:
+    title: Art and Design Production
+    credits: 4
+    prereq: {course: COM2403}
+    note: COM 2327 under its newer number, as AUI transcripts show it from Fall 2024 (A46).
   COM2403:
     title: Photography and Visual Story Telling
     credits: 4
