@@ -19,3 +19,6 @@ out/
 # Data that must never be committed (raw / identifiable)
 data/raw/
 loadtests/results/
+
+# Impeccable design-review snapshots (regenerate with /impeccable critique)
+.impeccable/
