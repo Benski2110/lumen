@@ -75,3 +75,30 @@ class StudentOut(BaseModel):
     email: str
     linked_at: datetime
     plan: PlanOut | None
+
+
+class ConcernMessage(BaseModel):
+    role: Literal["student", "advisor"]
+    content: str = Field(min_length=1, max_length=4000)
+
+
+class ConcernIn(BaseModel):
+    """A conversation with the advisor, shared with the student's mentor."""
+
+    messages: list[ConcernMessage] = Field(min_length=1, max_length=40)
+    note: str = Field(default="", max_length=1000)  # what the student adds for the mentor
+
+
+class ConcernOut(BaseModel):
+    id: uuid.UUID
+    student_id: uuid.UUID
+    student_name: str
+    mentor_name: str
+    note: str
+    messages: list[ConcernMessage]
+    created_at: datetime
+    resolved_at: datetime | None
+
+
+class ConcernPatch(BaseModel):
+    resolved: bool

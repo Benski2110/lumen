@@ -74,6 +74,25 @@ class Mentorship(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
+class Concern(Base):
+    """An advisor conversation a student shared with their mentor."""
+
+    __tablename__ = "concern"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    student_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(f"{SCHEMA}.account.id", ondelete="CASCADE"), index=True
+    )
+    # The mentor at the time of sharing; a later change of mentor does not move it.
+    mentor_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(f"{SCHEMA}.account.id", ondelete="CASCADE"), index=True
+    )
+    note: Mapped[str] = mapped_column(String(1000), default="")
+    messages: Mapped[list] = mapped_column(JSON)  # [{"role": "student"|"advisor", "content"}]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
 def make_engine(url: str) -> Engine:
     if url.startswith("sqlite"):
         # SQLite has no schemas; tests map `users` away.

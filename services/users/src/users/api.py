@@ -7,6 +7,7 @@ import os
 import uuid
 from collections.abc import Iterator
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Response, status
@@ -18,8 +19,11 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from users import config, security
-from users.db import Account, Mentorship, SavedPlan, create_tables, make_engine
+from users.db import Account, Concern, Mentorship, SavedPlan, create_tables, make_engine
 from users.schemas import (
+    ConcernIn,
+    ConcernOut,
+    ConcernPatch,
     LoginIn,
     MentorChoice,
     MentorOut,
@@ -252,3 +256,71 @@ def my_students(account: Me, db: DB) -> list[StudentOut]:
             )
         )
     return students
+
+
+# ---------- concerns shared with the mentor ----------
+
+
+def _concern_out(db: Session, concern: Concern) -> ConcernOut:
+    student, mentor = db.get(Account, concern.student_id), db.get(Account, concern.mentor_id)
+    return ConcernOut(
+        id=concern.id,
+        student_id=concern.student_id,
+        student_name=student.name if student else "",
+        mentor_name=mentor.name if mentor else "",
+        note=concern.note,
+        messages=concern.messages,
+        created_at=concern.created_at,
+        resolved_at=concern.resolved_at,
+    )
+
+
+@app.post("/concerns", response_model=ConcernOut, status_code=status.HTTP_201_CREATED)
+def share_concern(body: ConcernIn, account: Me, db: DB) -> ConcernOut:
+    """A student shares an advisor conversation with their current mentor."""
+    if account.role != "student":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Only students share concerns")
+    link = db.get(Mentorship, account.id)
+    if link is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Choose your mentor on your profile first")
+    concern = Concern(
+        student_id=account.id,
+        mentor_id=link.mentor_id,
+        note=body.note.strip(),
+        messages=[m.model_dump() for m in body.messages],
+    )
+    db.add(concern)
+    db.commit()
+    return _concern_out(db, concern)
+
+
+@app.get("/concerns", response_model=list[ConcernOut])
+def my_concerns(account: Me, db: DB) -> list[ConcernOut]:
+    """What this student has shared, newest first."""
+    stmt = (
+        select(Concern).where(Concern.student_id == account.id).order_by(Concern.created_at.desc())
+    )
+    return [_concern_out(db, c) for c in db.scalars(stmt)]
+
+
+@app.get("/mentor/concerns", response_model=list[ConcernOut])
+def mentor_concerns(account: Me, db: DB) -> list[ConcernOut]:
+    """Concerns shared with this mentor: open ones first, newest first."""
+    if account.role != "mentor":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Only mentors receive concerns")
+    stmt = select(Concern).where(Concern.mentor_id == account.id)
+    concerns = sorted(
+        db.scalars(stmt), key=lambda c: (c.resolved_at is not None, -c.created_at.timestamp())
+    )
+    return [_concern_out(db, c) for c in concerns]
+
+
+@app.patch("/mentor/concerns/{concern_id}", response_model=ConcernOut)
+def resolve_concern(concern_id: uuid.UUID, body: ConcernPatch, account: Me, db: DB) -> ConcernOut:
+    concern = db.get(Concern, concern_id)
+    # 404 for someone else's, as for plans, so ids cannot be probed.
+    if concern is None or concern.mentor_id != account.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Concern not found")
+    concern.resolved_at = datetime.now(UTC) if body.resolved else None
+    db.commit()
+    return _concern_out(db, concern)
