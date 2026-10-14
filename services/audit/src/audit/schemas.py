@@ -78,7 +78,8 @@ class GroupStatus(BaseModel):
 class ValidationResult(BaseModel):
     valid: bool
     issues: list[Issue]
-    total_credits: int
+    total_credits: int  # completed and planned degree credits, each course counted once
+    earned_credits: int = 0  # from completed courses only
     requirements: list[GroupStatus]
 
 

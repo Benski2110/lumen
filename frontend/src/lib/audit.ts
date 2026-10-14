@@ -64,7 +64,8 @@ export interface GroupStatus {
 export interface ValidationResult {
   valid: boolean;
   issues: Issue[];
-  total_credits: number;
+  total_credits: number; // completed and planned, each course counted once
+  earned_credits: number; // completed courses only
   requirements: GroupStatus[];
 }
 

@@ -70,11 +70,14 @@ def validate_plan(catalog: Catalog, plan: Plan) -> ValidationResult:
             Issue(code=code, severity=severity, message=message, course=course, term=term)
         )
 
+    earned = 0
+
     def result(total_credits=0, requirements=()) -> ValidationResult:
         return ValidationResult(
             valid=not any(i.severity == "error" for i in issues),
             issues=issues,
             total_credits=total_credits,
+            earned_credits=earned,
             requirements=list(requirements),
         )
 
@@ -122,6 +125,7 @@ def validate_plan(catalog: Catalog, plan: Plan) -> ValidationResult:
             credited.add(done.course)
             credits_earned += course.credits
 
+    earned = credits_earned
     placements = frozenset(plan.placements)
     core = core_courses(catalog, groups)
     seen_terms: set[tuple[int, int]] = set()

@@ -91,3 +91,8 @@ def test_withdrawals_earn_nothing_and_leave_the_course_needed(catalog, grade):
     core = next(r for r in result.requirements if r.id == "core")
     assert "MTH1311" in core.missing
     assert "INVALID_GRADE" not in {i.code for i in result.issues}
+
+
+def test_earned_credits_leave_out_planned_semesters(catalog):
+    result = validate_plan(catalog, plan([("MTH1311", "B")], [("fall", 2026, ["CSC1401"])]))
+    assert (result.earned_credits, result.total_credits) == (4, 8)

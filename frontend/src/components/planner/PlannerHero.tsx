@@ -46,7 +46,14 @@ export default function PlannerHero(props: Props) {
   const totalRequired = areas.reduce((n, a) => n + a.required, 0) || 1;
 
   const stats: [string, number | undefined, string, string?][] = [
-    ["Credits", result?.total_credits, `/ ${minCredits}`],
+    [
+      "Credits",
+      result?.total_credits,
+      // The total includes the planned semesters; what is already earned is said apart.
+      result && result.earned_credits !== result.total_credits
+        ? `/ ${minCredits} · ${result.earned_credits} earned`
+        : `/ ${minCredits}`,
+    ],
     ["Requirements", result ? met : undefined, `/ ${result?.requirements.length ?? "—"}`],
     ["Problems", result ? errors : undefined, errors ? "to fix" : "none", errors ? "text-danger-line" : ""],
     ["Semesters", plan.terms.length, last ? `to ${termLabel(last)}` : "planned"],
