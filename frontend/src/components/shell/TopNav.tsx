@@ -24,8 +24,8 @@ const BASE_ITEMS: Item[] = [
   { href: "/mentor", label: "Mentor dashboard" },
 ];
 
-// Behind the black panel, two grey layers sweep in first.
-const LAYERS = ["#d4d4d4", "#737373"];
+// Behind the panel, two green layers sweep in first.
+const LAYERS = ["#cfe0d3", "#5f8a69"]; // AUI green tints
 
 // The last entry is the account: Profile when signed in, Sign in otherwise.
 function useMenuItems(): Item[] {

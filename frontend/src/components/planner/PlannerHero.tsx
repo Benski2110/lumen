@@ -74,7 +74,7 @@ export default function PlannerHero(props: Props) {
           <div className="flex shrink-0 flex-wrap gap-2">
             <button
               type="button"
-              className="btn border-on-panel bg-on-panel text-panel hover:opacity-85"
+              className="btn border-gold bg-gold text-on-gold hover:opacity-85"
               onClick={props.onAddSemester}
             >
               Add semester
@@ -129,7 +129,7 @@ export default function PlannerHero(props: Props) {
                   title={`${a.area}: ${a.earned}/${a.required} SCH`}
                 >
                   <div
-                    className="h-full bg-on-panel transition-[width] duration-700 ease-out"
+                    className="h-full bg-gold transition-[width] duration-700 ease-out"
                     style={{ width: `${(a.earned / a.required) * 100}%` }}
                   />
                 </div>

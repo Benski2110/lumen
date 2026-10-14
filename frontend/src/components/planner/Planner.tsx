@@ -415,7 +415,7 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
             </YearRow>
             {plan.terms.length === 0 && taken.length === 0 && (
               <YearRow label="Year 1">
-                <div className="flex flex-col justify-center border border-dashed border-ink/30 p-8">
+                <div className="flex flex-col justify-center rounded-[var(--radius-card)] border border-dashed border-ink/30 p-8">
                   <p className="eyebrow">Start here</p>
                   <p className="mt-3 text-sm leading-relaxed text-mute">
                     Choose a specialization and placements, record any completed courses, then add
@@ -501,7 +501,7 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
             </datalist>
           </section>
 
-          <aside className="flex flex-col overflow-hidden border border-line bg-card lg:sticky lg:top-[74px] lg:max-h-[calc(100vh-90px)]">
+          <aside className="card flex flex-col lg:sticky lg:top-[74px] lg:max-h-[calc(100vh-90px)]">
             <div role="tablist" aria-label="Planning tools" className="flex border-b border-line">
               {TOOLS.map((t) => (
                 <button
@@ -566,7 +566,7 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
         {/* Drawn above everything, so a course dragged out of the scrolling list stays visible. */}
         <DragOverlay dropAnimation={null}>
           {dragging && (
-            <div className="w-56 cursor-grabbing border border-ink bg-card px-4 py-3 shadow-[6px_6px_0_rgba(0,0,0,0.12)]">
+            <div className="w-56 cursor-grabbing rounded-[var(--radius-ctl)] border border-ink bg-card px-4 py-3 shadow-[var(--shadow-card)]">
               <div className="flex items-baseline justify-between gap-2 text-[11px] tracking-wide text-mute">
                 <span className="text-ink">{dragging.code}</span>
                 <span>{catalog.get(dragging.code)?.credits ?? "?"} SCH</span>

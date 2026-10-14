@@ -24,7 +24,7 @@ export default function TakenColumn({ semester, catalog, issues, onGrade, onRemo
     .reduce((sum, e) => sum + (catalog.get(e.course)?.credits ?? 0), 0);
 
   return (
-    <article className="flex flex-col border border-line bg-card" aria-label={`${label}, taken`}>
+    <article className="card flex flex-col" aria-label={`${label}, taken`}>
       <header className="flex items-center justify-between gap-2 border-b border-line bg-tint px-4 py-3">
         <h3 className="text-sm font-bold">{label}</h3>
         <span className="flex items-center gap-2 text-xs tabular-nums text-mute">

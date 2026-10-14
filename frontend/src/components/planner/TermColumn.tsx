@@ -57,8 +57,9 @@ export default function TermColumn(props: Props) {
   return (
     <article
       ref={setNodeRef}
-      className={`flex flex-col border bg-card transition-colors ${
-        isOver ? "border-ink ring-1 ring-ink" : props.isTarget ? "border-ink" : "border-line"
+      className={`card flex flex-col transition-colors ${
+        // Soft highlights: the semester a course is dragged over, and the one being filled.
+        isOver ? "!border-panel ring-2 ring-panel/40" : props.isTarget ? "!border-panel/50 ring-4 ring-panel/10" : ""
       }`}
     >
       <header className="border-b border-line bg-paper px-4 pb-2.5 pt-3">
@@ -119,7 +120,7 @@ export default function TermColumn(props: Props) {
       </ul>
 
       {props.suggestions && (
-        <div className="mx-4 my-3 border border-dashed border-ink/30 bg-tint p-3">
+        <div className="mx-4 my-3 rounded-[10px] border border-dashed border-ink/30 bg-tint p-3">
           {props.suggestions.length === 0 ? (
             <p className="text-xs text-mute">
               Nothing to suggest here: this semester is full or the rest fits better later.
@@ -221,7 +222,7 @@ function CourseRow({ code, termKey, title, credits, prereq, area, issues, onRemo
       title={prereq ? `Prerequisites: ${prereq}` : undefined}
     >
       <span
-        className={`mt-0.5 w-10 shrink-0 border px-1 py-0.5 text-center text-[9px] font-bold tracking-[0.08em] ${
+        className={`mt-0.5 w-10 shrink-0 rounded-[5px] border px-1 py-0.5 text-center text-[9px] font-bold tracking-[0.08em] ${
           area ? "border-ink/25 text-ink" : "border-dashed border-line text-mute"
         }`}
         title={area ? `Counts toward ${area}` : "Not counted toward a requirement yet"}

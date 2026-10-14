@@ -49,7 +49,7 @@ export default function CompletedColumn({ plan, catalog, issues, onChange, onImp
     onChange(completed.map((c) => (c.course === course ? { course, grade: g } : c)));
 
   return (
-    <article className="flex flex-col border border-line bg-card">
+    <article className="card flex flex-col">
       <header className="flex items-center justify-between gap-2 border-b border-line bg-panel px-4 py-3 text-on-panel">
         <h3 className="text-sm font-bold">Completed</h3>
         <span className="text-xs tabular-nums text-on-panel/60">{credits} SCH</span>
