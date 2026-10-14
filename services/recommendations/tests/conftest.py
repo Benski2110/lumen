@@ -24,11 +24,12 @@ def candidate(code, ready=True, area="Computer Science Core", take_with=None):
 class FakeAudit:
     """Stands in for the audit service: fixed candidates, scripted issues, records what it saw."""
 
-    def __init__(self, candidates, issues=None, down=False):
+    def __init__(self, candidates, issues=None, down=False, check=None):
         self.candidates = candidates
         self.scripted = issues or []
         self.down = down
         self.validated: list[Plan] = []
+        self.checked = check  # what check() returns (a /validate result)
 
     def needed(self, plan, term):
         if self.down:
@@ -39,12 +40,27 @@ class FakeAudit:
         self.validated.append(plan)
         return self.scripted
 
+    def check(self, plan):
+        if self.down:
+            raise AuditUnavailable("audit is down")
+        self.validated.append(plan)
+        if callable(self.checked):  # a function of the plan, for what-if style checks
+            return self.checked(plan)
+        return self.checked or {"valid": True, "issues": [], "total_credits": 0, "requirements": []}
+
 
 class FakeLLM:
     def __init__(self, reply=None, down=False):
         self.reply = reply
         self.down = down
         self.prompts: list[str] = []
+        self.chats: list[tuple[str, list[dict]]] = []
+
+    def chat(self, system, messages):
+        self.chats.append((system, messages))
+        if self.down:
+            raise LLMUnavailable("no model")
+        return self.reply
 
     def complete(self, system, prompt):
         self.prompts.append(prompt)

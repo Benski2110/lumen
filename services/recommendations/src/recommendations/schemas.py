@@ -79,3 +79,31 @@ class Status(BaseModel):
     embed_model: str
     llm_model: str
     llm_available: bool
+
+
+class ChatMessage(BaseModel):
+    role: Literal["student", "advisor"]
+    content: str = Field(min_length=1, max_length=2000)
+
+
+class ChatRequest(BaseModel):
+    """A conversation about the student's plan; the last message is the student's."""
+
+    plan: Plan | None = None  # without a plan the advisor answers from the catalog only
+    messages: list[ChatMessage] = Field(min_length=1, max_length=40)
+
+
+class ChatSource(BaseModel):
+    code: str
+    title: str
+    page: int  # catalog page of the description the answer could draw on
+
+
+class ChatResponse(BaseModel):
+    reply: str
+    # What Lumen checked itself for the courses in question (e.g. what failing one would
+    # push back), shown with the reply whatever the model wrote.
+    facts: list[str] = []
+    sources: list[ChatSource]
+    llm_used: bool  # False: the model is unavailable and the reply says so
+    plan_checked: bool  # the plan's facts came from the audit service

@@ -16,6 +16,10 @@ class LLM(Protocol):
         """The model's reply, expected to be a JSON object."""
         ...
 
+    def chat(self, system: str, messages: list[dict]) -> str:
+        """A plain-text reply to a conversation ({"role": "user"|"assistant", "content"})."""
+        ...
+
 
 class OllamaLLM:
     def __init__(
@@ -27,16 +31,20 @@ class OllamaLLM:
         self.keep_alive = keep_alive  # how long Ollama keeps the model loaded afterwards
 
     def complete(self, system: str, prompt: str) -> str:
+        return self._send(system, [{"role": "user", "content": prompt}], json_reply=True)
+
+    def chat(self, system: str, messages: list[dict]) -> str:
+        return self._send(system, messages, json_reply=False)
+
+    def _send(self, system: str, messages: list[dict], json_reply: bool) -> str:
         body = {
             "model": self.model,
             "stream": False,
-            "format": "json",
             "options": {"temperature": 0.2},
-            "messages": [
-                {"role": "system", "content": system},
-                {"role": "user", "content": prompt},
-            ],
+            "messages": [{"role": "system", "content": system}, *messages],
         }
+        if json_reply:
+            body["format"] = "json"
         if self.keep_alive is not None:
             body["keep_alive"] = self.keep_alive
         try:

@@ -31,8 +31,8 @@ class VectorStore(Protocol):
 
     def count(self) -> int: ...
 
-    def search(self, vector: list[float], codes: set[str], k: int) -> list[Hit]:
-        """The `k` chunks nearest to `vector`, considering only the courses in `codes`."""
+    def search(self, vector: list[float], codes: set[str] | None, k: int) -> list[Hit]:
+        """The `k` chunks nearest to `vector`, among the courses in `codes` (None: all)."""
         ...
 
 
@@ -98,14 +98,12 @@ class PgVectorStore:
         with Session(self.engine) as db:
             return len(db.scalars(select(ChunkRow.code)).all())
 
-    def search(self, vector: list[float], codes: set[str], k: int) -> list[Hit]:
+    def search(self, vector: list[float], codes: set[str] | None, k: int) -> list[Hit]:
         distance = ChunkRow.embedding.cosine_distance(vector)
-        stmt = (
-            select(ChunkRow, distance.label("distance"))
-            .where(ChunkRow.code.in_(codes))
-            .order_by(distance)
-            .limit(k)
-        )
+        stmt = select(ChunkRow, distance.label("distance"))
+        if codes is not None:
+            stmt = stmt.where(ChunkRow.code.in_(codes))
+        stmt = stmt.order_by(distance).limit(k)
         with Session(self.engine) as db:
             return [Hit(_to_chunk(row), 1.0 - float(d)) for row, d in db.execute(stmt)]
 
@@ -125,12 +123,16 @@ class MemoryStore:
     def count(self) -> int:
         return len(self._rows)
 
-    def search(self, vector: list[float], codes: set[str], k: int) -> list[Hit]:
+    def search(self, vector: list[float], codes: set[str] | None, k: int) -> list[Hit]:
         def cosine(a: list[float], b: list[float]) -> float:
             dot = sum(x * y for x, y in zip(a, b, strict=True))
             na = math.sqrt(sum(x * x for x in a)) or 1.0
             nb = math.sqrt(sum(y * y for y in b)) or 1.0
             return dot / (na * nb)
 
-        hits = [Hit(c, cosine(vector, v)) for c, v in self._rows.values() if c.code in codes]
+        hits = [
+            Hit(c, cosine(vector, v))
+            for c, v in self._rows.values()
+            if codes is None or c.code in codes
+        ]
         return sorted(hits, key=lambda h: h.score, reverse=True)[:k]

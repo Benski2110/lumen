@@ -40,6 +40,10 @@ class Audit(Protocol):
 
     def issues(self, plan: Plan) -> list[Issue]: ...
 
+    def check(self, plan: Plan) -> dict:
+        """The audit service's full validation result for the plan."""
+        ...
+
 
 class HttpAudit:
     def __init__(self, base_url: str, timeout: float = 20.0):
@@ -73,6 +77,9 @@ class HttpAudit:
                 )
         return list(seen.values())
 
+    def check(self, plan: Plan) -> dict:
+        return self._post("/validate", plan.model_dump())
+
     def issues(self, plan: Plan) -> list[Issue]:
-        data = self._post("/validate", plan.model_dump())
+        data = self.check(plan)
         return [Issue(i["severity"], i["code"], i["message"], i["course"]) for i in data["issues"]]

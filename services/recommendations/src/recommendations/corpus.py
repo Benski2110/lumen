@@ -22,6 +22,14 @@ class Chunk:
         return hashlib.sha256(f"{self.code}|{self.title}|{self.text}".encode()).hexdigest()
 
 
+def catalog_codes(data_dir: Path) -> set[str]:
+    """Every course code in every catalog edition (to spot a course a model made up)."""
+    codes: set[str] = set()
+    for courses in sorted((data_dir / "catalog").glob("*/courses.yaml")):
+        codes |= set(yaml.safe_load(courses.read_text())["courses"])
+    return codes
+
+
 def load_corpus(data_dir: Path, edition: str) -> list[Chunk]:
     """One chunk per course of the catalog edition that has a catalog description.
 

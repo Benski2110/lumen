@@ -11,10 +11,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from recommendations import config
 from recommendations.advisor import Advisor
 from recommendations.audit_client import AuditUnavailable, HttpAudit
-from recommendations.corpus import load_corpus
+from recommendations.chat import chat
+from recommendations.corpus import catalog_codes, load_corpus
 from recommendations.embeddings import FastEmbedder
 from recommendations.llm import OllamaLLM
-from recommendations.schemas import AdviseRequest, AdviseResponse, Status
+from recommendations.schemas import (
+    AdviseRequest,
+    AdviseResponse,
+    ChatRequest,
+    ChatResponse,
+    Status,
+)
 from recommendations.store import PgVectorStore, make_engine
 
 
@@ -29,6 +36,7 @@ async def lifespan(app: FastAPI):
             config.ollama_url(), config.ollama_model(), keep_alive=config.ollama_keep_alive()
         )
         app.state.advisor = Advisor(store, embedder, llm, HttpAudit(config.audit_url()))
+        app.state.catalog_codes = catalog_codes(config.data_dir())
     yield
 
 
@@ -68,3 +76,13 @@ def advise(body: AdviseRequest, request: Request) -> AdviseResponse:
         return _advisor(request).advise(body)
     except AuditUnavailable as e:
         raise HTTPException(503, str(e)) from e
+
+
+@app.post("/chat", response_model=ChatResponse)
+def advisor_chat(body: ChatRequest, request: Request) -> ChatResponse:
+    """The student's conversation with the advisor about their plan and concerns."""
+    if body.messages[-1].role != "student":
+        raise HTTPException(422, "The last message must be the student's")
+    a = _advisor(request)
+    codes = getattr(request.app.state, "catalog_codes", None) or set()
+    return chat(body, a.store, a.embedder, a.llm, a.audit, codes)
