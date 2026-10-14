@@ -20,6 +20,16 @@ class CompletedCourse(BaseModel):
     title: str | None = None
 
 
+class EarlierAttempt(BaseModel):
+    """An attempt a later repeat replaced (a failed or withdrawn course taken again). Shown in
+    the planner's history; the audit ignores it."""
+
+    course: str
+    grade: str
+    term: Term | None = None
+    year: int | None = None
+
+
 class PlannedTerm(BaseModel):
     term: Term
     year: int
@@ -41,6 +51,7 @@ class Plan(BaseModel):
     # in the fall after) or combined in one semester, 7 SCH with approval (A44).
     internship: Literal["separate", "combined"] = "separate"
     completed: list[CompletedCourse] = Field(default_factory=list)
+    earlier_attempts: list[EarlierAttempt] = Field(default_factory=list)
     terms: list[PlannedTerm] = Field(default_factory=list)
 
 

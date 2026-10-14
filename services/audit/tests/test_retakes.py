@@ -82,3 +82,12 @@ def test_the_planner_schedules_the_retake_of_a_d(catalog):
         for c in {c for t in result.plan.terms for c in t.courses} | {"MTH1311"}
         if catalog.courses[c].degree_credit
     )
+
+
+@pytest.mark.parametrize("grade", ["W", "WF", "WP"])
+def test_withdrawals_earn_nothing_and_leave_the_course_needed(catalog, grade):
+    result = validate_plan(catalog, plan([("MTH1311", grade)]))
+    assert result.total_credits == 0
+    core = next(r for r in result.requirements if r.id == "core")
+    assert "MTH1311" in core.missing
+    assert "INVALID_GRADE" not in {i.code for i in result.issues}

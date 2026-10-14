@@ -9,6 +9,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, EmailStr, Field
 
 Role = Literal["student", "mentor"]
+Bac = Literal["moroccan", "french", "international"]
 
 
 class RegisterIn(BaseModel):
@@ -29,10 +30,12 @@ class UserOut(BaseModel):
     email: str
     name: str
     role: Role
+    bac: Bac | None = None
 
 
 class UserPatch(BaseModel):
     name: str = Field(min_length=1, max_length=120)
+    bac: Bac | None = None  # left as it is when omitted
 
 
 class MentorOut(BaseModel):

@@ -100,6 +100,17 @@ def test_update_name(client):
     assert client.get("/me", headers=auth(token)).json()["name"] == "Sara B."
 
 
+def test_baccalaureate_status(client):
+    h = auth(token_of(client))
+    assert client.get("/me", headers=h).json()["bac"] is None
+    r = client.patch("/me", json={"name": "Sara", "bac": "international"}, headers=h)
+    assert r.json()["bac"] == "international"
+    # A rename that leaves bac out keeps it; null clears it; unknown values are refused.
+    assert client.patch("/me", json={"name": "S"}, headers=h).json()["bac"] == "international"
+    assert client.patch("/me", json={"name": "S", "bac": None}, headers=h).json()["bac"] is None
+    assert client.patch("/me", json={"name": "S", "bac": "swiss"}, headers=h).status_code == 422
+
+
 def test_plan_crud(client):
     h = auth(token_of(client))
     assert client.get("/plans", headers=h).json() == []

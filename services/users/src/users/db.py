@@ -37,6 +37,8 @@ class Account(Base):
     name: Mapped[str] = mapped_column(String(120))
     password_hash: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(16))  # "student" | "mentor"
+    # Baccalaureate: "moroccan" | "french" | "international"; None until the student says.
+    bac: Mapped[str | None] = mapped_column(String(16), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
@@ -105,3 +107,9 @@ def create_tables(engine: Engine) -> None:
         with engine.begin() as conn:
             conn.execute(text(f"CREATE SCHEMA IF NOT EXISTS {SCHEMA}"))
     Base.metadata.create_all(engine)
+    if engine.dialect.name == "postgresql":
+        # create_all leaves existing tables alone, so a column added later is added here.
+        with engine.begin() as conn:
+            conn.execute(
+                text(f"ALTER TABLE {SCHEMA}.account ADD COLUMN IF NOT EXISTS bac VARCHAR(16)")
+            )

@@ -88,7 +88,9 @@ Me = Annotated[Account, Depends(current_account)]
 
 
 def _user_out(account: Account) -> UserOut:
-    return UserOut(id=account.id, email=account.email, name=account.name, role=account.role)
+    return UserOut(
+        id=account.id, email=account.email, name=account.name, role=account.role, bac=account.bac
+    )
 
 
 def _token_out(account: Account) -> TokenOut:
@@ -140,6 +142,8 @@ def me(account: Me) -> UserOut:
 @app.patch("/me", response_model=UserOut)
 def update_me(body: UserPatch, account: Me, db: DB) -> UserOut:
     account.name = body.name.strip()
+    if "bac" in body.model_fields_set:
+        account.bac = body.bac
     db.commit()
     return _user_out(account)
 
