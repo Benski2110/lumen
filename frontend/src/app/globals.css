@@ -146,6 +146,9 @@
   .bg-panel :focus-visible {
     outline-color: var(--on-panel);
   }
+  .bg-panel .card :focus-visible {
+    outline-color: var(--ink);
+  }
 }
 
 @layer components {

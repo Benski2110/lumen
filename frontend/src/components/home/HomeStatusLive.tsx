@@ -73,7 +73,7 @@ function Status({ plan }: { plan: Plan }) {
     <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
       <dl className="flex flex-wrap gap-x-8 gap-y-4">
         <div>
-          <dt className="text-[13px] font-medium text-on-panel/70">Checked against the catalog</dt>
+          <dt className="text-[13px] font-medium text-on-panel/70">Your plan</dt>
           <dd className="mt-2">
             {problems === undefined ? (
               <span className="text-sm text-on-panel/70">Checking…</span>
