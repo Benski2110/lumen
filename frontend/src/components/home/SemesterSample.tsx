@@ -50,14 +50,14 @@ function Row({ c, error, compact, children }: { c: Course; error?: boolean; comp
   return (
     <li
       data-sample-flip={c.code}
-      className={`relative flex items-start gap-3 border-b border-line px-4 py-2.5 last:border-b-0 ${error ? "bg-danger-soft/60" : ""}`}
+      className={`relative flex items-start gap-3 border-b border-line px-3.5 py-2 last:border-b-0 ${error ? "bg-danger-soft/60" : ""}`}
     >
       <span className="mt-0.5 w-10 shrink-0 rounded-[5px] border border-ink/25 px-1 py-0.5 text-center text-[9px] font-bold tracking-[0.08em]">
         {c.area}
       </span>
       <div className={`min-w-0 flex-1 ${compact ? "flex items-baseline gap-2" : ""}`}>
         <div className={`text-[11px] tracking-wide ${error ? "font-semibold text-danger" : "text-mute"}`}>{c.code}</div>
-        <div className={`text-sm ${compact ? "truncate" : ""}`}>{c.title}</div>
+        <div className={`text-[13px] ${compact ? "truncate" : ""}`}>{c.title}</div>
         {error && <p className="mt-1 text-[11px] font-semibold text-danger">{ERROR}</p>}
         {children}
       </div>
@@ -81,9 +81,9 @@ function Card({
 }) {
   return (
     <div className="card text-ink">
-      <header className="rounded-t-[13px] border-b border-line bg-paper px-4 pb-2.5 pt-3">
+      <header className="rounded-t-[13px] border-b border-line bg-paper px-3.5 pb-2 pt-2.5">
         <div className="flex items-center justify-between gap-2">
-          <p className="font-display text-base font-bold tracking-tight">{label}</p>
+          <p className="font-display text-[15px] font-bold tracking-tight">{label}</p>
           <span className="text-xs tabular-nums text-mute">{credits(courses)} SCH</span>
         </div>
         <Meter value={credits(courses)} />
@@ -129,8 +129,14 @@ function FixIt() {
 
   return (
     <div ref={root} className="w-full max-w-lg">
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <p className="text-[13px] font-medium text-on-panel/70">Example from the 2023-2025 catalog</p>
+      {/* Framed as a demo (user, 2026-10-14): a labelled invitation, then the cards on a tray. */}
+      <p className="mb-3 flex items-center gap-2.5 text-[15px] font-semibold">
+        <span className="rounded-full bg-gold px-2.5 py-0.5 text-[12px] font-bold text-on-gold">Demo</span>
+        Try it: fix this example plan
+      </p>
+      <div className="rounded-[22px] border border-on-panel/15 bg-on-panel/[0.06] p-2.5">
+      <div className="mb-2.5 flex items-center justify-between gap-3 px-1.5 pt-0.5">
+        <p className="text-[13px] text-on-panel/70">Checked against the 2023-2025 catalog</p>
         <div className="flex shrink-0 items-center gap-3">
           {moved && (
             <button ref={undoBtn} type="button" className="text-[13px] font-semibold text-on-panel underline decoration-on-panel/40 underline-offset-4" onClick={toggle}>
@@ -147,7 +153,7 @@ function FixIt() {
           </span>
         </div>
       </div>
-      <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-2">
         <Card
           label="Spring 2027"
           courses={spring}
@@ -161,6 +167,7 @@ function FixIt() {
           }
         />
         <Card label="Fall 2027" courses={fall} compact />
+      </div>
       </div>
     </div>
   );
