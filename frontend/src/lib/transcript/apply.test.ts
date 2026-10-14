@@ -112,6 +112,24 @@ describe("applyTranscript", () => {
     expect(plan.earlier_attempts).toEqual([{ course: "CSC2302", grade: "F", term: "fall", year: 2025 }]);
   });
 
+  it("for an international bac, leaves out French credited CR and fills the language slot", () => {
+    const cr = { ...course("FRN3210", "P"), credited: true };
+    const p = parsed({ completed: [cr, course("GER1301", "B"), course("SPA1301", "A")] });
+    const before: Plan = { ...empty, completed: [{ course: "FRN3210", grade: "P" }] };
+    const r = review(p, new Set([...CATALOG, "FRN3210"]), true);
+    expect(r.creditedFrench.map((c) => c.code)).toEqual(["FRN3210"]);
+    const { plan } = applyTranscript(before, p, new Set([...CATALOG, "FRN3210"]), {}, undefined, true);
+    expect(plan.completed!.map((c) => c.course)).toEqual(["LANG1"]);
+    expect(plan.completed![0].title).toBe("GER1301 · GER1301");
+  });
+
+  it("keeps French credit and offers no language slot without an international bac", () => {
+    const cr = { ...course("FRN3210", "P"), credited: true };
+    const p = parsed({ completed: [cr, course("GER1301", "B")] });
+    const { plan } = applyTranscript(empty, p, new Set([...CATALOG, "FRN3210"]), {});
+    expect(plan.completed!.map((c) => c.course)).toEqual(["FRN3210"]);
+  });
+
   it("notes the civic-engagement placement once", () => {
     const p = parsed({ serviceLearning: true });
     const once = applyTranscript(empty, p, CATALOG, {}).plan;

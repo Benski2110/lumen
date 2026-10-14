@@ -306,7 +306,7 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
     (i) => !i.course && !i.term && i.severity !== "info" && !progressCodes.has(i.code),
   );
   // History and plan on one timeline: the semesters already taken, then the planned ones.
-  const taken = takenSemesters(plan.completed);
+  const taken = takenSemesters(plan.completed, plan.earlier_attempts);
   const years = groupByYear([...plan.terms, ...taken]);
 
   return (
@@ -336,7 +336,8 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
             program: p.program,
             catalog_year: p.catalog_year,
             specialization: null,
-            placements: [],
+            // The international bac comes from the profile, not from this plan's setup.
+            placements: (p.placements ?? []).filter((x) => x === "INTL_STUDENT"),
             completed: [],
             terms: [],
           }));

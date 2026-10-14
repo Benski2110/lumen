@@ -4,10 +4,12 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 
 import { getCatalogs, getCourses, repairPlan, type Course, type Plan } from "@/lib/audit";
+import { useAuth } from "@/lib/auth";
 import { academicYearStart, describeEdition, editionForEntry } from "@/lib/catalog";
 import { compareTerms, currentTerm, nextTerm, termLabel } from "@/lib/plan";
 import {
   applyTranscript,
+  defaultChoices,
   firstTerm,
   lastTerm,
   passed,
@@ -32,6 +34,8 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 // Import completed courses from the AUI unofficial transcript (PDF). The file is read in
 // the browser; only course codes and grades reach the plan.
 export default function TranscriptImport({ plan, catalog, onImport, allowSummer }: Props) {
+  // An international bac replaces French with any language course (A45); the profile says which.
+  const international = useAuth().user?.bac === "international";
   const fileRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [parsed, setParsed] = useState<ParsedTranscript | null>(null);
@@ -98,17 +102,18 @@ export default function TranscriptImport({ plan, catalog, onImport, allowSummer 
   };
 
   const codes = new Set(editionCourses.data ? editionCourses.data.map((c) => c.code) : catalog.keys());
-  const r = parsed ? review(parsed, codes) : null;
+  const r = parsed ? review(parsed, codes, international) : null;
+  const chosen = r ? { ...defaultChoices(r, international), ...choices } : choices;
 
   // Slots still open for each kind, counting what the mentor has already assigned above.
   const used = new Set((plan.completed ?? []).map((c) => c.course));
   const open = (kind: "minor" | "free") =>
     SLOT_CODES[kind].filter((s) => !used.has(s)).length -
-    Object.entries(choices).filter(([code, k]) => k === kind && r?.unknown.some((c) => c.code === code && passed(c))).length;
+    Object.entries(chosen).filter(([code, k]) => k === kind && r?.unknown.some((c) => c.code === code && passed(c))).length;
 
   const apply = async () => {
     if (!parsed) return;
-    const { plan: applied, slotted, noRoom } = applyTranscript(plan, parsed, codes, choices, editionYear);
+    const { plan: applied, slotted, noRoom } = applyTranscript(plan, parsed, codes, choices, editionYear, international);
     let next: Plan = { ...applied, specialization: specChoice || applied.specialization || null };
     const parts = [
       `Imported ${plural(r!.known.length, "course")} from the transcript`,
@@ -288,8 +293,15 @@ export default function TranscriptImport({ plan, catalog, onImport, allowSummer 
                 {parsed.superseded.length > 0 && (
                   <p className="mt-2 text-xs text-mute">
                     {plural(parsed.superseded.length, "earlier attempt")} replaced by a repeat{" "}
-                    {parsed.superseded.length === 1 ? "was" : "were"} ignored (
+                    {parsed.superseded.length === 1 ? "is" : "are"} kept in your history (
                     {parsed.superseded.map((c) => `${c.code} ${c.grade || ""}`.trim()).join(", ")}).
+                  </p>
+                )}
+                {r.creditedFrench.length > 0 && (
+                  <p className="mt-2 text-xs text-mute">
+                    International bac: {r.creditedFrench.map((c) => c.code).join(", ")} (CR) is French credit the
+                    university granted, not a class you took, so it is left out. A language course fills the
+                    French requirement instead.
                   </p>
                 )}
                 {parsed.serviceLearning && (
@@ -332,7 +344,8 @@ export default function TranscriptImport({ plan, catalog, onImport, allowSummer 
                       <UnknownRow
                         key={c.code}
                         course={c}
-                        value={choices[c.code] ?? "skip"}
+                        value={chosen[c.code] ?? "skip"}
+                        international={international}
                         onChange={(slot) => setChoices((s) => ({ ...s, [c.code]: slot }))}
                       />
                     ))}
@@ -367,10 +380,12 @@ export default function TranscriptImport({ plan, catalog, onImport, allowSummer 
 function UnknownRow({
   course: c,
   value,
+  international,
   onChange,
 }: {
   course: TranscriptCourse;
   value: Slot;
+  international: boolean;
   onChange: (slot: Slot) => void;
 }) {
   const counts = passed(c);
@@ -392,6 +407,7 @@ function UnknownRow({
             <option value="skip">Skip</option>
             <option value="minor">Minor slot</option>
             <option value="free">Free elective</option>
+            {international && <option value="language">Language (instead of French)</option>}
           </select>
         ) : (
           <span className="w-28 text-xs text-mute">not passed</span>

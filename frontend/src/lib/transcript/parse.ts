@@ -26,6 +26,7 @@ export interface TranscriptCourse {
   credits: number;
   grade: string; // A+ ... F, P, W (the transcript's CR is read as P); "" while in progress
   term: TermRef;
+  credited?: boolean; // graded CR: credit the university granted, not a class taken
 }
 
 export interface ParsedTranscript {
@@ -301,7 +302,10 @@ function readRow(row: Row, cols: Columns, term: TermRef, out: ParsedTranscript) 
   }
 
   if (grade === "WIP" || grade === "IP") return { course: { ...course, grade: "" }, repeat, keep: true };
-  if (grade === "CR") course.grade = "P";
+  if (grade === "CR") {
+    course.grade = "P";
+    course.credited = true;
+  }
   else if (!GRADES.has(grade)) {
     out.warnings.push(`${label(term)}: ${code} has grade "${grade || "?"}", which Lumen does not use; skipped.`);
     return skip;

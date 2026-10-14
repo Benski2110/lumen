@@ -1,6 +1,6 @@
 // Pure helpers for editing a Plan in the planner UI. Every function returns a new Plan.
 
-import type { CompletedEntry, Plan, PlanChange, PlannedTerm, Term, TermRef } from "./audit";
+import type { CompletedEntry, EarlierAttempt, Plan, PlanChange, PlannedTerm, Term, TermRef } from "./audit";
 
 const ORDER: Term[] = ["spring", "summer", "fall"]; // within a calendar year
 
@@ -72,21 +72,33 @@ export function currentTerm(now: Date = new Date()): TermRef {
 
 export const compareTerms = (a: TermRef, b: TermRef) => order(a) - order(b);
 
-// A semester in the past, with the courses taken in it.
-export interface TakenSemester extends TermRef {
-  entries: CompletedEntry[];
+// An attempt a later repeat replaced, with the attempt that now counts (if it is known).
+export interface EarlierEntry extends EarlierAttempt {
+  later?: CompletedEntry;
 }
 
-// Completed courses grouped by the semester they were taken in, oldest first. Entries
-// without a known semester (added by hand) are not part of any.
-export function takenSemesters(completed: CompletedEntry[] = []): TakenSemester[] {
+// A semester in the past, with the courses taken in it and the attempts replaced later.
+export interface TakenSemester extends TermRef {
+  entries: CompletedEntry[];
+  earlier: EarlierEntry[];
+}
+
+// Completed courses (and replaced attempts) grouped by the semester they were taken in,
+// oldest first. Entries without a known semester (added by hand) are not part of any.
+export function takenSemesters(completed: CompletedEntry[] = [], earlier: EarlierAttempt[] = []): TakenSemester[] {
   const groups = new Map<string, TakenSemester>();
+  const group = (ref: TermRef) => {
+    const found = groups.get(termKey(ref)) ?? { term: ref.term, year: ref.year, entries: [], earlier: [] };
+    groups.set(termKey(ref), found);
+    return found;
+  };
   for (const entry of completed) {
-    if (!entry.term || !entry.year) continue;
-    const ref = { term: entry.term, year: entry.year };
-    const group = groups.get(termKey(ref)) ?? { ...ref, entries: [] };
-    group.entries.push(entry);
-    groups.set(termKey(ref), group);
+    if (entry.term && entry.year) group({ term: entry.term, year: entry.year }).entries.push(entry);
+  }
+  for (const attempt of earlier) {
+    if (!attempt.term || !attempt.year) continue;
+    const later = completed.find((c) => c.course === attempt.course);
+    group({ term: attempt.term, year: attempt.year }).earlier.push({ ...attempt, later });
   }
   return [...groups.values()].sort(compareTerms);
 }

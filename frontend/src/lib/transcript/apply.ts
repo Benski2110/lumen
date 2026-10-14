@@ -10,12 +10,19 @@ import { earnsCredit, needsRetake } from "@/lib/grades";
 import { addCourse, ensureTerm, isPlaceholder, termKey } from "@/lib/plan";
 import type { ParsedTranscript, TranscriptCourse } from "./parse";
 
-export type Slot = "skip" | "minor" | "free";
+export type Slot = "skip" | "minor" | "free" | "language";
 
 export const SLOT_CODES: Record<Exclude<Slot, "skip">, string[]> = {
   minor: ["MINOR1", "MINOR2", "MINOR3", "MINOR4", "MINOR5"],
   free: ["FREE1", "FREE2"],
+  // An international-bac student's language course in place of French (A45).
+  language: ["LANG1"],
 };
+
+// Language courses an international-bac student may take instead of French: French,
+// Spanish, German, Korean (A45).
+const LANGUAGE_PREFIXES = ["FRN", "SPA", "GER", "KOR"];
+export const isLanguage = (code: string) => LANGUAGE_PREFIXES.some((p) => code.startsWith(p));
 
 export const passed = (c: TranscriptCourse) => earnsCredit(c.grade);
 
@@ -57,19 +64,37 @@ export function suggestSpecialization(
 
 export interface Review {
   known: TranscriptCourse[]; // completed, in the catalog
-  unknown: TranscriptCourse[]; // completed, outside the catalog
+  unknown: TranscriptCourse[]; // completed, outside the catalog (or a language course to place)
   progressKnown: TranscriptCourse[];
   progressUnknown: TranscriptCourse[];
+  creditedFrench: TranscriptCourse[]; // international bac: French credit granted, not taken; left out
 }
 
-export function review(parsed: ParsedTranscript, catalog: ReadonlySet<string>): Review {
-  const split = (courses: TranscriptCourse[]) => ({
-    yes: courses.filter((c) => catalog.has(c.code)),
-    no: courses.filter((c) => !catalog.has(c.code)),
-  });
-  const done = split(parsed.completed);
-  const doing = split(parsed.inProgress);
-  return { known: done.yes, unknown: done.no, progressKnown: doing.yes, progressUnknown: doing.no };
+// `international`: the student holds an international bac, so French is not required. A French
+// course graded CR is credit the university granted, not a class taken, and is left out; French
+// courses below FRN 3210 can fill the language slot like any other language course (A45).
+export function review(parsed: ParsedTranscript, catalog: ReadonlySet<string>, international = false): Review {
+  const creditedFrench = international ? parsed.completed.filter((c) => c.code.startsWith("FRN") && c.credited) : [];
+  const completed = parsed.completed.filter((c) => !creditedFrench.includes(c));
+  const asLanguage = (c: TranscriptCourse) => international && c.code.startsWith("FRN") && c.code !== "FRN3210";
+  const done = {
+    yes: completed.filter((c) => catalog.has(c.code) && !asLanguage(c)),
+    no: completed.filter((c) => !catalog.has(c.code) || asLanguage(c)),
+  };
+  return {
+    known: done.yes,
+    unknown: done.no,
+    progressKnown: parsed.inProgress.filter((c) => catalog.has(c.code)),
+    progressUnknown: parsed.inProgress.filter((c) => !catalog.has(c.code)),
+    creditedFrench,
+  };
+}
+
+// What each course outside the catalog counts as before the mentor changes anything: for an
+// international-bac student the first passed language course fills the language slot.
+export function defaultChoices(r: Review, international: boolean): Record<string, Slot> {
+  const first = international ? r.unknown.find((c) => isLanguage(c.code) && passed(c)) : undefined;
+  return first ? { [first.code]: "language" } : {};
 }
 
 export interface Applied {
@@ -87,9 +112,12 @@ export function applyTranscript(
   catalog: ReadonlySet<string>,
   choices: Record<string, Slot>,
   catalogYear?: string,
+  international = false,
 ): Applied {
-  const r = review(parsed, catalog);
-  let completed = [...(plan.completed ?? [])];
+  const r = review(parsed, catalog, international);
+  // An earlier import may have recorded French the student did not take (international bac).
+  const notFrench = new Set([...r.creditedFrench, ...r.unknown].map((c) => c.code));
+  let completed = (plan.completed ?? []).filter((c) => !notFrench.has(c.course));
   // The semester is kept so the planner can lay history out by semester.
   const setGrade = (course: string, grade: string, from: TranscriptCourse, title?: string) => {
     completed = [
@@ -104,8 +132,9 @@ export function applyTranscript(
   const used = new Set(completed.filter((c) => isPlaceholder(c.course)).map((c) => c.course));
   const noRoom: string[] = [];
   let slotted = 0;
+  const chosen = { ...defaultChoices(r, international), ...choices };
   for (const c of r.unknown) {
-    const kind = choices[c.code] ?? "skip";
+    const kind = chosen[c.code] ?? "skip";
     if (kind === "skip" || !passed(c)) continue;
     const slot = SLOT_CODES[kind].find((s) => !used.has(s));
     if (!slot) {

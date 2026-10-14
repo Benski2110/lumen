@@ -15,6 +15,15 @@ describe("takenSemesters", () => {
     expect(out[0].entries.map((e) => e.course)).toEqual(["ENG1301", "MTH1304"]);
   });
 
+  it("puts a replaced attempt in its own semester, with the attempt that counts now", () => {
+    const done = [{ course: "CSC2302", grade: "A-", term: "fall" as const, year: 2023 }];
+    const earlier = [{ course: "CSC2302", grade: "D", term: "spring" as const, year: 2023 }];
+    const out = takenSemesters(done, earlier);
+    expect(out.map((s) => `${s.term} ${s.year}`)).toEqual(["spring 2023", "fall 2023"]);
+    expect(out[0].entries).toEqual([]);
+    expect(out[0].earlier).toEqual([{ ...earlier[0], later: done[0] }]);
+  });
+
   it("leaves out courses without a known semester", () => {
     expect(takenSemesters([{ course: "CSC1401", grade: "A" }])).toEqual([]);
     expect(takenSemesters(undefined)).toEqual([]);
