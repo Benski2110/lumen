@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { useAuth } from "@/lib/auth";
+import { loginHref } from "@/lib/redirect";
 import { getMyMentor, getPlan, listMentors, listPlans, setMyMentor, updateMe, type Mentor } from "@/lib/users";
 
 interface PlanFacts {
@@ -112,7 +113,7 @@ export default function Profile() {
   // Signing out goes home; only a visitor who was never signed in is sent to the login page.
   const signedOut = useRef(false);
   useEffect(() => {
-    if (status === "anonymous" && !signedOut.current) router.replace("/login");
+    if (status === "anonymous" && !signedOut.current) router.replace(loginHref("/profile"));
   }, [status, router]);
 
   useEffect(() => {

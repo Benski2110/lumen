@@ -32,6 +32,11 @@ description: Check the Lumen planner UI end to end in a real browser (Still need
 
 Keep screenshots out of the repo; they go in the session scratchpad.
 
+The planner needs an account, so the planner checks (`ui_check.py`, `editions_check.py`,
+`transcript_check.py`, `advisor_check.py`) sign in as a new `check-planner*@example.com` student
+through `session.py` (users service on 8002 must be up) and reload only after the plan is saved.
+Delete those accounts afterwards with the cleanup command below.
+
 The intro splash is skipped in Playwright (`navigator.webdriver`), so the checks are not blocked.
 To see or screenshot it, open a page with `?intro=1` (it plays for about 3.5 s).
 

@@ -146,17 +146,6 @@ export default function MentorDashboard() {
   );
 
   if (status === "loading") return shell(<p className="mt-8 text-sm text-mute">Loading…</p>);
-  if (status === "anonymous")
-    return shell(
-      <div className="mt-8 flex flex-col items-start gap-5">
-        <p className="max-w-xl text-base leading-relaxed text-mute">
-          Sign in with a mentor account to see the plans of the students who chose you.
-        </p>
-        <Link href="/login" className="btn btn-primary">
-          Sign in
-        </Link>
-      </div>,
-    );
   if (!isMentor)
     return shell(
       <div className="mt-8 flex flex-col items-start gap-5">

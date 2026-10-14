@@ -8,6 +8,7 @@ scratch directory, never the repo."""
 import sys
 
 from playwright.sync_api import sync_playwright
+from session import reload_when_saved, sign_in_fresh
 
 out, pdf = sys.argv[1], sys.argv[2]
 errors = []
@@ -20,9 +21,8 @@ with sync_playwright() as p:
     requests = []
     pg.on("request", lambda r: requests.append((r.method, r.url)))
 
+    sign_in_fresh(pg)
     pg.goto("http://localhost:3000/planner")
-    pg.evaluate("localStorage.clear()")
-    pg.reload()
     pg.get_by_label("Transcript PDF").set_input_files(pdf)
     dialog = pg.locator("dialog[open]")
     dialog.wait_for(timeout=30000)
@@ -46,7 +46,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(1200)
     pg.screenshot(path=f"{out}/transcript_planner.png", full_page=False)
 
-    pg.reload()
+    reload_when_saved(pg)
     pg.wait_for_selector("text=Completed")
     print("ok  completed courses persist after reload")
 
@@ -62,7 +62,7 @@ with sync_playwright() as p:
     assert headings == ["Completed"], headings
     assert pg.get_by_label("Specialization").first.input_value() == ""
     assert pg.get_by_role("button", name="Clear").is_disabled()
-    pg.reload()
+    reload_when_saved(pg)
     pg.wait_for_selector("text=Completed")
     assert pg.locator("section[aria-label='Planned semesters'] article h3").count() == 1
     print("ok  Clear, accepted: no semesters, no completed courses, no specialization; stays cleared after reload")

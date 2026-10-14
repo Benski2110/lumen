@@ -6,14 +6,28 @@ import Link from "next/link";
 import CountUp from "@/components/motion/CountUp";
 import { getDegrees, validatePlan, type Plan } from "@/lib/audit";
 import { termLabel } from "@/lib/plan";
+import { useAuth } from "@/lib/auth";
 import { useStudentPlan } from "@/lib/useStudentPlan";
 
 const LINK = "text-sm font-bold underline decoration-on-panel/40 underline-offset-[6px] hover:decoration-on-panel";
 
-// The same plan the planner opens (the account's when signed in, this browser's otherwise),
+// The same plan the planner opens (the signed-in account's),
 // checked against the same catalog edition, so the numbers match the planner's.
 export default function HomeStatusLive() {
+  const { status } = useAuth();
   const mine = useStudentPlan();
+  if (status === "anonymous") {
+    return (
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <p className="max-w-xs text-sm leading-relaxed text-on-panel/70">
+          Sign in or create an account to plan your degree and see your progress here.
+        </p>
+        <Link href="/login" className={LINK}>
+          Sign in
+        </Link>
+      </div>
+    );
+  }
   if (mine.status === "loading") return <p className="text-sm text-on-panel/55">Loading your plan…</p>;
   if (!mine.hasContent) {
     return (

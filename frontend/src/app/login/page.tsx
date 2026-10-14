@@ -12,8 +12,8 @@ export default function LoginPage() {
           Pick up where you left off.
         </h1>
         <p className="mt-6 max-w-md leading-relaxed text-mute">
-          Sign in to keep your degree plan with your account, on any device. Without an account the
-          planner still works, but your plan stays in this browser.
+          Sign in or create an account to use the planner and the Advisor. Your plan is kept with
+          your account, so it follows you to any device.
         </p>
       </div>
       <AuthForm />

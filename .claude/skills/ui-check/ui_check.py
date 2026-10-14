@@ -7,6 +7,7 @@ break and fix the plan, run a What-If, and check the plan persists.
 import sys
 
 from playwright.sync_api import sync_playwright
+from session import reload_when_saved, sign_in_fresh
 
 URL = "http://localhost:3000/planner"
 out = sys.argv[1] if len(sys.argv) > 1 else "."
@@ -46,9 +47,8 @@ with sync_playwright() as p:
     console = []
     pg.on("console", lambda m: console.append(f"{m.type}: {m.text}"))
 
+    sign_in_fresh(pg)
     pg.goto(URL)
-    pg.evaluate("localStorage.clear()")
-    pg.reload()
     pg.wait_for_selector("text=Start here", timeout=20000)
     assert pg.locator("text=Generate plan").count() == 0
     step("page loads, no Generate button")
@@ -126,7 +126,7 @@ with sync_playwright() as p:
     assert after == before, f"Apply filled in courses: {before} -> {after}"
     step(f"Apply -> AI, {failed} moved later, no fill-ins ({before} -> {after} courses)")
 
-    pg.reload()
+    reload_when_saved(pg)
     pg.wait_for_selector("[data-status=ok]", timeout=15000)
     step("plan persists after reload")
 

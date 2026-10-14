@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
 import AdvisorPage from "@/components/advisor/AdvisorPage";
+import RequireAuth from "@/components/auth/RequireAuth";
 
 export const metadata: Metadata = { title: "Advisor · Lumen" };
 
 export default function Advisor() {
-  return <AdvisorPage />;
+  return (
+    <RequireAuth>
+      <AdvisorPage />
+    </RequireAuth>
+  );
 }

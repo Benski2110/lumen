@@ -12,15 +12,12 @@ with sync_playwright() as p:
     pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     pg.on("pageerror", lambda e: errors.append(str(e)))
 
-    # Signed out: build a little local plan first, to check it moves into the account.
-    pg.goto("http://localhost:3000/planner")
+    # Signed out: the planner sends the visitor to sign in, then back to the planner.
+    pg.goto("http://localhost:3000/")
     pg.evaluate("localStorage.clear()")
-    pg.reload()
-    pg.get_by_role("button", name="Add Fall").first.click()
-    pg.wait_for_selector("text=Saved in this browser only")
-    print("ok  signed out: note says browser only")
-
-    pg.goto("http://localhost:3000/login")
+    pg.goto("http://localhost:3000/planner")
+    pg.wait_for_url("**/login?next=%2Fplanner")
+    print("ok  signed out: planner redirects to sign in")
     pg.screenshot(path=f"{out}/login.png")
     pg.get_by_role("tab", name="Create account").click()
     pg.get_by_label("Name").fill("Check User")
@@ -29,9 +26,8 @@ with sync_playwright() as p:
     pg.get_by_role("button", name="Create account").last.click()
     pg.wait_for_url("**/planner")
     pg.wait_for_selector("text=Saved to your account")
-    print("ok  registered, redirected to planner, note says saved to account")
-    assert pg.evaluate("localStorage.getItem('lumen.planner.v1')") is None
-    print("ok  local plan moved out of the browser")
+    print("ok  registered, back on the planner, note says saved to account")
+    pg.get_by_role("button", name="Add Fall").first.click()
     n_before = pg.locator("[data-flip-id]").count()
 
     # Edit: choose a specialization, wait for the save, reload.
@@ -78,7 +74,7 @@ with sync_playwright() as p:
     pg.get_by_role("button", name="Sign out").click()
     pg.wait_for_url("http://localhost:3000/")
     pg.goto("http://localhost:3000/profile")
-    pg.wait_for_url("**/login")
+    pg.wait_for_url("**/login?next=%2Fprofile")
     print("ok  sign out; /profile now redirects to login")
 
     pg.get_by_label("Email").fill(email)
@@ -87,6 +83,10 @@ with sync_playwright() as p:
     pg.wait_for_selector("text=Wrong email or password")
     pg.screenshot(path=f"{out}/login_error.png")
     print("ok  wrong password shows an error")
+    pg.get_by_label("Password").fill("longenough1")
+    pg.get_by_role("button", name="Sign in").last.click()
+    pg.wait_for_url("**/profile")
+    print("ok  signing in returns to the page that asked for it (profile)")
     b.close()
 
 print("console problems:", errors or "none")

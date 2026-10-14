@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { useAuth } from "@/lib/auth";
+import { nextPath } from "@/lib/redirect";
 
 type Mode = "signin" | "create";
 
@@ -24,9 +25,9 @@ export default function AuthForm() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  // Already signed in (or just now): go to the planner.
+  // Already signed in (or just now): back to the page that asked for it, else the planner.
   useEffect(() => {
-    if (auth.status === "signed-in") router.replace("/planner");
+    if (auth.status === "signed-in") router.replace(nextPath(window.location.search));
   }, [auth.status, router]);
 
   const submit = async (e: React.FormEvent) => {

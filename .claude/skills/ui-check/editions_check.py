@@ -4,6 +4,7 @@
 import sys
 
 from playwright.sync_api import sync_playwright
+from session import reload_when_saved, sign_in_fresh
 
 out = sys.argv[1]
 errors = []
@@ -14,9 +15,8 @@ with sync_playwright() as p:
     pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     pg.on("pageerror", lambda e: errors.append(str(e)))
 
+    sign_in_fresh(pg)
     pg.goto("http://localhost:3000/planner")
-    pg.evaluate("localStorage.clear()")
-    pg.reload()
     catalog = pg.get_by_label("Catalog", exact=True)
     catalog.wait_for()
     options = catalog.locator("option").all_inner_texts()
@@ -39,7 +39,7 @@ with sync_playwright() as p:
     print("ok  Requirements tab shows the thematic area's groups")
     pg.screenshot(path=f"{out}/editions.png")
 
-    pg.reload()
+    reload_when_saved(pg)
     pg.get_by_label("Program").wait_for()
     assert "General Engineering" in pg.get_by_label("Program").locator("option:checked").inner_text()
     print("ok  program and edition persist after reload")

@@ -4,6 +4,7 @@
 import sys
 
 from playwright.sync_api import sync_playwright
+from session import sign_in_fresh
 
 out = sys.argv[1]
 errors = []
@@ -14,8 +15,7 @@ with sync_playwright() as p:
     pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     pg.on("pageerror", lambda e: errors.append(str(e)))
 
-    pg.goto("http://localhost:3000/planner")
-    pg.evaluate("localStorage.clear()")
+    sign_in_fresh(pg)
     pg.goto("http://localhost:3000/planner?tool=advisor")  # what the menu's Advisor link opens
     pg.get_by_role("button", name="Add Fall").first.click()
     assert pg.get_by_role("tab", name="Advisor").get_attribute("aria-selected") == "true"
