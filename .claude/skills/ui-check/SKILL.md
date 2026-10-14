@@ -32,6 +32,9 @@ description: Check the Lumen planner UI end to end in a real browser (Still need
 
 Keep screenshots out of the repo; they go in the session scratchpad.
 
+The intro splash is skipped in Playwright (`navigator.webdriver`), so the checks are not blocked.
+To see or screenshot it, open a page with `?intro=1` (it plays for about 3.5 s).
+
 ## Account flow (users service)
 
 With the users service up as well (`docker compose up -d postgres users`, port 8002), run
