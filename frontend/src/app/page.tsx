@@ -29,7 +29,7 @@ const LINK = "text-sm font-semibold underline decoration-ink/30 underline-offset
 export default function Home() {
   return (
     <main>
-      <section className="mx-auto grid min-h-[calc(100vh-58px)] max-w-[1500px] grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+      <section className="mx-auto grid min-h-[calc(100vh-74px)] max-w-[1500px] grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
         <div className="flex flex-col justify-center px-5 py-14 md:px-10 md:py-20">
           <p className="eyebrow mb-6">A capstone project at Al Akhawayn University, Fall 2026</p>
           <h1 className="font-wordmark text-[clamp(2.5rem,13vw,7rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.05em]">

@@ -40,9 +40,9 @@ with sync_playwright() as p:
     assert pg.locator("#panel-advisor li").count() == n
     print("ok  suggestions survive switching tabs")
 
-    # The menu's Advisor item opens the Advisor page (the conversation), not this tab.
+    # The menu's Ask Lumen item opens the Ask Lumen page (the conversation), not this tab.
     pg.get_by_label("Open menu").click()
-    pg.get_by_role("link", name="Ask Lumen", exact=True).click()
+    pg.locator("#site-menu").get_by_role("link", name="Ask Lumen", exact=True).click()
     pg.wait_for_url("**/advisor")
     pg.get_by_role("heading", name="Talk about your plan").wait_for()
     print("ok  menu link opens the Advisor page")

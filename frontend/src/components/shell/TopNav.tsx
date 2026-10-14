@@ -17,6 +17,12 @@ import ThemeToggle from "./ThemeToggle";
 
 type Item = { href?: string; label: string; note?: string };
 
+// The two main tools, one click away in the bar; everything is also in the menu.
+const QUICK = [
+  { href: "/planner", label: "Planner" },
+  { href: "/advisor", label: "Ask Lumen" },
+];
+
 const BASE_ITEMS: Item[] = [
   { href: "/", label: "Home" },
   { href: "/planner", label: "Degree planner" },
@@ -139,12 +145,18 @@ export default function TopNav() {
 
   return (
     <>
+      {/* A floating rounded bar (user's pick, 2026-10-14). The strip around it lets clicks through;
+          while the menu is open the bar turns transparent so the panel shows behind its controls. */}
       <header
-        className={`sticky top-0 z-[65] border-b transition-[transform,background-color,border-color] duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${
+        className={`pointer-events-none sticky top-0 z-[65] pb-3 transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${
           hidden && !open ? "-translate-y-full" : "translate-y-0"
-        } ${open ? "border-transparent bg-transparent" : "border-line bg-paper/95 backdrop-blur-md"}`}
+        }`}
       >
-        <div className="mx-auto flex max-w-[1500px] items-center gap-4 px-5 py-3.5 md:px-8">
+        <div
+          className={`pointer-events-auto mx-3 mt-3 flex max-w-[1500px] items-center gap-4 rounded-full border py-2 pl-3 pr-2 transition-[background-color,border-color,box-shadow] duration-300 md:mx-5 min-[1540px]:mx-auto ${
+            open ? "border-transparent bg-transparent shadow-none" : "border-line/80 bg-card/85 shadow-[var(--shadow-card)] backdrop-blur-md"
+          }`}
+        >
           {/* On phones the open panel is full width, so the wordmark takes the panel's text colour. */}
           <Link
             href="/"
@@ -153,17 +165,37 @@ export default function TopNav() {
           >
             <span
               aria-hidden
-              className="grid size-[30px] place-items-center border-[1.5px] border-current font-wordmark text-sm font-extrabold"
+              className={`grid size-[30px] place-items-center rounded-[9px] font-wordmark text-sm font-extrabold transition-colors ${
+                open ? "bg-panel text-on-panel max-sm:bg-on-panel max-sm:text-panel" : "bg-panel text-on-panel"
+              }`}
             >
               L
             </span>
             <span className="font-wordmark text-lg font-extrabold uppercase tracking-tight">Lumen</span>
           </Link>
-          <span className={`eyebrow mx-auto hidden transition-opacity md:block ${open ? "opacity-0" : ""}`}>
-            {current?.label}
-          </span>
+          <nav
+            aria-label="Quick links"
+            className={`mx-auto hidden items-center gap-1 transition-opacity md:flex ${open ? "pointer-events-none opacity-0" : ""}`}
+          >
+            {QUICK.map((q) => {
+              const here = path.startsWith(q.href);
+              return (
+                <Link
+                  key={q.href}
+                  href={q.href}
+                  aria-current={here ? "page" : undefined}
+                  className={`rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
+                    here ? "bg-tint text-ink" : "text-mute hover:text-ink"
+                  }`}
+                >
+                  {q.label}
+                </Link>
+              );
+            })}
+          </nav>
+          <div className="ml-auto flex items-center gap-3 md:ml-0">
           <ThemeToggle
-            className={`ml-auto transition-opacity md:ml-0 ${open ? "pointer-events-none opacity-0" : ""}`}
+            className={`!rounded-full !border-transparent transition-opacity hover:!bg-tint ${open ? "pointer-events-none opacity-0" : ""}`}
           />
           <button
             ref={toggleRef}
@@ -174,7 +206,7 @@ export default function TopNav() {
             onClick={() => setMenu(!open)}
             className={`flex items-center gap-2.5 text-[13px] font-medium transition-colors duration-300 ${
               open ? "text-on-panel" : "text-ink"
-            }`}
+            } ${open ? "px-4 py-2" : "rounded-full bg-ink px-4 py-2 !text-paper"}`}
           >
             {/* "Menu" rolls up to "Close". */}
             <span aria-hidden className="relative block h-[1em] overflow-hidden leading-none">
@@ -201,6 +233,7 @@ export default function TopNav() {
               />
             </span>
           </button>
+          </div>
         </div>
       </header>
 
