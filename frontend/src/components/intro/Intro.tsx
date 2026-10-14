@@ -73,3 +73,27 @@ export default function Intro() {
 }
 
 export const INTRO_SCRIPT = `(function(){var h=document.documentElement;try{if(!/[?&]intro=1\\b/.test(location.search)){if(navigator.webdriver||sessionStorage.getItem("lumen.intro.seen"))return}sessionStorage.setItem("lumen.intro.seen","1")}catch(e){}var el=document.getElementById("lumen-intro");if(!el)return;h.setAttribute("data-intro","play");function done(){h.removeAttribute("data-intro")}el.addEventListener("animationend",function(e){if(e.target===el)done()});el.addEventListener("click",done);document.addEventListener("keydown",done,{once:true});setTimeout(done,4500)})();`;
+
+// Plays the splash again on demand, right after signing in: the page does not reload then, so
+// INTRO_SCRIPT does not run. Hiding the splash stops its animations, so showing it restarts
+// them. Automated browsers skip it, as on first load.
+export function playIntro() {
+  const h = document.documentElement;
+  const el = document.getElementById("lumen-intro");
+  if (!el || navigator.webdriver) return;
+  const done = () => {
+    h.removeAttribute("data-intro");
+    clearTimeout(timer);
+    el.removeEventListener("animationend", onEnd);
+    el.removeEventListener("click", done);
+    document.removeEventListener("keydown", done);
+  };
+  const onEnd = (e: AnimationEvent) => {
+    if (e.target === el) done();
+  };
+  const timer = setTimeout(done, 4500);
+  el.addEventListener("animationend", onEnd);
+  el.addEventListener("click", done);
+  document.addEventListener("keydown", done);
+  h.setAttribute("data-intro", "play");
+}

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { playIntro } from "@/components/intro/Intro";
 import { useAuth } from "@/lib/auth";
 import { nextPath } from "@/lib/redirect";
 
@@ -44,6 +45,8 @@ export default function AuthForm() {
           role: mentor ? "mentor" : "student",
           invite_code: mentor ? code : undefined,
         });
+      // The splash welcomes the person in while the page changes to where they were going.
+      playIntro();
     } catch (err) {
       setError((err as Error).message);
       setBusy(false);
