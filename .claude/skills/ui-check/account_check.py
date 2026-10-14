@@ -36,8 +36,9 @@ with sync_playwright() as p:
 
     # Edit: choose a specialization, wait for the save, reload.
     pg.get_by_label("Specialization").first.select_option("CSYS")
-    # "Saving…" can be gone before we look; what matters is that it ends saved.
-    pg.wait_for_timeout(300)
+    # The planner saves 800 ms after the last change; wait past that so the reload does not
+    # come first ("Saving…" can be gone before we look; what matters is that it ends saved).
+    pg.wait_for_timeout(1500)
     pg.wait_for_selector("text=Saved to your account")
     pg.reload()
     pg.wait_for_selector("text=Saved to your account")
