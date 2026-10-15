@@ -299,6 +299,12 @@ export default function TranscriptImport({ plan, catalog, onImport, allowSummer 
                     {parsed.superseded.map((c) => `${c.code} ${c.grade || ""}`.trim()).join(", ")}).
                   </p>
                 )}
+                {parsed.renamed.length > 0 && (
+                  <p className="mt-2 text-xs text-mute">
+                    Older course numbers are recorded under today&apos;s:{" "}
+                    {parsed.renamed.map((n) => `${n.from} → ${n.to}`).join(", ")}.
+                  </p>
+                )}
                 {r.creditedFrench.length > 0 && (
                   <p className="mt-2 text-xs text-mute">
                     International bac: {r.creditedFrench.map((c) => c.code).join(", ")} (CR) is French credit the

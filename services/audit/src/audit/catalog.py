@@ -33,10 +33,6 @@ class Course:
     placeholder: bool = False
     # Only ever read from a transcript (an SL component, A27): never planned or suggested.
     record_only: bool = False
-    # An older or cross-listed number of a course in this catalog (CSC 2309 for CSC 3308, A48):
-    # a completed one counts as that course for requirements and prerequisites, with its own
-    # credits. Such courses are record_only.
-    counts_as: str | None = None
 
 
 @dataclass(frozen=True)
@@ -197,12 +193,9 @@ def parse_catalog(raw: dict) -> Catalog:
             degree_credit=bool(data.get("degree_credit", True)),
             placeholder=bool(data.get("placeholder", False)),
             record_only=bool(data.get("record_only", False)),
-            counts_as=data.get("counts_as"),
         )
 
     for course in courses.values():
-        if course.counts_as is not None and course.counts_as not in courses:
-            raise CatalogError(f"{course.code}: counts as unknown course {course.counts_as}")
         refs = [r.code for r in requirements.course_refs(course.prereq)] if course.prereq else []
         for ref in [*refs, *course.coreqs]:
             if ref not in courses:

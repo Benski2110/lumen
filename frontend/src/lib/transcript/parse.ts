@@ -40,8 +40,14 @@ export interface ParsedTranscript {
   inProgress: TranscriptCourse[]; // WIP rows
   superseded: TranscriptCourse[]; // earlier attempts a later repeat replaced
   serviceLearning: TranscriptCourse[]; // "SL" component rows (1 credit each): civic engagement
+  renamed: { from: string; to: string }[]; // older numbers read under today's (A48)
   warnings: string[];
 }
+
+// Older or cross-listed numbers that AUI transcripts still show, read under the number the
+// latest catalog uses, so a plan only ever holds today's codes (A48). CSC 2309: the 2024-2025
+// catalog lists "CSC 3308/2309" (p. 147); CHE 1302 and EGR 3328 come from real transcripts.
+const LATEST: Record<string, string> = { CSC2309: "CSC3308", CHE1302: "CHE1402", EGR3328: "CSC3328" };
 
 // The grades the audit service knows.
 const GRADES = new Set(["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "F", "P", "NRP", "W", "WF", "WP"]);
@@ -114,6 +120,7 @@ export function parseTranscript(pieces: TextPiece[]): ParsedTranscript {
     inProgress: [],
     superseded: [],
     serviceLearning: [],
+    renamed: [],
     warnings: [],
   };
 
@@ -301,7 +308,11 @@ function readRow(row: Row, cols: Columns, term: TermRef, out: ParsedTranscript) 
     out.warnings.push(`${label(term)}: could not read a course row ("${courseText || "empty"}").`);
     return null;
   }
-  const code = `${match[1]}${match[2]}`;
+  const printed = `${match[1]}${match[2]}`;
+  const code = LATEST[printed] ?? printed;
+  if (code !== printed && !match[4] && !out.renamed.some((r) => r.from === printed)) {
+    out.renamed.push({ from: printed, to: code });
+  }
   const section = match[3];
   const suffix = match[4] ?? "";
 

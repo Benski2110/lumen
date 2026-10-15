@@ -54,15 +54,14 @@ def needed_courses(catalog: Catalog, plan: Plan, term: TermRef | None = None) ->
         course = catalog.courses.get(done.course)
         if course is None:
             continue
-        code = course.counts_as or done.course  # an older number counts as today's course (A48)
         if _passes(done.grade):
-            history[code] = done.grade
+            history[done.course] = done.grade
         try:
             earned = earns_credit(done.grade)
         except ValueError:
             continue
-        if earned and course.degree_credit and code not in credited:
-            credited.add(code)
+        if earned and course.degree_credit and done.course not in credited:
+            credited.add(done.course)
             credits += course.credits
     current: frozenset[str] = frozenset()
     for t in terms:
@@ -84,11 +83,7 @@ def needed_courses(catalog: Catalog, plan: Plan, term: TermRef | None = None) ->
     )
 
     # A failed completed course is still needed (a retake), so it stays in the list.
-    passed = {
-        catalog.courses[c.course].counts_as or c.course
-        for c in plan.completed
-        if c.course in catalog.courses and _passes(c.grade)
-    }
+    passed = {c.course for c in plan.completed if _passes(c.grade)}
     in_plan = passed | {c for t in plan.terms for c in t.courses}
     # Courses another group requires by name never count as electives (A15).
     fixed = {c for g in groups.values() if g.kind == "all" for c in g.courses}

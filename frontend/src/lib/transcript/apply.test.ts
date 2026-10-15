@@ -19,6 +19,7 @@ const parsed = (p: Partial<ParsedTranscript>): ParsedTranscript => ({
   inProgress: [],
   superseded: [],
   serviceLearning: [],
+  renamed: [],
   warnings: [],
   ...p,
 });

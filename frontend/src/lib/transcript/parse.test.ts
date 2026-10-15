@@ -316,3 +316,32 @@ describe("parseTranscript, Transcript report layout", () => {
     ]);
   });
 });
+
+describe("older course numbers", () => {
+  it("are read under today's number, and the change is reported", () => {
+    const res = parseTranscript(
+      buildReport([
+        {
+          heading: "2023-2024 Academic Year : Spring Semester",
+          rows: [
+            { code: "CSC2309", title: "Data Analysis", grade: "C+", credits: 3 },
+            { code: "CHE1302", title: "General Chemistry II", grade: "A-", credits: 3 },
+            { code: "CHE1302-L", title: "General Chemistry II Lab", type: "NG", grade: "NG", credits: 0 },
+            { code: "EGR3328", title: "Embedded Systems", grade: "C+", credits: 3 },
+          ],
+        },
+      ]),
+    );
+    expect(res.warnings).toEqual([]);
+    expect(res.completed.map((c) => [c.code, c.grade])).toEqual([
+      ["CSC3308", "C+"],
+      ["CHE1402", "A-"],
+      ["CSC3328", "C+"],
+    ]);
+    expect(res.renamed).toEqual([
+      { from: "CSC2309", to: "CSC3308" },
+      { from: "CHE1302", to: "CHE1402" },
+      { from: "EGR3328", to: "CSC3328" },
+    ]);
+  });
+});

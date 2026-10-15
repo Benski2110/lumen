@@ -119,12 +119,10 @@ def validate_plan(catalog: Catalog, plan: Plan) -> ValidationResult:
         except ValueError as e:
             flag("INVALID_GRADE", "error", f"{done.course}: {e}.", done.course)
             continue
-        # An older number counts as today's course, with its own credits (A48).
-        code = course.counts_as or done.course
-        if code not in history or _better(done.grade, history[code]):
-            history[code] = done.grade
-        if earned and course.degree_credit and code not in credited:
-            credited.add(code)
+        if done.course not in history or _better(done.grade, history[done.course]):
+            history[done.course] = done.grade
+        if earned and course.degree_credit and done.course not in credited:
+            credited.add(done.course)
             credits_earned += course.credits
 
     earned = credits_earned
