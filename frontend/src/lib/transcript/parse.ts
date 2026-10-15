@@ -10,6 +10,12 @@
 // title may wrap over several, and a title that runs up to the grade can arrive glued to it
 // in one piece ("IoT and Big Data Streaming C+"). Rows are therefore found from their
 // credit numbers, and every other piece is attached to the nearest row on its page.
+//
+// The registrar's "Transcript report" printout is read by the same code: there a heading reads
+// "2025-2026 Academic Year : Fall Semester", the header row says "Course Number", "CR Type Grade",
+// "Rpt" and "Hrs Att", a course is one line with its code unspaced ("CSC1402", "CSC1402-L",
+// "EGR2302-SL"), a course type (LG, NG, PF, LC) sits before the grade, and a semester that runs
+// over a page break repeats its heading.
 
 import type { Term, TermRef } from "@/lib/audit";
 
@@ -42,10 +48,13 @@ const GRADES = new Set(["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+",
 // Every grade token the transcript can print, for splitting a grade off a glued title.
 const TOKENS = new Set([...GRADES, "CR", "NG", "WIP", "IP", "I", "AU", "NP", "D-"]);
 
-const HEADING = /^(\d{4})-(\d{4}) Academic Year - (Fall|Spring|Summer) (?:Semester|Session)/;
-const COURSE = /^([A-Z]{2,4})\s*(\d{4})\s+(\d{1,3})(?:\s*([A-Z]{1,3}))?$/;
+const HEADING = /^(\d{4})-(\d{4}) Academic Year\s*[-:]\s*(Fall|Spring|Summer) (?:Semester|Session)/;
+// "COM 2404 01 L" (section, then a component) or "CSC1402-L" (no section).
+const COURSE = /^([A-Z]{2,4})\s*(\d{4})(?:\s+(\d{1,3}))?(?:\s*-?\s*([A-Z]{1,3}))?$/;
 const NUMBER = /^-?\d+\.\d\d$/;
-const TOTALS = /^(Term|Career) Totals:\s*(-?\d+\.\d\d)?/;
+const TOTALS = /^(?:Division )?(Term|Career) Totals\s*:\s*(-?\d+\.\d\d)?/;
+// Transcript report: a course type column before the grade.
+const COURSE_TYPES = new Set(["LG", "NG", "PF", "LC", "AU"]);
 // What the browser prints on every page: a date and time (any locale: "30/9/2026, 2:26 pm",
 // "9/28/26, 3:16 AM"), the page title and address, and "1 of 6" or "1/3" page numbers. The date
 // sits just above the first row of a page, so it must not be taken for part of that row.
@@ -57,6 +66,10 @@ const PAGE_NOISE = new RegExp(
     "My Unofficial Transcript - .*",
     "Transcript report",
     String.raw`Server: \d+`,
+    // Transcript report: the division, advisor and page lines (the ID line is dropped below).
+    "Undergraduate Division",
+    String.raw`Advisors\s*:.*`,
+    String.raw`Page\s*:\s*\d+\s*of\s*\d+`,
   ]
     .map((alternative) => `(?:${alternative})`)
     .join("|")
@@ -74,6 +87,7 @@ interface Columns {
   grade: number;
   repeat: number;
   numbers: number;
+  typed: boolean; // a course type column (LG, NG...) shares the grade cell
 }
 
 type Item =
@@ -103,8 +117,11 @@ export function parseTranscript(pieces: TextPiece[]): ParsedTranscript {
     warnings: [],
   };
 
+  // The Transcript report's "ID :" line: the label and the number beside it are never read.
+  const idLines = pieces.filter((p) => /^ID\s*:/.test(p.text.trim()));
   const sorted = pieces
     .filter((p) => p.text.trim() && !PAGE_NOISE.test(p.text.trim()))
+    .filter((p) => !idLines.some((id) => near(p, id, SAME_LINE)))
     .sort((a, b) => a.page - b.page || b.y - a.y || a.x - b.x);
 
   const blocks = toBlocks(sorted, out);
@@ -159,19 +176,26 @@ function toBlocks(sorted: TextPiece[], out: ParsedTranscript): Block[] {
   const markers = new Map<TextPiece, Item>();
 
   for (const p of sorted) {
-    if (p.text === "Course" && sorted.some((q) => q.text === "Grade" && near(q, p, SAME_LINE))) {
+    const isGrade = (q: TextPiece) => /(^|\s)Grade$/.test(q.text);
+    if (/^Course( Number)?$/.test(p.text) && sorted.some((q) => isGrade(q) && near(q, p, SAME_LINE))) {
       const around = sorted.filter((q) => near(q, p, HEADER_ROW_SPAN));
-      const x = (word: string) => around.find((q) => q.text === word)?.x;
-      const [title, grade, repeat, numbers] = [x("Title"), x("Grade"), x("Repeat"), x("Attempted")];
+      const x = (word: RegExp) => around.find((q) => word.test(q.text))?.x;
+      const gradeHeader = around.find(isGrade);
+      const [title, repeat, numbers] = [x(/^Title$/), x(/^(Repeat|Rpt)$/), x(/^(Attempted|Hrs Att)$/)];
       around.forEach((q) => dropped.add(q));
-      if (title !== undefined && grade !== undefined && repeat !== undefined && numbers !== undefined) {
-        markers.set(p, { kind: "header", columns: { title, grade, repeat, numbers } });
+      if (title !== undefined && gradeHeader && repeat !== undefined && numbers !== undefined) {
+        const typed = /CR Type/.test(gradeHeader.text);
+        markers.set(p, { kind: "header", columns: { title, grade: gradeHeader.x, repeat, numbers, typed } });
       }
     }
     const totals = TOTALS.exec(p.text);
     if (totals) {
-      sorted.filter((q) => near(q, p, SAME_LINE)).forEach((q) => dropped.add(q));
-      markers.set(p, { kind: "total", attempted: totals[1] === "Term" ? Number(totals[2]) : NaN });
+      const line = sorted.filter((q) => near(q, p, SAME_LINE));
+      line.forEach((q) => dropped.add(q));
+      // The Transcript report prints the numbers as their own pieces: the first is Attempted.
+      const first = totals[2] ?? line.filter((q) => q.x > p.x && NUMBER.test(q.text)).sort((a, b) => a.x - b.x)[0]?.text;
+      const isTerm = totals[1] === "Term" && !p.text.startsWith("Division");
+      markers.set(p, { kind: "total", attempted: isTerm && first !== undefined ? Number(first) : NaN });
     }
     // The summary table at the top lists transfer credits; they are not read.
     if (/^Transfer\b/.test(p.text)) {
@@ -185,17 +209,18 @@ function toBlocks(sorted: TextPiece[], out: ParsedTranscript): Block[] {
   const blocks: Block[] = [];
   let current: Block | null = null;
   let columns: Columns | null = null; // a table's columns carry over a page break
+  let ended = false; // the Transcript report's degree information closes the record
   for (const p of sorted) {
+    if (/^Degree Information\b/.test(p.text)) ended = true;
+    if (ended) continue;
     const heading = HEADING.exec(p.text);
     if (heading) {
       const term = heading[3].toLowerCase() as Term;
       // A fall semester belongs to the first year of the academic year, spring and summer to the second.
-      current = {
-        term: { term, year: Number(term === "fall" ? heading[1] : heading[2]) },
-        columns: null,
-        pieces: [],
-        totalAttempted: null,
-      };
+      const ref: TermRef = { term, year: Number(term === "fall" ? heading[1] : heading[2]) };
+      // A heading repeated at the top of a page continues the semester above it.
+      if (current && current.term.term === ref.term && current.term.year === ref.year) continue;
+      current = { term: ref, columns: null, pieces: [], totalAttempted: null };
       blocks.push(current);
       continue;
     }
@@ -263,7 +288,12 @@ function readRow(row: Row, cols: Columns, term: TermRef, out: ParsedTranscript) 
 
   const courseText = cell(-Infinity, edge(cols.title)).map((p) => p.text.trim()).join(" ");
   let titlePieces = cell(edge(cols.title), edge(cols.grade));
-  let grade = cell(edge(cols.grade), edge(cols.repeat)).map((p) => p.text.trim()).join("");
+  let gradePieces = cell(edge(cols.grade), edge(cols.repeat));
+  // Transcript report: the course type (LG, NG...) comes first in the same cell.
+  if (cols.typed && gradePieces.length > 1 && COURSE_TYPES.has(gradePieces[0].text.trim())) {
+    gradePieces = gradePieces.slice(1);
+  }
+  let grade = gradePieces.map((p) => p.text.trim()).join("");
   const repeat = cell(edge(cols.repeat), edge(cols.numbers)).map((p) => p.text.trim()).join("");
 
   const match = COURSE.exec(courseText);
@@ -297,7 +327,7 @@ function readRow(row: Row, cols: Columns, term: TermRef, out: ParsedTranscript) 
     return skip;
   }
   if (suffix) {
-    out.warnings.push(`${label(term)}: ${code} section "${section} ${suffix}" was skipped.`);
+    out.warnings.push(`${label(term)}: ${code} section "${[section, suffix].filter(Boolean).join(" ")}" was skipped.`);
     return skip;
   }
 

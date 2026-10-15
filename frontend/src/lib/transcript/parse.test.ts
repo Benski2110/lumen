@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildTranscript, type FixtureRow, type FixtureTerm } from "./fixture";
+import { buildReport, buildTranscript, type FixtureRow, type FixtureTerm, type ReportRow, type ReportTerm } from "./fixture";
 import { parseTranscript } from "./parse";
 
 const row = (dept: string, number: string, grade: string, extra: Partial<FixtureRow> = {}): FixtureRow => ({
@@ -220,5 +220,99 @@ describe("parseTranscript", () => {
     const r = parseTranscript([{ page: 1, x: 10, y: 10, text: "Quarterly report" }]);
     expect(r.completed).toEqual([]);
     expect(r.warnings[0]).toMatch(/No semesters found/);
+  });
+});
+
+describe("parseTranscript, Transcript report layout", () => {
+  const report = (rows: ReportRow[], heading = "2022-2023 Academic Year : Fall Semester"): ReportTerm => ({
+    heading,
+    rows,
+  });
+  const r = (code: string, grade: string, extra: Partial<ReportRow> = {}): ReportRow => ({
+    code,
+    title: `${code} title`,
+    grade,
+    credits: 3,
+    ...extra,
+  });
+
+  it("reads codes, grades, credits and semesters, skipping the course type column", () => {
+    const res = parseTranscript(
+      buildReport([report([r("CSC1402", "B-", { credits: 4 }), r("FAS0210", "P", { type: "LC", credits: 2 })])]),
+    );
+    expect(res.warnings).toEqual([]);
+    expect(res.completed).toEqual([
+      { code: "CSC1402", title: "CSC1402 title", credits: 4, grade: "B-", term: { term: "fall", year: 2022 } },
+      { code: "FAS0210", title: "FAS0210 title", credits: 2, grade: "P", term: { term: "fall", year: 2022 } },
+    ]);
+  });
+
+  it("skips labs, records service learning, and reads repeats, withdrawals and work in progress", () => {
+    const res = parseTranscript(
+      buildReport([
+        report(
+          [
+            r("ENG1301", "F", { repeat: "*" }),
+            r("CSC1402", "B", { credits: 4 }),
+            r("CSC1402-L", "NG", { type: "NG", credits: 0 }),
+            r("MTH2301", "W", { repeat: "*" }),
+          ],
+          "2021-2022 Academic Year : Fall Semester",
+        ),
+        report(
+          [
+            r("ENG1301", "C", { repeat: "R" }),
+            r("EGR2302", "C+"),
+            r("EGR2302-SL", "P", { type: "PF", credits: 1 }),
+            r("MTH2301", "C-", { repeat: "R" }),
+          ],
+          "2021-2022 Academic Year : Spring Semester",
+        ),
+        {
+          ...report(
+            [r("EGR4402", "WIP", { credits: 4 }), r("EGR4402-L", "WIP", { type: "NG", credits: 0 })],
+            "2026-2027 Academic Year : Fall Semester",
+          ),
+          total: 0,
+        },
+      ]),
+    );
+    expect(res.warnings).toEqual([]);
+    expect(res.completed.map((c) => [c.code, c.grade])).toEqual([
+      ["CSC1402", "B"],
+      ["ENG1301", "C"],
+      ["EGR2302", "C+"],
+      ["MTH2301", "C-"],
+    ]);
+    expect(res.superseded.map((c) => [c.code, c.grade])).toEqual([
+      ["ENG1301", "F"],
+      ["MTH2301", "W"],
+    ]);
+    expect(res.serviceLearning.map((c) => [c.code, c.grade, c.credits])).toEqual([["EGR2302", "P", 1]]);
+    expect(codes(res.inProgress)).toEqual(["EGR4402"]);
+    expect(res.inProgress[0].term).toEqual({ term: "fall", year: 2026 });
+  });
+
+  it("joins a semester split over a page break and ignores the page furniture", () => {
+    const res = parseTranscript(
+      buildReport(
+        [
+          { ...report([r("EGR3302", "B-"), r("MTH3301", "W", { repeat: "*" })], "2024-2025 Academic Year : Summer Session"), pageBreakAfter: 1, probation: "Warning" },
+          report([r("EGR3314", "C-")], "2025-2026 Academic Year : Fall Semester"),
+        ],
+        { major: "General Engineering" },
+      ),
+    );
+    expect(res.warnings).toEqual([]);
+    expect(codes(res.completed)).toEqual(["EGR3302", "EGR3314"]);
+    expect(res.completed[0].term).toEqual({ term: "summer", year: 2025 });
+    expect(codes(res.superseded)).toEqual(["MTH3301"]);
+  });
+
+  it("warns when a semester's rows do not add up to its printed total", () => {
+    const res = parseTranscript(buildReport([{ ...report([r("CSC1402", "B")]), total: 6 }]));
+    expect(res.warnings).toEqual([
+      "Fall 2022: the rows add up to 3 credits but the transcript says 6, so a row may have been missed. Check this semester.",
+    ]);
   });
 });
