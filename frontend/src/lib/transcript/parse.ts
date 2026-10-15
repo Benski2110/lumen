@@ -47,8 +47,8 @@ export interface ParsedTranscript {
 
 // Older or cross-listed numbers that AUI transcripts still show, read under the number the
 // latest catalog uses, so a plan only ever holds today's codes (A48). CSC 2309: the 2024-2025
-// catalog lists "CSC 3308/2309" (p. 147); CHE 1302 and EGR 3328 come from real transcripts.
-const LATEST: Record<string, string> = { CSC2309: "CSC3308", CHE1302: "CHE1402", EGR3328: "CSC3328" };
+// catalog lists "CSC 3308/2309" (p. 147).
+const LATEST: Record<string, string> = { CSC2309: "CSC3308" };
 
 // The grades the audit service knows.
 const GRADES = new Set(["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "F", "P", "NRP", "W", "WF", "WP"]);

@@ -318,7 +318,7 @@ describe("parseTranscript, Transcript report layout", () => {
 });
 
 describe("older course numbers", () => {
-  it("are read under today's number, and the change is reported", () => {
+  it("are read under today's number when the catalog says so, and the change is reported", () => {
     const res = parseTranscript(
       buildReport([
         {
@@ -333,16 +333,13 @@ describe("older course numbers", () => {
       ]),
     );
     expect(res.warnings).toEqual([]);
+    // Only CSC 2309 has a catalog source; other numbers are read as printed.
     expect(res.completed.map((c) => [c.code, c.grade])).toEqual([
       ["CSC3308", "C+"],
-      ["CHE1402", "A-"],
-      ["CSC3328", "C+"],
+      ["CHE1302", "A-"],
+      ["EGR3328", "C+"],
     ]);
-    expect(res.renamed).toEqual([
-      { from: "CSC2309", to: "CSC3308" },
-      { from: "CHE1302", to: "CHE1402" },
-      { from: "EGR3328", to: "CSC3328" },
-    ]);
+    expect(res.renamed).toEqual([{ from: "CSC2309", to: "CSC3308" }]);
   });
 });
 
