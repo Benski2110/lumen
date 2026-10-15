@@ -29,8 +29,10 @@ with sync_playwright() as p:
     print("ok  dialog opened:", dialog.locator("section[aria-label='Completed courses'] h3").inner_text())
     pg.screenshot(path=f"{out}/transcript_dialog.png")
 
-    # Nothing about the file may have been sent anywhere.
-    uploads = [r for r in requests if r[0] == "POST" and "localhost:3000" not in r[1] and "8001" not in r[1]]
+    # Nothing about the file may have been sent anywhere (the planner's autosave of the plan to
+    # the users service is not the file).
+    uploads = [r for r in requests if r[0] == "POST" and "localhost:3000" not in r[1] and "8001" not in r[1]
+               and not r[1].startswith("http://localhost:8002/plans")]
     assert not uploads, uploads
     print("ok  no upload requests")
 
