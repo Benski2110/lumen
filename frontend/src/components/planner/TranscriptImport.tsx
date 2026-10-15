@@ -335,9 +335,9 @@ export default function TranscriptImport({ plan, catalog, onImport, allowSummer 
                     Not in Lumen’s catalog <span className="font-normal text-mute">· {plural(r.unknown.length + r.progressUnknown.length, "course")}</span>
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-mute">
-                    Lumen audits only the courses the B.Sc. in Computer Science names. Courses like these can fill
-                    the minor (15 SCH) and free elective (6 SCH) slots, which are checked by credits only. Choose what
-                    each passed course counts as; anything left on Skip is not added.
+                    Lumen audits only the courses its programs name. Courses like these can fill minor and free
+                    elective slots, which are checked by credits only. Choose what each passed course counts as;
+                    anything left on Skip is not added.
                   </p>
                   {!bac && r.unknown.some((c) => isLanguage(c.code)) && (
                     <p className="mt-2 text-xs leading-relaxed text-mute">

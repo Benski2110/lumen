@@ -205,25 +205,25 @@ class _Planner:
         self.history: dict[str, str] = {}
         self.passed: set[str] = set()  # satisfy requirements (C- or better)
         self.credited: set[str] = set()  # already earned their credits; a D or D+ is one (A24)
+        credit_of: dict[str, int] = {}  # credits each credited course earned (its own number's)
         for done in self.plan.completed:
             if done.course not in self.catalog.courses:
                 raise PlannerError(f"{done.course} is not in the catalog.")
+            course = self.catalog.courses[done.course]
             try:
                 ok = meets_grade(done.grade, PASSING_GRADE)
                 earned = earns_credit(done.grade)
             except ValueError as e:
                 raise PlannerError(f"{done.course}: {e}.") from None
-            if ok or done.course not in self.passed:
-                self.history[done.course] = done.grade
+            code = course.counts_as or done.course  # an older number counts as today's course (A48)
+            if ok or code not in self.passed:
+                self.history[code] = done.grade
             if ok:
-                self.passed.add(done.course)
-            if earned:
-                self.credited.add(done.course)
-        self.base_credits = sum(
-            self.catalog.courses[c].credits
-            for c in self.credited
-            if self.catalog.courses[c].degree_credit
-        )
+                self.passed.add(code)
+            if earned and code not in self.credited:
+                self.credited.add(code)
+                credit_of[code] = course.credits if course.degree_credit else 0
+        self.base_credits = sum(credit_of.values())
 
     def _read_horizon(self) -> None:
         planned = sorted(

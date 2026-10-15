@@ -861,6 +861,24 @@ courses:
   FRE2301:
     title: Intermediate French
     credits: 3
+  CHE1302:
+    title: General Chemistry II (older number)
+    credits: 3
+    counts_as: CHE1402
+    record_only: true
+    note: The 3-SCH General Chemistry II (with a 0-credit lab) on transcripts before CHE 1402 (4 SCH); counts as CHE 1402 (A48).
+  CSC2309:
+    title: Data Analysis (older number)
+    credits: 3
+    counts_as: CSC3308
+    record_only: true
+    note: 2024-2025 catalog p. 147 lists "CSC 3308/2309 Data Analysis (with Python)" (A48).
+  EGR3328:
+    title: Embedded Systems (engineering number)
+    credits: 3
+    counts_as: CSC3328
+    record_only: true
+    note: The number BSGE's chart and AUI transcripts use for CSC 3328 Embedded Systems (A38, A48).
   SL1:
     title: Service-learning (SL) component
     credits: 1
