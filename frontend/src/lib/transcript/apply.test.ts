@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Plan } from "@/lib/audit";
-import { applyTranscript, firstTerm, lastTerm, review, suggestSpecialization, type Slot } from "./apply";
+import { applyTranscript, firstTerm, lastTerm, review, suggestSpecialization, uncounted, type Slot } from "./apply";
 import type { ParsedTranscript, TranscriptCourse } from "./parse";
 
 import type { TermRef } from "@/lib/audit";
@@ -20,6 +20,7 @@ const parsed = (p: Partial<ParsedTranscript>): ParsedTranscript => ({
   superseded: [],
   serviceLearning: [],
   renamed: [],
+  careerEarned: null,
   warnings: [],
   ...p,
 });
@@ -203,5 +204,23 @@ describe("suggestSpecialization", () => {
     expect(suggestSpecialization(parsed({ completed: [course("CSC1401", "A")] }), specs)).toBeNull();
     const tie = parsed({ completed: [course("CSC3373", "A"), course("CSC3309", "A")] });
     expect(suggestSpecialization(tie, specs)).toBeNull();
+  });
+});
+
+describe("uncounted", () => {
+  it("lists passed courses that add no degree credit, with the reason", () => {
+    const cr = { ...course("FRN3210", "P"), credited: true };
+    const p = parsed({ completed: [course("FAS0210", "P"), course("CSC1401", "A"), cr, course("JPN1301", "A"), course("GER1301", "F")] });
+    const catalog = new Set([...CATALOG, "FAS0210", "FRN3210"]);
+    const r = review(p, catalog, true);
+    expect(uncounted(r, {}, new Set(["FAS0210"]), true)).toEqual([
+      { code: "FAS0210", credits: 3, reason: "non-degree" },
+      { code: "FRN3210", credits: 3, reason: "French credit (CR)" },
+      { code: "JPN1301", credits: 3, reason: "left on Skip" },
+    ]);
+    expect(uncounted(r, { JPN1301: "free" }, new Set(["FAS0210"]), true).map((u) => u.code)).toEqual([
+      "FAS0210",
+      "FRN3210",
+    ]);
   });
 });

@@ -41,6 +41,7 @@ export interface ParsedTranscript {
   superseded: TranscriptCourse[]; // earlier attempts a later repeat replaced
   serviceLearning: TranscriptCourse[]; // "SL" component rows (1 credit each): civic engagement
   renamed: { from: string; to: string }[]; // older numbers read under today's (A48)
+  careerEarned: number | null; // the transcript's own career earned credits, for comparison
   warnings: string[];
 }
 
@@ -121,6 +122,7 @@ export function parseTranscript(pieces: TextPiece[]): ParsedTranscript {
     superseded: [],
     serviceLearning: [],
     renamed: [],
+    careerEarned: null,
     warnings: [],
   };
 
@@ -154,11 +156,17 @@ export function parseTranscript(pieces: TextPiece[]): ParsedTranscript {
     }
   }
 
-  // "*" marks an attempt that a later repeat replaced; only the counting attempts remain.
+  // "*" marks an attempt that a later repeat replaced; only the counting attempts remain. A
+  // retake still in progress replaces nothing yet: the graded attempt keeps counting (a D or D+
+  // keeps its credits, A24) and the retake is planned in its semester.
   const latest = new Map<string, TranscriptCourse>();
   for (const { course, repeat } of attempts) {
     if (repeat === "*") {
       out.superseded.push(course);
+      continue;
+    }
+    if (course.grade === "") {
+      out.inProgress.push(course);
       continue;
     }
     const seen = latest.get(course.code);
@@ -170,7 +178,7 @@ export function parseTranscript(pieces: TextPiece[]): ParsedTranscript {
     }
   }
   const byTerm = (a: TranscriptCourse, b: TranscriptCourse) => order(a.term) - order(b.term);
-  for (const course of latest.values()) (course.grade === "" ? out.inProgress : out.completed).push(course);
+  out.completed.push(...latest.values());
   out.completed.sort(byTerm);
   out.inProgress.sort(byTerm);
   return out;
@@ -203,6 +211,14 @@ function toBlocks(sorted: TextPiece[], out: ParsedTranscript): Block[] {
       const first = totals[2] ?? line.filter((q) => q.x > p.x && NUMBER.test(q.text)).sort((a, b) => a.x - b.x)[0]?.text;
       const isTerm = totals[1] === "Term" && !p.text.startsWith("Division");
       markers.set(p, { kind: "total", attempted: isTerm && first !== undefined ? Number(first) : NaN });
+      // Career totals: attempted, then earned. The latest semester's is the largest.
+      if (totals[1] === "Career") {
+        const numbers = [
+          ...(totals[2] !== undefined ? [totals[2]] : []),
+          ...line.filter((q) => q.x > p.x && NUMBER.test(q.text)).sort((a, b) => a.x - b.x).map((q) => q.text),
+        ];
+        if (numbers.length > 1) out.careerEarned = Math.max(out.careerEarned ?? 0, Number(numbers[1]));
+      }
     }
     // The summary table at the top lists transfer credits; they are not read.
     if (/^Transfer\b/.test(p.text)) {

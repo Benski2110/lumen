@@ -211,4 +211,5 @@ def _course_out(course) -> CourseOut:
         offered=[t for t in TERMS if t in course.offered],
         prereq=describe(course.prereq) if course.prereq else None,
         coreqs=list(course.coreqs),
+        degree_credit=course.degree_credit,
     )

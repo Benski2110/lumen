@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 
-import { getCatalogs, getCourses, repairPlan, type Course, type Plan } from "@/lib/audit";
+import { getCatalogs, getCourses, repairPlan, validatePlan, type Course, type Plan } from "@/lib/audit";
 import { useAuth } from "@/lib/auth";
 import { academicYearStart, describeEdition, editionForEntry } from "@/lib/catalog";
 import { compareTerms, currentTerm, nextTerm, termLabel } from "@/lib/plan";
@@ -17,6 +17,7 @@ import {
   review,
   SLOT_CODES,
   suggestSpecialization,
+  uncounted,
   type Slot,
 } from "@/lib/transcript/apply";
 import { parseTranscript, type ParsedTranscript, type TranscriptCourse } from "@/lib/transcript/parse";
@@ -106,6 +107,20 @@ export default function TranscriptImport({ plan, catalog, onImport, allowSummer 
   const codes = new Set(editionCourses.data ? editionCourses.data.map((c) => c.code) : catalog.keys());
   const r = parsed ? review(parsed, codes, international) : null;
   const chosen = r ? { ...defaultChoices(r, international), ...choices } : choices;
+
+  // The transcript's own earned total next to what counts toward the degree in Lumen: the
+  // transcript alone, as it would be imported now, checked by the audit.
+  const preview =
+    parsed && r && editionCourses.data
+      ? applyTranscript({ ...plan, completed: [], terms: [], earlier_attempts: [] }, parsed, codes, choices, editionYear, international).plan
+      : null;
+  const previewCheck = useQuery({
+    queryKey: ["import-preview", preview],
+    queryFn: () => validatePlan(preview!),
+    enabled: !!preview && parsed?.careerEarned != null,
+  });
+  const nonDegree = new Set((editionCourses.data ?? []).filter((c) => !c.degree_credit).map((c) => c.code));
+  const notCounted = r ? uncounted(r, choices, nonDegree, international) : [];
 
   // Slots still open for each kind, counting what the mentor has already assigned above.
   const used = new Set((plan.completed ?? []).map((c) => c.course));
@@ -292,6 +307,19 @@ export default function TranscriptImport({ plan, catalog, onImport, allowSummer 
                     </li>
                   ))}
                 </ul>
+                {parsed.careerEarned != null && (
+                  <p className="mt-2 text-xs text-mute" aria-label="Credits compared">
+                    The transcript shows {parsed.careerEarned} credits earned
+                    {previewCheck.data ? `; ${previewCheck.data.earned_credits} count toward the degree in Lumen` : ""}.
+                    {previewCheck.data && previewCheck.data.earned_credits < parsed.careerEarned && notCounted.length > 0 && (
+                      <>
+                        {" "}
+                        Not counted:{" "}
+                        {notCounted.map((u) => `${u.code} (${u.credits} SCH, ${u.reason})`).join(", ")}.
+                      </>
+                    )}
+                  </p>
+                )}
                 {parsed.superseded.length > 0 && (
                   <p className="mt-2 text-xs text-mute">
                     {plural(parsed.superseded.length, "earlier attempt")} replaced by a repeat{" "}

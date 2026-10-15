@@ -193,3 +193,28 @@ export function applyTranscript(
   }
   return { plan: next, slotted, noRoom };
 }
+
+export interface Uncounted {
+  code: string;
+  credits: number;
+  reason: "non-degree" | "French credit (CR)" | "left on Skip";
+}
+
+// Passed transcript courses that add no degree credit in Lumen, to explain why its earned total
+// can be lower than the transcript's: non-degree credit (FAS 0210, A6), French credit granted to
+// an international-bac student (A45), and courses outside the catalog left on Skip (A28).
+export function uncounted(
+  r: Review,
+  choices: Record<string, Slot>,
+  nonDegree: ReadonlySet<string>,
+  international: boolean,
+): Uncounted[] {
+  const chosen = { ...defaultChoices(r, international), ...choices };
+  return [
+    ...r.known.filter((c) => passed(c) && nonDegree.has(c.code)).map((c) => ({ c, reason: "non-degree" as const })),
+    ...r.creditedFrench.map((c) => ({ c, reason: "French credit (CR)" as const })),
+    ...r.unknown
+      .filter((c) => passed(c) && (chosen[c.code] ?? "skip") === "skip")
+      .map((c) => ({ c, reason: "left on Skip" as const })),
+  ].map(({ c, reason }) => ({ code: c.code, credits: c.credits, reason }));
+}

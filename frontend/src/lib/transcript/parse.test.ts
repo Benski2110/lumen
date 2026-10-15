@@ -345,3 +345,33 @@ describe("older course numbers", () => {
     ]);
   });
 });
+
+describe("a retake in progress", () => {
+  it("leaves the graded attempt counting until the retake has a grade", () => {
+    const res = parseTranscript(
+      buildTranscript([
+        {
+          heading: "2026-2027 Academic Year - Fall Semester",
+          rows: [row("MTH", "1312", "WIP", { repeat: "R" })],
+          total: 0,
+        },
+        {
+          heading: "2025-2026 Academic Year - Summer Session",
+          rows: [row("MTH", "1312", "D+")],
+        },
+      ]),
+    );
+    expect(res.warnings).toEqual([]);
+    expect(res.completed.map((c) => [c.code, c.grade])).toEqual([["MTH1312", "D+"]]);
+    expect(codes(res.inProgress)).toEqual(["MTH1312"]);
+    expect(res.superseded).toEqual([]);
+  });
+});
+
+describe("careerEarned", () => {
+  it("reads the transcript's own earned total in both layouts", () => {
+    expect(parseTranscript(buildTranscript([fall22])).careerEarned).toBe(99);
+    const report = buildReport([{ heading: "2022-2023 Academic Year : Fall Semester", rows: [] }]);
+    expect(parseTranscript(report).careerEarned).toBe(99);
+  });
+});

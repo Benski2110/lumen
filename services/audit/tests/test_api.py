@@ -115,3 +115,9 @@ def test_completed_courses_keep_where_they_were_taken(monkeypatch):
         ).json()
     kept = res["plan"]["completed"][0]
     assert (kept["term"], kept["year"], kept["title"]) == ("summer", 2023, "Programming")
+
+
+def test_courses_say_whether_they_earn_degree_credit():
+    with TestClient(app) as client:
+        assert client.get("/courses/FAS0210").json()["degree_credit"] is False
+        assert client.get("/courses/CSC2302").json()["degree_credit"] is True

@@ -167,6 +167,7 @@ class CourseOut(BaseModel):
     offered: list[Term]
     prereq: str | None
     coreqs: list[str]
+    degree_credit: bool = True  # False for non-degree credit (FAS 0210)
 
 
 class SpecializationOut(BaseModel):

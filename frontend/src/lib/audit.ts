@@ -139,6 +139,7 @@ export interface Course {
   offered: Term[];
   prereq: string | null;
   coreqs: string[];
+  degree_credit: boolean; // false for non-degree credit (FAS 0210)
 }
 
 export interface Degree {
