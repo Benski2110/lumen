@@ -1,6 +1,7 @@
 import { useDraggable, useDroppable } from "@dnd-kit/core";
 import { useState } from "react";
 
+import { areaTag } from "@/lib/areas";
 import type { Course, Issue, PlannedTerm } from "@/lib/audit";
 import { isPlaceholder, termCredits, termKey, termLabel } from "@/lib/plan";
 
@@ -8,7 +9,7 @@ interface Props {
   term: PlannedTerm;
   catalog: Map<string, Course>;
   issues: Issue[];
-  areaOf: Map<string, string>; // course -> requirement area tag (CS, MSE, GE...)
+  areaOf: Map<string, string>; // course -> requirement area it counts toward (shown as a short tag)
   isLast: boolean; // the final semester may be light (A18)
   isTarget: boolean; // the semester the Still needed list adds to
   suggestions: string[] | null; // proposed courses, null when none were asked for
@@ -227,7 +228,7 @@ function CourseRow({ code, termKey, title, credits, prereq, area, issues, onRemo
         }`}
         title={area ? `Counts toward ${area}` : "Not counted toward a requirement yet"}
       >
-        {area ?? "—"}
+        {area ? areaTag(area) : "—"}
       </span>
       <div className="min-w-0 flex-1">
         <div className={`text-[11px] tracking-wide ${error ? "font-semibold text-danger" : "text-mute"}`}>

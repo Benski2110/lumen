@@ -1,17 +1,8 @@
 import CountUp from "@/components/motion/CountUp";
 import type { Plan, ValidationResult } from "@/lib/audit";
+import { areaTag, byAreaOrder } from "@/lib/areas";
 import { termLabel } from "@/lib/plan";
 
-// Short tags for requirement areas, shown on course rows and under the progress bar.
-export const AREA_TAGS: Record<string, string> = {
-  "Computer Science Core": "CS",
-  "Mathematics, Sciences and Engineering": "MSE",
-  "General Education": "GE",
-  Specialization: "SPEC",
-  Minor: "MIN",
-  "Free Electives": "FREE",
-};
-const AREA_ORDER = Object.keys(AREA_TAGS);
 
 interface Props {
   plan: Plan;
@@ -36,12 +27,13 @@ export default function PlannerHero(props: Props) {
   const first = plan.terms[0];
   const last = plan.terms.findLast((t) => t.courses.length > 0);
 
-  // Earned vs required credits per area, in a fixed order.
-  const areas = AREA_ORDER.map((area) => {
+  // Earned vs required credits per area of this program, in a fixed order.
+  const names = [...new Set((result?.requirements ?? []).map((g) => g.area))].sort(byAreaOrder);
+  const areas = names.map((area) => {
     const groups = result?.requirements.filter((g) => g.area === area) ?? [];
     const required = groups.reduce((n, g) => n + g.required_credits, 0);
     const earned = groups.reduce((n, g) => n + Math.min(g.earned_credits, g.required_credits), 0);
-    return { area, tag: AREA_TAGS[area], required, earned };
+    return { area, tag: areaTag(area), required, earned };
   }).filter((a) => a.required > 0);
   const totalRequired = areas.reduce((n, a) => n + a.required, 0) || 1;
 
