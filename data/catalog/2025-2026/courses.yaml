@@ -861,6 +861,11 @@ courses:
   FRE2301:
     title: Intermediate French
     credits: 3
+  SL1:
+    title: Service-learning (SL) component
+    credits: 1
+    record_only: true
+    note: The 1-credit SL component of a course, read from the transcript; it meets civic engagement. Never planned (A27).
   LANG1:
     title: Language course (international students)
     credits: 3

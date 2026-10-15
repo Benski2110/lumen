@@ -65,7 +65,7 @@ degrees:
       - id: civic
         area: General Education
         name: Civic Engagement
-        choose: {credits: 1, from: [SLP1101]}
+        choose: {credits: 1, from: [SLP1101, SL1]}  # SL1: an SL component on the transcript, A27
         waived_by: CIVIC_ENGAGEMENT_MET
         note: Also met by a course with a service-learning (SL) component or by CIP 2000.
 

@@ -31,6 +31,8 @@ class Course:
     # Stand-in for a course outside this catalog (minor and free electives). The planner
     # uses placeholders to fill "open" requirement groups.
     placeholder: bool = False
+    # Only ever read from a transcript (an SL component, A27): never planned or suggested.
+    record_only: bool = False
 
 
 @dataclass(frozen=True)
@@ -190,6 +192,7 @@ def parse_catalog(raw: dict) -> Catalog:
             coreqs=tuple(data.get("coreq") or ()),
             degree_credit=bool(data.get("degree_credit", True)),
             placeholder=bool(data.get("placeholder", False)),
+            record_only=bool(data.get("record_only", False)),
         )
 
     for course in courses.values():

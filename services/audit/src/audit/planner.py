@@ -273,7 +273,9 @@ class _Planner:
             if group.pattern:
                 codes += [c for c in courses if group.pattern.match(c)]
         return [
-            c for c in dict.fromkeys(codes) if courses[c].degree_credit and courses[c].credits > 0
+            c
+            for c in dict.fromkeys(codes)
+            if courses[c].degree_credit and courses[c].credits > 0 and not courses[c].record_only
         ]
 
     def _pick_candidates(self) -> None:

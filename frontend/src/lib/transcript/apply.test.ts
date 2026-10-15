@@ -18,7 +18,7 @@ const parsed = (p: Partial<ParsedTranscript>): ParsedTranscript => ({
   completed: [],
   inProgress: [],
   superseded: [],
-  serviceLearning: false,
+  serviceLearning: [],
   warnings: [],
   ...p,
 });
@@ -130,11 +130,23 @@ describe("applyTranscript", () => {
     expect(plan.completed!.map((c) => c.course)).toEqual(["FRN3210"]);
   });
 
-  it("notes the civic-engagement placement once", () => {
-    const p = parsed({ serviceLearning: true });
-    const once = applyTranscript(empty, p, CATALOG, {}).plan;
-    expect(once.placements).toEqual(["CIVIC_ENGAGEMENT_MET"]);
-    expect(applyTranscript(once, p, CATALOG, {}).plan.placements).toEqual(["CIVIC_ENGAGEMENT_MET"]);
+  it("records a passed service-learning component once, as SL1 with its credit", () => {
+    const sl = { ...course("COM2301", "P", { term: "spring", year: 2025 }), credits: 1 };
+    const p = parsed({ serviceLearning: [sl] });
+    const catalog = new Set([...CATALOG, "SL1"]);
+    // An earlier import marked civic engagement met with the placement; the course replaces it.
+    const before: Plan = { ...empty, placements: ["CIVIC_ENGAGEMENT_MET", "INTL_STUDENT"] };
+    const once = applyTranscript(before, p, catalog, {}).plan;
+    expect(once.completed).toEqual([
+      { course: "SL1", grade: "P", term: "spring", year: 2025, title: "COM2301 SL · COM2301" },
+    ]);
+    expect(once.placements).toEqual(["INTL_STUDENT"]);
+    expect(applyTranscript(once, p, catalog, {}).plan.completed).toEqual(once.completed);
+  });
+
+  it("does not record a failed service-learning component", () => {
+    const p = parsed({ serviceLearning: [{ ...course("COM2301", "NRP"), credits: 1 }] });
+    expect(applyTranscript(empty, p, new Set([...CATALOG, "SL1"]), {}).plan.completed).toEqual([]);
   });
 });
 

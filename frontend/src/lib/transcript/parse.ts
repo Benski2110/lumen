@@ -33,7 +33,7 @@ export interface ParsedTranscript {
   completed: TranscriptCourse[]; // attempts that count (including failed and withdrawn)
   inProgress: TranscriptCourse[]; // WIP rows
   superseded: TranscriptCourse[]; // earlier attempts a later repeat replaced
-  serviceLearning: boolean; // an "SL" component row: civic engagement is met
+  serviceLearning: TranscriptCourse[]; // "SL" component rows (1 credit each): civic engagement
   warnings: string[];
 }
 
@@ -99,7 +99,7 @@ export function parseTranscript(pieces: TextPiece[]): ParsedTranscript {
     completed: [],
     inProgress: [],
     superseded: [],
-    serviceLearning: false,
+    serviceLearning: [],
     warnings: [],
   };
 
@@ -293,7 +293,7 @@ function readRow(row: Row, cols: Columns, term: TermRef, out: ParsedTranscript) 
   if (suffix === "L") return skip;
   // A service-learning component: a 1-credit row beside the course's own row.
   if (suffix === "SL") {
-    out.serviceLearning = true;
+    out.serviceLearning.push({ ...course, grade: grade === "CR" ? "P" : grade });
     return skip;
   }
   if (suffix) {

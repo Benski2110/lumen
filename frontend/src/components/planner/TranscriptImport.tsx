@@ -306,9 +306,10 @@ export default function TranscriptImport({ plan, catalog, onImport, allowSummer 
                     French requirement instead.
                   </p>
                 )}
-                {parsed.serviceLearning && (
+                {parsed.serviceLearning.some(passed) && (
                   <p className="mt-2 text-xs text-mute">
-                    A service-learning course was found, so the civic engagement requirement is marked as met.
+                    Service-learning component found ({parsed.serviceLearning.find(passed)!.code} SL): it meets
+                    civic engagement and counts its 1 credit.
                   </p>
                 )}
               </section>

@@ -26,8 +26,11 @@ export const isLanguage = (code: string) => LANGUAGE_PREFIXES.some((p) => code.s
 
 export const passed = (c: TranscriptCourse) => earnsCredit(c.grade);
 
-// Placement key in the catalog YAML for "a course with a service-learning component".
+// Placement key in the catalog YAML for civic engagement met some other way. Earlier imports set
+// it for a service-learning component; the component is now recorded as SL1 instead.
 export const CIVIC_PLACEMENT = "CIVIC_ENGAGEMENT_MET";
+// The catalog's 1-credit course for a course's service-learning component (A27).
+export const SL_COURSE = "SL1";
 
 const SEASON = { spring: 0, summer: 1, fall: 2 } as const;
 
@@ -176,8 +179,17 @@ export function applyTranscript(
     next = addCourse(next, termKey(c.term), c.code);
   }
 
-  if (parsed.serviceLearning && !(next.placements ?? []).includes(CIVIC_PLACEMENT)) {
-    next = { ...next, placements: [...(next.placements ?? []), CIVIC_PLACEMENT] };
+  // A passed service-learning component meets civic engagement and earns its credit (A27).
+  const sl = parsed.serviceLearning.find(passed);
+  if (sl && catalog.has(SL_COURSE)) {
+    next = {
+      ...next,
+      completed: [
+        ...(next.completed ?? []).filter((c) => c.course !== SL_COURSE),
+        { course: SL_COURSE, grade: sl.grade, term: sl.term.term, year: sl.term.year, title: `${sl.code} SL · ${sl.title}` },
+      ],
+      placements: (next.placements ?? []).filter((p) => p !== CIVIC_PLACEMENT),
+    };
   }
   return { plan: next, slotted, noRoom };
 }

@@ -114,7 +114,11 @@ def needed_courses(catalog: Catalog, plan: Plan, term: TermRef | None = None) ->
                 codes += sorted(
                     c for c in catalog.courses if group.pattern.match(c) and c not in fixed
                 )
-            codes = [c for c in dict.fromkeys(codes) if c not in in_plan]
+            codes = [
+                c
+                for c in dict.fromkeys(codes)
+                if c not in in_plan and not catalog.courses[c].record_only
+            ]
         else:
             # Open groups are filled with placeholder slots. Which slots belong to which
             # group is by name: MINOR* for the minor, FREE* for free electives.

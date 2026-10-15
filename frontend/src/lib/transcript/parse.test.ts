@@ -152,7 +152,7 @@ describe("parseTranscript", () => {
     );
     expect(r.warnings).toEqual([]);
     expect(codes(r.completed)).toEqual(["COM2301", "PHY1401"]);
-    expect(r.serviceLearning).toBe(true);
+    expect(r.serviceLearning.map((c) => [c.code, c.grade, c.credits])).toEqual([["COM2301", "P", 1]]);
   });
 
   it("follows a table over a page break", () => {
