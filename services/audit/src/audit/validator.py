@@ -368,7 +368,16 @@ def allocate(
             if group.pattern:
                 candidates += [c for c in passed if group.pattern.match(c)]
             if group.kind == "open":
-                candidates = [c for c in passed if catalog.courses[c].degree_credit]
+                # Each open group takes its own placeholder slots first (MINOR* for the minor,
+                # FREE* for free electives, as in needed.py), then any other passed course, and
+                # the other group's slots last, so leftovers do not crowd its slots out.
+                own = "MINOR" if "minor" in group.id else "FREE"
+                candidates = sorted(
+                    (c for c in passed if catalog.courses[c].degree_credit),
+                    key=lambda c, own=own: (
+                        0 if c.startswith(own) else 2 if catalog.courses[c].placeholder else 1
+                    ),
+                )
             taken, earned = [], 0
             for code in dict.fromkeys(candidates):
                 if earned >= group.credits:

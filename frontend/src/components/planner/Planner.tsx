@@ -42,6 +42,8 @@ import {
 } from "@/lib/plan";
 import CompletedColumn from "./CompletedColumn";
 import { prefersReducedMotion } from "@/lib/motion";
+import { useAuth } from "@/lib/auth";
+import { buildSheet, exportBlocker } from "@/lib/export/degreePlan";
 import { academicYearStart, editionForEntry, planEdition } from "@/lib/catalog";
 import { type Saved } from "@/lib/storage";
 import AdvisorPanel from "./AdvisorPanel";
@@ -264,6 +266,16 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
   };
 
   const result = validation.data;
+  // The degree-plan PDF, once the plan reaches graduation; the name and student ID come from the account.
+  const { user } = useAuth();
+  const exportReason = degree ? exportBlocker(result, degree.min_credits) : "Choose a program first";
+  const exportPlan = async () => {
+    if (!result || !degree || exportReason) return;
+    const { downloadSheet } = await import("@/lib/export/pdf");
+    await downloadSheet(
+      buildSheet({ plan, result, degree, catalog, name: user?.name ?? "", studentId: user?.student_id }),
+    );
+  };
   const busy = repair.isPending || suggest.isPending;
 
   if (courses.isError || catalogs.isError) {
@@ -321,6 +333,8 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
         busy={busy}
         fixing={repair.isPending}
         onAddSemester={addSemester}
+        exportReason={exportReason}
+        onExport={exportPlan}
         onFix={() => {
           setNotice(null);
           repair.mutate();

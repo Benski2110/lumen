@@ -14,6 +14,8 @@ interface Props {
   busy: boolean;
   fixing: boolean;
   onAddSemester: () => void;
+  exportReason: string | null; // why the degree plan cannot be downloaded yet; null when it can
+  onExport: () => void;
   onFix: () => void;
   onClear: () => void;
 }
@@ -99,6 +101,16 @@ export default function PlannerHero(props: Props) {
               onClick={props.onClear}
             >
               Clear
+            </button>
+            <button
+              type="button"
+              className="btn border-on-panel/30 bg-transparent text-on-panel hover:border-on-panel aria-disabled:cursor-not-allowed aria-disabled:opacity-45"
+              // aria-disabled rather than disabled, so the reason in the title still shows on hover.
+              aria-disabled={!!props.exportReason}
+              onClick={() => !props.exportReason && props.onExport()}
+              title={props.exportReason ? `Available once the plan reaches graduation: ${props.exportReason}.` : "Download the degree plan (PDF)"}
+            >
+              Download plan
             </button>
           </div>
         </div>

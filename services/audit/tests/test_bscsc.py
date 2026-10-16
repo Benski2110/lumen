@@ -215,3 +215,15 @@ def test_bscsc_lists_its_minors_and_a_plan_records_one(bscsc):
     assert "UNKNOWN_MINOR" not in {i.code for i in ok.issues}
     bad = validate_plan(bscsc, Plan(program="BSCSC", minor="Computer Science"))
     assert "UNKNOWN_MINOR" in {i.code for i in bad.issues}
+
+
+def test_open_groups_take_their_own_slots_first(bscsc):
+    # Leftover courses (here French and a free slot) must not crowd the minor's own slots out.
+    completed = [
+        {"course": c, "grade": "A", "term": "fall", "year": 2025}
+        for c in ["FRN1305", "FRN1308", "FREE1", *(f"MINOR{n}" for n in range(1, 6)), "FREE2"]
+    ]
+    result = validate_plan(bscsc, Plan(program="BSCSC", completed=completed))
+    groups = {g.id: g for g in result.requirements}
+    assert groups["minor"].courses == ["MINOR1", "MINOR2", "MINOR3", "MINOR4", "MINOR5"]
+    assert groups["free-electives"].courses == ["FREE1", "FREE2"]

@@ -7,8 +7,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { getCatalogs, getDegrees, validatePlan, type Degree, type Plan, type ValidationResult } from "@/lib/audit";
+import { getCatalogs, getCourses, getDegrees, validatePlan, type Degree, type Plan, type ValidationResult } from "@/lib/audit";
 import { withEdition } from "@/lib/catalog";
+import { buildSheet, exportBlocker } from "@/lib/export/degreePlan";
 import { useAuth } from "@/lib/auth";
 import { compareTerms, termLabel } from "@/lib/plan";
 import type { Saved } from "@/lib/storage";
@@ -68,6 +69,37 @@ function Status({ row }: { row: Row }) {
   );
 }
 
+// The degree-plan PDF for this student, once their plan reaches graduation.
+function DownloadPlan({ row }: { row: Row }) {
+  const reason = row.degree ? exportBlocker(row.check ?? undefined, row.degree.min_credits) : "Unknown program";
+  const download = async () => {
+    if (reason || !row.plan || !row.check || !row.degree) return;
+    const [courses, { downloadSheet }] = await Promise.all([getCourses(row.plan.catalog_year), import("@/lib/export/pdf")]);
+    const catalog = new Map(courses.map((c) => [c.code, c]));
+    await downloadSheet(
+      buildSheet({
+        plan: row.plan,
+        result: row.check,
+        degree: row.degree,
+        catalog,
+        name: row.student.name,
+        studentId: row.student.student_id,
+      }),
+    );
+  };
+  return (
+    <button
+      type="button"
+      className="btn aria-disabled:cursor-not-allowed aria-disabled:opacity-45"
+      aria-disabled={!!reason}
+      title={reason ? `Available once the plan reaches graduation: ${reason}.` : "Download the degree plan (PDF)"}
+      onClick={download}
+    >
+      Download plan
+    </button>
+  );
+}
+
 function PlanView({ row }: { row: Row }) {
   const plan = row.plan!;
   // Unplanned requirements are progress, not problems (the planner's Still needed list
@@ -78,11 +110,15 @@ function PlanView({ row }: { row: Row }) {
   const terms = [...plan.terms].sort(compareTerms);
   return (
     <div className="border-t border-line bg-paper px-5 py-6 md:px-6">
-      <p className="text-sm text-mute">
-        {plan.completed?.length ?? 0} completed courses
-        {plan.specialization ? ` · specialization ${plan.specialization}` : " · no specialization chosen"}
-        {plan.internship === "combined" ? " · combined internship and capstone" : ""}
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-mute">
+          {plan.completed?.length ?? 0} completed courses
+          {plan.specialization ? ` · specialization ${plan.specialization}` : " · no specialization chosen"}
+          {plan.minor ? ` · minor ${plan.minor}` : ""}
+          {plan.internship === "combined" ? " · combined internship and capstone" : ""}
+        </p>
+        <DownloadPlan row={row} />
+      </div>
       {problems.length > 0 && (
         <ul className="mt-4 flex flex-col gap-1.5" aria-label="Problems and warnings">
           {problems.slice(0, 8).map((i, n) => (
