@@ -31,6 +31,9 @@ export const passed = (c: TranscriptCourse) => earnsCredit(c.grade);
 export const CIVIC_PLACEMENT = "CIVIC_ENGAGEMENT_MET";
 // The catalog's 1-credit course for a course's service-learning component (A27).
 export const SL_COURSE = "SL1";
+// The other ways to meet civic engagement (2023-2025: SLP 1101; 2025-2026: CIP 2100): no longer
+// needed in a semester once an SL component is recorded.
+const CIVIC_COURSES = new Set(["SLP1101", "CIP2100"]);
 
 const SEASON = { spring: 0, summer: 1, fall: 2 } as const;
 
@@ -189,6 +192,7 @@ export function applyTranscript(
         { course: SL_COURSE, grade: sl.grade, term: sl.term.term, year: sl.term.year, title: `${sl.code} SL · ${sl.title}` },
       ],
       placements: (next.placements ?? []).filter((p) => p !== CIVIC_PLACEMENT),
+      terms: next.terms.map((t) => ({ ...t, courses: t.courses.filter((c) => !CIVIC_COURSES.has(c)) })),
     };
   }
   return { plan: next, slotted, noRoom };

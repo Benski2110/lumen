@@ -146,6 +146,13 @@ describe("applyTranscript", () => {
     expect(applyTranscript(once, p, catalog, {}).plan.completed).toEqual(once.completed);
   });
 
+  it("drops a planned civic engagement course once a service-learning component is recorded", () => {
+    const sl = { ...course("COM2301", "P", { term: "spring", year: 2025 }), credits: 1 };
+    const before: Plan = { ...empty, terms: [{ term: "fall", year: 2026, courses: ["CSC3328", "SLP1101", "CIP2100"] }] };
+    const { plan } = applyTranscript(before, parsed({ serviceLearning: [sl] }), new Set([...CATALOG, "SL1"]), {});
+    expect(plan.terms[0].courses).toEqual(["CSC3328"]);
+  });
+
   it("does not record a failed service-learning component", () => {
     const p = parsed({ serviceLearning: [{ ...course("COM2301", "NRP"), credits: 1 }] });
     expect(applyTranscript(empty, p, new Set([...CATALOG, "SL1"]), {}).plan.completed).toEqual([]);
