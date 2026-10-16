@@ -131,6 +131,7 @@ def _degrees_out(catalog: Catalog) -> list[DegreeOut]:
                 for s in d.specializations.values()
             ],
             specialization_label=d.specialization_label,
+            minors=list(d.minors),
             internship=d.internship,
             capstone=d.capstone,
         )

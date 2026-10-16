@@ -87,6 +87,8 @@ class Degree:
     # The internship course and the capstone it may be combined with (A44).
     internship: str | None = None
     capstone: str | None = None
+    # Minors a student of this program may take (names); recorded on a plan, not audited yet.
+    minors: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -230,6 +232,7 @@ def parse_catalog(raw: dict) -> Catalog:
             },
             specializations=specializations,
             specialization_label=str(data.get("specialization_label", "Specialization")),
+            minors=tuple(str(m) for m in data.get("minors") or ()),
             major_prefixes=tuple(str(p) for p in data.get("major_prefixes") or ()),
             internship=internship.get("course"),
             capstone=internship.get("capstone"),

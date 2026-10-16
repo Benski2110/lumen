@@ -39,6 +39,7 @@ class Account(Base):
     role: Mapped[str] = mapped_column(String(16))  # "student" | "mentor"
     # Baccalaureate: "moroccan" | "french" | "international"; None until the student says.
     bac: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    student_id: Mapped[str | None] = mapped_column(String(10), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
@@ -112,4 +113,9 @@ def create_tables(engine: Engine) -> None:
         with engine.begin() as conn:
             conn.execute(
                 text(f"ALTER TABLE {SCHEMA}.account ADD COLUMN IF NOT EXISTS bac VARCHAR(16)")
+            )
+            conn.execute(
+                text(
+                    f"ALTER TABLE {SCHEMA}.account ADD COLUMN IF NOT EXISTS student_id VARCHAR(10)"
+                )
             )

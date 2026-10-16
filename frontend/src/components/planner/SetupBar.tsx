@@ -91,6 +91,25 @@ export default function SetupBar(props: Props) {
         </select>
       </label>
 
+      {(props.degree?.minors.length ?? 0) > 0 && (
+        <label className="flex flex-col gap-1.5">
+          <span className="eyebrow">Minor</span>
+          <select
+            aria-label="Minor"
+            className="field min-w-56"
+            value={plan.minor ?? ""}
+            onChange={(e) => props.onPlanChange({ ...plan, minor: e.target.value || null })}
+          >
+            <option value="">Not chosen yet</option>
+            {props.degree!.minors.map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+
       {props.degree?.internship && props.degree.capstone && (
         <label className="flex flex-col gap-1.5">
           <span className="eyebrow">Internship &amp; capstone</span>

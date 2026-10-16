@@ -147,3 +147,26 @@ def test_plans_are_private_to_their_owner(client):
 def test_plans_need_login(client):
     assert client.get("/plans").status_code == 401
     assert client.post("/plans", json=PLAN).status_code == 401
+
+
+def test_student_id(client):
+    h = auth(token_of(client))
+    assert client.get("/me", headers=h).json()["student_id"] is None
+    assert (
+        client.patch("/me", json={"name": "Sara", "student_id": " 112233 "}, headers=h).json()[
+            "student_id"
+        ]
+        == "112233"
+    )
+    # A rename that leaves it out keeps it; null clears it; anything but 4 to 10 digits is refused.
+    assert client.patch("/me", json={"name": "S"}, headers=h).json()["student_id"] == "112233"
+    assert (
+        client.patch("/me", json={"name": "S", "student_id": "12ab"}, headers=h).status_code == 422
+    )
+    assert (
+        client.patch("/me", json={"name": "S", "student_id": "123"}, headers=h).status_code == 422
+    )
+    assert (
+        client.patch("/me", json={"name": "S", "student_id": None}, headers=h).json()["student_id"]
+        is None
+    )

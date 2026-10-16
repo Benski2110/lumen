@@ -46,6 +46,9 @@ class Plan(BaseModel):
     # means the oldest edition, for plans saved before editions existed.
     catalog_year: str | None = None
     specialization: str | None = None
+    # The minor the student takes, by name (one of the program's minors). Recorded for the
+    # plan and its export; its course rules are not checked yet.
+    minor: str | None = None
     placements: list[str] = Field(default_factory=list)
     # Internship and capstone taken apart (internship in a summer, its course registered
     # in the fall after) or combined in one semester, 7 SCH with approval (A44).
@@ -184,6 +187,7 @@ class DegreeOut(BaseModel):
     specialization_label: str = "Specialization"
     internship: str | None = None  # internship course, e.g. EGR4300 (A44)
     capstone: str | None = None  # the capstone it may be combined with, e.g. EGR4402
+    minors: list[str] = Field(default_factory=list)  # minors open to the program, by name
 
 
 class CatalogOut(BaseModel):

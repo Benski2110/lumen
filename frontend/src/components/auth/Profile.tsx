@@ -18,7 +18,9 @@ import {
 } from "@/lib/users";
 
 interface PlanFacts {
+  program: string | null;
   specialization: string | null;
+  minor: string | null;
   semesters: number;
   courses: number;
   completed: number;
@@ -30,7 +32,9 @@ function summarize(data: unknown, updated: string): PlanFacts {
   const plan = (data as { plan?: Record<string, unknown> } | null)?.plan ?? {};
   const terms = Array.isArray(plan.terms) ? (plan.terms as { courses?: unknown[] }[]) : [];
   return {
+    program: typeof plan.program === "string" ? plan.program : null,
     specialization: typeof plan.specialization === "string" ? plan.specialization : null,
+    minor: typeof plan.minor === "string" ? plan.minor : null,
     semesters: terms.length,
     courses: terms.reduce((n, t) => n + (t.courses?.length ?? 0), 0),
     completed: Array.isArray(plan.completed) ? plan.completed.length : 0,
@@ -131,7 +135,7 @@ function BacPicker() {
     setError(null);
     setState("saving");
     try {
-      const saved = await updateMe(token, user.name, bac);
+      const saved = await updateMe(token, user.name, { bac });
       setUser(saved);
       // An out-of-date users service accepts the request but drops the field.
       if (saved.bac !== bac) throw new Error("Your choice was not saved. The users service may need updating.");
@@ -182,6 +186,7 @@ export default function Profile() {
   const router = useRouter();
   // What has been typed; null until the person edits, so the field follows the saved name.
   const [draft, setDraft] = useState<string | null>(null);
+  const [idDraft, setIdDraft] = useState<string | null>(null);
   const [saved, setSaved] = useState<"idle" | "saving" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
   const [facts, setFacts] = useState<PlanFacts | null | undefined>(undefined);
@@ -210,14 +215,18 @@ export default function Profile() {
 
   if (!user || !token) return <p className="px-8 py-12 text-sm text-mute">Loading…</p>;
   const name = draft ?? user.name;
+  const studentId = idDraft ?? user.student_id ?? "";
+  const idValid = studentId.trim() === "" || /^\d{4,10}$/.test(studentId.trim());
 
   const rename = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setSaved("saving");
     try {
-      setUser(await updateMe(token, name.trim()));
+      const extra = user.role === "student" ? { student_id: studentId.trim() || null } : {};
+      setUser(await updateMe(token, name.trim(), extra));
       setDraft(null);
+      setIdDraft(null);
       setSaved("done");
     } catch (err) {
       setError((err as Error).message);
@@ -225,7 +234,7 @@ export default function Profile() {
     }
   };
 
-  const unchanged = name.trim() === user.name;
+  const unchanged = name.trim() === user.name && studentId.trim() === (user.student_id ?? "");
 
   return (
     <main className="mx-auto w-full max-w-[1100px] flex-1 px-5 py-16 md:px-8 md:py-20">
@@ -267,14 +276,34 @@ export default function Profile() {
                 }}
               />
             </label>
+            {user.role === "student" && (
+              <label className="flex flex-col gap-1.5">
+                <span className="eyebrow">Student ID</span>
+                <input
+                  className="field"
+                  inputMode="numeric"
+                  maxLength={10}
+                  placeholder="e.g. 112233"
+                  aria-invalid={!idValid}
+                  value={studentId}
+                  onChange={(e) => {
+                    setIdDraft(e.target.value);
+                    setSaved("idle");
+                  }}
+                />
+                <span className="text-xs text-mute">
+                  {idValid ? "Printed on your degree plan; only you and your mentor see it." : "Digits only, as on your AUI card."}
+                </span>
+              </label>
+            )}
             {error && (
               <p role="alert" className="border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
                 {error}
               </p>
             )}
             <div className="flex items-center gap-4">
-              <button type="submit" className="btn btn-primary" disabled={unchanged || !name.trim() || saved === "saving"}>
-                Save name
+              <button type="submit" className="btn btn-primary" disabled={unchanged || !name.trim() || !idValid || saved === "saving"}>
+                Save
               </button>
               {saved === "done" && <span role="status" className="text-xs text-mute">Saved</span>}
             </div>
@@ -303,7 +332,8 @@ export default function Profile() {
           ) : (
             <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5">
               {[
-                ["Specialization", facts.specialization ?? "Not chosen"],
+                ["Major", [facts.program, facts.specialization].filter(Boolean).join(" · ") || "Not chosen"],
+                ["Minor", facts.minor ?? "Not chosen"],
                 ["Semesters planned", String(facts.semesters)],
                 ["Courses planned", String(facts.courses)],
                 ["Courses completed", String(facts.completed)],

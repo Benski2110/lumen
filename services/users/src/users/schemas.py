@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, StringConstraints
 
 Role = Literal["student", "mentor"]
 Bac = Literal["moroccan", "french", "international"]
@@ -31,11 +31,17 @@ class UserOut(BaseModel):
     name: str
     role: Role
     bac: Bac | None = None
+    student_id: str | None = None
+
+
+# An AUI student ID: digits only (entered by the student; never read from a transcript).
+StudentId = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^\d{4,10}$")]
 
 
 class UserPatch(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     bac: Bac | None = None  # left as it is when omitted
+    student_id: StudentId | None = None  # left as it is when omitted
 
 
 class MentorOut(BaseModel):
@@ -76,6 +82,7 @@ class StudentOut(BaseModel):
     id: uuid.UUID
     name: str
     email: str
+    student_id: str | None = None
     linked_at: datetime
     plan: PlanOut | None
 

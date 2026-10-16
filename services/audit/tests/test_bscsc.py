@@ -206,3 +206,12 @@ def test_com_2427_counts_toward_art_in_the_2023_2025_edition(bscsc):
         plan = Plan(program="BSCSC", completed=[{"course": code, "grade": "A"}])
         art = next(g for g in validate_plan(bscsc, plan).requirements if g.id == "art")
         assert art.satisfied and art.courses == [code]
+
+
+def test_bscsc_lists_its_minors_and_a_plan_records_one(bscsc):
+    assert "Communication Studies" in bscsc.degrees["BSCSC"].minors
+    assert "Computer Science" not in bscsc.degrees["BSCSC"].minors  # outside Computing only
+    ok = validate_plan(bscsc, Plan(program="BSCSC", minor="Communication Studies"))
+    assert "UNKNOWN_MINOR" not in {i.code for i in ok.issues}
+    bad = validate_plan(bscsc, Plan(program="BSCSC", minor="Computer Science"))
+    assert "UNKNOWN_MINOR" in {i.code for i in bad.issues}

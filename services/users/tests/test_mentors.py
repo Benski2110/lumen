@@ -77,3 +77,13 @@ def test_a_mentor_reads_only_their_own_students_latest_plan(client):
 def test_students_cannot_read_the_mentor_list(client):
     sara, _ = signup(client, "sara@example.com", "Sara")
     assert client.get("/mentor/students", headers=auth(sara)).status_code == 403
+
+
+def test_a_mentor_sees_their_students_id(client):
+    amal_token, amal = signup(client, "amal@example.com", "Amal", "mentor")
+    sara, _ = signup(client, "sara@example.com", "Sara")
+    client.patch("/me", json={"name": "Sara", "student_id": "112233"}, headers=auth(sara))
+    client.put("/me/mentor", json={"mentor_id": amal}, headers=auth(sara))
+    assert (
+        client.get("/mentor/students", headers=auth(amal_token)).json()[0]["student_id"] == "112233"
+    )

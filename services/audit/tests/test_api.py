@@ -121,3 +121,10 @@ def test_courses_say_whether_they_earn_degree_credit():
     with TestClient(app) as client:
         assert client.get("/courses/FAS0210").json()["degree_credit"] is False
         assert client.get("/courses/CSC2302").json()["degree_credit"] is True
+
+
+def test_degrees_list_the_minors_open_to_each_program():
+    with TestClient(app) as client:
+        degrees = {d["code"]: d for d in client.get("/degrees").json()}
+        assert "Psychology" in degrees["BSCSC"]["minors"]
+        assert degrees["BSGE"]["minors"] == []

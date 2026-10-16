@@ -103,6 +103,12 @@ def validate_plan(catalog: Catalog, plan: Plan) -> ValidationResult:
             "warning",
             f"No specialization chosen; options: {', '.join(degree.specializations)}.",
         )
+    if plan.minor is not None and plan.minor not in degree.minors:
+        flag(
+            "UNKNOWN_MINOR",
+            "warning",
+            f"{plan.minor} is not a minor open to {degree.code}.",
+        )
 
     history: dict[str, str | None] = {}
     # Courses whose credits are already counted. A D or D+ earns them, so a retake of that

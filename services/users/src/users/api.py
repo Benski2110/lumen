@@ -89,7 +89,12 @@ Me = Annotated[Account, Depends(current_account)]
 
 def _user_out(account: Account) -> UserOut:
     return UserOut(
-        id=account.id, email=account.email, name=account.name, role=account.role, bac=account.bac
+        id=account.id,
+        email=account.email,
+        name=account.name,
+        role=account.role,
+        bac=account.bac,
+        student_id=account.student_id,
     )
 
 
@@ -144,6 +149,8 @@ def update_me(body: UserPatch, account: Me, db: DB) -> UserOut:
     account.name = body.name.strip()
     if "bac" in body.model_fields_set:
         account.bac = body.bac
+    if "student_id" in body.model_fields_set:
+        account.student_id = body.student_id
     db.commit()
     return _user_out(account)
 
@@ -254,6 +261,7 @@ def my_students(account: Me, db: DB) -> list[StudentOut]:
             StudentOut(
                 id=student.id,
                 name=student.name,
+                student_id=student.student_id,
                 email=student.email,
                 linked_at=linked_at,
                 plan=PlanOut.model_validate(plan, from_attributes=True) if plan else None,

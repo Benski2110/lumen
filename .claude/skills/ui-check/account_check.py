@@ -60,7 +60,7 @@ with sync_playwright() as p:
     pg.wait_for_selector("text=CSYS")
     pg.screenshot(path=f"{out}/profile.png")
     pg.get_by_label("Name").fill("Renamed User")
-    pg.get_by_role("button", name="Save name").click()
+    pg.get_by_role("button", name="Save", exact=True).click()
     pg.wait_for_selector("h1:has-text('Renamed User')")
     print("ok  profile shows the plan and renames the user")
     pg.emulate_media(color_scheme="dark")

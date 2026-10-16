@@ -9,6 +9,26 @@ degrees:
     internship: {course: EGR4300, capstone: EGR4402}
     # Preferred: at least two CSC courses in each fall/spring semester, not a rule. # A43
     major_prefixes: [CSC]
+    # Minors open to a CS major (outside Computing, so not Computer Science or Data Analytics):
+    # the SBA minors for SSE majors, the SSAH minors and the SSE minors of the 2026 catalog.
+    # Recorded on the plan; their course rules are not checked yet.
+    minors:
+      - Business Administration
+      - Logistics and Supply Chain Management
+      - Mathematics
+      - General Engineering
+      - Mechatronics
+      - Biotechnology
+      - English
+      - International Studies
+      - Gender Studies
+      - African Studies
+      - North Africa and Middle Eastern Studies
+      - Environmental Studies and Sustainability
+      - Human Resources Development
+      - Organizational Studies
+      - Communication Studies
+      - Psychology
     # Normal load 12-17 SCH; up to 20 with CGPA >= 3.00 (p. 104). The summer base of 7 SCH is carried
     # over from the 2023-2025 edition; this catalog allows up to 10 with CGPA >= 3.00 (A33).
     term_credits:

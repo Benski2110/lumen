@@ -11,6 +11,7 @@ export interface User {
   name: string;
   role: Role;
   bac?: Bac | null;
+  student_id?: string | null; // AUI student ID, entered by the student
 }
 
 export interface Session {
@@ -39,6 +40,7 @@ export interface Student<T = unknown> {
   id: string;
   name: string;
   email: string;
+  student_id?: string | null;
   linked_at: string;
   plan: SavedPlanRecord<T> | null;
 }
@@ -113,9 +115,9 @@ export const login = (email: string, password: string) =>
 
 export const getMe = (token: string) => request<User>("/me", {}, token);
 
-// `bac` is left as it is when omitted; null clears it.
-export const updateMe = (token: string, name: string, bac?: Bac | null) =>
-  request<User>("/me", { method: "PATCH", body: json(bac === undefined ? { name } : { name, bac }) }, token);
+// `bac` and `student_id` are left as they are when omitted; null clears them.
+export const updateMe = (token: string, name: string, extra: { bac?: Bac | null; student_id?: string | null } = {}) =>
+  request<User>("/me", { method: "PATCH", body: json({ name, ...extra }) }, token);
 
 export const listPlans = (token: string) => request<PlanSummary[]>("/plans", {}, token);
 

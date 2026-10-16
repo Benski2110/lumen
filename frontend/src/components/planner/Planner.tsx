@@ -336,6 +336,7 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
             program: p.program,
             catalog_year: p.catalog_year,
             specialization: null,
+            minor: null,
             // The international bac comes from the profile, not from this plan's setup.
             placements: (p.placements ?? []).filter((x) => x === "INTL_STUDENT"),
             completed: [],
@@ -354,7 +355,7 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
           specializationLabel={degree?.specialization_label ?? "Specialization"}
           entryNote={stored.catalog_year === null && entry && !entry.exact ? entryNote(start, entry.year) : null}
           onCatalogChange={changeCatalog}
-          onProgramChange={(code) => setPlan((p) => ({ ...p, program: code, specialization: null }))}
+          onProgramChange={(code) => setPlan((p) => ({ ...p, program: code, specialization: null, minor: null }))}
           specializations={degree?.specializations ?? []}
           degree={degree}
           start={start}
