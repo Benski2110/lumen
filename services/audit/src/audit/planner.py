@@ -275,7 +275,10 @@ class _Planner:
         return [
             c
             for c in dict.fromkeys(codes)
-            if courses[c].degree_credit and courses[c].credits > 0 and not courses[c].record_only
+            if courses[c].degree_credit
+            and courses[c].credits > 0
+            # A record-only course (an SL component) is never planned, but a completed one counts.
+            and (not courses[c].record_only or c in self.passed)
         ]
 
     def _pick_candidates(self) -> None:

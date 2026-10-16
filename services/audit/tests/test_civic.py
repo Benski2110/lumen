@@ -45,3 +45,15 @@ def test_the_still_needed_list_never_offers_an_sl_component(edition):
     result = needed_courses(edition, Plan(program="BSCSC"), TermRef(term="fall", year=2026))
     group = next(g for g in result.groups if g.name == "Civic Engagement")
     assert group.courses and "SL1" not in {c.code for c in group.courses}
+
+
+def test_the_planner_counts_a_completed_sl_component(bscsc):
+    completed = [{"course": "SL1", "grade": "P", "term": "spring", "year": 2025}]
+    plan = Plan(
+        program="BSCSC", specialization="CSYS", placements=["FRN3210_ELIGIBLE"], completed=completed
+    )
+    options = PlanOptions(start=(2026, "fall"), max_terms=20, time_limit=20)
+    result = solve_plan(bscsc, plan, options)
+    planned = {c for t in result.plan.terms for c in t.courses}
+    assert not {"SLP1101", "CIP2100"} & planned
+    assert result.validation.valid
