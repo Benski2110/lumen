@@ -108,11 +108,13 @@ courses:
       course: CSC3309
     coreq: []
   CSC4307:
-    note: 'A11: read as all of CSC 3326, CSC 3351 and Junior classification.'
+    note: 'A11: read as CSC 3326, CSC 3351 or MIS 3301, and Junior classification (Mentor Admins, 2026-10-18).'
     prereq:
       all:
       - course: CSC3326
-      - course: CSC3351
+      - any:
+        - course: CSC3351
+        - course: MIS3301
       - classification: junior
     coreq: []
 extra_courses:

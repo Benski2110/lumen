@@ -412,11 +412,11 @@ courses:
     title: Software Project Management
     credits: 3
     prereq: {all: [{course: CSC3324}, {classification: junior}]}
-  # A11: read as all of CSC 3326, CSC 3351 and Junior classification.
+  # A11: read as CSC 3326, CSC 3351 or MIS 3301, and Junior classification (Mentor Admins, 2026-10-18).
   CSC4307:
     title: Agile Software Engineering and DevOps
     credits: 3
-    prereq: {all: [{course: CSC3326}, {course: CSC3351}, {classification: junior}]}
+    prereq: {all: [{course: CSC3326}, {any: [{course: CSC3351}, {course: MIS3301}]}, {classification: junior}]}
     coreq: []
   CSC4308:
     title: Cyber Security

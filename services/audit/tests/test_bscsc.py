@@ -3,6 +3,7 @@
 import pytest
 
 from audit.planner import PlanOptions, solve_plan
+from audit.requirements import StudentContext, unmet
 from audit.schemas import Plan, SwitchSpecialization
 from audit.validator import degree_total, validate_plan
 from audit.whatif import run_whatif
@@ -227,3 +228,19 @@ def test_open_groups_take_their_own_slots_first(bscsc):
     groups = {g.id: g for g in result.requirements}
     assert groups["minor"].courses == ["MINOR1", "MINOR2", "MINOR3", "MINOR4", "MINOR5"]
     assert groups["free-electives"].courses == ["FREE1", "FREE2"]
+
+
+def test_mis3301_can_stand_in_for_csc3351_before_csc4307(bscsc):
+    # A11, confirmed by the Mentor Admins (2026-10-18): "CSC 3326, CSC 3351 or MIS 3301".
+    prereq = bscsc.courses["CSC4307"].prereq
+
+    def missing(*done):
+        history = {code: "B" for code in done}
+        ctx = StudentContext(
+            history=history, current=frozenset(), placements=frozenset(), credits_earned=90
+        )
+        return unmet(prereq, ctx)
+
+    assert missing("CSC3326", "CSC3351") == []
+    assert missing("CSC3326", "MIS3301") == []
+    assert missing("CSC3326") != []
