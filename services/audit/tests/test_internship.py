@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 
 from audit.api import app
 from audit.catalog import Course, Group
-from audit.planner import PlanOptions, solve_plan
+from audit.planner import PlanOptions, _Planner, solve_plan
 from audit.requirements import CourseReq
 from audit.schemas import Plan
 from audit.validator import validate_plan
@@ -125,3 +125,12 @@ def test_the_capstone_is_never_planned_in_a_summer_even_where_offered(cat):
     assert where(result)["EGR4402"].term != "summer"
     pinned = PlanOptions(start=FALL_2026, pin={"EGR4402": (2028, "summer")})
     assert solve_plan(summer_ok, plan(), pinned).status == "infeasible"
+
+
+def test_a_summer_after_the_capstone_is_not_held_against_it(cat):
+    # A summer may follow the capstone (Mentor Admins, 2026-10-18; A14): only fall and spring
+    # semesters after it count against the capstone being last.
+    planner = _Planner(cat, plan(), PlanOptions(start=FALL_2026, allow_summer=True))
+    counted = {planner.slots[t][1] for t in planner.after_capstone()}
+    assert "summer" in {term for _, term in planner.slots}
+    assert counted == {"fall", "spring"}

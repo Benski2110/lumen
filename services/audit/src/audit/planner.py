@@ -60,7 +60,7 @@ W_PEAK = 1_000  # per credit of the heaviest fall/spring term
 W_SLOTS = 15_000  # per minor/free-elective slot beyond MAX_SLOTS in one term (A22)
 W_CORE = 3_000  # per core course below CORE_PER_TERM in a fall/spring term (A42)
 W_INTERN = 5_000  # separate internship course in spring rather than the fall after a summer (A44)
-W_CAP_LAST = 20_000  # per used semester after the capstone's (A14)
+W_CAP_LAST = 20_000  # per used fall/spring semester after the capstone's (A14)
 W_MAJOR = 3_000  # per major-prefix course (e.g. CSC) below MAJOR_PER_TERM, same terms (A43)
 W_EARLY = 1  # tie-break: per term of delay, times (5 - course level), so 1000-level
 #              courses come first. Without it nothing stops FYE 1101 landing last.
@@ -558,13 +558,19 @@ class _Planner:
             cost += W_SHORT * short
         return cost + W_LAST * last + W_PEAK * peak + self._capstone_last()
 
+    def after_capstone(self) -> list[int]:
+        """The semesters that count against a capstone placed before them: fall and spring
+        only, since a summer after the capstone is allowed (Mentor Admins, 2026-10-18; A14)."""
+        return [t for t in range(1, len(self.slots)) if self.slots[t][1] != "summer"]
+
     def _capstone_last(self):
-        """Cost of semesters after the capstone: it belongs in the student's last semester."""
+        """Cost of semesters after the capstone: it belongs in the student's last regular
+        semester."""
         cap = self.degree.capstone
         if cap not in self.by_course:
             return 0
         m, cost = self.m, 0
-        for t in range(1, len(self.slots)):
+        for t in self.after_capstone():
             before = sum(self.x[cap, s] for s in range(t) if (cap, s) in self.x)
             after = m.NewBoolVar(f"after_cap[{t}]")
             m.Add(after >= self.used[t] + before - 1)
