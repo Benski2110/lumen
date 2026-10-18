@@ -116,7 +116,11 @@ function MentorPicker({ token }: { token: string }) {
 
 const BACS: { value: Bac; label: string; note: string }[] = [
   { value: "moroccan", label: "Moroccan bac", note: "The French requirement applies as in the catalog." },
-  { value: "french", label: "French bac", note: "The French requirement applies as in the catalog." },
+  {
+    value: "french",
+    label: "French bac",
+    note: "If you entered in Fall 2025 or later, you can replace the French requirement with another language course. Otherwise it applies as in the catalog.",
+  },
   {
     value: "international",
     label: "International bac",

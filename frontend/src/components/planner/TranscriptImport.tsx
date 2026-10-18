@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { getCatalogs, getCourses, repairPlan, validatePlan, type Course, type Plan } from "@/lib/audit";
 import { useAuth } from "@/lib/auth";
+import { languageInsteadOfFrench } from "@/lib/bac";
 import { academicYearStart, describeEdition, editionForEntry } from "@/lib/catalog";
 import { compareTerms, currentTerm, nextTerm, termLabel } from "@/lib/plan";
 import {
@@ -36,9 +37,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 // Import completed courses from the AUI unofficial transcript (PDF). The file is read in
 // the browser; only course codes and grades reach the plan.
 export default function TranscriptImport({ plan, catalog, onImport, allowSummer }: Props) {
-  // An international bac replaces French with any language course (A45); the profile says which.
   const bac = useAuth().user?.bac;
-  const international = bac === "international";
   const fileRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [parsed, setParsed] = useState<ParsedTranscript | null>(null);
@@ -56,6 +55,9 @@ export default function TranscriptImport({ plan, catalog, onImport, allowSummer 
   const first = parsed ? firstTerm(parsed) : null;
   const entry = first && catalogs.data ? editionForEntry(catalogs.data, academicYearStart(first)) : null;
   const editionYear = editionPick ?? entry?.year ?? plan.catalog_year ?? undefined;
+  // With an international bac, or a French bac from the 2025-2026 edition on, any language course
+  // replaces French (A45); the profile says which bac.
+  const international = languageInsteadOfFrench(bac, editionYear);
   // The program's specializations (thematic areas in engineering): the plan cannot be built
   // without one, so the one the courses already taken point to is suggested.
   const degree = catalogs.data?.find((c) => c.year === editionYear)?.degrees.find((d) => d.code === plan.program);
@@ -335,8 +337,8 @@ export default function TranscriptImport({ plan, catalog, onImport, allowSummer 
                 )}
                 {r.creditedFrench.length > 0 && (
                   <p className="mt-2 text-xs text-mute">
-                    International bac: {r.creditedFrench.map((c) => c.code).join(", ")} (CR) is French credit the
-                    university granted, not a class you took, so it is left out. A language course fills the
+                    {r.creditedFrench.map((c) => c.code).join(", ")} (CR) is French credit the university
+                    granted, not a class you took, so it is left out. With your bac, a language course fills the
                     French requirement instead.
                   </p>
                 )}
@@ -375,7 +377,7 @@ export default function TranscriptImport({ plan, catalog, onImport, allowSummer 
                   </p>
                   {!bac && r.unknown.some((c) => isLanguage(c.code)) && (
                     <p className="mt-2 text-xs leading-relaxed text-mute">
-                      International bac? Set it on your{" "}
+                      International bac, or a French bac from Fall 2025 on? Set it on your{" "}
                       <a href="/profile" className="underline">
                         profile
                       </a>{" "}

@@ -76,7 +76,8 @@ export interface Review {
   creditedFrench: TranscriptCourse[]; // international bac: French credit granted, not taken; left out
 }
 
-// `international`: the student holds an international bac, so French is not required. A French
+// `international`: the student may replace French with a language course (an international bac,
+// or a French bac from the 2025-2026 edition on; lib/bac.ts), so French is not required. A French
 // course graded CR is credit the university granted, not a class taken, and is left out; French
 // courses below FRN 3210 can fill the language slot like any other language course (A45).
 export function review(parsed: ParsedTranscript, catalog: ReadonlySet<string>, international = false): Review {

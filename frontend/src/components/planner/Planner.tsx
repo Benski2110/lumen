@@ -44,6 +44,7 @@ import CompletedColumn from "./CompletedColumn";
 import { prefersReducedMotion } from "@/lib/motion";
 import { useAuth } from "@/lib/auth";
 import { buildSheet, exportBlocker } from "@/lib/export/degreePlan";
+import { languageInsteadOfFrench, LANGUAGE_PLACEMENT, withLanguagePlacement } from "@/lib/bac";
 import { academicYearStart, editionForEntry, planEdition } from "@/lib/catalog";
 import { type Saved } from "@/lib/storage";
 import AdvisorPanel from "./AdvisorPanel";
@@ -124,6 +125,12 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
   // Everything sent to the audit service carries the edition.
   const plan = useWithEdition(stored, catalogYear);
   const edition = catalogs.data?.find((c) => c.year === catalogYear);
+
+  // Whether a language course may replace French follows the profile's bac and, for a French
+  // bac, the edition (A45); the plan carries it as a placement.
+  const { user } = useAuth();
+  const synced = catalogYear ? withLanguagePlacement(stored, languageInsteadOfFrench(user?.bac, catalogYear)) : stored;
+  if (synced !== stored) setPlan(synced);
 
   const courses = useQuery({
     queryKey: ["courses", catalogYear],
@@ -267,7 +274,6 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
 
   const result = validation.data;
   // The degree-plan PDF, once the plan reaches graduation; the name and student ID come from the account.
-  const { user } = useAuth();
   const exportReason = degree ? exportBlocker(result, degree.min_credits) : "Choose a program first";
   const exportPlan = async () => {
     if (!result || !degree || exportReason) return;
@@ -351,8 +357,8 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
             catalog_year: p.catalog_year,
             specialization: null,
             minor: null,
-            // The international bac comes from the profile, not from this plan's setup.
-            placements: (p.placements ?? []).filter((x) => x === "INTL_STUDENT"),
+            // The language placement comes from the profile, not from this plan's setup.
+            placements: (p.placements ?? []).filter((x) => x === LANGUAGE_PLACEMENT),
             completed: [],
             terms: [],
           }));
