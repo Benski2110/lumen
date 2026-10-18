@@ -22,6 +22,7 @@ from audit.schemas import GroupStatus, Issue, Plan, PlannedTerm, ValidationResul
 # Areas that are not the major: everything else counts as a core course (A42).
 NON_CORE_AREAS = frozenset({"General Education", "Minor", "Free Electives"})
 CORE_PER_TERM = 3  # preferred number of core courses in a fall or spring semester (A42)
+PASS_FAIL_ELECTIVES = 1  # free electives a student may take pass/fail (A49)
 
 
 def core_courses(catalog: Catalog, groups: list[Group]) -> frozenset[str]:
@@ -255,6 +256,7 @@ def validate_plan(catalog: Catalog, plan: Plan) -> ValidationResult:
                 "credits planned."
             )
         flag("REQUIREMENT_UNMET", "warning", message)
+    _check_pass_fail(groups, statuses, history, flag)
 
     if credits_earned < degree.min_credits:
         flag(
@@ -280,6 +282,19 @@ def _check_capstone(degree: Degree, plan: Plan, flag) -> None:
                 degree.capstone,
                 term.label,
             )
+
+
+def _check_pass_fail(groups: list[Group], statuses: list[GroupStatus], history, flag) -> None:
+    """Only one free elective may be taken pass/fail (Mentor Admins, 2026-10-18; A49).
+    Free-elective groups are the open groups that are not the minor, as in `allocate`."""
+    free = {g.id for g in groups if g.kind == "open" and "minor" not in g.id}
+    graded_p = [c for s in statuses if s.id in free for c in s.courses if history.get(c) == "P"]
+    if len(graded_p) > PASS_FAIL_ELECTIVES:
+        flag(
+            "PASS_FAIL_ELECTIVES",
+            "warning",
+            f"Only one free elective can be taken pass/fail; {', '.join(graded_p)} all have a P.",
+        )
 
 
 def _check_internship(degree: Degree, plan: Plan, flag) -> None:

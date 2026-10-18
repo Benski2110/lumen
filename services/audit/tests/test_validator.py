@@ -149,3 +149,20 @@ def test_general_education_minor_and_free_electives_are_not_core(catalog):
     core = core_courses(catalog, groups)
     assert "CSC1401" in core and "MTH1303" not in core
     assert "SPEC1" in core  # specialization slots always count
+
+
+def test_only_one_free_elective_may_be_pass_fail(catalog):
+    # A49: a second free elective graded P is flagged for the mentor.
+    from dataclasses import replace
+
+    degree = catalog.degrees["BSCS"]
+    groups = tuple(replace(g, credits=6) if g.id == "free" else g for g in degree.groups)
+    courses = {**catalog.courses, "FREE2": replace(catalog.courses["FREE1"], code="FREE2")}
+    cat = replace(catalog, courses=courses, degrees={"BSCS": replace(degree, groups=groups)})
+
+    def flagged(*grades):
+        done = [{"course": c, "grade": g} for c, g in zip(["FREE1", "FREE2"], grades, strict=True)]
+        return ("PASS_FAIL_ELECTIVES", None) in codes(validate_plan(cat, plan([], completed=done)))
+
+    assert not flagged("P", "B")
+    assert flagged("P", "P")
