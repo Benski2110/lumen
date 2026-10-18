@@ -22,3 +22,6 @@ loadtests/results/
 
 # Impeccable design-review snapshots (regenerate with /impeccable critique)
 .impeccable/
+
+# Local notes for Claude Code (personal details; keep off GitHub)
+CLAUDE.md
