@@ -238,3 +238,46 @@ describe("slotsFor", () => {
     expect(slotsFor("free", new Set(["FREE3"]))).toEqual(["FREE1", "FREE2", "FREE3"]);
   });
 });
+
+describe("exchange courses (A56)", () => {
+  const spring25: TermRef = { term: "spring", year: 2025 };
+  const away = (code: string, grade = "TR"): TranscriptCourse => ({
+    ...course(code, grade, spring25),
+    title: `${code} title`,
+    exchange: "Northwind University",
+  });
+  const CAT = new Set([...CATALOG, "FREE1", "FREE2"]);
+
+  it("keeps them apart from the catalog's courses, as free electives by default", () => {
+    const p = parsed({ completed: [course("CSC1401", "A"), away("ABC1459"), away("CSC2302")] });
+    const r = review(p, CAT);
+    expect(r.exchange.map((c) => c.code)).toEqual(["ABC1459", "CSC2302"]);
+    expect(r.known.map((c) => c.code)).toEqual(["CSC1401"]);
+    const { plan, exchanged } = applyTranscript(empty, p, CAT, {});
+    expect(exchanged).toBe(2);
+    expect(plan.completed).toContainEqual({
+      course: "FREE1",
+      grade: "TR",
+      term: "spring",
+      year: 2025,
+      title: "ABC1459 · ABC1459 title",
+      exchange: { code: "ABC1459", title: "ABC1459 title", school: "Northwind University", credits: 3 },
+    });
+  });
+
+  it("records one as the AUI course the student names, and no longer plans that course", () => {
+    const p = parsed({ completed: [away("ABC1459")] });
+    const start: Plan = { ...empty, terms: [{ term: "fall", year: 2026, courses: ["CSC2302"] }] };
+    const { plan } = applyTranscript(start, p, CAT, { ABC1459: "course" }, undefined, false, { ABC1459: "csc 2302" });
+    expect(plan.completed?.map((c) => [c.course, c.exchange?.code])).toEqual([["CSC2302", "ABC1459"]]);
+    expect(plan.terms[0].courses).toEqual([]);
+  });
+
+  it("says why one could not be recorded, and replaces its earlier record on a second import", () => {
+    const p = parsed({ completed: [away("ABC1459"), away("XYZ2000")] });
+    const first = applyTranscript(empty, p, CAT, { XYZ2000: "course" }, undefined, false, { XYZ2000: "NOPE9999" });
+    expect(first.unplaced).toEqual([{ code: "XYZ2000", reason: "NOPE9999 is not a course in your catalog." }]);
+    const again = applyTranscript(first.plan, p, CAT, { ABC1459: "skip" });
+    expect(again.plan.completed?.filter((c) => c.exchange)).toHaveLength(1); // XYZ2000, now a free elective
+  });
+});

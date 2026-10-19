@@ -44,6 +44,8 @@ export default function TranscriptImport({ plan, catalog, onImport, allowSummer 
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [parsed, setParsed] = useState<ParsedTranscript | null>(null);
   const [choices, setChoices] = useState<Record<string, Slot>>({});
+  // Exchange courses counted as an AUI course: which one, as typed.
+  const [equivalents, setEquivalents] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<string | null>(null);
   const [scan, setScan] = useState<ScanResult | null>(null);
@@ -84,12 +86,14 @@ export default function TranscriptImport({ plan, catalog, onImport, allowSummer 
     dialogRef.current?.close();
     setParsed(null);
     setChoices({});
+    setEquivalents({});
     setEditionPick(null);
     setSpecPick(null);
   };
 
   const start = (result: ParsedTranscript) => {
     setChoices({});
+    setEquivalents({});
     setEditionPick(null);
     setSpecPick(null);
     setParsed(result);
@@ -136,10 +140,11 @@ export default function TranscriptImport({ plan, catalog, onImport, allowSummer 
 
   // The transcript's own earned total next to what counts toward the degree in Lumen: the
   // transcript alone, as it would be imported now, checked by the audit.
-  const preview =
+  const previewed =
     parsed && r && editionCourses.data
-      ? applyTranscript({ ...plan, completed: [], terms: [], earlier_attempts: [] }, parsed, codes, choices, editionYear, international).plan
+      ? applyTranscript({ ...plan, completed: [], terms: [], earlier_attempts: [] }, parsed, codes, choices, editionYear, international, equivalents)
       : null;
+  const preview = previewed?.plan ?? null;
   const previewCheck = useQuery({
     queryKey: ["import-preview", preview],
     queryFn: () => validatePlan(preview!),
@@ -152,19 +157,29 @@ export default function TranscriptImport({ plan, catalog, onImport, allowSummer 
   const used = new Set((plan.completed ?? []).map((c) => c.course));
   const open = (kind: "minor" | "free") =>
     slotsFor(kind, codes).filter((s) => !used.has(s)).length -
-    Object.entries(chosen).filter(([code, k]) => k === kind && r?.unknown.some((c) => c.code === code && passed(c))).length;
+    Object.entries(chosen).filter(([code, k]) => k === kind && [...(r?.unknown ?? []), ...(r?.exchange ?? [])].some((c) => c.code === code && passed(c))).length;
 
   const apply = async () => {
     if (!parsed) return;
-    const { plan: applied, slotted, noRoom } = applyTranscript(plan, parsed, codes, choices, editionYear, international);
+    const { plan: applied, slotted, noRoom, exchanged, unplaced } = applyTranscript(
+      plan,
+      parsed,
+      codes,
+      choices,
+      editionYear,
+      international,
+      equivalents,
+    );
     let next: Plan = { ...applied, specialization: specChoice || applied.specialization || null };
     const parts = [
       `Imported ${plural(r!.known.length, "course")} from the transcript`,
       r!.progressKnown.length ? `${r!.progressKnown.length} in progress planned` : "",
       slotted ? `${plural(slotted, "course")} counted as minor or free electives` : "",
+      exchanged ? `${plural(exchanged, "exchange course")} added, pending your mentor's check` : "",
     ].filter(Boolean);
     let message = `${parts.join(", ")}.`;
     if (noRoom.length) message += ` No free slot was left for ${noRoom.join(", ")}.`;
+    if (unplaced.length) message += ` Not added: ${unplaced.map((u) => `${u.code} (${u.reason})`).join("; ")}`;
 
     // Plan the semesters still ahead: the planner fills what the degree still needs, keeping
     // the courses in progress where they are.
@@ -400,6 +415,46 @@ export default function TranscriptImport({ plan, catalog, onImport, allowSummer 
                 </section>
               )}
 
+              {r.exchange.length > 0 && (
+                <section aria-label="Exchange courses">
+                  <h3 className="text-sm font-bold">
+                    Taken on exchange <span className="font-normal text-mute">· {plural(r.exchange.length, "course")}</span>
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-mute">
+                    The transcript shows the partner school&apos;s codes only. Choose what each course counts as, as
+                    on your approved course list. Your mentor then checks each one; you can see and change them on your
+                    profile.
+                  </p>
+                  <datalist id="aui-courses">
+                    {(editionCourses.data ?? []).map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.title}
+                      </option>
+                    ))}
+                  </datalist>
+                  {[...new Set(r.exchange.map((c) => c.exchange ?? ""))].map((school) => (
+                    <div key={school} className="mt-3">
+                      <p className="eyebrow">{school || "Transfer credit"}</p>
+                      <ul className="mt-1 border-t border-line">
+                        {r.exchange
+                          .filter((c) => (c.exchange ?? "") === school)
+                          .map((c) => (
+                            <ExchangeRow
+                              key={c.code}
+                              course={c}
+                              value={chosen[c.code] ?? "skip"}
+                              equivalent={equivalents[c.code] ?? ""}
+                              problem={previewed?.unplaced.find((u) => u.code === c.code)?.reason}
+                              onChange={(slot) => setChoices((s) => ({ ...s, [c.code]: slot }))}
+                              onEquivalent={(code) => setEquivalents((e) => ({ ...e, [c.code]: code }))}
+                            />
+                          ))}
+                      </ul>
+                    </div>
+                  ))}
+                </section>
+              )}
+
               {(r.unknown.length > 0 || r.progressUnknown.length > 0) && (
                 <section aria-label="Not in the catalog">
                   <h3 className="text-sm font-bold">
@@ -496,6 +551,70 @@ function UnknownRow({
           <span className="w-28 text-xs text-mute">not passed</span>
         )}
       </span>
+    </li>
+  );
+}
+
+// An exchange course: free elective by default, or a minor course, an AUI course from the
+// student's approved list, or nothing (A56).
+function ExchangeRow({
+  course: c,
+  value,
+  equivalent,
+  problem,
+  onChange,
+  onEquivalent,
+}: {
+  course: TranscriptCourse;
+  value: Slot;
+  equivalent: string;
+  problem?: string; // why it would not be added as chosen
+  onChange: (slot: Slot) => void;
+  onEquivalent: (code: string) => void;
+}) {
+  // Until a course is typed, there is nothing to complain about.
+  const shown = value === "course" && !equivalent.trim() ? undefined : problem;
+  return (
+    <li className="border-b border-line py-2 text-sm">
+      <div className="flex items-center justify-between gap-3">
+        <span className="min-w-0">
+          <span className="text-xs text-mute">{c.code}</span> {c.title}
+          <span className="ml-2 text-xs text-mute">{c.credits} SCH</span>
+        </span>
+        <span className="flex shrink-0 items-center gap-2">
+          <span className={`${gradeClass(c.grade)} min-w-0 px-1.5 py-0 text-[11px]`}>{c.grade}</span>
+          {passed(c) ? (
+            <select
+              aria-label={`What ${c.code} counts as`}
+              className="field px-1.5 py-1 text-xs"
+              value={value}
+              onChange={(e) => onChange(e.target.value as Slot)}
+            >
+              <option value="free">Free elective</option>
+              <option value="minor">Minor course</option>
+              <option value="course">An AUI course…</option>
+              <option value="skip">Don&apos;t count</option>
+            </select>
+          ) : (
+            <span className="w-28 text-xs text-mute">not passed</span>
+          )}
+        </span>
+      </div>
+      {value === "course" && passed(c) && (
+        <label className="mt-2 flex flex-wrap items-center justify-end gap-2 text-xs">
+          <span className="text-mute">Counts as</span>
+          <input
+            list="aui-courses"
+            aria-label={`AUI course ${c.code} counts as`}
+            aria-invalid={!!shown}
+            placeholder="e.g. CSC 3374"
+            className="field w-36 px-2 py-1 text-xs"
+            value={equivalent}
+            onChange={(e) => onEquivalent(e.target.value)}
+          />
+        </label>
+      )}
+      {shown && <p className="mt-1 text-right text-xs text-danger">{shown}</p>}
     </li>
   );
 }

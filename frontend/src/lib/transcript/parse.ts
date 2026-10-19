@@ -33,6 +33,9 @@ export interface TranscriptCourse {
   grade: string; // A+ ... F, P, W (the transcript's CR is read as P); "" while in progress
   term: TermRef;
   credited?: boolean; // graded CR: credit the university granted, not a class taken
+  // Taken on exchange (or transferred): the partner school as printed ("" when none is), and
+  // the partner's own code in `code` (A56).
+  exchange?: string;
 }
 
 export interface ParsedTranscript {
@@ -51,7 +54,7 @@ export interface ParsedTranscript {
 export const LATEST: Record<string, string> = { CSC2309: "CSC3308" };
 
 // The grades the audit service knows.
-export const GRADES = new Set(["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "F", "P", "NRP", "W", "WF", "WP"]);
+export const GRADES = new Set(["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "F", "P", "NRP", "W", "WF", "WP", "TR"]);
 // Every grade token the transcript can print, for splitting a grade off a glued title.
 const TOKENS = new Set([...GRADES, "CR", "NG", "WIP", "IP", "I", "AU", "NP", "D-"]);
 
@@ -59,9 +62,12 @@ const HEADING = /^(\d{4})-(\d{4}) Academic Year\s*[-:]\s*(Fall|Spring|Summer) (?
 // "COM 2404 01 L" (section, then a component) or "CSC1402-L" (no section).
 const COURSE = /^([A-Z]{2,4})\s*(\d{4})(?:\s+(\d{1,3}))?(?:\s*-?\s*([A-Z]{1,3}))?$/;
 const NUMBER = /^-?\d+\.\d\d$/;
+const FOREIGN_COURSE = /^[A-Z][A-Z0-9 -]{1,14}$/i;
+const ORGANIZATION = /^Organization\s*:\s*(.*)$/;
 const TOTALS = /^(?:Division )?(Term|Career) Totals\s*:\s*(-?\d+\.\d\d)?/;
 // Transcript report: a course type column before the grade.
-const COURSE_TYPES = new Set(["LG", "NG", "PF", "LC", "AU"]);
+// CR (credit granted) and TR (transfer, e.g. exchange) repeat themselves as the grade.
+const COURSE_TYPES = new Set(["LG", "NG", "PF", "LC", "AU", "CR", "TR"]);
 // What the browser prints on every page: a date and time (any locale: "30/9/2026, 2:26 pm",
 // "9/28/26, 3:16 AM"), the page title and address, and "1 of 6" or "1/3" page numbers. The date
 // sits just above the first row of a page, so it must not be taken for part of that row.
@@ -281,7 +287,20 @@ function readBlock(block: Block, out: ParsedTranscript) {
   // A row is anchored by its credit numbers: the first of them (Attempted) in the number column.
   const rows: Row[] = [];
   const others: TextPiece[] = [];
+  // Transcript report: an exchange semester names the partner school on its own line
+  // ("Organization : KANSAI ..."); the rows below it were taken there.
+  const schools: { page: number; y: number; name: string }[] = [];
+  const orgPieces = new Set<TextPiece>();
   for (const p of block.pieces) {
+    const org = ORGANIZATION.exec(p.text.trim());
+    if (!org) continue;
+    const rest = block.pieces.filter((q) => q !== p && q.page === p.page && Math.abs(q.y - p.y) <= SAME_LINE && q.x > p.x);
+    [p, ...rest].forEach((q) => orgPieces.add(q));
+    const name = [org[1], ...rest.sort((a, b) => a.x - b.x).map((q) => q.text)].join(" ").trim();
+    schools.push({ page: p.page, y: p.y, name: titleCase(name) });
+  }
+  for (const p of block.pieces) {
+    if (orgPieces.has(p)) continue;
     if (NUMBER.test(p.text) && p.x >= numbersFrom && p.x <= cols.numbers + 25) {
       rows.push({ page: p.page, y: p.y, attempted: Number(p.text), pieces: [] });
     } else if (p.x < numbersFrom) {
@@ -299,7 +318,8 @@ function readBlock(block: Block, out: ParsedTranscript) {
 
   for (const row of rows) {
     result.attempted += row.attempted;
-    const read = readRow(row, cols, block.term, out);
+    const school = schools.filter((s) => s.page < row.page || (s.page === row.page && s.y > row.y)).at(-1)?.name;
+    const read = readRow(row, cols, block.term, out, school);
     if (!read) continue;
     if (read.course.grade === "") result.inProgress = true;
     if (read.keep) result.attempts.push({ course: read.course, repeat: read.repeat });
@@ -307,7 +327,7 @@ function readBlock(block: Block, out: ParsedTranscript) {
   return result;
 }
 
-function readRow(row: Row, cols: Columns, term: TermRef, out: ParsedTranscript) {
+function readRow(row: Row, cols: Columns, term: TermRef, out: ParsedTranscript, school?: string) {
   const edge = (x: number) => x - 8;
   const inReadingOrder = (a: TextPiece, b: TextPiece) => b.y - a.y || a.x - b.x;
   const cell = (from: number, to: number) =>
@@ -323,18 +343,21 @@ function readRow(row: Row, cols: Columns, term: TermRef, out: ParsedTranscript) 
   let grade = gradePieces.map((p) => p.text.trim()).join("");
   const repeat = cell(edge(cols.repeat), edge(cols.numbers)).map((p) => p.text.trim()).join("");
 
+  // A partner school's codes need not look like AUI's ("ECON 101"): kept as printed.
+  const foreign = school !== undefined || grade === "TR";
   const match = COURSE.exec(courseText);
-  if (!match) {
+  if (!match && !(foreign && FOREIGN_COURSE.test(courseText))) {
     out.warnings.push(`${label(term)}: could not read a course row ("${courseText || "empty"}").`);
     return null;
   }
-  const printed = `${match[1]}${match[2]}`;
-  const code = LATEST[printed] ?? printed;
-  if (code !== printed && !match[4] && !out.renamed.some((r) => r.from === printed)) {
+  const printed = match ? `${match[1]}${match[2]}` : courseText.replace(/[\s-]+/g, "");
+  // A partner school's number is its own, never an older AUI one.
+  const code = foreign ? printed : (LATEST[printed] ?? printed);
+  if (code !== printed && !match?.[4] && !out.renamed.some((r) => r.from === printed)) {
     out.renamed.push({ from: printed, to: code });
   }
-  const section = match[3];
-  const suffix = match[4] ?? "";
+  const section = match?.[3];
+  const suffix = match?.[4] ?? "";
 
   // A title that runs up to the grade arrives with the grade glued on, on the row's centre line.
   if (!grade) {
@@ -350,8 +373,9 @@ function readRow(row: Row, cols: Columns, term: TermRef, out: ParsedTranscript) 
   const course: TranscriptCourse = { code, title, credits: row.attempted, grade, term };
   const skip = { course, repeat, keep: false };
 
-  // Lab components (section "L") carry no credit and no grade of their own.
-  if (suffix === "L") return skip;
+  // Lab components (section "L") carry no credit and no grade of their own, nor does the
+  // Transcript report's "Exchange Program" row (NG, 0 credits).
+  if (suffix === "L" || (grade === "NG" && row.attempted === 0)) return skip;
   // A service-learning component: a 1-credit row beside the course's own row.
   if (suffix === "SL") {
     out.serviceLearning.push({ ...course, grade: grade === "CR" ? "P" : grade });
@@ -363,6 +387,7 @@ function readRow(row: Row, cols: Columns, term: TermRef, out: ParsedTranscript) 
   }
 
   if (grade === "WIP" || grade === "IP") return { course: { ...course, grade: "" }, repeat, keep: true };
+  if (foreign) course.exchange = school ?? "";
   if (grade === "CR") {
     course.grade = "P";
     course.credited = true;
@@ -372,4 +397,14 @@ function readRow(row: Row, cols: Columns, term: TermRef, out: ParsedTranscript) 
     return skip;
   }
   return { course, repeat, keep: true };
+}
+
+// "KANSAI GAIDAI UNIVERSITY" -> "Kansai Gaidai University"; small joining words stay lower case.
+const SMALL = new Set(["of", "and", "the", "de", "du", "des", "la", "le", "for", "in", "at"]);
+function titleCase(name: string) {
+  return name
+    .toLowerCase()
+    .split(/\s+/)
+    .map((w, i) => (i > 0 && SMALL.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)))
+    .join(" ");
 }

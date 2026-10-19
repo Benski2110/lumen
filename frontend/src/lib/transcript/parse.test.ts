@@ -372,3 +372,54 @@ describe("careerEarned", () => {
     expect(parseTranscript(report).careerEarned).toBe(99);
   });
 });
+
+describe("exchange semesters (Transcript report)", () => {
+  const r = (code: string, grade: string, extra: Partial<ReportRow> = {}): ReportRow => ({
+    code,
+    title: `${code} title`,
+    grade,
+    credits: 3,
+    ...extra,
+  });
+  // An invented exchange semester: the "Exchange Program" row, the partner school's line, then
+  // the courses taken there with their own codes, typed and graded TR.
+  const exchange: ReportTerm = {
+    heading: "2024-2025 Academic Year : Spring Semester",
+    rows: [
+      r("EXC3333", "NG", { type: "NG", credits: 0, title: "Exchange Program" }),
+      r("ABC 1459", "TR", { type: "TR", organization: "NORTHWIND STATE UNIVERSITY OF ARTS" }),
+      r("WXYZ1320", "TR", { type: "TR" }),
+      r("ECON 101", "TR", { type: "TR" }),
+    ],
+  };
+
+  it("reads the courses taken on exchange with their school, and nothing else from the semester", () => {
+    const res = parseTranscript(buildReport([exchange]));
+    expect(res.warnings).toEqual([]);
+    expect(res.completed.map((c) => [c.code, c.grade, c.credits, c.exchange])).toEqual([
+      ["ABC1459", "TR", 3, "Northwind State University of Arts"],
+      ["WXYZ1320", "TR", 3, "Northwind State University of Arts"],
+      ["ECON101", "TR", 3, "Northwind State University of Arts"],
+    ]);
+  });
+
+  it("marks courses before the school line, and in other semesters, as AUI courses", () => {
+    const res = parseTranscript(
+      buildReport([report([r("CSC1402", "B")]), { ...exchange, rows: [r("CSC2302", "A"), ...exchange.rows] }]),
+    );
+    const byCode = new Map(res.completed.map((c) => [c.code, c]));
+    expect(byCode.get("CSC1402")?.exchange).toBeUndefined();
+    expect(byCode.get("CSC2302")?.exchange).toBeUndefined();
+    expect(byCode.get("ABC1459")?.exchange).toBe("Northwind State University of Arts");
+  });
+
+  it("reads credit granted (CR) when the course type column repeats it", () => {
+    const res = parseTranscript(buildReport([report([r("FRN3210", "CR", { type: "CR", credits: 2 })])]));
+    expect(res.warnings).toEqual([]);
+    expect(res.completed).toMatchObject([{ code: "FRN3210", grade: "P", credited: true, credits: 2 }]);
+  });
+
+  function report(rows: ReportRow[]): ReportTerm {
+    return { heading: "2022-2023 Academic Year : Fall Semester", rows };
+  }
+});

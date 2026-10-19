@@ -6,26 +6,15 @@
 // elective slot (credit totals only, ASSUMPTIONS A16) or nothing.
 
 import type { Plan, TermRef } from "@/lib/audit";
+import { exchangeKey, isExchange, placeExchange, slotsFor } from "@/lib/exchange";
 import { earnsCredit, needsRetake } from "@/lib/grades";
 import { addCourse, ensureTerm, isPlaceholder, termKey } from "@/lib/plan";
 import type { ParsedTranscript, TranscriptCourse } from "./parse";
 
-export type Slot = "skip" | "minor" | "free" | "language";
+export { SLOT_CODES, slotsFor } from "@/lib/exchange";
 
-export const SLOT_CODES: Record<Exclude<Slot, "skip">, string[]> = {
-  minor: ["MINOR1", "MINOR2", "MINOR3", "MINOR4", "MINOR5"],
-  free: ["FREE1", "FREE2", "FREE3"],
-  // An international-bac student's language course in place of French (A45).
-  language: ["LANG1"],
-};
-
-// Slots only some editions define (the SSAH programs' third elective, 2025-2026); used only
-// where the course list has them.
-const EDITION_SLOTS = new Set(["FREE3"]);
-
-// The slots of a kind this edition's course list can take.
-export const slotsFor = (kind: Exclude<Slot, "skip">, catalog: ReadonlySet<string>) =>
-  SLOT_CODES[kind].filter((s) => !EDITION_SLOTS.has(s) || catalog.has(s));
+// "course": an exchange course counts as an AUI course (which one is in `equivalents`).
+export type Slot = "skip" | "minor" | "free" | "language" | "course";
 
 // Language courses an international-bac student may take instead of French: French,
 // Spanish, German, Korean (A45).
@@ -77,6 +66,7 @@ export function suggestSpecialization(
 }
 
 export interface Review {
+  exchange: TranscriptCourse[]; // completed on exchange (partner codes), placed by the student
   known: TranscriptCourse[]; // completed, in the catalog
   unknown: TranscriptCourse[]; // completed, outside the catalog (or a language course to place)
   progressKnown: TranscriptCourse[];
@@ -89,14 +79,16 @@ export interface Review {
 // course graded CR is credit the university granted, not a class taken, and is left out; French
 // courses below FRN 3210 can fill the language slot like any other language course (A45).
 export function review(parsed: ParsedTranscript, catalog: ReadonlySet<string>, international = false): Review {
+  const exchange = parsed.completed.filter((c) => c.exchange !== undefined);
   const creditedFrench = international ? parsed.completed.filter((c) => c.code.startsWith("FRN") && c.credited) : [];
-  const completed = parsed.completed.filter((c) => !creditedFrench.includes(c));
+  const completed = parsed.completed.filter((c) => !creditedFrench.includes(c) && !exchange.includes(c));
   const asLanguage = (c: TranscriptCourse) => international && c.code.startsWith("FRN") && c.code !== "FRN3210";
   const done = {
     yes: completed.filter((c) => catalog.has(c.code) && !asLanguage(c)),
     no: completed.filter((c) => !catalog.has(c.code) || asLanguage(c)),
   };
   return {
+    exchange,
     known: done.yes,
     unknown: done.no,
     progressKnown: parsed.inProgress.filter((c) => catalog.has(c.code)),
@@ -106,21 +98,28 @@ export function review(parsed: ParsedTranscript, catalog: ReadonlySet<string>, i
 }
 
 // What each course outside the catalog counts as before the mentor changes anything: for an
-// international-bac student the first passed language course fills the language slot.
+// international-bac student the first passed language course fills the language slot; a course
+// taken on exchange counts as a free elective until the student says otherwise (A56).
 export function defaultChoices(r: Review, international: boolean): Record<string, Slot> {
   const first = international ? r.unknown.find((c) => isLanguage(c.code) && passed(c)) : undefined;
-  return first ? { [first.code]: "language" } : {};
+  return {
+    ...Object.fromEntries(r.exchange.filter(passed).map((c) => [c.code, "free" as Slot])),
+    ...(first ? { [first.code]: "language" as Slot } : {}),
+  };
 }
 
 export interface Applied {
   plan: Plan;
   slotted: number; // unknown courses placed in a slot
   noRoom: string[]; // unknown courses the mentor chose a slot for but none was left
+  exchanged: number; // exchange courses recorded
+  unplaced: { code: string; reason: string }[]; // exchange courses that could not be recorded
 }
 
 // Merge the transcript into the plan. The transcript wins on grades; everything else the
 // mentor entered stays. `choices` maps an unknown course code to the slot it should fill;
-// `catalogYear` (the edition the student entered under) is recorded on the plan.
+// `catalogYear` (the edition the student entered under) is recorded on the plan. `equivalents`
+// maps an exchange course chosen as "course" to the AUI course it counts as.
 export function applyTranscript(
   plan: Plan,
   parsed: ParsedTranscript,
@@ -128,11 +127,16 @@ export function applyTranscript(
   choices: Record<string, Slot>,
   catalogYear?: string,
   international = false,
+  equivalents: Record<string, string> = {},
 ): Applied {
   const r = review(parsed, catalog, international);
   // An earlier import may have recorded French the student did not take (international bac).
   const notFrench = new Set([...r.creditedFrench, ...r.unknown].map((c) => c.code));
-  let completed = (plan.completed ?? []).filter((c) => !notFrench.has(c.course));
+  // Exchange courses on this transcript are recorded afresh below, as now chosen.
+  const again = new Set(r.exchange.map((c) => exchangeKey({ exchange: c, term: c.term.term, year: c.term.year })));
+  let completed = (plan.completed ?? []).filter(
+    (c) => !notFrench.has(c.course) && !(isExchange(c) && again.has(exchangeKey(c))),
+  );
   // The semester is kept so the planner can lay history out by semester.
   const setGrade = (course: string, grade: string, from: TranscriptCourse, title?: string) => {
     completed = [
@@ -150,7 +154,7 @@ export function applyTranscript(
   const chosen = { ...defaultChoices(r, international), ...choices };
   for (const c of r.unknown) {
     const kind = chosen[c.code] ?? "skip";
-    if (kind === "skip" || !passed(c)) continue;
+    if (kind === "skip" || kind === "course" || !passed(c)) continue;
     const slot = slotsFor(kind, catalog).find((s) => !used.has(s));
     if (!slot) {
       noRoom.push(c.code);
@@ -204,7 +208,36 @@ export function applyTranscript(
       terms: next.terms.map((t) => ({ ...t, courses: t.courses.filter((c) => !CIVIC_COURSES.has(c)) })),
     };
   }
-  return { plan: next, slotted, noRoom };
+  // Exchange courses: each as the student chose, kept with the partner school's course (A56).
+  let exchanged = 0;
+  const unplaced: Applied["unplaced"] = [];
+  for (const c of r.exchange) {
+    const kind = chosen[c.code] ?? "skip";
+    if (kind === "skip" || !passed(c)) continue;
+    const counts = kind === "course" ? (equivalents[c.code] ?? "").trim() : kind;
+    if (!counts) {
+      unplaced.push({ code: c.code, reason: "no AUI course chosen" });
+      continue;
+    }
+    const placed = placeExchange(
+      next,
+      {
+        origin: { code: c.code, title: c.title, school: c.exchange ?? "", credits: c.credits },
+        term: c.term.term,
+        year: c.term.year,
+        grade: c.grade,
+        countsAs: counts,
+      },
+      catalog,
+    );
+    if ("error" in placed) {
+      unplaced.push({ code: c.code, reason: placed.error });
+      continue;
+    }
+    next = placed.plan;
+    exchanged += 1;
+  }
+  return { plan: next, slotted, noRoom, exchanged, unplaced };
 }
 
 export interface Uncounted {
@@ -226,7 +259,7 @@ export function uncounted(
   return [
     ...r.known.filter((c) => passed(c) && nonDegree.has(c.code)).map((c) => ({ c, reason: "non-degree" as const })),
     ...r.creditedFrench.map((c) => ({ c, reason: "French credit (CR)" as const })),
-    ...r.unknown
+    ...[...r.unknown, ...r.exchange]
       .filter((c) => passed(c) && (chosen[c.code] ?? "skip") === "skip")
       .map((c) => ({ c, reason: "left on Skip" as const })),
   ].map(({ c, reason }) => ({ code: c.code, credits: c.credits, reason }));

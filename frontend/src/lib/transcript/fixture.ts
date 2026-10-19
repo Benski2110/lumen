@@ -114,6 +114,7 @@ export interface ReportRow {
   grade: string;
   repeat?: string; // "", "R" or "*"
   credits: number;
+  organization?: string; // an exchange semester's "Organization : <school>" line above this row
 }
 
 export interface ReportTerm {
@@ -161,6 +162,12 @@ export function buildReport(terms: ReportTerm[], opts: { major?: string } = {}):
         newPage();
         put(36, y, term.heading);
         y -= 34;
+      }
+      if (row.organization) {
+        // As printed: label left of the code column, the school's name left of the title column.
+        put(53.2, y + 0.6, "Organization :");
+        put(111.6, y + 0.8, row.organization);
+        y -= 10.3;
       }
       put(RCOL.code, y + 0.5, row.code);
       put(RCOL.title, y, row.title);
