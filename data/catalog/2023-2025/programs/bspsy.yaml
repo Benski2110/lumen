@@ -1,0 +1,109 @@
+# BSPSY degree rules, catalog edition 2023-2025: AUI Academic Catalog 2024-2025 V2, pp. 154-157 (SSAH
+# General Education and Core) and pp. 167-169. Courses are in ../courses.yaml (A52).
+degrees:
+  BSPSY:
+    title: Bachelor of Science in Psychology
+    min_credits: 116
+    core_per_term: 0  # no three-core-courses preference: the first year is General Education (A51)
+    # Normal load 12-17 SCH; up to 20 with CGPA >= 3.00; summer max 7 (p. 116).
+    term_credits:
+      fall: {min: 12, max: 17, overload_max: 20}
+      spring: {min: 12, max: 17, overload_max: 20}
+      summer: {min: 0, max: 7}
+
+    groups:
+      # General Education for all SSAH programs (40 SCH), pp. 154-156
+      - {id: fye, area: General Education, name: First Year Experience, all: [FYE1101, FYE1102]}
+      - id: fas-skills
+        area: General Education
+        name: Strategic Academic Skills
+        all: [FAS0210]
+        waived_by: FAS0210_WAIVED
+        note: Non-degree credit and a graduation requirement unless tested out (p. 155).
+      - {id: fas, area: General Education, name: Critical Thinking, all: [FAS1220]}
+      - {id: english, area: General Education, name: English, all: [ENG1301, ENG2301]}
+      - id: arabic
+        area: General Education
+        name: Arabic
+        choose:
+          credits: 2
+          from: [ARA1201, ARA1202, ARA1203, ARA3299, ARB1201, ARB1202, ARB1203, ARB1241]
+        note: The course depends on the Arabic placement test (p. 155).
+      - id: french
+        area: General Education
+        name: French
+        choose: {credits: 2, from: [FRN3210, LANG1]}  # LANG1: language course instead of French, A45
+        waived_by: FRN_EXEMPT
+        note: Lower French levels may be required first as non-degree courses. International students may take any language course instead.
+      - {id: communication, area: General Education, name: Communication, all: [COM1301]}
+      - {id: computer, area: General Education, name: Computer Science, all: [CSC1300]}
+      - id: history
+        area: General Education
+        name: History or Political Science
+        choose: {credits: 3, from: [HIS1301, HIS2301, HUM1310, HUM2302, PSC2301]}
+        note: International Studies majors take PSC 2301 in the major core (p. 156).
+      - id: humanities
+        area: General Education
+        name: Humanities
+        choose: {credits: 3, from: [LIT2301, HUM2306, PHI2301, PHI2302]}
+      - id: art
+        area: General Education
+        name: Art Appreciation & Creation
+        choose:
+          credits: 3
+          from: [ART1301, ART1302, ART1303, ART1304, ART1305, ART1399, ART3399, ENG2320, COM2427, HUM2301, LIT3370]
+      - id: math
+        area: General Education
+        name: Mathematics
+        choose: {credits: 3, from: [MTH1388, MTH1305, MTH1303]}
+        note: Students minoring in Business Administration take MTH 1305 (p. 156).
+      - id: physical-sciences
+        area: General Education
+        name: Physical Sciences
+        choose: {credits: 4, from: [CHE1400, BIO1400, PHY1400]}
+      - id: social-sciences
+        area: General Education
+        name: Social Sciences
+        choose: {credits: 3, from: [SOC1301, SSC1310, PSY1301, GEO1301]}
+        note: A course of the major core (GEO 1301, PSY 1301) counts there, not here (p. 156).
+      - id: civic
+        area: General Education
+        name: Civic Engagement
+        choose: {credits: 1, from: [SLP1101, SL1]}  # SL1: an SL component on the transcript, A27
+        waived_by: CIVIC_ENGAGEMENT_MET
+        note: Also met by a course with a service-learning (SL) component or by CIP 2000 (p. 155).
+
+      # SSAH Core Curriculum (19 SCH), p. 157. INT 4011 and INT 4012 carry 0 SCH (A52).
+      - id: ssah-core
+        area: SSAH Core
+        name: SSAH Core
+        all: [COM2301, ECO1300, SSC3303, INT4011, INT4012, INT4302, SSC4302, STA2401]
+        note: INT 4011 after 72 SCH, then INT 4012, then INT 4302, ideally in the first semester of the senior year. Students minoring in Business Administration replace ECO 1300 (p. 157).
+
+      # Psychology Major Core (33 SCH): required courses (24 SCH), p. 168
+      - id: major-core
+        area: Major Core
+        name: Psychology Major Core
+        all: [PSY1301, PSY1303, PSY2302, PSY2303, PSY2301, PSY3302, PSY3399, PSY3306]
+      # ... and three optional courses (9 SCH), p. 168. PSY 3399 is also a required course, so it
+      # cannot count here as well; the list repeats PSY 4302's title for PSY 4304.
+      - id: major-optional
+        area: Major Optional Courses
+        name: Optional Courses
+        choose:
+          credits: 9
+          from: [PSY3304, PSY3305, PSY3308, PSY3391, PSY3392, PSY3398, PSY4301, PSY4302, PSY4304]
+
+      # Required minor (15-18 SCH), checked by credits only (A51)
+      - id: minor
+        area: Minor
+        name: Minor
+        open: {credits: 15}
+        note: One of the minors the program lists; its own course rules are not checked yet.
+
+      # Electives (9 SCH)
+      - id: free-electives
+        area: Free Electives
+        name: Electives
+        open: {credits: 9}
+        note: Three courses from any AUI program, except MTH 1388 and French and Arabic language courses.

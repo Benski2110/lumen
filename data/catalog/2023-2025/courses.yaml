@@ -10,7 +10,7 @@ courses:
   ACC2301:
     title: Accounting Principles I
     credits: 3
-    prereq: {any: [{course: MTH1303}, {course: MTH1304}]}
+    prereq: {any: [{course: MTH1305}, {course: MTH1303}, {course: MTH1304}]}
   ACC2302:
     title: Accounting Principles II
     credits: 3
@@ -148,6 +148,11 @@ courses:
   BIO3301:  # review
     title: Bio-Organic Chemistry
     credits: 3
+  BIO3315:
+    title: Biodiversity
+    credits: 3
+    prereq: {all: [{course: BIO1401}, {course: GEO2305}]}
+    note: BSESS option; no description page, prerequisite from the 2026 catalog (A52).
   BIO4301:
     title: Bioscience for Regulatory Affairs
     credits: 3
@@ -202,11 +207,6 @@ courses:
     title: Art and Design Production
     credits: 3
     prereq: {course: COM2403}
-  COM2427:
-    title: Art and Design Production
-    credits: 4
-    prereq: {course: COM2403}
-    note: COM 2327 under its newer number, as AUI transcripts show it from Fall 2024 (A46).
   COM2403:
     title: Photography and Visual Story Telling
     credits: 4
@@ -215,6 +215,11 @@ courses:
     title: Introduction to Film Making
     credits: 4
     prereq: {course: COM1304}
+  COM2427:
+    title: Art and Design Production
+    credits: 4
+    prereq: {course: COM2403}
+    note: COM 2327 under its newer number, as AUI transcripts show it from Fall 2024 (A46).
   COM3301:
     title: Public Relations Communication
     credits: 3
@@ -230,7 +235,7 @@ courses:
   COM3311:
     title: Marketing Communications
     credits: 3
-    prereq: {all: [{course: SSC2301}, {classification: junior}]}
+    prereq: {all: [{course: COM2427}, {course: SSC2301}, {classification: junior}]}
   COM3315:
     title: Media and Gender
     credits: 3
@@ -270,6 +275,7 @@ courses:
   COM4401:
     title: Digital Advertising Production
     credits: 4
+    prereq: {course: COM2427}
   COM4405:
     title: Media Production Project Seminar
     credits: 4
@@ -444,7 +450,7 @@ courses:
   ECO2301:
     title: Microeconomics
     credits: 3
-    prereq: {any: [{course: MTH1304}, {course: MTH1303}]}
+    prereq: {any: [{course: MTH1304}, {course: MTH1305}, {course: MTH1303}]}
   ECO2302:
     title: Macroeconomics
     credits: 3
@@ -459,7 +465,7 @@ courses:
   ECO2315:
     title: Environmental Economics and Circular Economy
     credits: 3
-    prereq: {course: ECO1300}
+    prereq: {all: [{course: ECO1300}, {course: STA2401}]}
   ECO3301:
     title: International Trade
     credits: 3
@@ -810,23 +816,16 @@ courses:
   FRE2301:
     title: Intermediate French
     credits: 3
-  SL1:
-    title: Service-learning (SL) component
-    credits: 1
-    record_only: true
-    note: The 1-credit SL component of a course, read from the transcript; it meets civic engagement. Never planned (A27).
-  LANG1:
-    title: Language course (international students)
-    credits: 3
-    placeholder: True
-    prereq: {placement: INTL_STUDENT}
-    note: Any language course in place of French for an international student (A45).
   FREE1:
     title: Free elective 1
     credits: 3
     placeholder: True
   FREE2:
     title: Free elective 2
+    credits: 3
+    placeholder: True
+  FREE3:
+    title: Free elective 3
     credits: 3
     placeholder: True
   FRN1305:
@@ -857,6 +856,7 @@ courses:
   GBU2301:
     title: Business Statistics
     credits: 3
+    prereq: {course: MTH1305}
   GBU3203:  # review
     title: Enterprises, Markets, and the Moroccan Economy
     credits: 2
@@ -1198,6 +1198,27 @@ courses:
     title: Identity in International Relations
     credits: 3
     prereq: {classification: junior}
+  INT4011:
+    title: Career Planning and Design
+    credits: 0
+    prereq: {min_credits: 72}
+    note: SSAH Core, 0 SCH; at least 72 credits (SSAH Core footnote, p. 157). The description gives no credits (A52).
+  INT4012:
+    title: Internship Field Work
+    credits: 0
+    prereq: {course: INT4011}
+    note: SSAH Core, 0 SCH, after INT 4011 (SSAH Core footnote, p. 157) (A52).
+  INT4302:
+    title: Internship (for SSAH students)
+    credits: 3
+    prereq: {all: [{course: INT4012}, {any: [{course: FRN3210}, {course: LANG1}, {placement: FRN_EXEMPT}]}]}
+    note: The catalog gives INT 4012 and the French requirement; its heading prints no credit value (A52).
+  LANG1:
+    title: Language course (international students)
+    credits: 3
+    placeholder: True
+    note: Any language course in place of French for an international student (A45).
+    prereq: {placement: INTL_STUDENT}
   LAT1201:
     title: 'Classical Languages: Latin'
     credits: 2
@@ -1401,6 +1422,14 @@ courses:
   MTH1304:
     title: Discrete Mathematics for Engineers
     credits: 3
+  MTH1305:
+    title: Mathematics for Business
+    credits: 3
+    note: Named by the SSAH General Education (p. 154); no description page (A52).
+  MTH1388:
+    title: Introductory Mathematical Thinking
+    credits: 3
+    note: Named by the SSAH General Education (p. 154); no description page (A52).
   MTH2301:
     title: 'Calculus II: Multivariable Calculus'
     credits: 3
@@ -1436,6 +1465,11 @@ courses:
     title: Physics II
     credits: 4
     prereq: {course: PHY1401}
+  PLN2301:
+    title: Theories of Territorial Planning
+    credits: 3
+    prereq: {classification: sophomore}
+    note: BSTPM core; no description page in this catalog, prerequisite from the 2026 catalog (A52).
   PLN2325:
     title: Theories of Territorial Planning
     credits: 3
@@ -1445,7 +1479,7 @@ courses:
   PLN3302:
     title: GIS for Local Planning
     credits: 3
-    prereq: {course: GEO2306}
+    prereq: {all: [{course: PLN2301}, {course: GEO2306}]}
   PLN3303:
     title: Urban and Regional Planning in Morocco
     credits: 3
@@ -1596,6 +1630,7 @@ courses:
   PSY4304:
     title: Advanced Research Methods and Statistics in Psychology
     credits: 3
+    prereq: {course: STA2401}
   RES3301:
     title: Energy Storage and Conversion
     credits: 3
@@ -1655,6 +1690,11 @@ courses:
     title: Management of Transportation
     credits: 3
     prereq: {course: SCM4301}
+  SL1:
+    title: Service-learning (SL) component
+    credits: 1
+    record_only: True
+    note: The 1-credit SL component of a course, read from the transcript; it meets civic engagement. Never planned (A27).
   SLP1101:
     title: Service Learning Project
     credits: 1
@@ -1746,6 +1786,10 @@ courses:
     title: Economic Development in the Middle East and North Africa
     credits: 3
     prereq: {classification: junior}
+  SSC3322:
+    title: Political Anthropology
+    credits: 3
+    note: BAIS International Relations option; no description page, prerequisite not known (A52).
   SSC3330:
     title: Immigration to the United States
     credits: 3
@@ -1800,7 +1844,11 @@ courses:
   STA2301:
     title: Introduction to Statistics
     credits: 3
-    prereq: {course: CSC1300}
+    prereq: {all: [{course: CSC1300}, {course: MTH1388}]}
+  STA2401:
+    title: Introduction to Statistics
+    credits: 4
+    note: SSAH Core (p. 157); no description page, prerequisite not known (A52).
   TMZ1301:
     title: Beginning Tamazight I
     credits: 3

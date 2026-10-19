@@ -1,0 +1,131 @@
+# BAIS degree rules, catalog edition 2023-2025: AUI Academic Catalog 2024-2025 V2, pp. 154-157 (SSAH
+# General Education and Core) and pp. 158-161. Courses are in ../courses.yaml (A52).
+degrees:
+  BAIS:
+    title: Bachelor of Arts in International Studies
+    min_credits: 122
+    core_per_term: 0  # no three-core-courses preference: the first year is General Education (A51)
+    # Normal load 12-17 SCH; up to 20 with CGPA >= 3.00; summer max 7 (p. 116).
+    term_credits:
+      fall: {min: 12, max: 17, overload_max: 20}
+      spring: {min: 12, max: 17, overload_max: 20}
+      summer: {min: 0, max: 7}
+    specialization_label: Concentration
+    specializations:
+      IR:
+        title: International Relations
+        groups:
+          - {id: concentration-required, area: Concentration, name: International Relations (required),
+             choose: {credits: 6, from: [INS2302, INS3304, INS3305, INS3306]}}
+          - id: concentration-optional
+            area: Concentration
+            name: International Relations (optional)
+            choose:
+              credits: 12
+              from: [GEO2302, HIS3320, INS2302, INS2320, INS3304, INS3305, INS3306, INS3307, INS3308,
+                     INS3310, INS3315, INS3320, INS3371, INS3372, INS3374, INS3396, INS4321, PSC2302,
+                     PSC3310, PSC3311, SSC2310, SSC3321, SSC3372, HIS2302, PSC3312, PSC3320, PSC4301,
+                     PSC4310, SSC3316, SSC3322, SSC3341]
+      ICD:
+        title: International Cooperation and Development
+        groups:
+          # "take two of the following courses": both, 7 SCH, counted as the stated 6 (A52)
+          - {id: concentration-required, area: Concentration, name: Cooperation and Development (required),
+             choose: {credits: 6, from: [SSC2310, SSC3405]}}
+          - id: concentration-optional
+            area: Concentration
+            name: Cooperation and Development (optional)
+            choose:
+              credits: 12
+              from: [GEO2301, GEO2306, GEO4301, HIS3310, HIS4301, HUM3412, INS2302, PSC3311, SSC2342,
+                     SSC3311, SSC3321, SSC3345, SSC3372, SSC3399]
+
+    groups:
+      # General Education for all SSAH programs (40 SCH), pp. 154-156
+      - {id: fye, area: General Education, name: First Year Experience, all: [FYE1101, FYE1102]}
+      - id: fas-skills
+        area: General Education
+        name: Strategic Academic Skills
+        all: [FAS0210]
+        waived_by: FAS0210_WAIVED
+        note: Non-degree credit and a graduation requirement unless tested out (p. 155).
+      - {id: fas, area: General Education, name: Critical Thinking, all: [FAS1220]}
+      - {id: english, area: General Education, name: English, all: [ENG1301, ENG2301]}
+      - id: arabic
+        area: General Education
+        name: Arabic
+        choose:
+          credits: 2
+          from: [ARA1201, ARA1202, ARA1203, ARA3299, ARB1201, ARB1202, ARB1203, ARB1241]
+        note: The course depends on the Arabic placement test (p. 155).
+      - id: french
+        area: General Education
+        name: French
+        choose: {credits: 2, from: [FRN3210, LANG1]}  # LANG1: language course instead of French, A45
+        waived_by: FRN_EXEMPT
+        note: Lower French levels may be required first as non-degree courses. International students may take any language course instead.
+      - {id: communication, area: General Education, name: Communication, all: [COM1301]}
+      - {id: computer, area: General Education, name: Computer Science, all: [CSC1300]}
+      - id: history
+        area: General Education
+        name: History or Political Science
+        choose: {credits: 3, from: [HIS1301, HIS2301, HUM1310, HUM2302, PSC2301]}
+        note: International Studies majors take PSC 2301 in the major core (p. 156).
+      - id: humanities
+        area: General Education
+        name: Humanities
+        choose: {credits: 3, from: [LIT2301, HUM2306, PHI2301, PHI2302]}
+      - id: art
+        area: General Education
+        name: Art Appreciation & Creation
+        choose:
+          credits: 3
+          from: [ART1301, ART1302, ART1303, ART1304, ART1305, ART1399, ART3399, ENG2320, COM2427, HUM2301, LIT3370]
+      - id: math
+        area: General Education
+        name: Mathematics
+        choose: {credits: 3, from: [MTH1388, MTH1305, MTH1303]}
+        note: Students minoring in Business Administration take MTH 1305 (p. 156).
+      - id: physical-sciences
+        area: General Education
+        name: Physical Sciences
+        choose: {credits: 4, from: [CHE1400, BIO1400, PHY1400]}
+      - id: social-sciences
+        area: General Education
+        name: Social Sciences
+        choose: {credits: 3, from: [SOC1301, SSC1310, PSY1301, GEO1301]}
+        note: A course of the major core (GEO 1301, PSY 1301) counts there, not here (p. 156).
+      - id: civic
+        area: General Education
+        name: Civic Engagement
+        choose: {credits: 1, from: [SLP1101, SL1]}  # SL1: an SL component on the transcript, A27
+        waived_by: CIVIC_ENGAGEMENT_MET
+        note: Also met by a course with a service-learning (SL) component or by CIP 2000 (p. 155).
+
+      # SSAH Core Curriculum (19 SCH), p. 157. INT 4011 and INT 4012 carry 0 SCH (A52).
+      - id: ssah-core
+        area: SSAH Core
+        name: SSAH Core
+        all: [COM2301, ECO1300, SSC3303, INT4011, INT4012, INT4302, SSC4302, STA2401]
+        note: INT 4011 after 72 SCH, then INT 4012, then INT 4302, ideally in the first semester of the senior year. Students minoring in Business Administration replace ECO 1300 (p. 157).
+
+      # International Studies Major Core (21 SCH), p. 158
+      - id: major-core
+        area: Major Core
+        name: International Studies Major Core
+        all: [ECO2310, GEO1301, HIS3301, INS2301, INS3303, PSC2301, SSC2302]
+        note: Students minoring in Business Administration replace ECO 2310 with another advanced IS course (p. 158).
+
+      # Required minor (15-18 SCH), checked by credits only (A51)
+      - id: minor
+        area: Minor
+        name: Minor
+        open: {credits: 15}
+        note: One of the minors the program lists; its own course rules are not checked yet.
+
+      # Electives (9 SCH)
+      - id: free-electives
+        area: Free Electives
+        name: Electives
+        open: {credits: 9}
+        note: Three courses from any AUI program, except MTH 1388 and French and Arabic language courses.

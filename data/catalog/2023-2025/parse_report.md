@@ -1,6 +1,6 @@
 # Parse report, catalog 2023-2025
 
-458 courses. Generated; review before relying on it.
+475 courses. Generated; review before relying on it.
 
 ## Ambiguous wording (a reading was chosen)
 
@@ -100,22 +100,13 @@
 
 ## References to courses the catalog does not describe (dropped)
 
-- **ACC2301**: MTH1305
 - **AER3302**: EGR3301
 - **AER3303**: EGR3301
-- **COM3311**: COM2427
 - **COM3402**: COM2304
-- **COM4401**: COM2427
-- **ECO2301**: MTH1305
-- **ECO2315**: STA2401
 - **FRE1302**: FRN1301
 - **FRE2301**: FRN1302
-- **GBU2301**: MTH1305
 - **MGT4301**: INT4301, MGT4301
 - **MKT4304**: SSC2401
-- **PLN3302**: PLN2301
-- **PSY4304**: STA2401
-- **STA2301**: MTH1388
 
 ## Approvals and equivalents left out (cannot be checked)
 

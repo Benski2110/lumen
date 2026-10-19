@@ -81,11 +81,10 @@ export default function Home() {
           ))}
         </div>
         <p className="mt-8 max-w-2xl text-sm leading-relaxed text-mute">
-          Covers Computer Science, Engineering and Management Science, General Engineering and
-          Renewable Energy Systems Engineering in the 2023-2025 and 2025-2026 catalogs, and the six
-          SSAH bachelor&apos;s programs (Communication Studies, International Studies, Environmental
-          Studies and Sustainability, Human Resources Development, Psychology, Territorial Planning and
-          Management) in the 2025-2026 catalog.
+          Covers Computer Science, Engineering and Management Science, General Engineering, Renewable
+          Energy Systems Engineering, Communication Studies, International Studies, Environmental
+          Studies and Sustainability, Human Resources Development, Psychology, and Territorial Planning
+          and Management, in the 2023-2025 and 2025-2026 catalogs.
         </p>
       </section>
     </main>

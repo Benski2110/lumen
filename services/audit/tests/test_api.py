@@ -15,7 +15,9 @@ def test_health_and_validate():
 
         # No catalog year means the oldest edition.
         degrees = {d["code"]: d for d in client.get("/degrees").json()}
-        assert set(degrees) == {"BSCSC", "BSEMS", "BSGE", "BSRESE"}
+        sse = {"BSCSC", "BSEMS", "BSGE", "BSRESE"}
+        assert set(degrees) == sse | {"BACS", "BAIS", "BSESS", "BSHRD", "BSPSY", "BSTPM"}
+        assert degrees["BSTPM"]["specialization_label"] == "Concentration"
         specs = {s["code"] for s in degrees["BSCSC"]["specializations"]}
         assert specs == {"ACS", "AI", "BDA", "CSYS", "SE"}
         assert degrees["BSGE"]["specialization_label"] == "Thematic area"
