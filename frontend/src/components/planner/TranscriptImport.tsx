@@ -16,7 +16,7 @@ import {
   lastTerm,
   passed,
   review,
-  SLOT_CODES,
+  slotsFor,
   suggestSpecialization,
   uncounted,
   type Slot,
@@ -127,7 +127,7 @@ export default function TranscriptImport({ plan, catalog, onImport, allowSummer 
   // Slots still open for each kind, counting what the mentor has already assigned above.
   const used = new Set((plan.completed ?? []).map((c) => c.course));
   const open = (kind: "minor" | "free") =>
-    SLOT_CODES[kind].filter((s) => !used.has(s)).length -
+    slotsFor(kind, codes).filter((s) => !used.has(s)).length -
     Object.entries(chosen).filter(([code, k]) => k === kind && r?.unknown.some((c) => c.code === code && passed(c))).length;
 
   const apply = async () => {

@@ -14,10 +14,18 @@ export type Slot = "skip" | "minor" | "free" | "language";
 
 export const SLOT_CODES: Record<Exclude<Slot, "skip">, string[]> = {
   minor: ["MINOR1", "MINOR2", "MINOR3", "MINOR4", "MINOR5"],
-  free: ["FREE1", "FREE2"],
+  free: ["FREE1", "FREE2", "FREE3"],
   // An international-bac student's language course in place of French (A45).
   language: ["LANG1"],
 };
+
+// Slots only some editions define (the SSAH programs' third elective, 2025-2026); used only
+// where the course list has them.
+const EDITION_SLOTS = new Set(["FREE3"]);
+
+// The slots of a kind this edition's course list can take.
+export const slotsFor = (kind: Exclude<Slot, "skip">, catalog: ReadonlySet<string>) =>
+  SLOT_CODES[kind].filter((s) => !EDITION_SLOTS.has(s) || catalog.has(s));
 
 // Language courses an international-bac student may take instead of French: French,
 // Spanish, German, Korean (A45).
@@ -143,7 +151,7 @@ export function applyTranscript(
   for (const c of r.unknown) {
     const kind = chosen[c.code] ?? "skip";
     if (kind === "skip" || !passed(c)) continue;
-    const slot = SLOT_CODES[kind].find((s) => !used.has(s));
+    const slot = slotsFor(kind, catalog).find((s) => !used.has(s));
     if (!slot) {
       noRoom.push(c.code);
       continue;

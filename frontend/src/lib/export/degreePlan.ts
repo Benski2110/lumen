@@ -53,14 +53,29 @@ const AREA_CATEGORY: Record<string, Category> = {
   "General Engineering": "core",
   "Engineering Management": "core",
   "Renewable Energy Major": "core",
+  "SSAH Core": "core",
+  "Major Core": "core",
+  "Major Optional Courses": "elective",
+  Concentration: "elective",
   Specialization: "elective",
   "Engineering Thematic Area": "elective",
   "Free Electives": "elective",
   Minor: "minor",
 };
 
-// The programs Lumen covers are all in the School of Science and Engineering.
-const SCHOOL: Record<string, string> = { BSCSC: "SSE", BSEMS: "SSE", BSGE: "SSE", BSRESE: "SSE" };
+// The school of each program Lumen covers.
+const SCHOOL: Record<string, string> = {
+  BSCSC: "SSE",
+  BSEMS: "SSE",
+  BSGE: "SSE",
+  BSRESE: "SSE",
+  BACS: "SSAH",
+  BAIS: "SSAH",
+  BSESS: "SSAH",
+  BSHRD: "SSAH",
+  BSPSY: "SSAH",
+  BSTPM: "SSAH",
+};
 
 // The plan may be exported once it reaches graduation: no errors, every requirement met and the
 // program's credits reached. Warnings and notes do not block it.

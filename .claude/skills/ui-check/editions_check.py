@@ -43,6 +43,20 @@ with sync_playwright() as p:
     pg.get_by_label("Program").wait_for()
     assert "General Engineering" in pg.get_by_label("Program").locator("option:checked").inner_text()
     print("ok  program and edition persist after reload")
+
+    # SSAH programs (2025-2026): concentrations, and the SSAH Core in the Requirements tab.
+    program = pg.get_by_label("Program")
+    tpm = [t for t in program.locator("option").all_inner_texts() if "Territorial Planning" in t]
+    assert tpm, "BSTPM missing from the newest edition"
+    program.select_option(label=tpm[0])
+    conc = pg.get_by_label("Concentration").first
+    conc.wait_for()
+    conc.select_option(label="Applied Geographic Information Systems")
+    pg.get_by_role("tab", name="Requirements").click()
+    pg.wait_for_selector("text=SSAH Core")
+    pg.wait_for_selector("text=Applied GIS (required)")
+    print("ok  SSAH program: concentration select and SSAH Core requirement")
+    pg.screenshot(path=f"{out}/editions-ssah.png")
     b.close()
 
 print("console problems:", errors or "none")

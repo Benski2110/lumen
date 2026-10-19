@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Plan } from "@/lib/audit";
-import { applyTranscript, firstTerm, lastTerm, review, suggestSpecialization, uncounted, type Slot } from "./apply";
+import { applyTranscript, firstTerm, lastTerm, review, slotsFor, suggestSpecialization, uncounted, type Slot } from "./apply";
 import type { ParsedTranscript, TranscriptCourse } from "./parse";
 
 import type { TermRef } from "@/lib/audit";
@@ -229,5 +229,12 @@ describe("uncounted", () => {
       "FAS0210",
       "FRN3210",
     ]);
+  });
+});
+
+describe("slotsFor", () => {
+  it("offers the third free elective only where the edition has it", () => {
+    expect(slotsFor("free", new Set(["FREE1"]))).toEqual(["FREE1", "FREE2"]);
+    expect(slotsFor("free", new Set(["FREE3"]))).toEqual(["FREE1", "FREE2", "FREE3"]);
   });
 });
