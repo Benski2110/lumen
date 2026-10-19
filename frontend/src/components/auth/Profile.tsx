@@ -17,6 +17,8 @@ import {
   type Mentor,
 } from "@/lib/users";
 
+import ExchangeCourses from "./ExchangeCourses";
+
 interface PlanFacts {
   program: string | null;
   specialization: string | null;
@@ -256,6 +258,7 @@ export default function Profile() {
       <div className="mt-12 grid gap-6 md:grid-cols-2">
         {user.role === "student" && <BacPicker />}
         {user.role === "student" && <MentorPicker token={token} />}
+        {user.role === "student" && <ExchangeCourses token={token} />}
         {user.role === "mentor" && (
           <section className="flex flex-wrap items-center justify-between gap-4 card p-6 md:col-span-2 md:p-8">
             <p className="text-sm text-mute">Students who choose you as their mentor appear on your dashboard.</p>

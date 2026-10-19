@@ -9,11 +9,12 @@ import { useEffect, useState } from "react";
 
 import { getCatalogs, getCourses, getDegrees, validatePlan, type Degree, type Plan, type ValidationResult } from "@/lib/audit";
 import { withEdition } from "@/lib/catalog";
-import { buildSheet, exportBlocker } from "@/lib/export/degreePlan";
 import { useAuth } from "@/lib/auth";
+import { countsAs, describeCountsAs, exchangeEntries, exchangeKey, statusOf } from "@/lib/exchange";
+import { buildSheet, exportBlocker } from "@/lib/export/degreePlan";
 import { compareTerms, termLabel } from "@/lib/plan";
 import type { Saved } from "@/lib/storage";
-import { listStudents, type Student } from "@/lib/users";
+import { listStudents, setApproval, type Approval, type Student } from "@/lib/users";
 
 import Concerns from "./Concerns";
 
@@ -100,7 +101,105 @@ function DownloadPlan({ row }: { row: Row }) {
   );
 }
 
-function PlanView({ row }: { row: Row }) {
+// Exchange courses still waiting for this mentor's check.
+const pendingExchange = (row: Row) =>
+  row.plan ? exchangeEntries(row.plan).filter((c) => !statusOf(c, row.student.approvals ?? []).approved) : [];
+
+// The student's exchange courses and what each counts as; the mentor approves each match (A56).
+function ExchangeReview({ row, onApprovals }: { row: Row; onApprovals: (a: Approval[]) => void }) {
+  const { token } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const entries = exchangeEntries(row.plan!);
+  if (entries.length === 0 || !token) return null;
+  const approvals = row.student.approvals ?? [];
+  const pending = pendingExchange(row);
+
+  const send = async (items: { key: string; counts: string; approved: boolean }[]) => {
+    setBusy(true);
+    setError(null);
+    try {
+      let latest = approvals;
+      for (const i of items) latest = await setApproval(token, row.student.id, i.key, i.counts, i.approved);
+      onApprovals(latest);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="mt-5 rounded-[10px] border border-line bg-card px-4 py-3" aria-label="Exchange courses">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm font-semibold">
+          Exchange courses <span className="font-normal text-mute">· {pending.length ? `${pending.length} to check` : "all approved"}</span>
+        </p>
+        {pending.length > 1 && (
+          <button
+            type="button"
+            className="btn px-2.5 py-1 text-xs"
+            disabled={busy}
+            onClick={() => void send(pending.map((c) => ({ key: exchangeKey(c), counts: countsAs(c), approved: true })))}
+          >
+            Approve all
+          </button>
+        )}
+      </div>
+      <ul className="mt-2">
+        {entries.map((c) => {
+          const status = statusOf(c, approvals);
+          const item = { key: exchangeKey(c), counts: countsAs(c) };
+          return (
+            <li key={item.key} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line py-2 text-sm">
+              <span className="min-w-0">
+                <span className="font-semibold">{c.exchange.code}</span>
+                {c.exchange.title ? ` ${c.exchange.title}` : ""}
+                <span className="text-mute">
+                  {" "}
+                  · {[c.exchange.school, c.term && c.year ? termLabel({ term: c.term, year: c.year }) : ""].filter(Boolean).join(", ")}
+                </span>
+              </span>
+              <span className="flex items-center gap-3">
+                <span>
+                  <span className="text-mute">counts as </span>
+                  {describeCountsAs(item.counts)}
+                </span>
+                {status.approved ? (
+                  <>
+                    <span className="rounded-full border border-ok-line bg-ok-soft px-2.5 py-0.5 text-[12px] font-medium text-ok">
+                      Approved {new Date(status.at).toLocaleDateString()}
+                    </span>
+                    <button
+                      type="button"
+                      className="btn px-2.5 py-1 text-xs"
+                      disabled={busy}
+                      onClick={() => void send([{ ...item, approved: false }])}
+                    >
+                      Undo
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn-primary px-2.5 py-1 text-xs"
+                    disabled={busy}
+                    onClick={() => void send([{ ...item, approved: true }])}
+                  >
+                    Approve
+                  </button>
+                )}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      {error && <p role="alert" className="mt-2 text-sm text-danger">{error}</p>}
+    </section>
+  );
+}
+
+function PlanView({ row, onApprovals }: { row: Row; onApprovals: (a: Approval[]) => void }) {
   const plan = row.plan!;
   // Unplanned requirements are progress, not problems (the planner's Still needed list
   // shows them); list errors and warnings a mentor should act on.
@@ -119,6 +218,7 @@ function PlanView({ row }: { row: Row }) {
         </p>
         <DownloadPlan row={row} />
       </div>
+      <ExchangeReview row={row} onApprovals={onApprovals} />
       {problems.length > 0 && (
         <ul className="mt-4 flex flex-col gap-1.5" aria-label="Problems and warnings">
           {problems.slice(0, 8).map((i, n) => (
@@ -230,8 +330,13 @@ export default function MentorDashboard() {
                       {finish ? `${check ? " · " : ""}finishes ${finish}` : ""}
                     </p>
                   </div>
-                  <div>
+                  <div className="flex flex-col items-start gap-1">
                     <Status row={row} />
+                    {pendingExchange(row).length > 0 && (
+                      <span className="text-[13px] text-warn">
+                        {pendingExchange(row).length} exchange {pendingExchange(row).length === 1 ? "course" : "courses"} to check
+                      </span>
+                    )}
                   </div>
                   <div className="flex items-center gap-4 md:justify-end">
                     {student.plan && (
@@ -254,7 +359,14 @@ export default function MentorDashboard() {
                 </div>
                 {expanded && plan && (
                   <div id={`plan-${student.id}`}>
-                    <PlanView row={row} />
+                    <PlanView
+                      row={row}
+                      onApprovals={(approvals) =>
+                        setRows((all) =>
+                          all?.map((r) => (r.student.id === student.id ? { ...r, student: { ...r.student, approvals } } : r)) ?? all,
+                        )
+                      }
+                    />
                   </div>
                 )}
               </li>

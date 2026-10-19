@@ -64,6 +64,17 @@ It makes a mentor through the API, registers a student who saves a plan and pick
 on Profile, then signs in as the mentor and opens the dashboard from the menu. Delete the
 `check%@example.com` accounts afterwards (same command as above; their mentor links go with them).
 
+## Exchange courses (Profile and mentor approval)
+
+Same throwaway-code setup as the mentor check, then
+`MENTOR_INVITE_CODE=check-code uv run --with playwright python .claude/skills/ui-check/exchange_check.py <scratch-dir>`.
+A student (made through the API, with a plan and that mentor) adds two exchange courses by hand
+on Profile (a free elective and an AUI course), both "Pending mentor check"; the mentor uses
+"Approve all" on /mentor; the student sees "Approved by", changes one match and sees it pending
+again. For the import dialog's exchange section, build an invented Transcript report with
+`buildReport` (a row with `organization`) and render it with `make_transcript.py` at a 5 pt font:
+at 9 pt pdf.js joins that layout's tight header words and nothing is read.
+
 ## Advisor page and shared concerns
 
 With the full stack and Ollama running (`MENTOR_INVITE_CODE` in `.env`), run
