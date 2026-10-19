@@ -76,6 +76,21 @@ class PlanOut(PlanSummary):
     data: dict[str, Any]
 
 
+class ApprovalOut(BaseModel):
+    """A mentor's approval of what one exchange course counts as."""
+
+    course_key: str
+    counts_as: str
+    mentor_name: str
+    approved_at: datetime
+
+
+class ApprovalIn(BaseModel):
+    course_key: str = Field(min_length=1, max_length=80)
+    counts_as: str = Field(min_length=1, max_length=20)
+    approved: bool = True  # False withdraws the approval
+
+
 class StudentOut(BaseModel):
     """One of a mentor's students, with the plan they saved most recently."""
 
@@ -85,6 +100,7 @@ class StudentOut(BaseModel):
     student_id: str | None = None
     linked_at: datetime
     plan: PlanOut | None
+    approvals: list[ApprovalOut] = Field(default_factory=list)
 
 
 class ConcernMessage(BaseModel):

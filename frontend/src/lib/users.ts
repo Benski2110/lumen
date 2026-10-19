@@ -35,6 +35,14 @@ export interface Mentor {
   name: string;
 }
 
+// A mentor's approval of what one exchange course counts as (lib/exchange.ts, A56).
+export interface Approval {
+  course_key: string;
+  counts_as: string;
+  mentor_name: string;
+  approved_at: string;
+}
+
 // One of a mentor's students, with the plan they saved most recently.
 export interface Student<T = unknown> {
   id: string;
@@ -43,6 +51,7 @@ export interface Student<T = unknown> {
   student_id?: string | null;
   linked_at: string;
   plan: SavedPlanRecord<T> | null;
+  approvals?: Approval[];
 }
 
 // An advisor conversation a student shared with their mentor.
@@ -138,6 +147,16 @@ export const setMyMentor = (token: string, mentorId: string | null) =>
   request<Mentor | null>("/me/mentor", { method: "PUT", body: json({ mentor_id: mentorId }) }, token);
 
 export const listStudents = <T>(token: string) => request<Student<T>[]>("/mentor/students", {}, token);
+
+export const listMyApprovals = (token: string) => request<Approval[]>("/me/exchange-approvals", {}, token);
+
+// `approved: false` withdraws the approval.
+export const setApproval = (token: string, studentId: string, courseKey: string, countsAs: string, approved = true) =>
+  request<Approval[]>(
+    `/mentor/students/${studentId}/exchange-approvals`,
+    { method: "PUT", body: json({ course_key: courseKey, counts_as: countsAs, approved }) },
+    token,
+  );
 
 export const shareConcern = (token: string, messages: Concern["messages"], note: string) =>
   request<Concern>("/concerns", { method: "POST", body: json({ messages, note }) }, token);

@@ -19,8 +19,18 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from users import config, security
-from users.db import Account, Concern, Mentorship, SavedPlan, create_tables, make_engine
+from users.db import (
+    Account,
+    Concern,
+    ExchangeApproval,
+    Mentorship,
+    SavedPlan,
+    create_tables,
+    make_engine,
+)
 from users.schemas import (
+    ApprovalIn,
+    ApprovalOut,
     ConcernIn,
     ConcernOut,
     ConcernPatch,
@@ -265,9 +275,51 @@ def my_students(account: Me, db: DB) -> list[StudentOut]:
                 email=student.email,
                 linked_at=linked_at,
                 plan=PlanOut.model_validate(plan, from_attributes=True) if plan else None,
+                approvals=_approvals(db, student.id),
             )
         )
     return students
+
+
+# ---------- exchange courses approved by the mentor ----------
+
+
+def _approvals(db: Session, student_id: uuid.UUID) -> list[ApprovalOut]:
+    stmt = select(ExchangeApproval).where(ExchangeApproval.student_id == student_id)
+    return [ApprovalOut.model_validate(a, from_attributes=True) for a in db.scalars(stmt)]
+
+
+@app.get("/me/exchange-approvals", response_model=list[ApprovalOut])
+def my_approvals(account: Me, db: DB) -> list[ApprovalOut]:
+    """What the student's mentor has approved of their exchange courses."""
+    return _approvals(db, account.id)
+
+
+@app.put("/mentor/students/{student_id}/exchange-approvals", response_model=list[ApprovalOut])
+def approve_exchange(
+    student_id: uuid.UUID, body: ApprovalIn, account: Me, db: DB
+) -> list[ApprovalOut]:
+    """Approve (or withdraw approval of) what one of a student's exchange courses counts as."""
+    if account.role != "mentor":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Only mentors approve exchange courses")
+    link = db.get(Mentorship, student_id)
+    # 404 for someone else's student, as for plans, so ids cannot be probed.
+    if link is None or link.mentor_id != account.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Student not found")
+    approval = db.get(ExchangeApproval, (student_id, body.course_key))
+    if not body.approved:
+        if approval is not None:
+            db.delete(approval)
+    else:
+        if approval is None:
+            approval = ExchangeApproval(student_id=student_id, course_key=body.course_key)
+            db.add(approval)
+        approval.counts_as = body.counts_as
+        approval.mentor_id = account.id
+        approval.mentor_name = account.name
+        approval.approved_at = datetime.now(UTC)
+    db.commit()
+    return _approvals(db, student_id)
 
 
 # ---------- concerns shared with the mentor ----------

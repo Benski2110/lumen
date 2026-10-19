@@ -96,6 +96,28 @@ class Concern(Base):
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
+class ExchangeApproval(Base):
+    """A mentor's approval of what one exchange course counts as in a student's plan.
+
+    The course and its match live in the plan (opaque here); `course_key` names the course and
+    `counts_as` the match approved, so a student who changes the match needs a new approval.
+    """
+
+    __tablename__ = "exchange_approval"
+
+    student_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(f"{SCHEMA}.account.id", ondelete="CASCADE"), primary_key=True
+    )
+    course_key: Mapped[str] = mapped_column(String(80), primary_key=True)
+    counts_as: Mapped[str] = mapped_column(String(20))
+    # Kept by name too, so an approval outlives a change of mentor.
+    mentor_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey(f"{SCHEMA}.account.id", ondelete="SET NULL"), nullable=True
+    )
+    mentor_name: Mapped[str] = mapped_column(String(120))
+    approved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
 def make_engine(url: str) -> Engine:
     if url.startswith("sqlite"):
         # SQLite has no schemas; tests map `users` away.
