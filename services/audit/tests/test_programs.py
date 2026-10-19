@@ -49,12 +49,19 @@ def test_a_complete_plan_can_be_generated_and_is_clean(year, code, spec):
     assert result.validation.total_credits >= catalog.degrees[code].min_credits
     # Three core courses in every fall/spring semester is preferred, and reachable (A42).
     assert [i.term for i in result.validation.issues if i.code == "FEW_CORE_COURSES"] == []
-    # A separate internship course is taken in fall, after the summer internship (A44).
+    # A separate internship course is taken in fall, after the summer internship (A44); only the
+    # SSE programs declare that internship (SSAH's INT 4011-4012-4302 are plain prerequisites).
     intern = catalog.degrees[code].internship
-    assert [t.term for t in result.plan.terms if intern in t.courses] == ["fall"]
+    if intern:
+        assert [t.term for t in result.plan.terms if intern in t.courses] == ["fall"]
 
 
-PROGRAMS = [(year, code) for year, cat in CATALOGS.editions.items() for code in cat.degrees]
+PROGRAMS = [
+    (year, code)
+    for year, cat in CATALOGS.editions.items()
+    for code, degree in cat.degrees.items()
+    if degree.internship
+]
 
 
 @pytest.mark.parametrize(("year", "code"), PROGRAMS)

@@ -88,7 +88,74 @@ courses:
       course: EGR3401
     note: Catalog prints "EGR 3301", which is not a course; the BSGE chart (thematic areas) shows EGR
       3401 Fluid Mechanics (A38).
+  INT4302:
+    prereq:
+      all:
+      - course: INT4012
+      - any:
+        - course: FRN3210
+        - course: LANG1
+        - placement: FRN_EXEMPT
+      - classification: senior
+    note: 'Catalog: "INT 4012, completion of all French language requirements"; the SSAH program sheets
+      add Senior classification (A50).'
 extra_courses:
+  BIO3315:
+    title: Biodiversity
+    credits: 3
+    prereq:
+      all:
+      - course: BIO1401
+      - course: GEO2305
+    note: BSESS optional course; no description page, prerequisite from the program list (p. 158) (A50).
+  INS3311:
+    title: Environmental Dimensions of Security
+    credits: 3
+    prereq:
+      classification: junior
+    note: BSESS optional course; no description page, prerequisite from the program list (p. 158) (A50).
+  FREE3:
+    title: Free elective 3
+    credits: 3
+    placeholder: true
+  MTH1305:
+    title: Mathematics for Business
+    credits: 3
+    note: Named by the SSAH programs and other prerequisites; the catalog has no description page (A50).
+  MTH1388:
+    title: Introductory Mathematical Thinking
+    credits: 3
+    note: Named by the SSAH programs; the catalog has no description page (A50).
+  INT4011:
+    title: Career Planning and Design
+    credits: 0
+    prereq:
+      all:
+      - course: ENG2301
+      - any:
+        - course: FRN3210
+        - course: LANG1
+        - placement: FRN_EXEMPT
+      - min_credits: 72
+    note: SSAH Core, 0 SCH. Prerequisites ENG 2301, the French requirement and 72 SCH, from the SSAH
+      program sheets (A50).
+  INT4012:
+    title: Internship Fieldwork
+    credits: 0
+    prereq:
+      all:
+      - course: INT4011
+      - any:
+        - course: FRN3210
+        - course: LANG1
+        - placement: FRN_EXEMPT
+    note: The catalog gives INT 4011 as prerequisite; the SSAH Core footnote requires the French requirement
+      before INT 4012 (A50).
+  PSY2300:
+    title: Professional Development / Careers in Psychology
+    credits: 3
+    note: BSPSY core; no description page. The program sheet's co-requisite INT 4011 (72 SCH) is not
+      modelled for a 2000-level course (A50).
   MINOR1:
     title: Minor course 1
     credits: 3

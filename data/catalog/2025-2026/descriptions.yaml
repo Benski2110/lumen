@@ -2517,6 +2517,13 @@ INT4001:
     \ fieldwork research both orally and in writing. Other components of the course include preparation\
     \ of English and French CVs, receipt and understanding of job-supervisor evaluations, and integration\
     \ of the career readiness course."
+INT4012:
+  page: 263
+  prerequisites: 'Prerequisite: INT 4011'
+  description: Students are asked to enroll in this course to inform us about the company where they are
+    planning to intern at. This will help us mentor them better and ensure that the internship is conform
+    to the degree requirements and learning outcomes of the program. We believe that creating this course
+    will improve the students learning and will help us prepare them better for their post-graduate journey.
 INT4301:
   page: 263
   prerequisites: 'Prerequisite: INT 4001'

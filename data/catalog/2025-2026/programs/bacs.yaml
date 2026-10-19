@@ -1,0 +1,108 @@
+# BACS degree rules, catalog edition 2025-2026 (pp. 137-140, 140-142). Program sheet 2025-2027 used
+# as a cross-check (A51). Courses are in ../courses.yaml; General Education and the SSAH Core are the
+# same for every SSAH program.
+degrees:
+  BACS:
+    title: Bachelor of Arts in Communication Studies
+    min_credits: 129
+    core_per_term: 0  # no three-core-courses preference: the first year is General Education (A51)
+    # Normal load 12-17 SCH; up to 20 with CGPA >= 3.00 (p. 104); summer as for the other programs (A33).
+    term_credits:
+      fall: {min: 12, max: 17, overload_max: 20}
+      spring: {min: 12, max: 17, overload_max: 20}
+      summer: {min: 0, max: 7, overload_max: 10}
+
+    groups:
+      # General Education for SSAH programs (40 SCH), pp. 137-139
+      - {id: fye, area: General Education, name: First Year Experience, all: [FYE1101, FYE1102]}
+      - id: fas-skills
+        area: General Education
+        name: Learning to Learn
+        all: [FAS0210]
+        waived_by: FAS0210_WAIVED
+        note: Non-degree credit and a graduation requirement unless tested out (p. 137).
+      - {id: fas, area: General Education, name: Critical Thinking, all: [FAS1220]}
+      - {id: english, area: General Education, name: English, all: [ENG1301, ENG2301]}
+      - id: arabic
+        area: General Education
+        name: Arabic
+        choose:
+          credits: 2
+          from: [ARA1201, ARA1202, ARA1203, ARA3299, ARB1201, ARB1202, ARB1203, ARB1241]
+        note: The course depends on the Arabic placement test (p. 138).
+      - id: french
+        area: General Education
+        name: French
+        choose: {credits: 2, from: [FRN3210, LANG1]}  # LANG1: language course instead of French, A45
+        waived_by: FRN_EXEMPT
+        note: Lower French levels may be required first as non-degree courses. International students may take any language course instead.
+      - {id: communication, area: General Education, name: Communication, all: [COM1301]}
+      - {id: computer, area: General Education, name: Computer Science, all: [CSC1300]}  # "SSAH students: CSC 1300 is required" (p. 138)
+      - id: history
+        area: General Education
+        name: History or Political Science
+        choose: {credits: 3, from: [HIS1301, HIS2301, PSC2301, HUM1310, HUM2302]}
+      - id: humanities
+        area: General Education
+        name: Humanities
+        choose: {credits: 3, from: [LIT2301, HUM2305, HUM2306, HUM2307, PHI2301, PHI2302]}
+      - id: art
+        area: General Education
+        name: Art Appreciation & Creation
+        choose:
+          credits: 3
+          from: [HUM2301, ART1301, ART1302, ART1303, ART1304, ART1305, ART1399, ART3399, COM2427, ENG2320, LIT3370]
+      - id: math
+        area: General Education
+        name: Mathematics
+        choose: {credits: 3, from: [MTH1388, MTH1305]}  # A51
+        note: MTH 1388 is required; students minoring in Business Administration take MTH 1305 (p. 138).
+      - id: physical-sciences
+        area: General Education
+        name: Physical Sciences
+        choose: {credits: 4, from: [BIO1400, BIO1401, CHE1400, CHE1401, PHY1400, PHY1401]}
+      - id: social-sciences
+        area: General Education
+        name: Social Sciences
+        choose: {credits: 3, from: [GEO1301, PSY1301, SOC1301, SSC1310, ECO1300]}
+        note: A course of the major core (GEO 1301, PSY 1301) counts there, not here (p. 139).
+      - id: civic
+        area: General Education
+        name: Civic Engagement
+        choose: {credits: 1, from: [CIP2100, SL1]}  # SL1: an SL component on the transcript, A27
+        waived_by: CIVIC_ENGAGEMENT_MET
+        note: Met by CIP 2100 or by a service-learning (SL) component linked to a course; SLP 1101 is no longer offered (p. 139).
+
+      # SSAH Core Curriculum (24 SCH), p. 140. INT 4011 and INT 4012 carry 0 SCH (A50).
+      - id: ssah-core
+        area: SSAH Core
+        name: SSAH Core
+        all: [SSC1301, COM2301, SSC2302, STA2301, HRD3302, INT4011, INT4012, INT4302, SSC3303, SSC4302]
+        note: INT 4011 after 72 SCH, then INT 4012 (fieldwork, end of the junior year), then INT 4302, ideally in the first semester of the senior year (p. 140).
+
+      # Communication Studies Major Core (26 SCH), p. 141
+      - id: major-core
+        area: Major Core
+        name: Communication Studies Major Core
+        all: [COM1304, COM2403, COM2427, COM3301, COM3313, COM3320, COM3321, COM3328]
+      # Optional courses: five from the list (15-18 SCH), p. 141; counted by credits (A51)
+      - id: major-optional
+        area: Major Optional Courses
+        name: Optional Courses
+        choose:
+          credits: 15
+          from: [COM2404, COM3303, COM3402, COM3311, COM3304, COM3315, COM3330, COM3398, COM3399, COM4401]
+
+      # Required minor (15-17 SCH), checked by credits only (A51)
+      - id: minor
+        area: Minor
+        name: Minor
+        open: {credits: 15}
+        note: A minor within SSAH, SBA or SSE, or an SSAH I-minor; its own course rules are not checked yet.
+
+      # Electives (9 SCH)
+      - id: free-electives
+        area: Free Electives
+        name: Electives
+        open: {credits: 9}
+        note: Three courses offered by any AUI program or school.

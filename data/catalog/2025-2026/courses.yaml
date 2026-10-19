@@ -10,7 +10,7 @@ courses:
   ACC2301:
     title: Accounting Principles I
     credits: 3
-    prereq: {any: [{course: MTH1311}, {course: MTH1304}]}
+    prereq: {any: [{course: MTH1305}, {course: MTH1311}, {course: MTH1304}]}
   ACC2302:
     title: Accounting Principles II
     credits: 3
@@ -164,6 +164,11 @@ courses:
   BIO3301:
     title: Cellular and Molecular Biology
     credits: 3
+  BIO3315:
+    title: Biodiversity
+    credits: 3
+    prereq: {all: [{course: BIO1401}, {course: GEO2305}]}
+    note: BSESS optional course; no description page, prerequisite from the program list (p. 158) (A50).
   BIO4301:
     title: Bioinformatics
     credits: 3
@@ -477,7 +482,7 @@ courses:
   ECO2301:
     title: Microeconomics
     credits: 3
-    prereq: {any: [{course: MTH1304}, {course: MTH1311}]}
+    prereq: {any: [{course: MTH1304}, {course: MTH1305}, {course: MTH1311}]}
   ECO2302:
     title: Macroeconomics
     credits: 3
@@ -861,23 +866,16 @@ courses:
   FRE2301:
     title: Intermediate French
     credits: 3
-  SL1:
-    title: Service-learning (SL) component
-    credits: 1
-    record_only: true
-    note: The 1-credit SL component of a course, read from the transcript; it meets civic engagement. Never planned (A27).
-  LANG1:
-    title: Language course (international students)
-    credits: 3
-    placeholder: True
-    prereq: {placement: INTL_STUDENT}
-    note: Any language course in place of French for an international student (A45).
   FREE1:
     title: Free elective 1
     credits: 3
     placeholder: True
   FREE2:
     title: Free elective 2
+    credits: 3
+    placeholder: True
+  FREE3:
+    title: Free elective 3
     credits: 3
     placeholder: True
   FRN1305:
@@ -908,6 +906,7 @@ courses:
   GBU2301:
     title: Business Statistics
     credits: 3
+    prereq: {course: MTH1305}
   GBU3203:  # review
     title: Enterprises, Markets, and the Moroccan Economy
     credits: 2
@@ -1183,6 +1182,11 @@ courses:
     title: The United States and the Middle East
     credits: 3
     prereq: {classification: junior}
+  INS3311:
+    title: Environmental Dimensions of Security
+    credits: 3
+    prereq: {classification: junior}
+    note: BSESS optional course; no description page, prerequisite from the program list (p. 158) (A50).
   INS3330:
     title: Environmental Dimensions of Security
     credits: 3
@@ -1213,17 +1217,35 @@ courses:
     title: Internship Field Work (For SBA Students)
     credits: 0
     prereq: {all: [{course: GBU3203}, {course: ENG2302}, {course: ACC3201}]}
+  INT4011:
+    title: Career Planning and Design
+    credits: 0
+    prereq: {all: [{course: ENG2301}, {any: [{course: FRN3210}, {course: LANG1}, {placement: FRN_EXEMPT}]}, {min_credits: 72}]}
+    note: SSAH Core, 0 SCH. Prerequisites ENG 2301, the French requirement and 72 SCH, from the SSAH program sheets (A50).
+  INT4012:
+    title: Internship Fieldwork
+    credits: 0
+    prereq: {all: [{course: INT4011}, {any: [{course: FRN3210}, {course: LANG1}, {placement: FRN_EXEMPT}]}]}
+    note: The catalog gives INT 4011 as prerequisite; the SSAH Core footnote requires the French requirement before INT 4012 (A50).
   INT4301:
     title: Internship (For SBA students)
     credits: 3
     prereq: {course: INT4001}
-  INT4302:  # review
+  # Catalog: "INT 4012, completion of all French language requirements"; the SSAH program sheets add Senior classification (A50).
+  INT4302:
     title: Internship (for SSAH students)
     credits: 3
+    prereq: {all: [{course: INT4012}, {any: [{course: FRN3210}, {course: LANG1}, {placement: FRN_EXEMPT}]}, {classification: senior}]}
   INT4303:
     title: Co-op Training Program
     credits: 3
     prereq: {classification: junior}
+  LANG1:
+    title: Language course (international students)
+    credits: 3
+    placeholder: True
+    note: Any language course in place of French for an international student (A45).
+    prereq: {placement: INTL_STUDENT}
   LIT2301:
     title: World Literature
     credits: 3
@@ -1426,6 +1448,10 @@ courses:
   MTH1304:
     title: Discrete Mathematics for Engineers
     credits: 3
+  MTH1305:
+    title: Mathematics for Business
+    credits: 3
+    note: Named by the SSAH programs and other prerequisites; the catalog has no description page (A50).
   MTH1311:
     title: Calculus I
     credits: 3
@@ -1433,6 +1459,10 @@ courses:
     title: Calculus II
     credits: 3
     prereq: {course: MTH1311}
+  MTH1388:
+    title: Introductory Mathematical Thinking
+    credits: 3
+    note: Named by the SSAH programs; the catalog has no description page (A50).
   MTH2301:
     title: Multivariable Calculus
     credits: 3
@@ -1530,6 +1560,10 @@ courses:
     title: Abnormal Psychology
     credits: 3
     prereq: {course: PSY1301}
+  PSY2300:
+    title: Professional Development / Careers in Psychology
+    credits: 3
+    note: BSPSY core; no description page. The program sheet's co-requisite INT 4011 (72 SCH) is not modelled for a 2000-level course (A50).
   PSY2301:
     title: Cross-Cultural Psychology
     credits: 3
@@ -1698,6 +1732,11 @@ courses:
     title: Impact Investing
     credits: 3
     prereq: {course: SDE3301}
+  SL1:
+    title: Service-learning (SL) component
+    credits: 1
+    record_only: True
+    note: The 1-credit SL component of a course, read from the transcript; it meets civic engagement. Never planned (A27).
   SOC1301:
     title: Principles of Sociology
     credits: 3
@@ -1845,7 +1884,7 @@ courses:
   STA2301:  # review
     title: Statistics and Economic Analysis
     credits: 3
-    prereq: {course: CSC1300}
+    prereq: {all: [{course: CSC1300}, {any: [{course: MTH1388}, {course: MTH1305}]}]}
   TIM3301:
     title: Introduction to TIM
     credits: 3

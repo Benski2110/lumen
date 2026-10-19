@@ -31,7 +31,9 @@ Stretch (only if on schedule): real-time student/mentor plan sync.
 - [x] Multi-program, multi-edition foundation (catalog editions, `/catalogs`, Catalog and Program selects; done 2026-10-13). Data to add: BSCSC 2025-2026, BSGE, BSRESE, BSEMS (2023-2025 and 2025-2026), then Communication Studies and Business Administration
 - [x] Catalog 2025-2026: BSCSC (six specializations), BSEMS, BSGE, BSRESE (done 2026-10-13)
 - [x] BSEMS, BSGE, BSRESE for 2023-2025 (done 2026-10-13)
-- [ ] Communication Studies and Business Administration (tables or booklets)
+- [x] SSAH bachelor's programs, 2025-2026 edition: Communication Studies, International Studies, Environmental Studies and Sustainability, Human Resources Development, Psychology, Territorial Planning and Management (done 2026-10-19; A50, A51)
+- [ ] SSAH programs in the 2023-2025 edition (needs the 2024-2025 catalog's SSAH pages)
+- [ ] Business Administration (tables or booklets)
 - [ ] Mentor dashboard
 - [x] Locust load tests (2026-10-13, docs/LOADTEST.md: p95 15 ms at 50 users)
 - [ ] Course offering terms (not in the catalog; need registrar schedules)
