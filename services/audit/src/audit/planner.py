@@ -45,7 +45,7 @@ from audit.requirements import (
     meets_grade,
 )
 from audit.schemas import Plan, PlanChange, PlannedTerm, PlanResult
-from audit.validator import CORE_PER_TERM, core_courses, validate_plan
+from audit.validator import core_courses, validate_plan
 
 # Objective weights. Each tier should outweigh any realistic sum of the tiers below.
 # Repair tier: a change to the student's plan outweighs every quality concern below,
@@ -58,7 +58,7 @@ W_EXTRA = 15_000  # per course taken that counts toward no requirement
 W_SUMMER = 4_000  # per summer term used
 W_PEAK = 1_000  # per credit of the heaviest fall/spring term
 W_SLOTS = 15_000  # per minor/free-elective slot beyond MAX_SLOTS in one term (A22)
-W_CORE = 3_000  # per core course below CORE_PER_TERM in a fall/spring term (A42)
+W_CORE = 3_000  # per core course below the degree's core_per_term in a fall/spring term (A42)
 W_INTERN = 5_000  # separate internship course in spring rather than the fall after a summer (A44)
 W_CAP_LAST = 20_000  # per used fall/spring semester after the capstone's (A14)
 W_MAJOR = 3_000  # per major-prefix course (e.g. CSC) below MAJOR_PER_TERM, same terms (A43)
@@ -532,7 +532,10 @@ class _Planner:
                 m.Add(peak >= load)
                 # Preferences for every used fall/spring term, the last one too: three core
                 # courses (A42) and two of the major's own prefix (A43).
-                cost += self._few(u, here, self.core, CORE_PER_TERM, W_CORE, f"core[{t}]")
+                if self.degree.core_per_term:
+                    cost += self._few(
+                        u, here, self.core, self.degree.core_per_term, W_CORE, f"core[{t}]"
+                    )
                 if self.major:
                     cost += self._few(u, here, self.major, MAJOR_PER_TERM, W_MAJOR, f"major[{t}]")
             used.append(u)

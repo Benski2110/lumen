@@ -21,7 +21,6 @@ from audit.schemas import GroupStatus, Issue, Plan, PlannedTerm, ValidationResul
 
 # Areas that are not the major: everything else counts as a core course (A42).
 NON_CORE_AREAS = frozenset({"General Education", "Minor", "Free Electives"})
-CORE_PER_TERM = 3  # preferred number of core courses in a fall or spring semester (A42)
 PASS_FAIL_ELECTIVES = 1  # free electives a student may take pass/fail (A49)
 
 
@@ -225,12 +224,13 @@ def validate_plan(catalog: Catalog, plan: Plan) -> ValidationResult:
             )
 
         core_here = sum(1 for c in term.courses if c in core)
-        if term.term != "summer" and term.courses and core_here < CORE_PER_TERM:
+        wanted = degree.core_per_term
+        if term.term != "summer" and term.courses and core_here < wanted:
             flag(
                 "FEW_CORE_COURSES",
                 "info",
                 f"{core_here} core course{'' if core_here == 1 else 's'} this semester; "
-                f"{CORE_PER_TERM} is preferred.",
+                f"{wanted} is preferred.",
                 term=term.label,
             )
 

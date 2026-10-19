@@ -166,3 +166,14 @@ def test_only_one_free_elective_may_be_pass_fail(catalog):
 
     assert not flagged("P", "B")
     assert flagged("P", "P")
+
+
+def test_a_program_can_turn_off_the_core_courses_preference(catalog):
+    # A51: SSAH programs set core_per_term to 0, so a General Education semester gets no note.
+    from dataclasses import replace
+
+    light = [{"term": "fall", "year": 2026, "courses": ["MTH1303"]}]
+    assert ("FEW_CORE_COURSES", None) in codes(validate_plan(catalog, plan(light)))
+    degree = replace(catalog.degrees["BSCS"], core_per_term=0)
+    off = replace(catalog, degrees={"BSCS": degree})
+    assert ("FEW_CORE_COURSES", None) not in codes(validate_plan(off, plan(light)))

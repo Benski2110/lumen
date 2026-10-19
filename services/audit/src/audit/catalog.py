@@ -84,6 +84,9 @@ class Degree:
     # Prefixes of the major's own courses (e.g. CSC); the planner prefers at least
     # MAJOR_PER_TERM of them in each fall/spring term (A43).
     major_prefixes: tuple[str, ...] = ()
+    # Preferred number of core (non-GenEd, non-elective) courses per fall/spring term (A42); 0 turns
+    # the preference off, as for the SSAH programs, whose first year is General Education (A51).
+    core_per_term: int = 3
     # The internship course and the capstone it may be combined with (A44).
     internship: str | None = None
     capstone: str | None = None
@@ -234,6 +237,7 @@ def parse_catalog(raw: dict) -> Catalog:
             specialization_label=str(data.get("specialization_label", "Specialization")),
             minors=tuple(str(m) for m in data.get("minors") or ()),
             major_prefixes=tuple(str(p) for p in data.get("major_prefixes") or ()),
+            core_per_term=int(data.get("core_per_term", 3)),
             internship=internship.get("course"),
             capstone=internship.get("capstone"),
         )
