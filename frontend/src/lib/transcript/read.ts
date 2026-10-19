@@ -8,6 +8,18 @@ const MAX_PAGES = 30;
 
 export class TranscriptFileError extends Error {}
 
+// A scanned or photographed transcript (an official copy, for instance) holds pictures of the
+// pages and no text, so there is nothing to read; OCR was tried and misreads grades (2026-10-19).
+export const SCANNED_PDF =
+  "This PDF is a scan (a picture of the pages), so Lumen cannot read it. Download your unofficial " +
+  "transcript from the student portal (my.aui.ma) and import that, or add the courses by hand in " +
+  "the Completed card.";
+
+export function requireText(pieces: TextPiece[]): TextPiece[] {
+  if (pieces.length === 0) throw new TranscriptFileError(SCANNED_PDF);
+  return pieces;
+}
+
 export async function readPdfPieces(file: File): Promise<TextPiece[]> {
   if (file.size > MAX_BYTES) throw new TranscriptFileError("That file is too large for a transcript.");
   if (file.type && file.type !== "application/pdf") {
@@ -46,5 +58,5 @@ export async function readPdfPieces(file: File): Promise<TextPiece[]> {
   } finally {
     await task.destroy();
   }
-  return pieces;
+  return requireText(pieces);
 }
