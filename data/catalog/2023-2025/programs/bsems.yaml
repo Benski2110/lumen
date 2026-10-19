@@ -73,13 +73,20 @@ degrees:
       - id: math
         area: Mathematics and Basic Sciences
         name: Mathematics
-        all: [MTH1303, MTH2301, MTH2304, MTH2320, MTH3301]
+        all: [MTH1303, MTH2301, MTH2304, MTH2320]
+      # The catalog lists MTH 3301 here and EGR 3393 in the Engineering Core (p. 201), but the 2026
+      # catalog calls them mutually exclusive (p. 199): one of them meets both, and the 3 SCH move
+      # to the free electives so the degree still totals 134 (user's choice, 2026-10-19; A54).
+      - id: math-statistics
+        area: Mathematics and Basic Sciences
+        name: Probability and Statistics
+        choose: {credits: 3, from: [MTH3301, EGR3393]}  # A54
       - id: basic-science
         area: Mathematics and Basic Sciences
         name: Basic Sciences
         all: [CHE1401, CHE1402, PHY1401, PHY1402]
 
-      # Area 3: Engineering Core (37 SCH), p. 201
+      # Area 3: Engineering Core (37 SCH), p. 201; EGR 3393 is counted above (A54)
       - id: eng-core
         area: Engineering Core
         name: Engineering Core
@@ -93,7 +100,6 @@ degrees:
           - EGR2402
           - EGR3302
           - EGR3304
-          - EGR3393
           - EGR4300
           - EGR4402
 
@@ -110,11 +116,11 @@ degrees:
           - EGR4394
           - EGR4395
 
-      # Area 6: Free Electives (6 SCH), p. 204
+      # Area 6: Free Electives (6 SCH), p. 204, plus the 3 SCH freed by A54
       - id: free-electives
         area: Free Electives
         name: Free Electives
-        open: {credits: 6}
+        open: {credits: 9}  # A54
         note: CHE 1400, CSC 1300, GBU 3311, MTH 1305, MTH 1388 and PHY 1400 do not count.
 
     # Area 5: Engineering Thematic Area (9 SCH), pp. 202-204. Other areas can be agreed with the advisor

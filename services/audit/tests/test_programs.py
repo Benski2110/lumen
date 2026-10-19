@@ -114,11 +114,14 @@ def test_editions_do_not_share_entry_years():
             seen[entry] = year
 
 
+@pytest.mark.parametrize("program", ["BSGE", "BSEMS"])
 @pytest.mark.parametrize("course", ["MTH3301", "EGR3393"])
-def test_egr3393_or_mth3301_meets_bsge_2023_statistics(course):
-    # A54: EGR 3393 replaced MTH 3301; either one counts in the 2023-2025 BSGE.
+def test_egr3393_or_mth3301_meets_the_2023_statistics_requirement(program, course):
+    # A54: EGR 3393 replaced MTH 3301; either one counts in the 2023-2025 BSGE and BSEMS, and
+    # BSEMS no longer asks for EGR 3393 in its Engineering Core as well.
     catalog = CATALOGS.get("2023-2025")
     done = [{"course": course, "grade": "B"}]
-    plan = Plan(program="BSGE", catalog_year="2023-2025", completed=done)
+    plan = Plan(program=program, catalog_year="2023-2025", completed=done)
     groups = {g.id: g for g in validate_plan(catalog, plan).requirements}
     assert groups["math-statistics"].satisfied
+    assert "EGR3393" not in groups["eng-core"].missing
