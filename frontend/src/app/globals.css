@@ -228,7 +228,8 @@
     font-weight: 600;
   }
   .grade-a,
-  .grade-p {
+  .grade-p,
+  .grade-t {
     border-color: var(--ok-line);
     background: var(--ok-soft);
     color: var(--ok);

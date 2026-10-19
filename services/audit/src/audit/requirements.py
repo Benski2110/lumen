@@ -15,7 +15,8 @@ CREDIT_GRADE = "D"
 PASSING_GRADE = "C-"
 # Non-letter grades. P (pass/fail courses such as FYE) passes but meets no letter-grade
 # minimum; NRP fails; W, WF and WP (withdrawals, A23) earn nothing, so the course is still needed.
-PASS_FAIL = {"P": True, "NRP": False, "W": False, "WF": False, "WP": False}
+# TR (transfer credit, from exchange) is only granted for C- or better, so it passes like P (A55).
+PASS_FAIL = {"P": True, "TR": True, "NRP": False, "W": False, "WF": False, "WP": False}
 
 # Student classification by semester credit hours earned (catalog 2024-2025, p. 115).
 CLASSIFICATIONS = {"sophomore": 30, "junior": 60, "senior": 90}

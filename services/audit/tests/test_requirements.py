@@ -52,6 +52,9 @@ def test_pass_fail_grades():
     assert meets_grade("P", "D")
     assert not meets_grade("P", "C")
     assert not meets_grade("NRP", "D")
+    # Transfer credit is granted for C- or better only (A55).
+    assert meets_grade("TR", "C-")
+    assert not meets_grade("TR", "C")
 
 
 def test_a_plus_and_withdrawal_grades():

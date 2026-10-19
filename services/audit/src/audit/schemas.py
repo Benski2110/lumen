@@ -10,6 +10,16 @@ Term = Literal["spring", "summer", "fall"]
 Severity = Literal["error", "warning", "info"]
 
 
+class ExchangeOrigin(BaseModel):
+    """The partner-university course an exchange (or transfer) entry stands for. Recorded for the
+    student's profile and their mentor's approval; the audit ignores it."""
+
+    code: str
+    title: str = ""
+    school: str = ""
+    credits: float = 0
+
+
 class CompletedCourse(BaseModel):
     course: str
     grade: str
@@ -18,6 +28,8 @@ class CompletedCourse(BaseModel):
     term: Term | None = None
     year: int | None = None
     title: str | None = None
+    # Taken on exchange: `course` is the AUI course or slot it counts as (A56).
+    exchange: ExchangeOrigin | None = None
 
 
 class EarlierAttempt(BaseModel):

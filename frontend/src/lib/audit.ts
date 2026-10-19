@@ -10,12 +10,22 @@ export interface PlannedTerm {
 
 // A course the student has taken. Where it was taken is recorded when known (a transcript
 // import does); the audit service ignores it and the planner shows history by semester.
+// The partner-university course an exchange (or transfer) entry stands for; the audit ignores it.
+export interface ExchangeOrigin {
+  code: string;
+  title: string;
+  school: string;
+  credits: number;
+}
+
 export interface CompletedEntry {
   course: string;
   grade: string;
   term?: Term;
   year?: number;
   title?: string;
+  // Taken on exchange: `course` is the AUI course or slot it counts as (A56).
+  exchange?: ExchangeOrigin;
 }
 
 export interface EarlierAttempt {

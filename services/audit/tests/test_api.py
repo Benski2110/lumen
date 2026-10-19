@@ -119,6 +119,25 @@ def test_completed_courses_keep_where_they_were_taken(monkeypatch):
     assert (kept["term"], kept["year"], kept["title"]) == ("summer", 2023, "Programming")
 
 
+def test_exchange_origin_survives_a_repair(monkeypatch):
+    # An exchange course recorded as the AUI course it counts as keeps its partner course (A56).
+    monkeypatch.setenv("LUMEN_CATALOG", str(SAMPLE_PATH))
+    origin = {"code": "XYZ1320", "title": "Invented Course", "school": "Partner U", "credits": 3}
+    plan = {
+        "program": "BSCS",
+        "specialization": "THY",
+        "placements": ["MATH_ADVANCED"],
+        "completed": [{"course": "CSC1401", "grade": "TR", "exchange": origin}],
+        "terms": [{"term": "fall", "year": 2026, "courses": ["CSC2302"]}],
+    }
+    with TestClient(app) as client:
+        assert client.post("/validate", json=plan).status_code == 200
+        res = client.post(
+            "/plan/repair", json={"plan": plan, "options": {"complete": False}}
+        ).json()
+    assert res["plan"]["completed"][0]["exchange"] == origin
+
+
 def test_courses_say_whether_they_earn_degree_credit():
     with TestClient(app) as client:
         assert client.get("/courses/FAS0210").json()["degree_credit"] is False
