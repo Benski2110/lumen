@@ -283,3 +283,6 @@ extra_courses:
   EGR3393:
     title: Engineering Probability and Statistics
     credits: 3
+    prereq:
+      course: MTH2301
+    note: No description page in this catalog; prerequisite MTH 2301 from the 2026 catalog. Replaces MTH 3301 (A54).

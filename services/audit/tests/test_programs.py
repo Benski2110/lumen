@@ -6,6 +6,7 @@ from conftest import BSCSC_PATH
 from audit.catalog import load_catalogs
 from audit.planner import PlanOptions, solve_plan
 from audit.schemas import Plan
+from audit.validator import validate_plan
 
 CATALOGS = load_catalogs(BSCSC_PATH.parent)
 
@@ -111,3 +112,13 @@ def test_editions_do_not_share_entry_years():
         for entry in catalog.entry_years:
             assert entry not in seen, f"{entry} is in both {seen[entry]} and {year}"
             seen[entry] = year
+
+
+@pytest.mark.parametrize("course", ["MTH3301", "EGR3393"])
+def test_egr3393_or_mth3301_meets_bsge_2023_statistics(course):
+    # A54: EGR 3393 replaced MTH 3301; either one counts in the 2023-2025 BSGE.
+    catalog = CATALOGS.get("2023-2025")
+    done = [{"course": course, "grade": "B"}]
+    plan = Plan(program="BSGE", catalog_year="2023-2025", completed=done)
+    groups = {g.id: g for g in validate_plan(catalog, plan).requirements}
+    assert groups["math-statistics"].satisfied

@@ -73,7 +73,13 @@ degrees:
       - id: math
         area: Mathematics and Basic Sciences
         name: Mathematics
-        all: [MTH1303, MTH2301, MTH2304, MTH2320, MTH3301]
+        all: [MTH1303, MTH2301, MTH2304, MTH2320]
+      # MTH 3301 (p. 206) was replaced by EGR 3393: the 2026 catalog no longer lists MTH 3301 and calls
+      # the two "mutually exclusive" (2026 catalog, p. 199), so either one counts (A54).
+      - id: math-statistics
+        area: Mathematics and Basic Sciences
+        name: Probability and Statistics
+        choose: {credits: 3, from: [MTH3301, EGR3393]}  # A54
       - id: basic-science
         area: Mathematics and Basic Sciences
         name: Basic Sciences
