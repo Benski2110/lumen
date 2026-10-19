@@ -8,15 +8,14 @@ const MAX_PAGES = 30;
 
 export class TranscriptFileError extends Error {}
 
-// A scanned or photographed transcript (an official copy, for instance) holds pictures of the
-// pages and no text, so there is nothing to read; OCR was tried and misreads grades (2026-10-19).
-export const SCANNED_PDF =
-  "This PDF is a scan (a picture of the pages), so Lumen cannot read it. Download your unofficial " +
-  "transcript from the student portal (my.aui.ma) and import that, or add the courses by hand in " +
-  "the Completed card.";
+// A scanned or photographed transcript (the official copy, for instance) holds pictures of the
+// pages and no text; the import then reads it with OCR (ocr.ts, scan.ts) and asks the mentor to
+// check every row.
+export const SCANNED_PDF = "This PDF is a scan (a picture of the pages).";
+export class ScannedPdfError extends TranscriptFileError {}
 
 export function requireText(pieces: TextPiece[]): TextPiece[] {
-  if (pieces.length === 0) throw new TranscriptFileError(SCANNED_PDF);
+  if (pieces.length === 0) throw new ScannedPdfError(SCANNED_PDF);
   return pieces;
 }
 

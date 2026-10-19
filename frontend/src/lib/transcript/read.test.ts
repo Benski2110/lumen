@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { requireText, SCANNED_PDF, TranscriptFileError } from "./read";
+import { requireText, ScannedPdfError, SCANNED_PDF } from "./read";
 
 describe("requireText", () => {
-  it("explains that a PDF without text is a scan", () => {
-    expect(() => requireText([])).toThrow(TranscriptFileError);
+  it("marks a PDF without text as a scan", () => {
+    expect(() => requireText([])).toThrow(ScannedPdfError);
     expect(() => requireText([])).toThrow(SCANNED_PDF);
   });
 

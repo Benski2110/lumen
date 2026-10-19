@@ -22,7 +22,9 @@ import {
   type Slot,
 } from "@/lib/transcript/apply";
 import { parseTranscript, type ParsedTranscript, type TranscriptCourse } from "@/lib/transcript/parse";
-import { readPdfPieces, TranscriptFileError } from "@/lib/transcript/read";
+import { readPdfPieces, ScannedPdfError, TranscriptFileError } from "@/lib/transcript/read";
+import { readScan, type ScanResult } from "@/lib/transcript/scan";
+import ScanReview from "./ScanReview";
 
 interface Props {
   plan: Plan;
@@ -43,6 +45,8 @@ export default function TranscriptImport({ plan, catalog, onImport, allowSummer 
   const [parsed, setParsed] = useState<ParsedTranscript | null>(null);
   const [choices, setChoices] = useState<Record<string, Slot>>({});
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<string | null>(null);
+  const [scan, setScan] = useState<ScanResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editionPick, setEditionPick] = useState<string | null>(null);
   const [specPick, setSpecPick] = useState<string | null>(null);
@@ -84,6 +88,13 @@ export default function TranscriptImport({ plan, catalog, onImport, allowSummer 
     setSpecPick(null);
   };
 
+  const start = (result: ParsedTranscript) => {
+    setChoices({});
+    setEditionPick(null);
+    setSpecPick(null);
+    setParsed(result);
+  };
+
   const choose = async (file: File | undefined) => {
     if (!file) return;
     setError(null);
@@ -93,16 +104,29 @@ export default function TranscriptImport({ plan, catalog, onImport, allowSummer 
       if (result.completed.length === 0 && result.inProgress.length === 0) {
         setError(result.warnings[0] ?? "No courses were found in that file.");
       } else {
-        setChoices({});
-        setEditionPick(null);
-        setSpecPick(null);
-        setParsed(result);
+        start(result);
       }
     } catch (e) {
-      setError(e instanceof TranscriptFileError ? e.message : "That file could not be read.");
+      if (e instanceof ScannedPdfError) await readScanned(file);
+      else setError(e instanceof TranscriptFileError ? e.message : "That file could not be read.");
     } finally {
       setBusy(false);
+      setProgress(null);
       if (fileRef.current) fileRef.current.value = "";
+    }
+  };
+
+  // A scan (the official copy): OCR in the browser, then every row is checked in ScanReview.
+  const readScanned = async (file: File) => {
+    setProgress("Reading the scan…");
+    try {
+      const { ocrPdf } = await import("@/lib/transcript/ocr");
+      const pages = await ocrPdf(file, (done, total) => setProgress(`Reading the scan: page ${Math.min(done + 1, total)} of ${total}…`));
+      const result = readScan(pages, codes);
+      if (result.rows.length === 0) setError("No course rows could be read from this scan. Add the courses by hand.");
+      else setScan(result);
+    } catch {
+      setError("This scan could not be read. Add the courses by hand, or import the portal's unofficial transcript.");
     }
   };
 
@@ -190,14 +214,25 @@ export default function TranscriptImport({ plan, catalog, onImport, allowSummer 
           onChange={(e) => void choose(e.target.files?.[0])}
         />
         <button type="button" className="btn px-2.5 py-1" disabled={busy} onClick={() => fileRef.current?.click()}>
-          {busy ? "Reading…" : "Import transcript"}
+          {busy ? (progress ?? "Reading…") : "Import transcript"}
         </button>
-        <span className="text-[11px] text-mute">AUI unofficial transcript (PDF), read in your browser</span>
+        <span className="text-[11px] text-mute">AUI transcript (PDF, or a scan of the official copy), read in your browser</span>
       </div>
       {error && (
         <p role="alert" className="mt-1 text-xs text-danger">
           {error}
         </p>
+      )}
+
+      {scan && (
+        <ScanReview
+          scan={scan}
+          onCancel={() => setScan(null)}
+          onDone={(result) => {
+            setScan(null);
+            start(result);
+          }}
+        />
       )}
 
       <dialog

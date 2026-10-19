@@ -48,10 +48,10 @@ export interface ParsedTranscript {
 // Older or cross-listed numbers that AUI transcripts still show, read under the number the
 // latest catalog uses, so a plan only ever holds today's codes (A48). CSC 2309: the 2024-2025
 // catalog lists "CSC 3308/2309" (p. 147).
-const LATEST: Record<string, string> = { CSC2309: "CSC3308" };
+export const LATEST: Record<string, string> = { CSC2309: "CSC3308" };
 
 // The grades the audit service knows.
-const GRADES = new Set(["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "F", "P", "NRP", "W", "WF", "WP"]);
+export const GRADES = new Set(["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "F", "P", "NRP", "W", "WF", "WP"]);
 // Every grade token the transcript can print, for splitting a grade off a glued title.
 const TOKENS = new Set([...GRADES, "CR", "NG", "WIP", "IP", "I", "AU", "NP", "D-"]);
 
@@ -112,7 +112,7 @@ interface Block {
 
 const seasonOrder = { spring: 0, summer: 1, fall: 2 } as const;
 const order = (t: TermRef) => t.year * 10 + seasonOrder[t.term];
-const label = (t: TermRef) => `${t.term[0].toUpperCase()}${t.term.slice(1)} ${t.year}`;
+export const label = (t: TermRef) => `${t.term[0].toUpperCase()}${t.term.slice(1)} ${t.year}`;
 const near = (a: TextPiece, b: TextPiece, span: number) => a.page === b.page && Math.abs(a.y - b.y) <= span;
 
 export function parseTranscript(pieces: TextPiece[]): ParsedTranscript {
@@ -156,9 +156,14 @@ export function parseTranscript(pieces: TextPiece[]): ParsedTranscript {
     }
   }
 
-  // "*" marks an attempt that a later repeat replaced; only the counting attempts remain. A
-  // retake still in progress replaces nothing yet: the graded attempt keeps counting (a D or D+
-  // keeps its credits, A24) and the retake is planned in its semester.
+  settle(attempts, out);
+  return out;
+}
+
+// "*" marks an attempt that a later repeat replaced; only the counting attempts remain. A
+// retake still in progress replaces nothing yet: the graded attempt keeps counting (a D or D+
+// keeps its credits, A24) and the retake is planned in its semester. Also used for scans.
+export function settle(attempts: { course: TranscriptCourse; repeat: string }[], out: ParsedTranscript) {
   const latest = new Map<string, TranscriptCourse>();
   for (const { course, repeat } of attempts) {
     if (repeat === "*") {
@@ -181,7 +186,6 @@ export function parseTranscript(pieces: TextPiece[]): ParsedTranscript {
   out.completed.push(...latest.values());
   out.completed.sort(byTerm);
   out.inProgress.sort(byTerm);
-  return out;
 }
 
 // Turn the pieces into semester blocks: drop the header and totals rows (keeping what they say),
