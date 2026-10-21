@@ -1,20 +1,25 @@
 "use client";
 
-// Home for a signed-in advisor, instead of the student landing page: the students ready to clear,
-// each with its Clear button, and how many others there are (user's pick, 2026-10-21).
+// Home for a signed-in advisor, on the same layout as the student Home (HomeHero, Roles): a
+// greeting, and in the green panel the students ready to clear, each with its Clear button
+// (user's choice, 2026-10-21).
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import HomeHero, { PANEL } from "@/components/home/HomeHero";
+import Roles from "@/components/home/Roles";
 import { useAuth } from "@/lib/auth";
 import { termLabel } from "@/lib/plan";
 import { setClearance } from "@/lib/users";
 
 import { loadRows, standing, type Row } from "./AdvisorDashboard";
 
+const LINK = "text-sm font-bold underline decoration-on-panel/40 underline-offset-[6px] hover:decoration-on-panel";
+
 function greeting(name: string) {
   const h = new Date().getHours();
-  return `${h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"}, ${name}`;
+  return `${h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"}, ${name}.`;
 }
 
 export default function AdvisorHome() {
@@ -36,10 +41,6 @@ export default function AdvisorHome() {
 
   const by = (g: string) => (rows ?? []).filter((r) => standing(r).group === g);
   const ready = by("ready");
-  const others = [
-    ["Not ready yet", by("waiting").length],
-    ["Cleared", by("cleared").length],
-  ] as const;
 
   const clear = async (row: Row) => {
     const { semester } = standing(row);
@@ -56,61 +57,81 @@ export default function AdvisorHome() {
     }
   };
 
-  const title = (
-    <>
-      <p className="eyebrow">Advisor</p>
-      <h1 className="mt-3 font-display text-[clamp(2.2rem,5vw,3.6rem)] font-semibold leading-[1.05] tracking-[-0.025em]">
-        {greeting(user?.name ?? "")}
-      </h1>
-    </>
-  );
-  const failed = error && (
-    <p role="alert" className="mt-6 rounded-[var(--radius-ctl)] border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
-      {error}
-    </p>
-  );
+  const summary =
+    rows === null
+      ? "Loading your students…"
+      : ready.length
+        ? `${ready.length} ${ready.length === 1 ? "student is" : "students are"} ready for you to clear.`
+        : "Nobody is waiting for your clearance right now.";
 
   return (
-    <main className="mx-auto w-full max-w-[1100px] flex-1 px-5 py-16 md:px-8 md:py-20">
-      {title}
-      <p className="mt-4 text-base text-mute">
-        {rows === null
-          ? "Loading your students…"
-          : ready.length
-            ? `${ready.length} ${ready.length === 1 ? "student is" : "students are"} ready for you to clear.`
-            : "Nobody is waiting for your clearance right now."}
-      </p>
-      {failed}
-      {ready.length > 0 && (
-        <ul className="card mt-8" aria-label="Ready to clear">
-          {ready.map((row) => {
-            const { semester } = standing(row);
-            return (
-              <li key={row.student.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-4 first:border-t-0 md:px-6">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold">{row.student.name}</p>
-                  <p className="truncate text-[13px] text-mute">
-                    {row.student.student_id ?? row.student.email} · {semester ? `${termLabel(semester)}, ${semester.courses.length} courses` : ""}
-                  </p>
-                </div>
-                <button type="button" className="btn btn-primary px-3 py-1.5 text-xs" disabled={busy === row.student.id} onClick={() => void clear(row)}>
-                  {semester ? `Clear for ${termLabel(semester)}` : "Clear"}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      <p className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-mute">
-        {others.map(([label, n]) => (
-          <span key={label}>
-            {label} <span className="font-semibold text-ink tabular-nums">{n}</span>
-          </span>
-        ))}
-        <Link href="/advising" className="font-semibold text-ink underline decoration-ink/30 underline-offset-[5px] hover:decoration-ink">
-          Open your dashboard
-        </Link>
-      </p>
+    <main>
+      <HomeHero
+        headline={greeting(user?.name ?? "")}
+        text={`${summary} You clear a student's next semester once their peer mentor has approved the plan.`}
+        actions={
+          <>
+            <Link href="/advising" className="btn btn-primary">
+              Open your dashboard
+            </Link>
+            <Link href="/profile" className="btn">
+              Profile
+            </Link>
+          </>
+        }
+        aside={
+          <aside className={PANEL} aria-label="Students to clear">
+            <div className="flex flex-1 flex-col justify-center">
+              <p className="text-[13px] font-medium text-on-panel/55">Ready to clear</p>
+              {ready.length === 0 ? (
+                <p className="mt-3 max-w-xs text-sm leading-relaxed text-on-panel/70">
+                  {rows === null ? "Loading…" : "Students appear here once their mentor approves their plan."}
+                </p>
+              ) : (
+                <ul className="mt-3" aria-label="Ready to clear">
+                  {ready.map((row) => {
+                    const { semester } = standing(row);
+                    return (
+                      <li
+                        key={row.student.id}
+                        className="flex flex-wrap items-center justify-between gap-3 border-t border-on-panel/15 py-3.5 first:border-t-0"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate font-display text-lg font-semibold tracking-[-0.01em]">{row.student.name}</p>
+                          <p className="truncate text-[13px] text-on-panel/60">
+                            {row.student.student_id ?? row.student.email}
+                            {semester ? ` · ${termLabel(semester)}, ${semester.courses.length} courses` : ""}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          className="btn border-gold bg-gold px-3 py-1.5 text-xs text-on-gold hover:opacity-85"
+                          disabled={busy === row.student.id}
+                          onClick={() => void clear(row)}
+                        >
+                          {semester ? `Clear for ${termLabel(semester)}` : "Clear"}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              {error && <p role="alert" className="mt-3 text-sm text-danger-line">{error}</p>}
+            </div>
+            <div className="flex flex-wrap items-end justify-between gap-4 border-t border-on-panel/15 pt-5">
+              <p className="text-sm text-on-panel/70">
+                Not ready yet <span className="font-semibold text-on-panel tabular-nums">{by("waiting").length}</span>
+                <span className="mx-2 text-on-panel/40">·</span>
+                Cleared <span className="font-semibold text-on-panel tabular-nums">{by("cleared").length}</span>
+              </p>
+              <Link href="/advising" className={LINK}>
+                All your students
+              </Link>
+            </div>
+          </aside>
+        }
+      />
+      <Roles advisor />
     </main>
   );
 }

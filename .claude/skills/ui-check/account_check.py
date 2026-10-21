@@ -74,9 +74,12 @@ with sync_playwright() as p:
     pg.goto("http://localhost:3000/profile")
     pg.get_by_role("button", name="Sign out").click()
     pg.wait_for_url("http://localhost:3000/")
+    # Clicked, not loaded: the app must not remember the sign-out on later pages.
+    pg.get_by_role("link", name="Open the planner").first.click()
+    pg.wait_for_url("**/login?next=%2Fplanner")
     pg.goto("http://localhost:3000/profile")
     pg.wait_for_url("**/login?next=%2Fprofile")
-    print("ok  sign out; /profile now redirects to login")
+    print("ok  sign out goes Home; then the planner and /profile ask to sign in")
 
     pg.get_by_label("Email").fill(email)
     pg.get_by_label("Password").fill("wrong-password")
@@ -88,6 +91,18 @@ with sync_playwright() as p:
     pg.get_by_role("button", name="Sign in").last.click()
     pg.wait_for_url("**/profile")
     print("ok  signing in returns to the page that asked for it (profile)")
+
+    # Sign out from the account button on the planner, then click around without reloading.
+    pg.get_by_label("Quick links").get_by_role("link", name="Planner").click()
+    pg.wait_for_url("**/planner")
+    pg.get_by_label("Account: Renamed User").click()
+    pg.locator("#account-menu").get_by_role("button", name="Sign out").click()
+    pg.wait_for_url("http://localhost:3000/")
+    pg.get_by_label("Quick links").get_by_role("link", name="Planner").click()
+    pg.wait_for_url("**/login?next=%2Fplanner")
+    pg.get_by_label("Quick links").get_by_role("link", name="Ask Lumen").click()
+    pg.wait_for_url("**/login?next=%2Fadvisor")
+    print("ok  account-button sign out on the planner; every tool then asks to sign in")
     b.close()
 
 print("console problems:", errors or "none")
