@@ -1,0 +1,146 @@
+"""Advisor clearance: an advisor signs up with the advisor code, adds an assigned student by
+student ID, and clears the next semester once the mentor has approved the plan; the student
+sees the advisor on Profile and the clearance in the planner header.
+
+Usage: MENTOR_INVITE_CODE=... ADVISOR_INVITE_CODE=... advising_check.py OUT_DIR
+The users service must run with the same codes. The mentor, the student and a mentor-approved
+complete plan are made through the APIs. Leaves check*@example.com accounts behind; see SKILL.md.
+"""
+
+import json
+import os
+import sys
+import time
+import urllib.request
+
+from playwright.sync_api import sync_playwright
+
+out = sys.argv[1]
+mentor_code, advisor_code = os.environ["MENTOR_INVITE_CODE"], os.environ["ADVISOR_INVITE_CODE"]
+stamp = int(time.time())
+sid = str(stamp)[-8:]
+PASSWORD = "longenough1"
+USERS, AUDIT, WEB = "http://localhost:8002", "http://localhost:8001", "http://localhost:3000"
+advisor_email, advisor_name = f"check-advisor{stamp}@example.com", f"Dr. Check {stamp}"
+student_email = f"check-student{stamp}@example.com"
+errors = []
+
+
+def step(name):
+    print(f"ok  {name}")
+
+
+def call(url, body=None, token=None, method=None):
+    headers = {"Content-Type": "application/json", **({"Authorization": f"Bearer {token}"} if token else {})}
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(url, data, headers, method=method or ("POST" if data else "GET"))
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read() or "null")
+
+
+def register(email, name, role, code=None):
+    body = {"email": email, "password": PASSWORD, "name": name, "role": role}
+    return call(f"{USERS}/auth/register", {**body, "invite_code": code} if code else body)
+
+
+mentor = register(f"check-mentor{stamp}@example.com", f"Check Mentor {stamp}", "mentor", mentor_code)
+student = register(student_email, "Check Student", "student")
+token = student["access_token"]
+call(f"{USERS}/me", {"name": "Check Student", "student_id": sid}, token, "PATCH")
+call(f"{USERS}/me/mentor", {"mentor_id": mentor["user"]["id"]}, token, "PUT")
+start = {"term": "fall", "year": 2025}
+plan = {"program": "BSCSC", "catalog_year": "2025-2026", "specialization": "CSYS", "placements": ["FRN3210_ELIGIBLE"]}
+plan = call(f"{AUDIT}/plan/generate", {"plan": plan, "options": {"start": start}})["plan"]
+state = {"plan": plan, "start": start, "allowSummer": True}
+saved = call(f"{USERS}/plans", {"name": "My plan", "data": state}, token)
+call(f"{USERS}/me/plan-review", {"snapshot": state}, token, "PUT")
+mid = call(f"{USERS}/mentor/students", token=mentor["access_token"])[0]["id"]
+call(f"{USERS}/mentor/students/{mid}/plan-review", {"decision": "approve"}, mentor["access_token"], "PUT")
+first = sorted((t for t in plan["terms"] if t["courses"]), key=lambda t: (t["year"], {"spring": 0, "summer": 1, "fall": 2}[t["term"]]))[0]
+label = f"{first['term'].capitalize()} {first['year']}"
+step(f"student {sid} with a mentor-approved plan; next semester {label}")
+
+
+def page(b):
+    pg = b.new_context(viewport={"width": 1440, "height": 900}).new_page()
+    pg.on("pageerror", lambda e: errors.append(str(e)))
+    return pg
+
+
+def sign_in(b, email):
+    pg = page(b)
+    pg.goto(f"{WEB}/login")
+    pg.get_by_label("Email").fill(email)
+    pg.get_by_label("Password").fill(PASSWORD)
+    pg.get_by_role("button", name="Sign in").last.click()
+    pg.wait_for_url("**/planner")
+    return pg
+
+
+with sync_playwright() as p:
+    b = p.chromium.launch(channel="chrome")
+
+    # The advisor signs up through the form, with the advisor code.
+    ad = page(b)
+    ad.goto(f"{WEB}/login")
+    ad.get_by_role("tab", name="Create account").click()
+    ad.get_by_label("Name").fill(advisor_name)
+    ad.get_by_label("Email").fill(advisor_email)
+    ad.get_by_label("Password").fill(PASSWORD)
+    ad.get_by_label("AUI advisor").check()
+    ad.get_by_label("Advisor invite code").fill(advisor_code)
+    ad.get_by_role("button", name="Create account").last.click()
+    ad.wait_for_url("**/advising")
+    quick = ad.get_by_label("Quick links")
+    assert quick.get_by_role("link", name="Advisor dashboard").count() == 1
+    assert quick.get_by_role("link", name="Planner").count() == 0
+    ad.get_by_label("Open menu").click()
+    menu = ad.locator("#site-menu")
+    assert menu.get_by_role("link", name="Degree planner").count() == 0
+    ad.get_by_label("Close menu").click()
+    step("advisor signs up with the advisor code and lands on their dashboard, without the student tools")
+
+    ad.get_by_placeholder("Student ID or email").fill(sid)
+    ad.get_by_role("button", name="Add", exact=True).click()
+    row = ad.locator("ul[aria-label='Ready to clear'] > li").filter(has_text="Check Student")
+    row.wait_for(timeout=20000)
+    row.get_by_text("Approved by the mentor").wait_for(timeout=20000)
+    step("advisor adds the student by ID; they are under Ready to clear")
+
+    row.get_by_role("button", name="View plan").click()
+    row.get_by_text(f"{label} · next").wait_for()
+    ad.screenshot(path=f"{out}/advising-plan.png", full_page=True)
+    row.get_by_role("button", name="Hide plan").click()
+    step("View plan opens the whole plan with the next semester marked")
+
+    row.get_by_role("button", name=f"Clear for {label}").click()
+    ad.locator("ul[aria-label='Cleared'] > li").filter(has_text="Check Student").wait_for()
+    ad.screenshot(path=f"{out}/advising.png", full_page=True)
+    step(f"advisor clears {label}; the student moves to Cleared")
+
+    st = sign_in(b, student_email)
+    st.get_by_label("Mentor approval").get_by_text(f"{advisor_name} cleared you for {label}").wait_for(timeout=20000)
+    st.screenshot(path=f"{out}/advising-student.png")
+    st.goto(f"{WEB}/profile")
+    st.get_by_text(f"Your advisor is {advisor_name}").wait_for(timeout=20000)
+    step("student sees the clearance in the planner header and the advisor on Profile")
+    st.get_by_label("Account: Check Student").click()
+    st.locator("#account-menu").get_by_role("button", name="Sign out").click()
+    st.wait_for_url(f"{WEB}/")
+    st.get_by_label("Account: Check Student").wait_for(state="detached")
+    step("Sign out from the account button in the top bar")
+    st.close()
+
+    # A change to the cleared semester shows on the advisor's dashboard.
+    first_term = next(t for t in plan["terms"] if t["term"] == first["term"] and t["year"] == first["year"])
+    first_term["courses"].pop()
+    call(f"{USERS}/plans/{saved['id']}", {"name": "My plan", "data": state}, token, "PUT")
+    ad.reload()
+    row = ad.locator("ul[aria-label='Not ready yet'] > li").filter(has_text="Check Student")
+    row.get_by_text("Changed since you cleared it").wait_for(timeout=20000)
+    row.get_by_text("Changed since the mentor saw it").wait_for()
+    step("a change to the cleared semester shows as changed, and the mentor must approve again")
+
+    b.close()
+
+print("page errors:", errors or "none")

@@ -6,12 +6,19 @@ import { useEffect, useState } from "react";
 import { playIntro } from "@/components/intro/Intro";
 import { useAuth } from "@/lib/auth";
 import { nextPath } from "@/lib/redirect";
+import type { Role } from "@/lib/users";
 
 type Mode = "signin" | "create";
 
 const MODES: { id: Mode; label: string }[] = [
   { id: "signin", label: "Sign in" },
   { id: "create", label: "Create account" },
+];
+
+const ROLES: { id: Role; label: string }[] = [
+  { id: "student", label: "Student" },
+  { id: "mentor", label: "Peer mentor" },
+  { id: "advisor", label: "AUI advisor" },
 ];
 
 export default function AuthForm() {
@@ -21,15 +28,16 @@ export default function AuthForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [mentor, setMentor] = useState(false);
+  const [role, setRole] = useState<Role>("student");
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   // Already signed in (or just now): back to the page that asked for it, else the planner.
   useEffect(() => {
-    if (auth.status === "signed-in") router.replace(nextPath(window.location.search));
-  }, [auth.status, router]);
+    if (auth.status === "signed-in")
+      router.replace(nextPath(window.location.search, auth.user?.role === "advisor" ? "/advising" : "/planner"));
+  }, [auth.status, auth.user?.role, router]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,8 +50,8 @@ export default function AuthForm() {
           email,
           password,
           name,
-          role: mentor ? "mentor" : "student",
-          invite_code: mentor ? code : undefined,
+          role,
+          invite_code: role === "student" ? undefined : code,
         });
       // The splash welcomes the person in while the page changes to where they were going.
       playIntro();
@@ -118,18 +126,24 @@ export default function AuthForm() {
 
         {create && (
           <div className="flex flex-col gap-3 border-t border-line pt-5">
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                className="size-4 accent-ink"
-                checked={mentor}
-                onChange={(e) => setMentor(e.target.checked)}
-              />
-              I’m a peer mentor
-            </label>
-            {mentor && (
+            <fieldset className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              <legend className="eyebrow mb-2">I’m a</legend>
+              {ROLES.map((r) => (
+                <label key={r.id} className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name="role"
+                    className="size-4 accent-ink"
+                    checked={role === r.id}
+                    onChange={() => setRole(r.id)}
+                  />
+                  {r.label}
+                </label>
+              ))}
+            </fieldset>
+            {role !== "student" && (
               <label className="flex flex-col gap-1.5">
-                <span className="eyebrow">Mentor invite code</span>
+                <span className="eyebrow">{role === "mentor" ? "Mentor invite code" : "Advisor invite code"}</span>
                 <input
                   className="field"
                   required
@@ -137,7 +151,9 @@ export default function AuthForm() {
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
                 />
-                <span className="text-xs text-mute">The CLE gives this code to its mentors.</span>
+                <span className="text-xs text-mute">
+                  {role === "mentor" ? "The CLE gives this code to its mentors." : "The CLE gives this code to AUI advisors."}
+                </span>
               </label>
             )}
           </div>

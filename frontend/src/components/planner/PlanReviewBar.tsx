@@ -2,15 +2,18 @@
 
 // A freshman's or sophomore's degree plan goes to their peer mentor for approval: this line in
 // the planner header says where it stands and sends it. Edits after sending need sending again.
+// Once approved, it shows the advisor's clearance for the next semester (A61).
 
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { Plan } from "@/lib/audit";
 import { useAuth } from "@/lib/auth";
+import { clearanceState, nextSemester } from "@/lib/clearance";
+import { termLabel } from "@/lib/plan";
 import { needsReview, reviewState } from "@/lib/review";
 import type { Saved } from "@/lib/storage";
-import { getMyMentor, getMyReview, submitPlanReview, withdrawPlanReview } from "@/lib/users";
+import { getMyAdvisor, getMyMentor, getMyReview, listMyClearances, submitPlanReview, withdrawPlanReview } from "@/lib/users";
 
 interface Props {
   state: Saved; // what is sent: the planner state as it is now
@@ -29,6 +32,8 @@ export default function PlanReviewBar({ state, plan, earnedCredits, readyReason 
   const student = !!token && user?.role === "student";
   const mentor = useQuery({ queryKey: ["my-mentor", token], queryFn: () => getMyMentor(token!), enabled: student });
   const review = useQuery({ queryKey: ["my-review", token], queryFn: () => getMyReview(token!), enabled: student });
+  const advisor = useQuery({ queryKey: ["my-advisor", token], queryFn: () => getMyAdvisor(token!), enabled: student });
+  const clearances = useQuery({ queryKey: ["my-clearances", token], queryFn: () => listMyClearances(token!), enabled: student });
   const refresh = (data: unknown) => client.setQueryData(["my-review", token], data ?? null);
   const send = useMutation({ mutationFn: () => submitPlanReview(token!, state), onSuccess: refresh });
   const withdraw = useMutation({ mutationFn: () => withdrawPlanReview(token!), onSuccess: () => refresh(null) });
@@ -73,6 +78,17 @@ export default function PlanReviewBar({ state, plan, earnedCredits, readyReason 
     );
   } else if (status === "approved") {
     text = `✓ Approved by ${who} on ${day(review.data!.reviewed_at ?? review.data!.submitted_at)}`;
+    const semester = nextSemester(plan);
+    const adv = advisor.data?.name;
+    if (adv && semester && clearances.data) {
+      const cleared = clearanceState(clearances.data, semester);
+      const when = termLabel(semester);
+      text += {
+        none: ` · waiting for ${adv} to clear ${when}`,
+        cleared: ` · ${adv} cleared you for ${when}`,
+        changed: ` · ${when} has changed since ${adv} cleared it`,
+      }[cleared.status];
+    }
   } else if (status === "changed") {
     text =
       review.data!.status === "approved"

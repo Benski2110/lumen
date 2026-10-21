@@ -23,6 +23,9 @@ interface Auth {
   status: Status;
   user: User | null;
   token: string | null;
+  // True after the person signed out themselves: pages that need an account then go Home
+  // instead of asking them to sign in again.
+  signedOut: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (input: RegisterInput) => Promise<void>;
   logout: () => void;
@@ -54,6 +57,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     user: null,
     token: null,
   });
+  const [signedOut, setSignedOut] = useState(false);
 
   // The token is read after mount (localStorage does not exist while rendering on the server).
   useEffect(() => {
@@ -78,21 +82,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const start = useCallback((s: Session) => {
     writeToken(s.access_token);
+    setSignedOut(false);
     setState({ status: "signed-in", user: s.user, token: s.access_token });
   }, []);
 
   const value = useMemo<Auth>(
     () => ({
       ...state,
+      signedOut,
       login: async (email, password) => start(await apiLogin(email, password)),
       register: async (input) => start(await apiRegister(input)),
       logout: () => {
         writeToken(null);
+        setSignedOut(true);
         setState({ status: "anonymous", user: null, token: null });
       },
       setUser: (user) => setState((s) => ({ ...s, user })),
     }),
-    [state, start],
+    [state, signedOut, start],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -72,6 +72,18 @@ A freshman with a complete generated plan and that mentor (made through the APIs
 from the planner header ("Mentor approval" line); the mentor sends it back with a comment, the
 student sends it again, the mentor approves it; an edit afterwards shows as changed on both sides.
 
+## Advisor clearance (advisor dashboard)
+
+Start `users` with both throwaway codes (`MENTOR_INVITE_CODE=check-code
+ADVISOR_INVITE_CODE=check-advise docker compose up -d users`), run
+`MENTOR_INVITE_CODE=check-code ADVISOR_INVITE_CODE=check-advise uv run --with playwright python .claude/skills/ui-check/advising_check.py <scratch-dir>`,
+then restart `users` without them. The advisor signs up through the form ("AUI advisor") and lands on
+`/advising` without the student tools in the bar or menu, adds a student with a mentor-approved
+plan by student ID (under "Ready to clear"), opens View plan, and clears the next semester (the
+student moves to "Cleared"); the student sees it in the planner header and the advisor on Profile,
+then signs out from the account button (initials) in the top bar; a change to the cleared semester
+shows under "Not ready yet".
+
 ## Exchange courses (Profile and mentor approval)
 
 Same throwaway-code setup as the mentor check, then

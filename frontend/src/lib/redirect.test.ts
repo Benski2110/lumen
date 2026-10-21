@@ -17,4 +17,9 @@ describe("sign-in redirect", () => {
       expect(nextPath(`?next=${encodeURIComponent(next)}`)).toBe("/planner");
     }
   });
+
+  it("falls back to the given home page (advisors land on their dashboard)", () => {
+    expect(nextPath("", "/advising")).toBe("/advising");
+    expect(nextPath("?next=%2Fprofile", "/advising")).toBe("/profile");
+  });
 });

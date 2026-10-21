@@ -3,7 +3,7 @@
 
 import type { Plan, TermRef } from "./audit";
 
-export type Role = "student" | "mentor";
+export type Role = "student" | "mentor" | "advisor";
 
 export type Bac = "moroccan" | "french" | "international";
 
@@ -66,6 +66,34 @@ export interface PlanReview {
   mentor_name: string | null;
   submitted_at: string;
   reviewed_at: string | null;
+}
+
+// The AUI advisor a student is assigned to (mirrors AdvisorOut).
+export interface Advisor {
+  id: string;
+  name: string;
+  email: string;
+}
+
+// An advisor's clearance to register for one semester, with the courses cleared (ClearanceOut).
+export interface Clearance {
+  term: TermRef["term"];
+  year: number;
+  courses: string[];
+  advisor_name: string;
+  cleared_at: string;
+}
+
+// One of an advisor's assigned students (AdviseeOut).
+export interface Advisee<T = unknown> {
+  id: string;
+  name: string;
+  email: string;
+  student_id?: string | null;
+  mentor_name: string | null;
+  plan: SavedPlanRecord<T> | null;
+  review: PlanReview | null;
+  clearances: Clearance[];
 }
 
 export interface Concern {
@@ -191,5 +219,29 @@ export const decidePlanReview = (token: string, studentId: string, decision: "ap
   request<PlanReview>(
     `/mentor/students/${studentId}/plan-review`,
     { method: "PUT", body: json({ decision, comment }) },
+    token,
+  );
+
+export const getMyAdvisor = (token: string) => request<Advisor | null>("/me/advisor", {}, token);
+
+export const listMyClearances = (token: string) => request<Clearance[]>("/me/clearances", {}, token);
+
+export const listAdvisees = <T>(token: string) => request<Advisee<T>[]>("/advisor/students", {}, token);
+
+// An assigned student, found by AUI student ID (digits) or by email.
+export const addAdvisee = <T>(token: string, who: string) =>
+  request<Advisee<T>>(
+    "/advisor/students",
+    { method: "POST", body: json(/^\d+$/.test(who.trim()) ? { student_id: who.trim() } : { email: who.trim() }) },
+    token,
+  );
+
+export const removeAdvisee = (token: string, studentId: string) =>
+  request<void>(`/advisor/students/${studentId}`, { method: "DELETE" }, token);
+
+export const setClearance = (token: string, studentId: string, term: TermRef, courses: string[], cleared = true) =>
+  request<Clearance[]>(
+    `/advisor/students/${studentId}/clearance`,
+    { method: "PUT", body: json({ ...term, courses, cleared }) },
     token,
   );

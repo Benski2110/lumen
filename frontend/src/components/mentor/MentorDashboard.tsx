@@ -17,6 +17,8 @@ import { planChanges, reviewState } from "@/lib/review";
 import type { Saved } from "@/lib/storage";
 import { decidePlanReview, listStudents, setApproval, type Approval, type PlanReview, type Student } from "@/lib/users";
 
+import SemesterGrid from "@/components/plan/SemesterGrid";
+
 import Concerns from "./Concerns";
 
 interface Row {
@@ -329,7 +331,6 @@ function PlanView({
   const problems = (row.check?.issues ?? []).filter(
     (i) => i.severity !== "info" && !PROGRESS_CODES.has(i.code),
   );
-  const terms = [...plan.terms].sort(compareTerms);
   return (
     <div className="border-t border-line bg-paper px-5 py-6 md:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -354,25 +355,7 @@ function PlanView({
           {problems.length > 8 && <li className="text-sm text-mute">and {problems.length - 8} more</li>}
         </ul>
       )}
-      {terms.length === 0 ? (
-        <p className="mt-4 text-sm text-mute">No semesters planned yet.</p>
-      ) : (
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {terms.map((t) => (
-            <div key={`${t.term}-${t.year}`} className="rounded-[10px] border border-line bg-card">
-              <p className="border-b border-line px-3 py-2 text-sm font-semibold">{termLabel(t)}</p>
-              <ul className="px-3 py-2 text-sm">
-                {t.courses.length === 0 && <li className="text-mute">Empty</li>}
-                {t.courses.map((c) => (
-                  <li key={c} className="py-0.5 tabular-nums">
-                    {c}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      )}
+      <SemesterGrid terms={plan.terms} />
     </div>
   );
 }

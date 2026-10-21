@@ -13,6 +13,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 
 import { useAuth } from "@/lib/auth";
 import { prefersReducedMotion } from "@/lib/motion";
+import AccountMenu from "./AccountMenu";
 import ThemeToggle from "./ThemeToggle";
 
 type Item = { href?: string; label: string; note?: string };
@@ -33,11 +34,18 @@ const BASE_ITEMS: Item[] = [
 // Behind the panel, two green layers sweep in first.
 const LAYERS = ["#cfe0d3", "#5f8a69"]; // AUI green tints
 
+// Advisors do not plan a degree: their dashboard replaces the student tools (A61).
+const ADVISOR_QUICK = [{ href: "/advising", label: "Advisor dashboard" }];
+const ADVISOR_ITEMS: Item[] = [
+  { href: "/", label: "Home" },
+  { href: "/advising", label: "Advisor dashboard" },
+];
+
 // The last entry is the account: Profile when signed in, Sign in otherwise.
 function useMenuItems(): Item[] {
-  const { status } = useAuth();
+  const { status, user } = useAuth();
   return [
-    ...BASE_ITEMS,
+    ...(user?.role === "advisor" ? ADVISOR_ITEMS : BASE_ITEMS),
     status === "signed-in" ? { href: "/profile", label: "Profile" } : { href: "/login", label: "Sign in" },
   ];
 }
@@ -45,6 +53,8 @@ function useMenuItems(): Item[] {
 export default function TopNav() {
   const path = usePathname();
   const ITEMS = useMenuItems();
+  const { user } = useAuth();
+  const quick = user?.role === "advisor" ? ADVISOR_QUICK : QUICK;
   const lenis = useLenis();
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -177,7 +187,7 @@ export default function TopNav() {
             aria-label="Quick links"
             className={`mx-auto hidden items-center gap-1 transition-opacity md:flex ${open ? "pointer-events-none opacity-0" : ""}`}
           >
-            {QUICK.map((q) => {
+            {quick.map((q) => {
               const here = path.startsWith(q.href);
               return (
                 <Link
@@ -197,6 +207,7 @@ export default function TopNav() {
           <ThemeToggle
             className={`!rounded-full !border-transparent transition-opacity hover:!bg-tint ${open ? "pointer-events-none opacity-0" : ""}`}
           />
+          <AccountMenu hidden={open} />
           <button
             ref={toggleRef}
             type="button"
