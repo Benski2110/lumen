@@ -2487,6 +2487,44 @@ INS4321:
     \ Students explore the differential effects of national, transnational, and sub-national identities\
     \ on both domestic and international politics. The implications of identity politics on human rights\
     \ are also explored. Internship (INT)"
+INT4001:
+  page: 279
+  prerequisites: "Prerequisites: GBU 3203, ENG 2302, ACC 3201, completion of all French language requirements;\
+    \ must be completed during the summer semester prior to the student\u2019s graduation semester in\
+    \ fall, spring, or summer."
+  description: "INT 4001 allows SBA students to gain practical experience in the workplace through the\
+    \ application of classroom theoretical materials acquired. The experience follows Principles courses,\
+    \ language proficiency, and Moroccan-specific courses in order to fully leverage the student\u2019\
+    s potential for contribution to a public or private sector agency, and the experience precedes student\u2019\
+    s final integrative Capstone experience on-campus in order to maximize the opportunities to build\
+    \ rigor from the applied learning experience of fieldwork. The student identifies an organization\
+    \ interested in hiring her/him as a full-time intern for a minimum of -8week period. The Internship\
+    \ program supervises the students\u2019 formulation of a research question, progress reports on a\
+    \ research project, and sense-making of fieldwork experience. The course then requires enrollment\
+    \ in INT 4301 towards report building, presentation of ideas, and completion of requisite graduation\
+    \ and preparation materials. INT 4011 Career Planning and Design These series of seminars prepare\
+    \ the students to reflect on their future after graduation and match their interests, passions and\
+    \ aspirations with their capacities and skills. This course opens doors for possibilities of consolidating\
+    \ the internship experience with their capstone project to build a strong portfolio and network to\
+    \ achieve their career goals. INT 4301 follows directly on the supervised fieldwork completed during\
+    \ INT 4001 in order to build job-readiness capacities from the experience. Faculty supervisors continue\
+    \ with their work with students in INT 4301 to ensure that all students adequately report on their\
+    \ fieldwork research both orally and in writing. Other components of the course include preparation\
+    \ of English and French CVs, receipt and understanding of job-supervisor evaluations, and integration\
+    \ of the career readiness course. INT 4012 Internship Field Work Students are asked to enroll in this\
+    \ course to inform us about the company where they are planning to intern at. This will help us mentor\
+    \ them better and ensure that the internship conforms to the degree requirements and learning outcomes\
+    \ of the program. We believe that creating this course will improve the students\u2019 learning and\
+    \ will help us prepare them better for their post-graduate journey."
+INT4301:
+  page: 280
+  prerequisites: 'Prerequisites: INT 4001'
+  description: INT 4301 follows directly on the supervised fieldwork completed during INT 4001 in order
+    to build job-readiness capacities from the experience. Faculty supervisors continue with their work
+    with students in INT 4301 to ensure that all students adequately report on their fieldwork research
+    both orally and in writing. Other components of the course include preparation of English and French
+    CVs, receipt and understanding of job-supervisor evaluations, and integration of the career readiness
+    course.
 INT4302:
   page: 280
   prerequisites: "Prerequisites: INT 4012, completion of all French language requirements; Students should\

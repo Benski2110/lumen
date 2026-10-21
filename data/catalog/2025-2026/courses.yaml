@@ -281,6 +281,10 @@ courses:
     title: Digital Content Creation & AI Studio
     credits: 4
     prereq: {course: COM2427}
+  COM5311:
+    title: Human-Centered Design
+    credits: 3
+    note: TIM concentration elective ("Design Thinking", p. 130); described only as a graduate course, no prerequisite given (A57).
   CSC1300:
     title: Introduction to Computers
     credits: 3
@@ -841,6 +845,11 @@ courses:
     title: Financial Investments and Securities Analysis
     credits: 3
     prereq: {all: [{course: GBU3311}, {course: FIN3303}]}
+  FIN4307:
+    title: Modern Investment Theory
+    credits: 3
+    prereq: {all: [{course: GBU3311}, {course: FIN3303}]}
+    note: Finance concentration on the BBA program sheet (Jul 2026); no description page (A57).
   FIN4308:
     title: Financial Futures, Options, and Other Derivative Securities
     credits: 3
@@ -857,6 +866,16 @@ courses:
     title: FinTech Business Models and Disruption
     credits: 3
     prereq: {course: FIT3301}
+  FIT3304:
+    title: Economics of Cryptocurrencies
+    credits: 3
+    prereq: {course: FIT3301}
+    note: FinTech concentration (p. 131); no description page, prerequisite from the BBA program sheet (A57).
+  FIT3305:
+    title: Machine Learning in FinTech
+    credits: 3
+    prereq: {course: FIT3301}
+    note: FinTech concentration (p. 131); no description page, prerequisite from the BBA program sheet (A57).
   FRE1301:
     title: Beginning French I
     credits: 3
@@ -927,6 +946,11 @@ courses:
     title: Professional Career Development
     credits: 1
     prereq: {classification: senior}
+  GBU4101:
+    title: Transition to the Business World
+    credits: 1
+    prereq: {classification: senior}
+    note: BBA core, 1 SCH (program table p. 125). Described only among the graduate courses ("last semester senior standing"); the last-semester rule is not modelled (A57).
   GBU4308:
     title: Foundations of E-Commerce
     credits: 3
@@ -1213,10 +1237,11 @@ courses:
     title: Identity in International Relations
     credits: 3
     prereq: {classification: junior}
-  INT4001:  # review
+  # Catalog GBU 3203, ENG 2302, ACC 3201 and the French requirement; the BBA program sheet (Jul 2026) adds Senior standing. Done in the summer before the graduation semester, which is not modelled (A57).
+  INT4001:
     title: Internship Field Work (For SBA Students)
     credits: 0
-    prereq: {all: [{course: GBU3203}, {course: ENG2302}, {course: ACC3201}]}
+    prereq: {all: [{course: GBU3203}, {course: ENG2302}, {course: ACC3201}, {any: [{course: FRN3210}, {course: LANG1}, {placement: FRN_EXEMPT}]}, {classification: senior}]}
   INT4011:
     title: Career Planning and Design
     credits: 0
@@ -1305,14 +1330,20 @@ courses:
     title: Special Topics in Management
     credits: 3
     prereq: {all: [{course: MGT3301}, {classification: junior}]}
-  MGT4301:  # review
+  # Catalog INT 4301; the BBA program sheet adds MGT 3301. Taken in the last regular semester and not on exchange, which is not modelled (A57).
+  MGT4301:
     title: Business Policy and Corporate Strategy
     credits: 3
-    prereq: {course: INT4301}
+    prereq: {all: [{course: INT4301}, {course: MGT3301}]}
   MGT4303:  # review
     title: Operations Management
     credits: 3
     prereq: {all: [{course: MGT3301}, {any: [{course: GBU3311}, {course: EGR3393}]}]}
+  MGT4305:
+    title: Advanced Organizational Behavior
+    credits: 3
+    prereq: {all: [{course: MGT3305}, {classification: junior}]}
+    note: Management concentration on the BBA program sheet (Jul 2026); no description page (A57).
   MGT4306:
     title: International Management
     credits: 3
@@ -1401,10 +1432,11 @@ courses:
     title: Digital Marketing
     credits: 3
     prereq: {course: MKT3301}
-  MKT4304:  # review
+  # Catalog "one of the following, GBU 3311, SSC 2301, or EGR 3393" means any one; SSC 2301 is read as STA 2301 (SSC 2301 is not described) (A57).
+  MKT4304:
     title: Marketing Research
     credits: 3
-    prereq: {all: [{course: MKT3301}, {classification: junior}, {course: GBU3311}, {course: EGR3393}]}
+    prereq: {all: [{course: MKT3301}, {classification: junior}, {any: [{course: GBU3311}, {course: STA2301}, {course: EGR3393}]}]}
   MKT4305:  # review
     title: Marketing Management
     credits: 3
@@ -1417,6 +1449,11 @@ courses:
     title: Product Management and Marketing
     credits: 3
     prereq: {all: [{course: MGT3301}, {course: MKT3301}, {classification: junior}]}
+  MKT4311:
+    title: E-Marketing
+    credits: 3
+    prereq: {all: [{course: MKT3301}, {course: MIS3301}]}
+    note: Marketing concentration (p. 128); no description page, prerequisite from the BBA program sheet (A57).
   MLE3301:
     title: Manufacturing/Supply Chain Management and Sustainability
     credits: 3
@@ -1732,6 +1769,11 @@ courses:
     title: Impact Investing
     credits: 3
     prereq: {course: SDE3301}
+  SDE3399:
+    title: Special Topics in Sustainability Management
+    credits: 3
+    prereq: {course: SDE3301}
+    note: SDE concentration on the BBA program sheet (Jul 2026); no description page (A57).
   SL1:
     title: Service-learning (SL) component
     credits: 1
@@ -1893,6 +1935,11 @@ courses:
     title: Digital Transformation
     credits: 3
     prereq: {course: TIM3301}
+  TIM3399:
+    title: Special Topics in Technology and Innovation Management
+    credits: 3
+    prereq: {course: TIM3301}
+    note: TIM concentration on the BBA program sheet (Jul 2026); no description page (A57).
   TMZ1301:
     title: Beginning Tamazight I
     credits: 3

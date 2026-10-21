@@ -33,6 +33,7 @@ Stretch (only if on schedule): real-time student/mentor plan sync.
 - [x] BSEMS, BSGE, BSRESE for 2023-2025 (done 2026-10-13)
 - [x] SSAH bachelor's programs, 2025-2026 edition: Communication Studies, International Studies, Environmental Studies and Sustainability, Human Resources Development, Psychology, Territorial Planning and Management (done 2026-10-19; A50, A51)
 - [x] SSAH programs in the 2023-2025 edition (done 2026-10-19; A52)
+- [x] Bachelor of Business Administration (BBA), both editions: nine concentrations in 2025-2026, six in 2023-2025 (done 2026-10-21; A57, A58)
 - [ ] Business Administration (tables or booklets)
 - [ ] Mentor dashboard
 - [x] Locust load tests (2026-10-13, docs/LOADTEST.md: p95 15 ms at 50 users)

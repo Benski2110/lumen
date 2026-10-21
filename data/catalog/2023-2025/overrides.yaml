@@ -117,7 +117,77 @@ courses:
         - course: MIS3301
       - classification: junior
     coreq: []
+  MGT4301:
+    note: Catalog INT 4301; taken in the last regular semester and not on exchange, which is not modelled (A58).
+    prereq:
+      course: INT4301
+  MKT4304:
+    note: Catalog "one of the following, GBU 3311, SSC 2401, or MTH 3301" means any one; SSC 2401 is read
+      as STA 2401 (SSC 2401 is not described) (A58).
+    prereq:
+      all:
+      - course: MKT3301
+      - any:
+        - course: GBU3311
+        - course: STA2401
+        - course: MTH3301
 extra_courses:
+  GBU4101:
+    title: Transition to the Business World
+    credits: 1
+    prereq:
+      classification: senior
+    note: BBA core, 1 SCH (2026 program table). Described only among the graduate courses ("last semester
+      senior standing"); the last-semester rule is not modelled (A58).
+  INT4001:
+    title: Internship Field Work (for SBA students)
+    credits: 0
+    prereq:
+      all:
+      - course: GBU3203
+      - course: ENG2302
+      - course: ACC3201
+      - any:
+        - course: FRN3210
+        - course: LANG1
+        - placement: FRN_EXEMPT
+    note: BBA core. The description gives no credits (0 in the 2026 program table); done in the summer
+      before the graduation semester, which is not modelled (A58).
+  INT4301:
+    title: Internship (for SBA students)
+    credits: 3
+    prereq:
+      course: INT4001
+    note: BBA core. The description heading gives no credits (3 in the 2026 program table) (A58).
+  MKT4311:
+    title: E-Marketing
+    credits: 3
+    prereq:
+      all:
+      - course: MKT3301
+      - course: MIS3301
+    note: Marketing concentration (p. 145); no description page, prerequisite from the 2026 BBA program sheet (A58).
+  BAI3304:
+    title: Simulation Modeling and Analysis
+    credits: 3
+    prereq:
+      all:
+      - course: BAI3301
+      - any:
+        - course: SCM3301
+        - course: BAI3302
+    note: Analytics and AI elective (p. 147, printed as "BAI 3301"); no description page, prerequisite from
+      the 2026 catalog (A58).
+  BAI3305:
+    title: Business Forecasting
+    credits: 3
+    prereq:
+      all:
+      - course: BAI3301
+      - any:
+        - course: SCM3301
+        - course: BAI3302
+    note: Analytics and AI elective (p. 147); no description page, prerequisite from the 2026 catalog (A58).
   FREE3:
     title: Free elective 3
     credits: 3

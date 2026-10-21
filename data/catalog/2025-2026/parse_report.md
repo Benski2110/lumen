@@ -1,6 +1,6 @@
 # Parse report, catalog 2025-2026
 
-486 courses. Generated; review before relying on it.
+495 courses. Generated; review before relying on it.
 
 ## Ambiguous wording (a reading was chosen)
 
@@ -30,8 +30,6 @@
   "MGT 3301, either GBU 3311 (SBA) or EGR 3393 (SSE)" read as (MGT3301 ALL (GBU3311 ANY EGR3393))
 - **MKT3301**: `Prerequisite: ACC 2302, ECO 2302; or ACC 2301, EGR 2302 (SSE); or ACC 2301, ECO 2302 (SSAH)`  
   school-specific alternatives, any one accepted: ACC 2302, ECO 2302; or ACC 2301, EGR 2302 (SSE); or ACC 2301, ECO 2302 (SSAH)
-- **MKT4304**: `Prerequisite: MKT 3301, Junior classification, and one of the following: GBU 3311, SSC 2301, or EGR 3393`  
-  "MKT 3301, Junior classification, and one of the following: GBU 3311, SSC 2301, or EGR 3393" read as (MKT3301 ALL junior classification ALL GBU3311 ALL (SSC2301 ANY EGR3393))
 - **MKT4305**: `Prerequisite: MGT 3301, Junior classification, and one of the following: MKT 3302 or MKT 3303`  
   "MGT 3301, Junior classification, and one of the following: MKT 3302 or MKT 3303" read as (MGT3301 ALL junior classification ALL (MKT3302 ANY MKT3303))
 - **SSC2302**: `Prerequisite: FAS 1220 & GEO 1301, or PSY 1301, or SOC 1301, or SSC 1310`  
@@ -57,16 +55,10 @@
   not understood: ['This course cannot be taken in exchange', 'study abroad']
 - **HRD3401**: `Prerequisite: HRD 2300 or special permission SBA students may take HRD 2300 as Corequisite`  
   not understood: ['special permission SBA students may take', 'as Corequisite']
-- **INT4001**: `Prerequisite: GBU 3203, ENG 2302, ACC 3201, completion of all French language requirements; must be completed during the summer semester prior to the student’s graduation semester in fall, spring, or summer.`  
-  not understood: ['completion of all French language requirements', "must be completed during the summer semester prior to the student's graduation semester in fall", 'spring', 'summer']
 - **MGT3306**: `Prerequisite: MGT 3301, COM 1301, preferably either SOC 1301 or PSY 1301`  
   not understood: ['preferably either']
-- **MGT4301**: `Prerequisite: INT 4301, MGT 4301 must be taken during the last regular semester and cannot be taken in exchange or study abroad.`  
-  not understood: ['must be taken during the last regular semester', 'cannot be taken in exchange', 'study abroad']
 - **MGT4303**: `Prerequisite: MGT 3301, either GBU 3311 (SBA) or EGR 3393 (SSE)`  
   not understood: ['either']
-- **MKT4304**: `Prerequisite: MKT 3301, Junior classification, and one of the following: GBU 3311, SSC 2301, or EGR 3393`  
-  not understood: ['one of the following']
 - **MKT4305**: `Prerequisite: MGT 3301, Junior classification, and one of the following: MKT 3302 or MKT 3303`  
   not understood: ['one of the following']
 - **SSC2315**: `Prerequisite: ENG 1301 and GenEd Social Science Course`  

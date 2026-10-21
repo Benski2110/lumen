@@ -1,0 +1,199 @@
+# BBA degree rules, catalog edition 2023-2025: AUI Academic Catalog 2024-2025 V2, pp. 140-148.
+# Courses are in ../courses.yaml. Technology and Innovation Management, Sustainable Development and
+# Social Enterprise and FinTech started in Fall 2025 and are only in the 2025-2026 edition (A58).
+degrees:
+  BBA:
+    title: Bachelor of Business Administration
+    min_credits: 129  # 129-131 SCH (p. 148); the open groups allow the larger minors
+    specialization_label: Concentration
+    core_per_term: 0  # no three-core-courses preference: the first year is mostly General Education (A57)
+    # Minors open to BBA students (p. 148). A second business concentration may replace the minor; its
+    # courses are then checked by credits only, as a minor's are (A57).
+    minors:
+      - Second business concentration
+      - Leadership
+      - Computer Science
+      - Data Analytics
+      - General Engineering
+      - Mathematics
+      - African Studies
+      - Communication Studies
+      - English
+      - Gender Studies
+      - Human Resources Development
+      - International Studies
+      - Organizational Studies
+      - Psychology
+    # Normal load 12-17 SCH; up to 20 with CGPA >= 3.00; summer max 7 (p. 116).
+    term_credits:
+      fall: {min: 12, max: 17, overload_max: 20}
+      spring: {min: 12, max: 17, overload_max: 20}
+      summer: {min: 0, max: 7}
+
+    groups:
+      # General Education for the SBA (40 SCH), pp. 141-142. The table prints 2 SCH for Humanities and
+      # Social Sciences, which would make 38; read as 3, as in the 2026 catalog (A58).
+      - {id: fye, area: General Education, name: First Year Experience, all: [FYE1101, FYE1102]}
+      - id: fas-skills
+        area: General Education
+        name: Strategic Academic Skills
+        all: [FAS0210]
+        waived_by: FAS0210_WAIVED
+        note: Non-degree credit and a graduation requirement unless tested out (p. 142).
+      - {id: fas, area: General Education, name: Critical Thinking, all: [FAS1220]}
+      - {id: english, area: General Education, name: English, all: [ENG1301, ENG2302]}
+      - id: arabic
+        area: General Education
+        name: Arabic
+        choose:
+          credits: 2
+          from: [ARA1201, ARA1202, ARA1203, ARA3299, ARB1201, ARB1202, ARB1203, ARB1241]
+        note: The course depends on the Arabic placement test (p. 141).
+      - id: french
+        area: General Education
+        name: French
+        choose: {credits: 2, from: [FRN3210, LANG1]}  # LANG1: language course instead of French, A45
+        waived_by: FRN_EXEMPT
+        note: Lower French levels may be required first as non-degree courses. International students may take any language course instead.
+      - {id: communication, area: General Education, name: Communication, all: [COM1301]}
+      - {id: computer, area: General Education, name: Computer Science, all: [CSC1300]}
+      - id: history
+        area: General Education
+        name: History or Political Science
+        choose: {credits: 3, from: [HIS1301, HIS2301, HUM1310, HUM2302, PSC2301]}
+      - id: humanities
+        area: General Education
+        name: Humanities
+        choose: {credits: 3, from: [HUM2305, HUM2306, HUM2307, LIT2301, PHI2301, PHI2302]}
+      - id: art
+        area: General Education
+        name: Art Appreciation & Creation
+        choose:
+          credits: 3
+          from: [ART1301, ART1302, ART1303, ART1304, ART1305, ART3399, COM2327, COM2427, ENG2320, HUM2301, LIT3370]  # COM2427, A46
+      - {id: math, area: General Education, name: Mathematics, all: [MTH1305]}
+      - id: physical-sciences
+        area: General Education
+        name: Physical Sciences
+        choose: {credits: 4, from: [BIO1400, BIO1401, CHE1400, PHY1400]}
+      - id: social-sciences
+        area: General Education
+        name: Social Sciences
+        choose: {credits: 3, from: [GEO1301, PSY1301, SOC1301, SSC1310]}
+        note: The table's list ends after SOC 1301; SSC 1310 is taken from the other programs (A58).
+      - id: civic
+        area: General Education
+        name: Civic Engagement
+        choose: {credits: 1, from: [SLP1101, SL1]}  # SL1: an SL component on the transcript, A27
+        waived_by: CIVIC_ENGAGEMENT_MET
+        note: Also met by a course with a service-learning (SL) component or by CIP 2000 (p. 142).
+
+      # Business Major Common Core (50 SCH), p. 143. INT 4001 carries 0 SCH (A58).
+      - id: business-core
+        area: Business Core
+        name: Business Major Common Core
+        all:
+          - ACC2301
+          - ACC2302
+          - ACC3201
+          - ECO2301
+          - ECO2302
+          - FIN3301
+          - GBU2301
+          - GBU3302
+          - GBU3203
+          - GBU3311
+          - GBU4101
+          - INT4001
+          - INT4301
+          - MGT3301
+          - MGT3302
+          - MGT4301
+          - MGT4303
+          - MIS3301
+          - MKT3301
+        note: INT 4001 is the summer internship before the graduation semester; GBU 4101 and MGT 4301 are taken in the last semester.
+
+      # Second concentration or minor (15 SCH), checked by credits only (A57)
+      - id: minor
+        area: Minor
+        name: Second concentration or minor
+        open: {credits: 15}
+        note: A second business concentration or a minor (15-16 SCH); its own course rules are not checked yet.
+
+      # Electives (9 SCH), p. 148
+      - id: free-electives
+        area: Free Electives
+        name: Electives
+        open: {credits: 9}
+        note: Any AUI course except ECO 1300, ECO 2310, SSC 2301, MTH 1388 and Arabic or French language courses (p. 148).
+
+    # Concentrations (15 SCH), pp. 143-147. "Select five courses" is counted by credits (A57).
+    specializations:
+      FIN:
+        title: Finance
+        groups:
+          - id: concentration
+            area: Concentration
+            name: Finance
+            choose:
+              credits: 15
+              from: [FIN3302, FIN3303, FIN3305, FIN3306, FIN3307, FIN3399, FIN4304, FIN4305, FIN4306, FIN4308]
+      MGT:
+        title: Management
+        groups:
+          - id: concentration
+            area: Concentration
+            name: Management
+            choose:
+              credits: 15
+              from: [HRD3401, HRD4303, MGT3305, MGT3306, MGT3399, MGT4306, MGT4307, MGT4308, MGT4310, MGT4311, MGT4312, MGT4314, MKT4307]
+            note: With a minor in HRD, HRD 3401 counts toward either the concentration or the minor (p. 145).
+      MKT:
+        title: Marketing
+        groups:
+          - id: concentration
+            area: Concentration
+            name: Marketing
+            choose:
+              credits: 15
+              from: [MKT3302, MKT3303, MKT3304, MKT3305, MKT3399, MKT4302, MKT4304, MKT4305, MKT4306, MKT4307, MKT4311]
+      IB:
+        title: International Business
+        groups:
+          - id: concentration
+            area: Concentration
+            name: International Business
+            choose:
+              credits: 15
+              from: [ACC4305, ECO3301, FIN4304, GBU4308, GBU3399, MGT4306, MGT4314, MIS3302, MKT4306, SCM3301]
+      LSCM:
+        title: Logistics and Supply Chain Management
+        groups:
+          - id: concentration-required
+            area: Concentration
+            name: Logistics and SCM (required, one of)
+            choose: {credits: 3, from: [SCM3301, EGR3392]}
+            note: Students from SSE take EGR 3392 instead of SCM 3301 (p. 147).
+          - id: concentration
+            area: Concentration
+            name: Logistics and SCM (four courses)
+            choose:
+              credits: 12
+              from: [ECO3301, MGT4311, MGT4312, SCM3399, SCM4301, SCM4302, SCM4303]
+      BAI:
+        title: Analytics and AI for Business
+        groups:
+          - id: concentration-required
+            area: Concentration
+            name: Analytics and AI (required)
+            all: [BAI3301, BAI3303]
+          - id: concentration-science
+            area: Concentration
+            name: Introduction to Management Science
+            choose: {credits: 3, from: [SCM3301, BAI3302]}
+          - id: concentration
+            area: Concentration
+            name: Analytics and AI (two electives)
+            choose: {credits: 6, from: [BAI3399, BAI3304, BAI3305, CSC3308, CSC4307]}
+            note: CSC 3308 and CSC 4307 are the SSE options (p. 147).

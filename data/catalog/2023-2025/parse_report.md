@@ -1,6 +1,6 @@
 # Parse report, catalog 2023-2025
 
-475 courses. Generated; review before relying on it.
+481 courses. Generated; review before relying on it.
 
 ## Ambiguous wording (a reading was chosen)
 
@@ -22,8 +22,6 @@
   "MGT 3301, either GBU 3311 (SBA) or MTH 3301 (SSE)" read as (MGT3301 ALL (GBU3311 ANY MTH3301))
 - **MKT3301**: `Prerequisites: ACC 2302, ECO 2302; or ACC 2301, EGR 2302 (SSE); or ACC 2301, ECO 2302 ( SSAH)`  
   school-specific alternatives, any one accepted: ACC 2302, ECO 2302; or ACC 2301, EGR 2302 (SSE); or ACC 2301, ECO 2302 ( SSAH)
-- **MKT4304**: `Prerequisites: MKT 3301, and one of the following: GBU 3311, SSC 2401, or MTH 3301`  
-  "MKT 3301, and one of the following: GBU 3311, SSC 2401, or MTH 3301" read as (MKT3301 ALL GBU3311 ALL (SSC2401 ANY MTH3301))
 - **MKT4305**: `Prerequisites: MGT 3301, Junior classification, and one of the following: MKT 3302 or MKT 3303`  
   "MGT 3301, Junior classification, and one of the following: MKT 3302 or MKT 3303" read as (MGT3301 ALL junior classification ALL (MKT3302 ANY MKT3303))
 - **RES4326**: `Prerequisites: EGR 2402 Prerequisite: none`  
@@ -71,14 +69,10 @@
   not understood: ['SSAH']
 - **MGT3306**: `Prerequisites: MGT 3301, COM 1301, preferably either SOC 1301 or PSY 1301`  
   not understood: ['preferably either']
-- **MGT4301**: `Prerequisites: INT 4301, MGT 4301 must be taken during the last regular semester and cannot be taken in exchange or study abroad.`  
-  not understood: ['must be taken during the last regular semester', 'cannot be taken in exchange', 'study abroad']
 - **MGT4303**: `Prerequisites: MGT 3301, either GBU 3311 (SBA) or MTH 3301 (SSE)`  
   not understood: ['either']
 - **MKT3301**: `Prerequisites: ACC 2302, ECO 2302; or ACC 2301, EGR 2302 (SSE); or ACC 2301, ECO 2302 ( SSAH)`  
   not understood: ['SSAH']
-- **MKT4304**: `Prerequisites: MKT 3301, and one of the following: GBU 3311, SSC 2401, or MTH 3301`  
-  not understood: ['one of the following']
 - **MKT4305**: `Prerequisites: MGT 3301, Junior classification, and one of the following: MKT 3302 or MKT 3303`  
   not understood: ['one of the following']
 - **ALS1000**: `Co-requisite: Concurrent enrollment in PARD and PAWG`  
@@ -105,7 +99,7 @@
 - **COM3402**: COM2304
 - **FRE1302**: FRN1301
 - **FRE2301**: FRN1302
-- **MGT4301**: INT4301, MGT4301
+- **MGT4301**: MGT4301
 - **MKT4304**: SSC2401
 
 ## Approvals and equivalents left out (cannot be checked)

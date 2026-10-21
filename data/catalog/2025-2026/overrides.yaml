@@ -99,7 +99,98 @@ courses:
       - classification: senior
     note: 'Catalog: "INT 4012, completion of all French language requirements"; the SSAH program sheets
       add Senior classification (A50).'
+  INT4001:
+    prereq:
+      all:
+      - course: GBU3203
+      - course: ENG2302
+      - course: ACC3201
+      - any:
+        - course: FRN3210
+        - course: LANG1
+        - placement: FRN_EXEMPT
+      - classification: senior
+    note: Catalog GBU 3203, ENG 2302, ACC 3201 and the French requirement; the BBA program sheet (Jul 2026)
+      adds Senior standing. Done in the summer before the graduation semester, which is not modelled (A57).
+  MGT4301:
+    prereq:
+      all:
+      - course: INT4301
+      - course: MGT3301
+    note: Catalog INT 4301; the BBA program sheet adds MGT 3301. Taken in the last regular semester and
+      not on exchange, which is not modelled (A57).
+  MKT4304:
+    prereq:
+      all:
+      - course: MKT3301
+      - classification: junior
+      - any:
+        - course: GBU3311
+        - course: STA2301
+        - course: EGR3393
+    note: Catalog "one of the following, GBU 3311, SSC 2301, or EGR 3393" means any one; SSC 2301 is read
+      as STA 2301 (SSC 2301 is not described) (A57).
 extra_courses:
+  GBU4101:
+    title: Transition to the Business World
+    credits: 1
+    prereq:
+      classification: senior
+    note: BBA core, 1 SCH (program table p. 125). Described only among the graduate courses ("last semester
+      senior standing"); the last-semester rule is not modelled (A57).
+  FIN4307:
+    title: Modern Investment Theory
+    credits: 3
+    prereq:
+      all:
+      - course: GBU3311
+      - course: FIN3303
+    note: Finance concentration on the BBA program sheet (Jul 2026); no description page (A57).
+  MGT4305:
+    title: Advanced Organizational Behavior
+    credits: 3
+    prereq:
+      all:
+      - course: MGT3305
+      - classification: junior
+    note: Management concentration on the BBA program sheet (Jul 2026); no description page (A57).
+  MKT4311:
+    title: E-Marketing
+    credits: 3
+    prereq:
+      all:
+      - course: MKT3301
+      - course: MIS3301
+    note: Marketing concentration (p. 128); no description page, prerequisite from the BBA program sheet (A57).
+  TIM3399:
+    title: Special Topics in Technology and Innovation Management
+    credits: 3
+    prereq:
+      course: TIM3301
+    note: TIM concentration on the BBA program sheet (Jul 2026); no description page (A57).
+  SDE3399:
+    title: Special Topics in Sustainability Management
+    credits: 3
+    prereq:
+      course: SDE3301
+    note: SDE concentration on the BBA program sheet (Jul 2026); no description page (A57).
+  FIT3304:
+    title: Economics of Cryptocurrencies
+    credits: 3
+    prereq:
+      course: FIT3301
+    note: FinTech concentration (p. 131); no description page, prerequisite from the BBA program sheet (A57).
+  FIT3305:
+    title: Machine Learning in FinTech
+    credits: 3
+    prereq:
+      course: FIT3301
+    note: FinTech concentration (p. 131); no description page, prerequisite from the BBA program sheet (A57).
+  COM5311:
+    title: Human-Centered Design
+    credits: 3
+    note: TIM concentration elective ("Design Thinking", p. 130); described only as a graduate course, no
+      prerequisite given (A57).
   BIO3315:
     title: Biodiversity
     credits: 3
