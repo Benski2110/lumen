@@ -68,7 +68,7 @@ export interface PlanReview {
   reviewed_at: string | null;
 }
 
-// The AUI advisor a student is assigned to (mirrors AdvisorOut).
+// The AUI advisor a student has named as theirs (mirrors AdvisorOut).
 export interface Advisor {
   id: string;
   name: string;
@@ -222,19 +222,16 @@ export const decidePlanReview = (token: string, studentId: string, decision: "ap
     token,
   );
 
+export const listAdvisors = (token: string) => request<Advisor[]>("/advisors", {}, token);
+
 export const getMyAdvisor = (token: string) => request<Advisor | null>("/me/advisor", {}, token);
+
+export const setMyAdvisor = (token: string, advisorId: string | null) =>
+  request<Advisor | null>("/me/advisor", { method: "PUT", body: json({ advisor_id: advisorId }) }, token);
 
 export const listMyClearances = (token: string) => request<Clearance[]>("/me/clearances", {}, token);
 
 export const listAdvisees = <T>(token: string) => request<Advisee<T>[]>("/advisor/students", {}, token);
-
-// An assigned student, found by AUI student ID (digits) or by email.
-export const addAdvisee = <T>(token: string, who: string) =>
-  request<Advisee<T>>(
-    "/advisor/students",
-    { method: "POST", body: json(/^\d+$/.test(who.trim()) ? { student_id: who.trim() } : { email: who.trim() }) },
-    token,
-  );
 
 export const removeAdvisee = (token: string, studentId: string) =>
   request<void>(`/advisor/students/${studentId}`, { method: "DELETE" }, token);

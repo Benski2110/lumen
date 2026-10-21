@@ -1,6 +1,6 @@
 "use client";
 
-// Advisor dashboard: the students assigned to this AUI advisor, each with their mentor's
+// Advisor dashboard: the students who chose this AUI advisor as theirs (A61), each with their mentor's
 // approval of the degree plan and the next semester to register for, which the advisor clears.
 
 import Link from "next/link";
@@ -14,9 +14,9 @@ import SemesterGrid from "@/components/plan/SemesterGrid";
 import { termKey, termLabel } from "@/lib/plan";
 import { needsReview, reviewState } from "@/lib/review";
 import type { Saved } from "@/lib/storage";
-import { addAdvisee, listAdvisees, removeAdvisee, setClearance, type Advisee, type Clearance } from "@/lib/users";
+import { listAdvisees, removeAdvisee, setClearance, type Advisee, type Clearance } from "@/lib/users";
 
-interface Row {
+export interface Row {
   student: Advisee<Saved>;
   plan: Plan | null; // with the edition filled in, for checking
   degree: Degree | undefined;
@@ -31,7 +31,7 @@ async function check(student: Advisee<Saved>, catalogs: Awaited<ReturnType<typeo
   return { student, plan, degree: degrees.find((d) => d.code === plan.program), check: result };
 }
 
-async function loadRows(token: string): Promise<Row[]> {
+export async function loadRows(token: string): Promise<Row[]> {
   const [students, catalogs] = await Promise.all([listAdvisees<Saved>(token), getCatalogs().catch(() => undefined)]);
   return Promise.all(students.map((s) => check(s, catalogs)));
 }
@@ -47,7 +47,7 @@ const MENTOR_LABEL = {
 } as const;
 
 // Where a student stands for the advisor: everything the row shows, worked out once.
-function standing(row: Row) {
+export function standing(row: Row) {
   const saved = row.student.plan?.data?.plan ?? null;
   const mentor = saved ? reviewState(row.student.review, saved) : "none";
   const semester = saved ? nextSemester(saved) : null;
@@ -165,9 +165,10 @@ function StudentRow({ row, onChange, onRemove }: { row: Row; onChange: (c: Clear
           <button
             type="button"
             className="mt-4 text-[13px] text-mute underline-offset-2 hover:text-ink hover:underline"
-            onClick={() => window.confirm(`Remove ${student.name} from your students?`) && onRemove()}
+            title="For a student who chose you by mistake; they can choose their advisor again on Profile"
+            onClick={() => window.confirm(`${student.name} is not your advisee? They will be removed from your list.`) && onRemove()}
           >
-            Remove from my students
+            Not my student
           </button>
         </div>
       )}
@@ -179,8 +180,6 @@ export default function AdvisorDashboard() {
   const { status, user, token } = useAuth();
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [who, setWho] = useState("");
-  const [adding, setAdding] = useState(false);
   const isAdvisor = user?.role === "advisor";
 
   useEffect(() => {
@@ -193,22 +192,6 @@ export default function AdvisorDashboard() {
       live = false;
     };
   }, [token, isAdvisor]);
-
-  const add = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!token || !who.trim()) return;
-    setAdding(true);
-    setError(null);
-    try {
-      await addAdvisee(token, who);
-      setWho("");
-      setRows(await loadRows(token));
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setAdding(false);
-    }
-  };
 
   const update = (id: string, change: (r: Row) => Row) => setRows((all) => all?.map((r) => (r.student.id === id ? change(r) : r)) ?? all);
 
@@ -227,7 +210,7 @@ export default function AdvisorDashboard() {
     return shell(
       <div className="mt-8 flex flex-col items-start gap-5">
         <p className="max-w-xl text-base leading-relaxed text-mute">
-          This dashboard is for AUI advisors. Your advisor adds you to their list; you can see who it is on your profile.
+          This dashboard is for AUI advisors. Choose your advisor on your profile.
         </p>
         <Link href="/profile" className="btn btn-primary">
           Open your profile
@@ -241,22 +224,8 @@ export default function AdvisorDashboard() {
         Freshmen and sophomores need your clearance to register. You can clear the next semester once their peer mentor has
         approved the plan; a change to that semester’s courses needs clearing again.
       </p>
-      <form onSubmit={add} className="mt-8 flex flex-wrap items-end gap-3">
-        <label className="flex min-w-64 flex-1 flex-col gap-1.5 sm:max-w-md">
-          <span className="eyebrow">Add a student</span>
-          <input
-            className="field"
-            placeholder="Student ID or email"
-            value={who}
-            onChange={(e) => setWho(e.target.value)}
-          />
-        </label>
-        <button type="submit" className="btn btn-primary" disabled={adding || !who.trim()}>
-          {adding ? "Adding…" : "Add"}
-        </button>
-      </form>
       {error && (
-        <p role="alert" className="mt-4 rounded-[var(--radius-ctl)] border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
+        <p role="alert" className="mt-6 rounded-[var(--radius-ctl)] border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
           {error}
         </p>
       )}
@@ -264,7 +233,7 @@ export default function AdvisorDashboard() {
         {rows === null
           ? "Loading your students…"
           : rows.length === 0
-            ? "No students yet. Add the students assigned to you by their AUI student ID or email."
+            ? "No students yet. Students choose you as their advisor on their profile."
             : `${rows.length} ${rows.length === 1 ? "student" : "students"}.`}
       </p>
       {rows && rows.length > 0 && (

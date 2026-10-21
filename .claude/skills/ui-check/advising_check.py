@@ -1,6 +1,6 @@
-"""Advisor clearance: an advisor signs up with the advisor code, adds an assigned student by
-student ID, and clears the next semester once the mentor has approved the plan; the student
-sees the advisor on Profile and the clearance in the planner header.
+"""Advisor clearance: an advisor signs up with the advisor code; a student with a mentor-approved
+plan chooses them on Profile; the advisor sees the student, clears the next semester, and the
+student sees the clearance in the planner header.
 
 Usage: MENTOR_INVITE_CODE=... ADVISOR_INVITE_CODE=... advising_check.py OUT_DIR
 The users service must run with the same codes. The mentor, the student and a mentor-approved
@@ -100,12 +100,34 @@ with sync_playwright() as p:
     ad.get_by_label("Close menu").click()
     step("advisor signs up with the advisor code and lands on their dashboard, without the student tools")
 
-    ad.get_by_placeholder("Student ID or email").fill(sid)
-    ad.get_by_role("button", name="Add", exact=True).click()
+    assert ad.get_by_placeholder("Student ID or email").count() == 0
+    ad.get_by_text("No students yet").wait_for()
+
+    # The student chooses this advisor on Profile; the advisor then sees them.
+    st = sign_in(b, student_email)
+    st.goto(f"{WEB}/profile")
+    picker = st.get_by_label("Choose your advisor")
+    st.wait_for_function("document.querySelector('[aria-label=\"Choose your advisor\"]')?.options.length > 1")
+    picker.select_option(label=advisor_name)
+    st.wait_for_selector("text=Your advisor can now see your plan")
+    step("student chooses the advisor on Profile")
+
+    ad.reload()
     row = ad.locator("ul[aria-label='Ready to clear'] > li").filter(has_text="Check Student")
     row.wait_for(timeout=20000)
     row.get_by_text("Approved by the mentor").wait_for(timeout=20000)
-    step("advisor adds the student by ID; they are under Ready to clear")
+    step("the advisor sees the student without adding them; they are under Ready to clear")
+
+    ad.goto(f"{WEB}/")
+    home = ad.get_by_label("Ready to clear")
+    ad.get_by_text("1 student is ready for you to clear").wait_for(timeout=20000)
+    assert home.get_by_role("button", name=f"Clear for {label}").count() == 1
+    assert ad.get_by_role("link", name="Open the planner").count() == 0
+    ad.screenshot(path=f"{out}/advising-home.png")
+    ad.goto(f"{WEB}/advising")
+    row = ad.locator("ul[aria-label='Ready to clear'] > li").filter(has_text="Check Student")
+    row.wait_for(timeout=20000)
+    step("Home shows the advisor the students ready to clear, not the student landing page")
 
     row.get_by_role("button", name="View plan").click()
     row.get_by_text(f"{label} · next").wait_for()
@@ -118,12 +140,11 @@ with sync_playwright() as p:
     ad.screenshot(path=f"{out}/advising.png", full_page=True)
     step(f"advisor clears {label}; the student moves to Cleared")
 
-    st = sign_in(b, student_email)
+    st.goto(f"{WEB}/planner")
     st.get_by_label("Mentor approval").get_by_text(f"{advisor_name} cleared you for {label}").wait_for(timeout=20000)
     st.screenshot(path=f"{out}/advising-student.png")
+    step("student sees the clearance in the planner header")
     st.goto(f"{WEB}/profile")
-    st.get_by_text(f"Your advisor is {advisor_name}").wait_for(timeout=20000)
-    step("student sees the clearance in the planner header and the advisor on Profile")
     st.get_by_label("Account: Check Student").click()
     st.locator("#account-menu").get_by_role("button", name="Sign out").click()
     st.wait_for_url(f"{WEB}/")

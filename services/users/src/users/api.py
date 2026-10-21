@@ -32,8 +32,8 @@ from users.db import (
     make_engine,
 )
 from users.schemas import (
-    AdviseeIn,
     AdviseeOut,
+    AdvisorChoice,
     AdvisorOut,
     ApprovalIn,
     ApprovalOut,
@@ -408,7 +408,7 @@ def review_plan(student_id: uuid.UUID, body: PlanDecisionIn, account: Me, db: DB
     return _review(db, student_id)
 
 
-# ---------- advisors: assigned students and semester clearances ----------
+# ---------- advisors: their students (chosen by the students) and semester clearances ----------
 
 
 def _clearances(db: Session, student_id: uuid.UUID) -> list[ClearanceOut]:
@@ -449,10 +449,37 @@ def _my_advisee(db: Session, account: Account, student_id: uuid.UUID) -> Account
     return db.get(Account, student_id)
 
 
+@app.get("/advisors", response_model=list[AdvisorOut])
+def list_advisors(account: Me, db: DB) -> list[Account]:
+    """Every advisor, for a student choosing the one AUI assigned them (signed-in users only)."""
+    stmt = select(Account).where(Account.role == "advisor").order_by(Account.name)
+    return list(db.scalars(stmt))
+
+
 @app.get("/me/advisor", response_model=AdvisorOut | None)
 def my_advisor(account: Me, db: DB) -> Account | None:
     link = db.get(Advising, account.id)
     return db.get(Account, link.advisor_id) if link else None
+
+
+@app.put("/me/advisor", response_model=AdvisorOut | None)
+def choose_advisor(body: AdvisorChoice, account: Me, db: DB) -> Account | None:
+    """A student names the advisor AUI assigned them (or none); that advisor then sees them."""
+    if account.role != "student":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Only students choose an advisor")
+    advisor = db.get(Account, body.advisor_id) if body.advisor_id else None
+    if body.advisor_id and (advisor is None or advisor.role != "advisor"):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Advisor not found")
+    link = db.get(Advising, account.id)
+    if advisor is None:
+        if link:
+            db.delete(link)
+    elif link:
+        link.advisor_id = advisor.id
+    else:
+        db.add(Advising(student_id=account.id, advisor_id=advisor.id))
+    db.commit()
+    return advisor
 
 
 @app.get("/me/clearances", response_model=list[ClearanceOut])
@@ -472,33 +499,6 @@ def advisees(account: Me, db: DB) -> list[AdviseeOut]:
         .order_by(Account.name)
     )
     return [_advisee_out(db, s) for s in db.scalars(stmt)]
-
-
-@app.post("/advisor/students", response_model=AdviseeOut, status_code=status.HTTP_201_CREATED)
-def add_advisee(body: AdviseeIn, account: Me, db: DB) -> AdviseeOut:
-    """Add an assigned student by email or student ID (they must have a Lumen account)."""
-    _advisor(account)
-    if not body.email and not body.student_id:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Give an email or a student ID")
-    stmt = select(Account).where(Account.role == "student")
-    stmt = stmt.where(
-        Account.email == body.email.lower() if body.email else Account.student_id == body.student_id
-    )
-    student = db.scalars(stmt).first()
-    if student is None:
-        raise HTTPException(
-            status.HTTP_404_NOT_FOUND, "No student with that email or ID has a Lumen account yet"
-        )
-    link = db.get(Advising, student.id)
-    if link and link.advisor_id != account.id:
-        other = db.get(Account, link.advisor_id)
-        raise HTTPException(
-            status.HTTP_409_CONFLICT, f"{student.name} is already assigned to {other.name}"
-        )
-    if link is None:
-        db.add(Advising(student_id=student.id, advisor_id=account.id))
-        db.commit()
-    return _advisee_out(db, student)
 
 
 @app.delete("/advisor/students/{student_id}", status_code=status.HTTP_204_NO_CONTENT)

@@ -80,6 +80,7 @@ export default function PlanReviewBar({ state, plan, earnedCredits, readyReason 
     text = `✓ Approved by ${who} on ${day(review.data!.reviewed_at ?? review.data!.submitted_at)}`;
     const semester = nextSemester(plan);
     const adv = advisor.data?.name;
+    if (advisor.isSuccess && !adv) text += " · choose your advisor on your profile so they can clear you";
     if (adv && semester && clearances.data) {
       const cleared = clearanceState(clearances.data, semester);
       const when = termLabel(semester);

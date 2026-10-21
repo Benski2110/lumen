@@ -8,6 +8,8 @@ import { useAuth } from "@/lib/auth";
 import { loginHref } from "@/lib/redirect";
 import {
   getMyAdvisor,
+  listAdvisors,
+  setMyAdvisor,
   type Advisor,
   getMyMentor,
   getPlan,
@@ -52,17 +54,14 @@ function MentorPicker({ token }: { token: string }) {
   const [chosen, setChosen] = useState<string>("");
   const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
   const [error, setError] = useState<string | null>(null);
-  // The AUI advisor adds the student (A61); shown here, not chosen.
-  const [advisor, setAdvisor] = useState<Advisor | null | undefined>(undefined);
 
   useEffect(() => {
     let live = true;
-    Promise.all([listMentors(token), getMyMentor(token), getMyAdvisor(token)])
-      .then(([all, mine, adv]) => {
+    Promise.all([listMentors(token), getMyMentor(token)])
+      .then(([all, mine]) => {
         if (!live) return;
         setMentors(all);
         setChosen(mine?.id ?? "");
-        setAdvisor(adv);
       })
       .catch((e) => live && setError((e as Error).message));
     return () => {
@@ -112,18 +111,77 @@ function MentorPicker({ token }: { token: string }) {
         )}
         {mentors?.length === 0 && <span className="text-sm text-mute">No mentors have signed up yet.</span>}
       </div>
-      {advisor !== undefined && (
-        <p className="mt-5 border-t border-line pt-4 text-sm text-mute">
-          {advisor ? (
-            <>
-              Your advisor is <span className="font-medium text-ink">{advisor.name}</span> ({advisor.email}). They clear
-              you to register once your mentor has approved your plan.
-            </>
-          ) : (
-            "No advisor has added you yet. Your AUI advisor adds you by your student ID or email."
-          )}
+      {error && (
+        <p role="alert" className="mt-4 border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
+          {error}
         </p>
       )}
+    </section>
+  );
+}
+
+// The student names the advisor AUI assigned them; that advisor then sees them (A61).
+function AdvisorPicker({ token }: { token: string }) {
+  const [advisors, setAdvisors] = useState<Advisor[] | null>(null);
+  const [chosen, setChosen] = useState("");
+  const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    Promise.all([listAdvisors(token), getMyAdvisor(token)])
+      .then(([all, mine]) => {
+        if (!live) return;
+        setAdvisors(all);
+        setChosen(mine?.id ?? "");
+      })
+      .catch((e) => live && setError((e as Error).message));
+    return () => {
+      live = false;
+    };
+  }, [token]);
+
+  const choose = async (id: string) => {
+    setChosen(id);
+    setError(null);
+    setState("saving");
+    try {
+      await setMyAdvisor(token, id || null);
+      setState("saved");
+    } catch (e) {
+      setError((e as Error).message);
+      setState("idle");
+    }
+  };
+
+  return (
+    <section aria-labelledby="advisor-h" className="card p-6 md:p-8">
+      <h2 id="advisor-h" className="eyebrow">Your advisor</h2>
+      <p className="mt-3 text-sm leading-relaxed text-mute">
+        Choose the advisor AUI assigned you. Once your mentor approves your plan, they clear you to register.
+      </p>
+      <div className="mt-5 flex flex-wrap items-center gap-4">
+        <select
+          aria-label="Choose your advisor"
+          className="field min-w-64"
+          value={chosen}
+          disabled={advisors === null || state === "saving"}
+          onChange={(e) => choose(e.target.value)}
+        >
+          <option value="">{advisors === null ? "Loading…" : "No advisor"}</option>
+          {advisors?.map((a) => (
+            <option key={a.id} value={a.id}>
+              {a.name}
+            </option>
+          ))}
+        </select>
+        {state === "saved" && (
+          <span role="status" className="text-sm text-mute">
+            {chosen ? "Saved. Your advisor can now see your plan." : "Saved. No advisor can see your plan."}
+          </span>
+        )}
+        {advisors?.length === 0 && <span className="text-sm text-mute">No advisors have signed up yet.</span>}
+      </div>
       {error && (
         <p role="alert" className="mt-4 border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
           {error}
@@ -274,10 +332,11 @@ export default function Profile() {
       <div className="mt-12 grid gap-6 md:grid-cols-2">
         {user.role === "student" && <BacPicker />}
         {user.role === "student" && <MentorPicker token={token} />}
+        {user.role === "student" && <AdvisorPicker token={token} />}
         {user.role === "student" && <ExchangeCourses token={token} />}
         {user.role === "advisor" && (
           <section className="flex flex-wrap items-center justify-between gap-4 card p-6 md:col-span-2 md:p-8">
-            <p className="text-sm text-mute">Add the students assigned to you and clear them to register.</p>
+            <p className="text-sm text-mute">Students who choose you as their advisor appear on your dashboard.</p>
             <Link href="/advising" className="btn btn-primary">
               Open advisor dashboard
             </Link>

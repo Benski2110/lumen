@@ -78,8 +78,10 @@ Start `users` with both throwaway codes (`MENTOR_INVITE_CODE=check-code
 ADVISOR_INVITE_CODE=check-advise docker compose up -d users`), run
 `MENTOR_INVITE_CODE=check-code ADVISOR_INVITE_CODE=check-advise uv run --with playwright python .claude/skills/ui-check/advising_check.py <scratch-dir>`,
 then restart `users` without them. The advisor signs up through the form ("AUI advisor") and lands on
-`/advising` without the student tools in the bar or menu, adds a student with a mentor-approved
-plan by student ID (under "Ready to clear"), opens View plan, and clears the next semester (the
+`/advising` without the student tools in the bar or menu (no "Add a student" box); a student with
+a mentor-approved plan chooses that advisor on Profile ("Choose your advisor") and appears under
+"Ready to clear", also on Home (`/` is the advisor home: "1 student is ready for you to clear"
+with its Clear button); the advisor opens View plan, and clears the next semester (the
 student moves to "Cleared"); the student sees it in the planner header and the advisor on Profile,
 then signs out from the account button (initials) in the top bar; a change to the cleared semester
 shows under "Not ready yet".

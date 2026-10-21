@@ -59,11 +59,8 @@ class AdvisorOut(BaseModel):
     email: str
 
 
-class AdviseeIn(BaseModel):
-    """A student an advisor adds to their list, by email or by AUI student ID."""
-
-    email: EmailStr | None = None
-    student_id: StudentId | None = None
+class AdvisorChoice(BaseModel):
+    advisor_id: uuid.UUID | None  # None removes the advisor
 
 
 class ClearanceOut(BaseModel):

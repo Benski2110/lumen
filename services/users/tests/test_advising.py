@@ -1,4 +1,4 @@
-"""Advisors add their assigned students and clear them for a semester once the mentor approved."""
+"""Students name their advisor, who clears them for a semester once the mentor approved."""
 
 from test_api import auth
 from test_concerns import linked
@@ -13,6 +13,14 @@ def advisor(client, email="dr.idrissi@example.com", name="Dr. Idrissi"):
     r = client.post("/auth/register", json={**body, "invite_code": "let-me-advise"})
     assert r.status_code == 201
     return r.json()["access_token"]
+
+
+def choose(client, student, adv):
+    """The student picks the advisor (by the id the advisor list gives) and returns their id."""
+    me = client.get("/me", headers=auth(adv)).json()
+    r = client.put("/me/advisor", json={"advisor_id": me["id"]}, headers=auth(student))
+    assert r.status_code == 200 and r.json()["name"] == me["name"]
+    return client.get("/advisor/students", headers=auth(adv)).json()[0]["id"]
 
 
 def approved(client):
@@ -36,49 +44,50 @@ def test_advisors_need_their_own_invite_code(client):
     )
 
 
-def test_an_advisor_adds_a_student_who_then_sees_the_advisor(client):
+def test_a_student_chooses_the_advisor_who_then_sees_them(client):
     _, student = approved(client)
     adv = advisor(client)
-    r = client.post("/advisor/students", json={"email": "SARA@example.com"}, headers=auth(adv))
-    assert r.status_code == 201
-    assert (r.json()["name"], r.json()["mentor_name"], r.json()["review"]["status"]) == (
-        "Sara",
-        "Amal",
-        "approved",
-    )
-    assert client.get("/me/advisor", headers=auth(student)).json()["name"] == "Dr. Idrissi"
-    assert [s["name"] for s in client.get("/advisor/students", headers=auth(adv)).json()] == [
-        "Sara"
+    assert [a["name"] for a in client.get("/advisors", headers=auth(student)).json()] == [
+        "Dr. Idrissi"
     ]
+    choose(client, student, adv)
+    listed = client.get("/advisor/students", headers=auth(adv)).json()
+    assert [(s["name"], s["mentor_name"], s["review"]["status"]) for s in listed] == [
+        ("Sara", "Amal", "approved")
+    ]
+    assert client.get("/me/advisor", headers=auth(student)).json()["name"] == "Dr. Idrissi"
 
 
-def test_a_student_is_found_by_student_id_and_belongs_to_one_advisor(client):
+def test_changing_or_removing_the_advisor_moves_the_student(client):
     _, student = approved(client)
-    client.patch("/me", json={"name": "Sara", "student_id": "100000"}, headers=auth(student))
-    adv = advisor(client)
+    first, second = advisor(client), advisor(client, "other@example.com", "Dr. Other")
+    choose(client, student, first)
+    choose(client, student, second)
+    assert client.get("/advisor/students", headers=auth(first)).json() == []
+    client.put("/me/advisor", json={"advisor_id": None}, headers=auth(student))
+    assert client.get("/advisor/students", headers=auth(second)).json() == []
+    assert client.get("/me/advisor", headers=auth(student)).json() is None
+
+
+def test_only_students_choose_and_only_advisors_count(client):
+    mentor, student = approved(client)
+    mentor_id = client.get("/me", headers=auth(mentor)).json()["id"]
     assert (
-        client.post(
-            "/advisor/students", json={"student_id": "100000"}, headers=auth(adv)
-        ).status_code
-        == 201
-    )
-    assert (
-        client.post(
-            "/advisor/students", json={"student_id": "999999"}, headers=auth(adv)
-        ).status_code
+        client.put("/me/advisor", json={"advisor_id": mentor_id}, headers=auth(student)).status_code
         == 404
     )
-    other = advisor(client, "other@example.com", "Dr. Other")
-    r = client.post("/advisor/students", json={"student_id": "100000"}, headers=auth(other))
-    assert r.status_code == 409 and "Dr. Idrissi" in r.json()["detail"]
+    adv = advisor(client)
+    adv_id = client.get("/me", headers=auth(adv)).json()["id"]
+    assert (
+        client.put("/me/advisor", json={"advisor_id": adv_id}, headers=auth(mentor)).status_code
+        == 403
+    )
 
 
 def test_clearance_needs_the_mentors_approval(client):
     mentor, student = linked(client)
     adv = advisor(client)
-    sid = client.post(
-        "/advisor/students", json={"email": "sara@example.com"}, headers=auth(adv)
-    ).json()["id"]
+    sid = choose(client, student, adv)
     url = f"/advisor/students/{sid}/clearance"
     assert client.put(url, json=FALL, headers=auth(adv)).status_code == 409
 
@@ -96,12 +105,10 @@ def test_clearance_needs_the_mentors_approval(client):
     assert client.get("/me/clearances", headers=auth(student)).json() == []
 
 
-def test_only_the_assigned_advisor_clears_or_removes(client):
-    approved(client)
+def test_only_the_chosen_advisor_clears_or_removes(client):
+    _, student = approved(client)
     adv = advisor(client)
-    sid = client.post(
-        "/advisor/students", json={"email": "sara@example.com"}, headers=auth(adv)
-    ).json()["id"]
+    sid = choose(client, student, adv)
     other = advisor(client, "other@example.com", "Dr. Other")
     assert (
         client.put(f"/advisor/students/{sid}/clearance", json=FALL, headers=auth(other)).status_code

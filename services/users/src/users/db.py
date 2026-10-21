@@ -143,7 +143,7 @@ class PlanReview(Base):
 
 
 class Advising(Base):
-    """A student assigned to an AUI advisor; the advisor adds them (one advisor per student)."""
+    """A student's AUI advisor, named by the student (one advisor per student)."""
 
     __tablename__ = "advising"
 
