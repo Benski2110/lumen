@@ -57,6 +57,18 @@ with sync_playwright() as p:
     pg.wait_for_selector("text=Applied GIS (required)")
     print("ok  SSAH program: concentration select and SSAH Core requirement")
     pg.screenshot(path=f"{out}/editions-ssah.png")
+
+    # BBA (2025-2026): a concentration new in Fall 2025, and the Business Core requirement.
+    bba = [t for t in program.locator("option").all_inner_texts() if "Business Administration" in t]
+    assert bba, "BBA missing from the newest edition"
+    program.select_option(label=bba[0])
+    conc = pg.get_by_label("Concentration").first
+    conc.wait_for()
+    conc.select_option(label="Technology and Innovation Management")
+    pg.wait_for_selector("text=Business Major Common Core")
+    pg.wait_for_selector("text=Technology and Innovation Management (required)")
+    print("ok  BBA: concentration select and Business Core requirement")
+    pg.screenshot(path=f"{out}/editions-bba.png", full_page=True)
     b.close()
 
 print("console problems:", errors or "none")

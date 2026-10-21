@@ -9,6 +9,7 @@ export const AREA_TAGS: Record<string, string> = {
   "Mathematics, Sciences and Engineering": "MSE",
   "Mathematics and Basic Sciences": "MBS",
   "SSAH Core": "SSAH",
+  "Business Core": "BUS",
   "Major Core": "CORE",
   "Major Optional Courses": "OPT",
   Concentration: "CONC",

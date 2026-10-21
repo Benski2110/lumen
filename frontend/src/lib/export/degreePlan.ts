@@ -54,6 +54,7 @@ const AREA_CATEGORY: Record<string, Category> = {
   "Engineering Management": "core",
   "Renewable Energy Major": "core",
   "SSAH Core": "core",
+  "Business Core": "core",
   "Major Core": "core",
   "Major Optional Courses": "elective",
   Concentration: "elective",
@@ -75,6 +76,7 @@ const SCHOOL: Record<string, string> = {
   BSHRD: "SSAH",
   BSPSY: "SSAH",
   BSTPM: "SSAH",
+  BBA: "SBA",
 };
 
 // The plan may be exported once it reaches graduation: no errors, every requirement met and the
