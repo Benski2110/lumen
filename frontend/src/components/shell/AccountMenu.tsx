@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { useAuth } from "@/lib/auth";
 
-const ROLE = { student: "Student", mentor: "Peer mentor", advisor: "AUI advisor" } as const;
+export const ROLE_LABEL = { student: "Student", mentor: "Peer mentor", advisor: "AUI advisor" } as const;
 
 function initials(name: string) {
   const words = name.trim().split(/\s+/).filter((w) => /^\p{L}/u.test(w));
@@ -50,36 +50,43 @@ export default function AccountMenu({ hidden }: { hidden: boolean }) {
         aria-expanded={open}
         aria-controls="account-menu"
         onClick={() => setOpen(!open)}
-        className="grid size-9 place-items-center rounded-full border border-line bg-tint text-[12px] font-semibold text-ink transition-colors hover:border-ink"
+        className="account-button grid size-9 place-items-center rounded-full border border-line bg-tint text-[12px] font-semibold text-ink hover:border-ink"
       >
         {initials(user.name)}
       </button>
-      {open && (
-        <div
-          id="account-menu"
-          className="card absolute right-0 top-[calc(100%+10px)] w-64 overflow-hidden p-0 shadow-[var(--shadow-card)]"
-        >
-          <div className="border-b border-line px-4 py-3">
-            <p className="truncate text-sm font-semibold">{user.name}</p>
-            <p className="truncate text-[13px] text-mute">{user.email}</p>
-            <p className="mt-1 text-[12px] text-mute">{ROLE[user.role]}</p>
-          </div>
-          <Link href="/profile" className="block px-4 py-2.5 text-sm hover:bg-tint" onClick={() => setOpen(false)}>
-            Profile
-          </Link>
-          <button
-            type="button"
-            className="block w-full border-t border-line px-4 py-2.5 text-left text-sm font-medium hover:bg-tint"
-            onClick={() => {
-              setOpen(false);
-              logout();
-              router.replace("/");
-            }}
-          >
-            Sign out
-          </button>
+      {/* Always mounted, so it can animate out; `inert` keeps the closed card out of reach. */}
+      <div
+        id="account-menu"
+        data-open={open || undefined}
+        inert={!open}
+        className="account-card card absolute right-0 top-[calc(100%+10px)] w-64 overflow-hidden p-0 shadow-[var(--shadow-card)]"
+      >
+        <div className="border-b border-line px-4 py-3" style={{ "--row": 0 } as React.CSSProperties}>
+          <p className="truncate text-sm font-semibold">{user.name}</p>
+          <p className="truncate text-[13px] text-mute">{user.email}</p>
+          <p className="mt-1 text-[12px] text-mute">{ROLE_LABEL[user.role]}</p>
         </div>
-      )}
+        <Link
+          href="/profile"
+          className="block px-4 py-2.5 text-sm hover:bg-tint"
+          style={{ "--row": 1 } as React.CSSProperties}
+          onClick={() => setOpen(false)}
+        >
+          Profile
+        </Link>
+        <button
+          type="button"
+          className="block w-full border-t border-line px-4 py-2.5 text-left text-sm font-medium hover:bg-tint"
+          style={{ "--row": 2 } as React.CSSProperties}
+          onClick={() => {
+            setOpen(false);
+            logout();
+            router.replace("/");
+          }}
+        >
+          Sign out
+        </button>
+      </div>
     </div>
   );
 }

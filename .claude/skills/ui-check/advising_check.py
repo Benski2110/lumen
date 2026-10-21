@@ -129,6 +129,15 @@ with sync_playwright() as p:
     row.wait_for(timeout=20000)
     step("Home shows the advisor the students ready to clear, not the student landing page")
 
+    ad.goto(f"{WEB}/profile")
+    ad.get_by_text("AUI advisor").first.wait_for()
+    ad.get_by_role("heading", name="Your students").wait_for()
+    assert ad.get_by_role("heading", name="Saved plan").count() == 0
+    assert ad.get_by_role("link", name="Open planner").count() == 0
+    ad.screenshot(path=f"{out}/advising-profile.png", full_page=True)
+    ad.goto(f"{WEB}/advising")
+    step("the advisor's Profile shows their students, not a student's saved plan")
+
     row.get_by_role("button", name="View plan").click()
     row.get_by_text(f"{label} · next").wait_for()
     ad.screenshot(path=f"{out}/advising-plan.png", full_page=True)

@@ -307,3 +307,62 @@
     }
   }
 }
+
+/* Account card (top bar). It grows out of the initials button: a soft fade and settle from
+   just above on the iOS drawer curve, its rows rising just after, like the menu's labels; it
+   closes on the same curve, a little faster. Transitions, not keyframes, so a quick second click
+   reverses it mid-way. With reduced motion it only fades. */
+@layer components {
+  .account-button {
+    transition: border-color 150ms ease, transform 160ms ease-out;
+  }
+  .account-button:active {
+    transform: scale(0.97);
+  }
+  .account-card {
+    --account-ease: cubic-bezier(0.32, 0.72, 0, 1);
+    transform-origin: top right;
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+    visibility: hidden;
+    transition:
+      opacity 180ms var(--account-ease),
+      transform 180ms var(--account-ease),
+      visibility 0s linear 180ms;
+  }
+  .account-card[data-open] {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    transition:
+      opacity 260ms var(--account-ease),
+      transform 260ms var(--account-ease),
+      visibility 0s;
+  }
+  .account-card > * {
+    opacity: 0;
+    transform: translateY(3px);
+    transition:
+      opacity 140ms var(--account-ease),
+      transform 140ms var(--account-ease);
+  }
+  .account-card[data-open] > * {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 280ms var(--account-ease),
+      transform 280ms var(--account-ease);
+    transition-delay: calc(var(--row, 0) * 30ms + 30ms);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .account-button:active,
+    .account-card,
+    .account-card > *,
+    .account-card[data-open] > * {
+      transform: none;
+    }
+    .account-card[data-open] > * {
+      transition-delay: 0s;
+    }
+  }
+}

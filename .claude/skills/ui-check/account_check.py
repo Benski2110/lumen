@@ -57,7 +57,7 @@ with sync_playwright() as p:
 
     # Profile
     pg.goto("http://localhost:3000/profile")
-    pg.wait_for_selector("text=Check User")
+    pg.get_by_role("heading", name="Check User").wait_for()
     pg.wait_for_selector("text=CSYS")
     pg.screenshot(path=f"{out}/profile.png")
     pg.get_by_label("Name").fill("Renamed User")
