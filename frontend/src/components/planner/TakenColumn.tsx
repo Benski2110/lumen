@@ -1,5 +1,6 @@
 import type { Course, CompletedEntry, Issue } from "@/lib/audit";
 import { isPlaceholder, termLabel, type EarlierEntry, type TakenSemester } from "@/lib/plan";
+import { formatGpa } from "@/lib/gpa";
 import { earnsCredit, needsRetake, retakeNote } from "@/lib/grades";
 
 // AUI grades, highest first (the same list the Completed card uses).
@@ -12,11 +13,12 @@ interface Props {
   issues: Issue[];
   onGrade: (course: string, grade: string) => void;
   onRemove: (course: string) => void;
+  gpa?: number | null; // this semester's GPA (lib/gpa.ts)
 }
 
 // A semester already taken: its courses with the grades earned. Unlike a planned semester
 // nothing can be dragged in or out; a grade can still be corrected.
-export default function TakenColumn({ semester, catalog, issues, onGrade, onRemove }: Props) {
+export default function TakenColumn({ semester, catalog, issues, onGrade, onRemove, gpa }: Props) {
   const label = termLabel(semester);
   // Passed courses count toward the semester's credits (failed and withdrawn ones earn none).
   const credits = [...semester.entries, ...semester.earlier]
@@ -32,6 +34,7 @@ export default function TakenColumn({ semester, catalog, issues, onGrade, onRemo
             Taken
           </span>
           {credits} SCH
+          {gpa !== undefined && gpa !== null && <span>· GPA {formatGpa(gpa)}</span>}
         </span>
       </header>
       <ul className="flex flex-col">

@@ -126,3 +126,11 @@ Planner layout (user's pick B, 2026-10-21): the setup controls fold into a "Plan
 (open only for an empty plan; "Edit" opens it, Clear is inside), completed courses into a
 "Completed courses" line, and semesters already taken into a "Taken" line per year. A check that
 changes setup on a plan with semesters clicks "Edit" first; read the choices from the summary line.
+
+## GPA (header, taken semesters, GPA tab)
+
+`uv run --with playwright python .claude/skills/ui-check/gpa_check.py <scratch-dir>`. A student with
+two taken semesters of invented grades: the header's GPA, the "Taken" line's per-semester GPA and
+the GPA tab (expected grades, new CGPA, the semester GPA needed for a target) are compared with
+values the script works out from the catalog's grade points (A62).
+

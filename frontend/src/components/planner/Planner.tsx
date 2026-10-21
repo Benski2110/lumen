@@ -42,6 +42,8 @@ import {
 } from "@/lib/plan";
 import CompletedColumn from "./CompletedColumn";
 import Fold from "./Fold";
+import GpaPanel from "./GpaPanel";
+import { cumulative, formatGpa, gpaOf, semesterGpas, truncGpa } from "@/lib/gpa";
 import { earnsCredit } from "@/lib/grades";
 import { prefersReducedMotion } from "@/lib/motion";
 import { useAuth } from "@/lib/auth";
@@ -70,6 +72,7 @@ const TOOLS = [
   { id: "needed", label: "Still needed" },
   { id: "requirements", label: "Requirements" },
   { id: "whatif", label: "What-If" },
+  { id: "gpa", label: "GPA" },
   { id: "advisor", label: "Ask Lumen" },
 ] as const;
 type Tool = (typeof TOOLS)[number]["id"];
@@ -375,6 +378,10 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
     .filter((c) => earnsCredit(c.grade))
     .reduce((n, c) => n + (catalog.get(c.course)?.credits ?? 0), 0);
 
+  // GPA of each taken semester and so far, from the completed grades (A62).
+  const gpas = semesterGpas(plan, catalog);
+  const cgpa = gpaOf(cumulative(plan, catalog));
+
   // One semester's cards: taken (with grades) and/or planned; `part` picks one of them.
   const renderTerm = (ref: TermRef, part: "both" | "taken" | "planned" = "both") => {
     const key = termKey(ref);
@@ -385,6 +392,7 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
         {done && (
           <TakenColumn
             semester={done}
+            gpa={gpas.get(key)}
             catalog={catalog}
             issues={result?.issues ?? []}
             onGrade={(course, grade) =>
@@ -462,6 +470,7 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
         onAddSemester={addSemester}
         exportReason={exportReason}
         onExport={exportPlan}
+        gpa={cgpa === null ? null : truncGpa(cgpa)}
         review={
           <PlanReviewBar
             state={{ plan: stored, start, allowSummer }}
@@ -533,7 +542,7 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
         onDragCancel={() => setDragging(null)}
         accessibility={{ announcements }}
       >
-        <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_360px]">
+        <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_384px]">
           <section aria-label="Planned semesters" className="flex flex-col">
             <YearRow label="Completed" wide>
               <Fold
@@ -575,7 +584,15 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
                 const planned = y.terms.filter((r) => !isTaken(r) || plan.terms.some((p) => termKey(p) === termKey(r)));
                 return (
                   <YearRow key={y.year} label={label} sub={sub} wide>
-                    <Fold label="Taken" summary={`${past.map(termLabel).join(", ")} · ${entries.length} courses · ${credits} SCH`}>
+                    <Fold
+                      label="Taken"
+                      summary={`${past
+                        .map((r) => {
+                          const g = gpas.get(termKey(r));
+                          return g === undefined || g === null ? termLabel(r) : `${termLabel(r)} (GPA ${formatGpa(g)})`;
+                        })
+                        .join(", ")} · ${entries.length} courses · ${credits} SCH`}
+                    >
                       <div className={grid}>{past.map((r) => renderTerm(r, "taken"))}</div>
                     </Fold>
                     {planned.length > 0 && <div className={`mt-5 ${grid}`}>{planned.map((r) => renderTerm(r, "planned"))}</div>}
@@ -598,7 +615,8 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
           </section>
 
           <aside className="card flex flex-col lg:sticky lg:top-[74px] lg:max-h-[calc(100vh-90px)]">
-            <div role="tablist" aria-label="Planning tools" className="flex border-b border-line">
+            {/* Five tabs fit the panel on wide screens; on a phone the row scrolls sideways. */}
+            <div role="tablist" aria-label="Planning tools" className="flex overflow-x-auto border-b border-line" data-lenis-prevent>
               {TOOLS.map((t) => (
                 <button
                   key={t.id}
@@ -607,7 +625,7 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
                   id={`tab-${t.id}`}
                   aria-selected={tool === t.id}
                   aria-controls={`panel-${t.id}`}
-                  className={`flex-1 whitespace-nowrap px-3 py-3.5 text-[13px] font-medium transition-colors ${
+                  className={`flex-1 whitespace-nowrap px-2 py-3.5 text-[13px] font-medium transition-colors ${
                     tool === t.id ? "bg-ink text-paper" : "text-mute hover:text-ink"
                   }`}
                   onClick={() => setTool(t.id)}
@@ -647,6 +665,9 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
               ) : (
                 <p className="p-5 text-sm text-mute">Add a semester to try What-If scenarios.</p>
               )}
+            </div>
+            <div role="tabpanel" id="panel-gpa" aria-labelledby="tab-gpa" hidden={tool !== "gpa"} className={tool === "gpa" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+              <GpaPanel plan={plan} catalog={catalog} />
             </div>
             <div role="tabpanel" id="panel-advisor" aria-labelledby="tab-advisor" hidden={tool !== "advisor"} className={tool === "advisor" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
               <AdvisorPanel

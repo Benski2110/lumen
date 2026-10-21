@@ -18,6 +18,7 @@ interface Props {
   onExport: () => void;
   onFix: () => void;
   review?: React.ReactNode; // the mentor-approval line, for freshmen and sophomores
+  gpa?: number | null; // cumulative GPA so far, already cut to two decimals; null with no grades
 }
 
 // The planner's headline: plan title, big live numbers, progress by requirement area,
@@ -39,7 +40,7 @@ export default function PlannerHero(props: Props) {
   }).filter((a) => a.required > 0);
   const totalRequired = areas.reduce((n, a) => n + a.required, 0) || 1;
 
-  const stats: [string, number | undefined, string, string?][] = [
+  const stats: [string, number | undefined, string, string?, number?][] = [
     [
       "Credits",
       result?.total_credits,
@@ -50,6 +51,7 @@ export default function PlannerHero(props: Props) {
     ],
     ["Requirements", result ? met : undefined, `/ ${result?.requirements.length ?? "—"}`],
     ["Problems", result ? errors : undefined, errors ? "to fix" : "none", errors ? "text-danger-line" : ""],
+    ["GPA", props.gpa ?? undefined, props.gpa === null || props.gpa === undefined ? "no grades yet" : "cumulative", "", 2],
     ["Semesters", plan.terms.length, last ? `to ${termLabel(last)}` : "planned"],
   ];
 
@@ -103,13 +105,13 @@ export default function PlannerHero(props: Props) {
           </div>
         </div>
 
-        <dl className="mt-10 grid grid-cols-2 gap-6 border-t border-on-panel/15 pt-6 md:grid-cols-4">
-          {stats.map(([label, value, suffix, tone]) => (
+        <dl className="mt-10 grid grid-cols-2 gap-6 border-t border-on-panel/15 pt-6 md:grid-cols-5">
+          {stats.map(([label, value, suffix, tone, decimals]) => (
             <div key={label}>
               <dt className="text-[13px] font-medium text-on-panel/55">{label}</dt>
               <dd className="mt-1 flex items-baseline gap-2">
                 <span className={`font-display text-[clamp(2rem,3.4vw,2.75rem)] font-semibold leading-none tracking-[-0.03em] tabular-nums ${tone ?? ""}`}>
-                  {value === undefined ? "—" : <CountUp to={value} duration={0.8} />}
+                  {value === undefined ? "—" : <CountUp to={value} duration={0.8} decimals={decimals} />}
                 </span>
                 <span className="text-sm text-on-panel/50">{suffix}</span>
               </dd>

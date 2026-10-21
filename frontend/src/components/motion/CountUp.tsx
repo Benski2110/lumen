@@ -5,8 +5,19 @@ import { useEffect, useRef } from "react";
 
 import { prefersReducedMotion } from "@/lib/motion";
 
-// Counts from the previous value to `to` whenever it changes (0 on first render).
-export default function CountUp({ to, duration = 1.2, className }: { to: number; duration?: number; className?: string }) {
+// Counts from the previous value to `to` whenever it changes (0 on first render), showing
+// `decimals` places (a GPA: 3.42).
+export default function CountUp({
+  to,
+  duration = 1.2,
+  decimals = 0,
+  className,
+}: {
+  to: number;
+  duration?: number;
+  decimals?: number;
+  className?: string;
+}) {
   const ref = useRef<HTMLSpanElement>(null);
   const shown = useRef(0);
 
@@ -15,7 +26,7 @@ export default function CountUp({ to, duration = 1.2, className }: { to: number;
     if (!el) return;
     if (prefersReducedMotion()) {
       shown.current = to;
-      el.textContent = String(to);
+      el.textContent = to.toFixed(decimals);
       return;
     }
     const state = { v: shown.current };
@@ -25,17 +36,17 @@ export default function CountUp({ to, duration = 1.2, className }: { to: number;
       ease: "power3.out",
       onUpdate: () => {
         shown.current = state.v;
-        el.textContent = String(Math.round(state.v));
+        el.textContent = decimals ? state.v.toFixed(decimals) : String(Math.round(state.v));
       },
     });
     return () => {
       tween.kill();
     };
-  }, [to, duration]);
+  }, [to, duration, decimals]);
 
   return (
     <span ref={ref} className={`tabular-nums ${className ?? ""}`}>
-      {0}
+      {(0).toFixed(decimals)}
     </span>
   );
 }

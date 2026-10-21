@@ -13,6 +13,7 @@
 // The page header (name, ID, address) matches none of these and is never read or shown.
 
 import type { Term, TermRef } from "@/lib/audit";
+import { GRADE_POINTS } from "../grades";
 import { GRADES, LATEST, label, settle, type ParsedTranscript, type TranscriptCourse } from "./parse";
 
 export interface OcrWord {
@@ -55,9 +56,7 @@ export interface ScanResult {
 }
 
 // AUI grade points per credit (quality points = points x credits; A+ and A both carry 4.00).
-const POINTS: Record<string, number> = {
-  "A+": 4, A: 4, "A-": 3.67, "B+": 3.33, B: 3, "B-": 2.67, "C+": 2.33, C: 2, "C-": 1.67, "D+": 1.33, D: 1, F: 0,
-};
+const POINTS = GRADE_POINTS;
 // Grades that carry no quality points (pass/fail, labs, withdrawals).
 const NO_POINTS = new Set(["P", "NRP", "W", "WF", "WP", "NG", "CR"]);
 const ALL_GRADES = new Set([...GRADES, "NG", "CR"]);
