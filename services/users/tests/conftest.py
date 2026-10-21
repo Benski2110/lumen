@@ -10,6 +10,7 @@ from users.db import SCHEMA
 @pytest.fixture
 def client(monkeypatch):
     monkeypatch.setenv("MENTOR_INVITE_CODE", "let-me-mentor")
+    monkeypatch.setenv("ADVISOR_INVITE_CODE", "let-me-advise")
     # One in-memory SQLite database shared across the test client's threads.
     app.state.engine = create_engine(
         "sqlite://",

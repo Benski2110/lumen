@@ -8,7 +8,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, EmailStr, Field, StringConstraints
 
-Role = Literal["student", "mentor"]
+Role = Literal["student", "mentor", "advisor"]
 Bac = Literal["moroccan", "french", "international"]
 
 
@@ -17,7 +17,7 @@ class RegisterIn(BaseModel):
     password: str = Field(min_length=8, max_length=128)
     name: str = Field(min_length=1, max_length=120)
     role: Role = "student"
-    invite_code: str | None = None  # required to register as a mentor
+    invite_code: str | None = None  # required to register as a mentor or an advisor
 
 
 class LoginIn(BaseModel):
@@ -49,6 +49,38 @@ class MentorOut(BaseModel):
 
     id: uuid.UUID
     name: str
+
+
+class AdvisorOut(BaseModel):
+    """What a student sees of the advisor they are assigned to."""
+
+    id: uuid.UUID
+    name: str
+    email: str
+
+
+class AdviseeIn(BaseModel):
+    """A student an advisor adds to their list, by email or by AUI student ID."""
+
+    email: EmailStr | None = None
+    student_id: StudentId | None = None
+
+
+class ClearanceOut(BaseModel):
+    """An advisor's clearance for one semester: the courses cleared, by whom and when."""
+
+    term: Literal["fall", "spring", "summer"]
+    year: int
+    courses: list[str]
+    advisor_name: str
+    cleared_at: datetime
+
+
+class ClearanceIn(BaseModel):
+    term: Literal["fall", "spring", "summer"]
+    year: int = Field(ge=2000, le=2100)
+    courses: list[str] = Field(default_factory=list, max_length=20)
+    cleared: bool = True  # False withdraws the clearance
 
 
 class MentorChoice(BaseModel):
@@ -91,6 +123,26 @@ class ApprovalIn(BaseModel):
     approved: bool = True  # False withdraws the approval
 
 
+class PlanReviewOut(BaseModel):
+    """A degree plan sent to the mentor: what was sent and the mentor's answer."""
+
+    status: Literal["submitted", "approved", "returned"]
+    snapshot: dict
+    comment: str = ""
+    mentor_name: str | None = None
+    submitted_at: datetime
+    reviewed_at: datetime | None = None
+
+
+class PlanSubmitIn(BaseModel):
+    snapshot: dict  # the plan as the student sends it
+
+
+class PlanDecisionIn(BaseModel):
+    decision: Literal["approve", "return"]
+    comment: str = Field("", max_length=1000)  # what to fix, when sending it back
+
+
 class StudentOut(BaseModel):
     """One of a mentor's students, with the plan they saved most recently."""
 
@@ -101,6 +153,7 @@ class StudentOut(BaseModel):
     linked_at: datetime
     plan: PlanOut | None
     approvals: list[ApprovalOut] = Field(default_factory=list)
+    review: PlanReviewOut | None = None
 
 
 class ConcernMessage(BaseModel):
@@ -128,3 +181,16 @@ class ConcernOut(BaseModel):
 
 class ConcernPatch(BaseModel):
     resolved: bool
+
+
+class AdviseeOut(BaseModel):
+    """One of an advisor's students: the latest plan, the mentor's review and the clearances."""
+
+    id: uuid.UUID
+    name: str
+    email: str
+    student_id: str | None = None
+    mentor_name: str | None = None
+    plan: PlanOut | None
+    review: PlanReviewOut | None = None
+    clearances: list[ClearanceOut] = Field(default_factory=list)

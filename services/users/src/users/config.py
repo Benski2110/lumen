@@ -19,3 +19,8 @@ def jwt_secret() -> str:
 def mentor_invite_code() -> str | None:
     """Code that lets someone register as a mentor; unset means mentors cannot self-register."""
     return os.environ.get("MENTOR_INVITE_CODE") or None
+
+
+def advisor_invite_code() -> str | None:
+    """Code that lets an AUI advisor register; unset means advisors cannot self-register."""
+    return os.environ.get("ADVISOR_INVITE_CODE") or None

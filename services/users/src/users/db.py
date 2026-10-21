@@ -36,7 +36,7 @@ class Account(Base):
     email: Mapped[str] = mapped_column(String(254), unique=True, index=True)
     name: Mapped[str] = mapped_column(String(120))
     password_hash: Mapped[str] = mapped_column(String(255))
-    role: Mapped[str] = mapped_column(String(16))  # "student" | "mentor"
+    role: Mapped[str] = mapped_column(String(16))  # "student" | "mentor" | "advisor"
     # Baccalaureate: "moroccan" | "french" | "international"; None until the student says.
     bac: Mapped[str | None] = mapped_column(String(16), nullable=True)
     student_id: Mapped[str | None] = mapped_column(String(10), nullable=True)
@@ -116,6 +116,65 @@ class ExchangeApproval(Base):
     )
     mentor_name: Mapped[str] = mapped_column(String(120))
     approved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class PlanReview(Base):
+    """A student's degree plan sent to their mentor, and the mentor's answer.
+
+    `snapshot` is the plan as sent (opaque here, like `plan.data`), so a later edit can be told
+    apart from what the mentor approved. One review per student; sending again replaces it.
+    """
+
+    __tablename__ = "plan_review"
+
+    student_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(f"{SCHEMA}.account.id", ondelete="CASCADE"), primary_key=True
+    )
+    status: Mapped[str] = mapped_column(String(16))  # "submitted" | "approved" | "returned"
+    snapshot: Mapped[dict] = mapped_column(JSON)
+    comment: Mapped[str] = mapped_column(String(1000), default="")
+    # The reviewing mentor, kept by name too so a review outlives a change of mentor.
+    mentor_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey(f"{SCHEMA}.account.id", ondelete="SET NULL"), nullable=True
+    )
+    mentor_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    submitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class Advising(Base):
+    """A student assigned to an AUI advisor; the advisor adds them (one advisor per student)."""
+
+    __tablename__ = "advising"
+
+    student_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(f"{SCHEMA}.account.id", ondelete="CASCADE"), primary_key=True
+    )
+    advisor_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(f"{SCHEMA}.account.id", ondelete="CASCADE"), index=True
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class Clearance(Base):
+    """An advisor's clearance for a student to register for one semester.
+
+    `courses` are the semester's courses when cleared, so a later change can be told apart.
+    """
+
+    __tablename__ = "clearance"
+
+    student_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(f"{SCHEMA}.account.id", ondelete="CASCADE"), primary_key=True
+    )
+    term: Mapped[str] = mapped_column(String(8), primary_key=True)
+    year: Mapped[int] = mapped_column(primary_key=True)
+    courses: Mapped[list] = mapped_column(JSON)
+    advisor_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey(f"{SCHEMA}.account.id", ondelete="SET NULL"), nullable=True
+    )
+    advisor_name: Mapped[str] = mapped_column(String(120))
+    cleared_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
 def make_engine(url: str) -> Engine:

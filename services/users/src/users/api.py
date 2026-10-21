@@ -21,24 +21,35 @@ from sqlalchemy.orm import Session
 from users import config, security
 from users.db import (
     Account,
+    Advising,
+    Clearance,
     Concern,
     ExchangeApproval,
     Mentorship,
+    PlanReview,
     SavedPlan,
     create_tables,
     make_engine,
 )
 from users.schemas import (
+    AdviseeIn,
+    AdviseeOut,
+    AdvisorOut,
     ApprovalIn,
     ApprovalOut,
+    ClearanceIn,
+    ClearanceOut,
     ConcernIn,
     ConcernOut,
     ConcernPatch,
     LoginIn,
     MentorChoice,
     MentorOut,
+    PlanDecisionIn,
     PlanIn,
     PlanOut,
+    PlanReviewOut,
+    PlanSubmitIn,
     PlanSummary,
     RegisterIn,
     StudentOut,
@@ -121,10 +132,14 @@ def health() -> dict:
 
 @app.post("/auth/register", response_model=TokenOut, status_code=status.HTTP_201_CREATED)
 def register(body: RegisterIn, db: DB) -> TokenOut:
-    if body.role == "mentor":
-        expected = config.mentor_invite_code()
+    if body.role in ("mentor", "advisor"):
+        expected = (
+            config.mentor_invite_code() if body.role == "mentor" else config.advisor_invite_code()
+        )
         if expected is None or not hmac.compare_digest(body.invite_code or "", expected):
-            raise HTTPException(status.HTTP_403_FORBIDDEN, "A valid mentor invite code is required")
+            raise HTTPException(
+                status.HTTP_403_FORBIDDEN, f"A valid {body.role} invite code is required"
+            )
     account = Account(
         email=body.email.lower(),
         name=body.name.strip(),
@@ -261,12 +276,7 @@ def my_students(account: Me, db: DB) -> list[StudentOut]:
     ).all()
     students = []
     for student, linked_at in rows:
-        plan = db.scalars(
-            select(SavedPlan)
-            .where(SavedPlan.owner_id == student.id)
-            .order_by(SavedPlan.updated_at.desc())
-            .limit(1)
-        ).first()
+        plan = _latest_plan(db, student.id)
         students.append(
             StudentOut(
                 id=student.id,
@@ -276,9 +286,19 @@ def my_students(account: Me, db: DB) -> list[StudentOut]:
                 linked_at=linked_at,
                 plan=PlanOut.model_validate(plan, from_attributes=True) if plan else None,
                 approvals=_approvals(db, student.id),
+                review=_review(db, student.id),
             )
         )
     return students
+
+
+def _latest_plan(db: Session, student_id: uuid.UUID) -> SavedPlan | None:
+    return db.scalars(
+        select(SavedPlan)
+        .where(SavedPlan.owner_id == student_id)
+        .order_by(SavedPlan.updated_at.desc())
+        .limit(1)
+    ).first()
 
 
 # ---------- exchange courses approved by the mentor ----------
@@ -320,6 +340,202 @@ def approve_exchange(
         approval.approved_at = datetime.now(UTC)
     db.commit()
     return _approvals(db, student_id)
+
+
+# ---------- degree plans sent to the mentor ----------
+
+
+def _review(db: Session, student_id: uuid.UUID) -> PlanReviewOut | None:
+    review = db.get(PlanReview, student_id)
+    return PlanReviewOut.model_validate(review, from_attributes=True) if review else None
+
+
+@app.get("/me/plan-review", response_model=PlanReviewOut | None)
+def my_review(account: Me, db: DB) -> PlanReviewOut | None:
+    """The student's degree plan as last sent to their mentor, and the mentor's answer."""
+    return _review(db, account.id)
+
+
+@app.put("/me/plan-review", response_model=PlanReviewOut)
+def submit_plan(body: PlanSubmitIn, account: Me, db: DB) -> PlanReviewOut:
+    """Send the degree plan to the student's mentor; replaces any earlier review."""
+    if account.role != "student":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Only students send their plan")
+    if db.get(Mentorship, account.id) is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Choose a mentor on your profile first")
+    review = db.get(PlanReview, account.id)
+    if review is None:
+        review = PlanReview(student_id=account.id)
+        db.add(review)
+    review.status = "submitted"
+    review.snapshot = body.snapshot
+    review.comment = ""
+    review.mentor_id = None
+    review.mentor_name = None
+    review.submitted_at = datetime.now(UTC)
+    review.reviewed_at = None
+    db.commit()
+    return _review(db, account.id)
+
+
+@app.delete("/me/plan-review", status_code=status.HTTP_204_NO_CONTENT)
+def withdraw_plan(account: Me, db: DB) -> Response:
+    """Take back a plan the mentor has not answered yet."""
+    review = db.get(PlanReview, account.id)
+    if review is not None and review.status == "submitted":
+        db.delete(review)
+        db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@app.put("/mentor/students/{student_id}/plan-review", response_model=PlanReviewOut)
+def review_plan(student_id: uuid.UUID, body: PlanDecisionIn, account: Me, db: DB) -> PlanReviewOut:
+    """Approve a student's sent plan, or send it back with a comment."""
+    if account.role != "mentor":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Only mentors review plans")
+    link = db.get(Mentorship, student_id)
+    if link is None or link.mentor_id != account.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Student not found")
+    review = db.get(PlanReview, student_id)
+    if review is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "The student has not sent a plan")
+    review.status = "approved" if body.decision == "approve" else "returned"
+    review.comment = body.comment.strip()
+    review.mentor_id = account.id
+    review.mentor_name = account.name
+    review.reviewed_at = datetime.now(UTC)
+    db.commit()
+    return _review(db, student_id)
+
+
+# ---------- advisors: assigned students and semester clearances ----------
+
+
+def _clearances(db: Session, student_id: uuid.UUID) -> list[ClearanceOut]:
+    stmt = select(Clearance).where(Clearance.student_id == student_id)
+    rows = sorted(
+        db.scalars(stmt), key=lambda c: (c.year, {"spring": 0, "summer": 1, "fall": 2}[c.term])
+    )
+    return [ClearanceOut.model_validate(c, from_attributes=True) for c in rows]
+
+
+def _advisee_out(db: Session, student: Account) -> AdviseeOut:
+    link = db.get(Mentorship, student.id)
+    mentor = db.get(Account, link.mentor_id) if link else None
+    plan = _latest_plan(db, student.id)
+    return AdviseeOut(
+        id=student.id,
+        name=student.name,
+        email=student.email,
+        student_id=student.student_id,
+        mentor_name=mentor.name if mentor else None,
+        plan=PlanOut.model_validate(plan, from_attributes=True) if plan else None,
+        review=_review(db, student.id),
+        clearances=_clearances(db, student.id),
+    )
+
+
+def _advisor(account: Account) -> None:
+    if account.role != "advisor":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Only advisors have advisees")
+
+
+def _my_advisee(db: Session, account: Account, student_id: uuid.UUID) -> Account:
+    _advisor(account)
+    link = db.get(Advising, student_id)
+    # 404 for someone else's student, as for plans, so ids cannot be probed.
+    if link is None or link.advisor_id != account.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Student not found")
+    return db.get(Account, student_id)
+
+
+@app.get("/me/advisor", response_model=AdvisorOut | None)
+def my_advisor(account: Me, db: DB) -> Account | None:
+    link = db.get(Advising, account.id)
+    return db.get(Account, link.advisor_id) if link else None
+
+
+@app.get("/me/clearances", response_model=list[ClearanceOut])
+def my_clearances(account: Me, db: DB) -> list[ClearanceOut]:
+    """The semesters the student's advisor has cleared them to register for."""
+    return _clearances(db, account.id)
+
+
+@app.get("/advisor/students", response_model=list[AdviseeOut])
+def advisees(account: Me, db: DB) -> list[AdviseeOut]:
+    """An advisor's assigned students, each with their plan, review and clearances."""
+    _advisor(account)
+    stmt = (
+        select(Account)
+        .join(Advising, Advising.student_id == Account.id)
+        .where(Advising.advisor_id == account.id)
+        .order_by(Account.name)
+    )
+    return [_advisee_out(db, s) for s in db.scalars(stmt)]
+
+
+@app.post("/advisor/students", response_model=AdviseeOut, status_code=status.HTTP_201_CREATED)
+def add_advisee(body: AdviseeIn, account: Me, db: DB) -> AdviseeOut:
+    """Add an assigned student by email or student ID (they must have a Lumen account)."""
+    _advisor(account)
+    if not body.email and not body.student_id:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Give an email or a student ID")
+    stmt = select(Account).where(Account.role == "student")
+    stmt = stmt.where(
+        Account.email == body.email.lower() if body.email else Account.student_id == body.student_id
+    )
+    student = db.scalars(stmt).first()
+    if student is None:
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND, "No student with that email or ID has a Lumen account yet"
+        )
+    link = db.get(Advising, student.id)
+    if link and link.advisor_id != account.id:
+        other = db.get(Account, link.advisor_id)
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, f"{student.name} is already assigned to {other.name}"
+        )
+    if link is None:
+        db.add(Advising(student_id=student.id, advisor_id=account.id))
+        db.commit()
+    return _advisee_out(db, student)
+
+
+@app.delete("/advisor/students/{student_id}", status_code=status.HTTP_204_NO_CONTENT)
+def remove_advisee(student_id: uuid.UUID, account: Me, db: DB) -> Response:
+    _my_advisee(db, account, student_id)
+    db.delete(db.get(Advising, student_id))
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@app.put("/advisor/students/{student_id}/clearance", response_model=list[ClearanceOut])
+def clear_semester(
+    student_id: uuid.UUID, body: ClearanceIn, account: Me, db: DB
+) -> list[ClearanceOut]:
+    """Clear a student to register for one semester (or withdraw it). The mentor approves the
+    plan first; that the plan has not changed since is checked by the dashboard, which can read it.
+    """
+    _my_advisee(db, account, student_id)
+    clearance = db.get(Clearance, (student_id, body.term, body.year))
+    if not body.cleared:
+        if clearance is not None:
+            db.delete(clearance)
+    else:
+        review = db.get(PlanReview, student_id)
+        if review is None or review.status != "approved":
+            raise HTTPException(
+                status.HTTP_409_CONFLICT, "The student's mentor has not approved the plan yet"
+            )
+        if clearance is None:
+            clearance = Clearance(student_id=student_id, term=body.term, year=body.year)
+            db.add(clearance)
+        clearance.courses = body.courses
+        clearance.advisor_id = account.id
+        clearance.advisor_name = account.name
+        clearance.cleared_at = datetime.now(UTC)
+    db.commit()
+    return _clearances(db, student_id)
 
 
 # ---------- concerns shared with the mentor ----------
