@@ -215,9 +215,11 @@ export default function TopNav() {
             aria-controls="site-menu"
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setMenu(!open)}
-            className={`flex items-center gap-2.5 text-[13px] font-medium transition-colors duration-300 ${
-              open ? "text-on-panel" : "text-ink"
-            } ${open ? "px-4 py-2" : "rounded-full bg-ink px-4 py-2 !text-paper"}`}
+            // Always rounded: only the colours change, so the shape never flashes square while the
+            // dark fill fades out.
+            className={`flex items-center gap-2.5 rounded-full px-4 py-2 text-[13px] font-medium transition-colors duration-300 ${
+              open ? "bg-transparent text-on-panel" : "bg-ink !text-paper"
+            }`}
           >
             {/* "Menu" rolls up to "Close". */}
             <span aria-hidden className="relative block h-[1em] overflow-hidden leading-none">

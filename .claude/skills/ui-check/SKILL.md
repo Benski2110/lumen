@@ -120,3 +120,7 @@ real record, build an invented transcript with the parser's own fixture geometry
 `uv run --with reportlab python .claude/skills/ui-check/make_transcript.py pieces.json out.pdf`.
 Import it in the planner (set the French placement first, or the rest of the plan cannot be built).
 
+Planner layout (user's pick B, 2026-10-21): the setup controls fold into a "Plan settings" line
+(open only for an empty plan; "Edit" opens it, Clear is inside), completed courses into a
+"Completed courses" line, and semesters already taken into a "Taken" line per year. A check that
+changes setup on a plan with semesters clicks "Edit" first; read the choices from the summary line.

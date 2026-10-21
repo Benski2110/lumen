@@ -17,7 +17,6 @@ interface Props {
   exportReason: string | null; // why the degree plan cannot be downloaded yet; null when it can
   onExport: () => void;
   onFix: () => void;
-  onClear: () => void;
   review?: React.ReactNode; // the mentor-approval line, for freshmen and sophomores
 }
 
@@ -90,19 +89,6 @@ export default function PlannerHero(props: Props) {
               title="Fix prerequisite and load problems, moving as little as possible"
             >
               {props.fixing ? "Fixing…" : "Fix problems"}
-            </button>
-            <button
-              type="button"
-              className="btn border-on-panel/30 bg-transparent text-on-panel hover:border-on-panel"
-              disabled={
-                plan.terms.length === 0 &&
-                !plan.completed?.length &&
-                !plan.specialization &&
-                !plan.placements?.length
-              }
-              onClick={props.onClear}
-            >
-              Clear
             </button>
             <button
               type="button"

@@ -38,7 +38,8 @@ with sync_playwright() as p:
     pg.wait_for_selector("text=Saved to your account")
     pg.reload()
     pg.wait_for_selector("text=Saved to your account")
-    assert pg.get_by_label("Specialization").first.input_value() == "CSYS"
+    # A plan with semesters opens with the settings folded into one summary line.
+    assert "Computer Systems" in pg.locator("p", has_text="Plan settings").inner_text()
     print("ok  specialization persisted through reload (loaded from the server)")
 
     # A different browser context (another device) sees the same plan after login.
@@ -50,7 +51,7 @@ with sync_playwright() as p:
     pg2.get_by_role("button", name="Sign in").last.click()
     pg2.wait_for_url("**/planner")
     pg2.wait_for_selector("text=Saved to your account")
-    assert pg2.get_by_label("Specialization").first.input_value() == "CSYS"
+    assert "Computer Systems" in pg2.locator("p", has_text="Plan settings").inner_text()
     print("ok  second device signs in and gets the same plan")
     ctx2.close()
 

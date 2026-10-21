@@ -41,6 +41,8 @@ import {
   termLabel,
 } from "@/lib/plan";
 import CompletedColumn from "./CompletedColumn";
+import Fold from "./Fold";
+import { earnsCredit } from "@/lib/grades";
 import { prefersReducedMotion } from "@/lib/motion";
 import { useAuth } from "@/lib/auth";
 import { buildSheet, exportBlocker } from "@/lib/export/degreePlan";
@@ -311,8 +313,126 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
         specialization: keep ? p.specialization : null,
       };
     });
+  const clearPlan = () => {
+    // Start over: planned semesters, completed courses (an imported transcript too),
+    // specialization and placements all go. The catalog, program and setup choices stay.
+    if (!window.confirm("Clear the whole plan, including completed courses? This cannot be undone.")) return;
+    setSuggestions(null);
+    setChosenTarget(null);
+    setNotice(null);
+    setPlan((p) => ({
+      program: p.program,
+      catalog_year: p.catalog_year,
+      specialization: null,
+      minor: null,
+      // The language placement comes from the profile, not from this plan's setup.
+      placements: (p.placements ?? []).filter((x) => x === LANGUAGE_PLACEMENT),
+      completed: [],
+      terms: [],
+    }));
+  };
   const addSemester = () => setPlan((p) => appendTerm(p, start, allowSummer));
   const specTitle = degree?.specializations.find((s) => s.code === plan.specialization)?.title;
+
+  const setupBar = (
+    <SetupBar
+      plan={plan}
+      catalogs={catalogs.data ?? []}
+      catalogYear={catalogYear}
+      programs={edition?.degrees ?? []}
+      specializationLabel={degree?.specialization_label ?? "Specialization"}
+      entryNote={stored.catalog_year === null && entry && !entry.exact ? entryNote(start, entry.year) : null}
+      onCatalogChange={changeCatalog}
+      onProgramChange={(code) => setPlan((p) => ({ ...p, program: code, specialization: null, minor: null }))}
+      specializations={degree?.specializations ?? []}
+      degree={degree}
+      start={start}
+      allowSummer={allowSummer}
+      onPlanChange={setPlan}
+      onStartChange={(next) => {
+        // Moving the first semester must not silently change the rules: pin the edition first.
+        setPlan((p) => (p.catalog_year === null ? { ...p, catalog_year: catalogYear } : p));
+        setStart(next);
+      }}
+      onAllowSummerChange={setAllowSummer}
+    />
+  );
+
+  const completedColumn = (
+    <CompletedColumn
+      plan={plan}
+      catalog={catalog}
+      issues={result?.issues ?? []}
+      onChange={(completed) => withFlip(() => setPlan((p) => ({ ...p, completed })))}
+      allowSummer={allowSummer}
+      onImport={(next, text) => {
+        withFlip(() => setPlan(next));
+        setNotice({ kind: "ok", text });
+      }}
+    />
+  );
+  const completedCredits = (plan.completed ?? [])
+    .filter((c) => earnsCredit(c.grade))
+    .reduce((n, c) => n + (catalog.get(c.course)?.credits ?? 0), 0);
+
+  // One semester's cards: taken (with grades) and/or planned; `part` picks one of them.
+  const renderTerm = (ref: TermRef, part: "both" | "taken" | "planned" = "both") => {
+    const key = termKey(ref);
+    const t = part === "taken" ? undefined : plan.terms.find((p) => termKey(p) === key);
+    const done = part === "planned" ? undefined : taken.find((d) => termKey(d) === key);
+    return (
+      <Fragment key={key}>
+        {done && (
+          <TakenColumn
+            semester={done}
+            catalog={catalog}
+            issues={result?.issues ?? []}
+            onGrade={(course, grade) =>
+              setPlan((p) => ({
+                ...p,
+                completed: (p.completed ?? []).map((c) => (c.course === course ? { ...c, grade } : c)),
+              }))
+            }
+            onRemove={(course) =>
+              withFlip(() =>
+                setPlan((p) => ({
+                  ...p,
+                  completed: (p.completed ?? []).filter((c) => c.course !== course),
+                })),
+              )
+            }
+          />
+        )}
+        {t && (
+      <TermColumn
+        key={key}
+        term={t}
+        catalog={catalog}
+        issues={result?.issues ?? []}
+        areaOf={areaOf}
+        isLast={t === plan.terms.at(-1)}
+        isTarget={key === targetKey}
+        suggestions={suggestions?.key === key ? suggestions.codes : null}
+        suggesting={suggest.isPending && suggest.variables === key}
+        onSuggest={() => {
+          setNotice(null);
+          setSuggestions(null);
+          suggest.mutate(key);
+        }}
+        onAcceptSuggestions={(codes) => {
+          addTo(key, codes);
+          const rest = (suggestions?.codes ?? []).filter((c) => !codes.includes(c));
+          setSuggestions(rest.length ? { key, codes: rest } : null);
+        }}
+        onDismissSuggestions={() => setSuggestions(null)}
+        onAdd={(code) => addTo(key, [code])}
+        onRemove={(code) => withFlip(() => setPlan((p) => removeCourse(p, key, code)))}
+        onRemoveTerm={() => withFlip(() => setPlan((p) => removeTerm(p, key)))}
+      />
+        )}
+      </Fragment>
+    );
+  };
 
   // Course -> requirement area tag, from how the audit allocated each course.
   const areaOf = new Map(
@@ -354,49 +474,30 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
           setNotice(null);
           repair.mutate();
         }}
-        onClear={() => {
-          // Start over: planned semesters, completed courses (an imported transcript too),
-          // specialization and placements all go. The catalog, program and setup choices stay.
-          if (!window.confirm("Clear the whole plan, including completed courses? This cannot be undone.")) return;
-          setSuggestions(null);
-          setChosenTarget(null);
-          setNotice(null);
-          setPlan((p) => ({
-            program: p.program,
-            catalog_year: p.catalog_year,
-            specialization: null,
-            minor: null,
-            // The language placement comes from the profile, not from this plan's setup.
-            placements: (p.placements ?? []).filter((x) => x === LANGUAGE_PLACEMENT),
-            completed: [],
-            terms: [],
-          }));
-        }}
       />
 
       <div className="mx-auto max-w-[1500px] px-5 pb-16 md:px-8">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b border-line py-6">
-        <SetupBar
-          plan={plan}
-          catalogs={catalogs.data ?? []}
-          catalogYear={catalogYear}
-          programs={edition?.degrees ?? []}
-          specializationLabel={degree?.specialization_label ?? "Specialization"}
-          entryNote={stored.catalog_year === null && entry && !entry.exact ? entryNote(start, entry.year) : null}
-          onCatalogChange={changeCatalog}
-          onProgramChange={(code) => setPlan((p) => ({ ...p, program: code, specialization: null, minor: null }))}
-          specializations={degree?.specializations ?? []}
-          degree={degree}
-          start={start}
-          allowSummer={allowSummer}
-          onPlanChange={setPlan}
-          onStartChange={(next) => {
-            // Moving the first semester must not silently change the rules: pin the edition first.
-            setPlan((p) => (p.catalog_year === null ? { ...p, catalog_year: catalogYear } : p));
-            setStart(next);
-          }}
-          onAllowSummerChange={setAllowSummer}
-        />
+        {/* Set once and rarely changed, so folded into one line (user's pick, 2026-10-21). */}
+        <Fold
+          className="min-w-0 flex-1"
+          label="Plan settings"
+          summary={[
+            degree?.title ?? plan.program,
+            specTitle ?? `no ${(degree?.specialization_label ?? "specialization").toLowerCase()} yet`,
+            plan.minor ? `minor ${plan.minor}` : null,
+            `${catalogYear ?? "?"} catalog`,
+            `starts ${termLabel(start)}`,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+          defaultOpen={plan.terms.length === 0 && !plan.completed?.length}
+        >
+          {setupBar}
+          <button type="button" className="btn mt-5" onClick={clearPlan}>
+            Clear the whole plan
+          </button>
+        </Fold>
         <SaveNote status={saveStatus} />
       </div>
 
@@ -434,18 +535,18 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
       >
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_360px]">
           <section aria-label="Planned semesters" className="flex flex-col">
-            <YearRow label="Completed">
-              <CompletedColumn
-                plan={plan}
-                catalog={catalog}
-                issues={result?.issues ?? []}
-                onChange={(completed) => withFlip(() => setPlan((p) => ({ ...p, completed })))}
-                allowSummer={allowSummer}
-                onImport={(next, text) => {
-                  withFlip(() => setPlan(next));
-                  setNotice({ kind: "ok", text });
-                }}
-              />
+            <YearRow label="Completed" wide>
+              <Fold
+                label="Completed courses"
+                summary={
+                  plan.completed?.length
+                    ? `${plan.completed.length} courses · ${completedCredits} SCH${taken.length ? ", shown in the semesters they were taken" : ""}`
+                    : "none yet. Add them one by one or import your transcript."
+                }
+                defaultOpen={!plan.completed?.length}
+              >
+                {completedColumn}
+              </Fold>
             </YearRow>
             {plan.terms.length === 0 && taken.length === 0 && (
               <YearRow label="Year 1">
@@ -461,71 +562,32 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
                 </div>
               </YearRow>
             )}
-            {years.map((y, yi) => (
-              <YearRow
-                key={y.year}
-                label={`Year ${yi + 1}`}
-                sub={`${y.year}–${String(y.year + 1).slice(2)}`}
-              >
-                {y.terms.map((ref) => {
-                  const key = termKey(ref);
-                  const t = plan.terms.find((p) => termKey(p) === key);
-                  const done = taken.find((d) => termKey(d) === key);
-                  return (
-                    <Fragment key={key}>
-                      {done && (
-                        <TakenColumn
-                          semester={done}
-                          catalog={catalog}
-                          issues={result?.issues ?? []}
-                          onGrade={(course, grade) =>
-                            setPlan((p) => ({
-                              ...p,
-                              completed: (p.completed ?? []).map((c) => (c.course === course ? { ...c, grade } : c)),
-                            }))
-                          }
-                          onRemove={(course) =>
-                            withFlip(() =>
-                              setPlan((p) => ({
-                                ...p,
-                                completed: (p.completed ?? []).filter((c) => c.course !== course),
-                              })),
-                            )
-                          }
-                        />
-                      )}
-                      {t && (
-                    <TermColumn
-                      key={key}
-                      term={t}
-                      catalog={catalog}
-                      issues={result?.issues ?? []}
-                      areaOf={areaOf}
-                      isLast={t === plan.terms.at(-1)}
-                      isTarget={key === targetKey}
-                      suggestions={suggestions?.key === key ? suggestions.codes : null}
-                      suggesting={suggest.isPending && suggest.variables === key}
-                      onSuggest={() => {
-                        setNotice(null);
-                        setSuggestions(null);
-                        suggest.mutate(key);
-                      }}
-                      onAcceptSuggestions={(codes) => {
-                        addTo(key, codes);
-                        const rest = (suggestions?.codes ?? []).filter((c) => !codes.includes(c));
-                        setSuggestions(rest.length ? { key, codes: rest } : null);
-                      }}
-                      onDismissSuggestions={() => setSuggestions(null)}
-                      onAdd={(code) => addTo(key, [code])}
-                      onRemove={(code) => withFlip(() => setPlan((p) => removeCourse(p, key, code)))}
-                      onRemoveTerm={() => withFlip(() => setPlan((p) => removeTerm(p, key)))}
-                    />
-                      )}
-                    </Fragment>
-                  );
-                })}
-              </YearRow>
-            ))}
+            {years.map((y, yi) => {
+              const label = `Year ${yi + 1}`;
+              const sub = `${y.year}–${String(y.year + 1).slice(2)}`;
+              // Taken semesters fold into one line per year; planned ones stay open.
+              const isTaken = (r: TermRef) => taken.some((d) => termKey(d) === termKey(r));
+              const past = y.terms.filter(isTaken);
+              if (past.length) {
+                const entries = taken.filter((d) => past.some((r) => termKey(r) === termKey(d))).flatMap((d) => d.entries);
+                const credits = entries.filter((c) => earnsCredit(c.grade)).reduce((n, c) => n + (catalog.get(c.course)?.credits ?? 0), 0);
+                const grid = "grid items-start gap-4 xl:grid-cols-2 2xl:grid-cols-3";
+                const planned = y.terms.filter((r) => !isTaken(r) || plan.terms.some((p) => termKey(p) === termKey(r)));
+                return (
+                  <YearRow key={y.year} label={label} sub={sub} wide>
+                    <Fold label="Taken" summary={`${past.map(termLabel).join(", ")} · ${entries.length} courses · ${credits} SCH`}>
+                      <div className={grid}>{past.map((r) => renderTerm(r, "taken"))}</div>
+                    </Fold>
+                    {planned.length > 0 && <div className={`mt-5 ${grid}`}>{planned.map((r) => renderTerm(r, "planned"))}</div>}
+                  </YearRow>
+                );
+              }
+              return (
+                <YearRow key={y.year} label={label} sub={sub}>
+                  {y.terms.map((r) => renderTerm(r))}
+                </YearRow>
+              );
+            })}
             <datalist id="lumen-courses">
               {(courses.data ?? []).map((c) => (
                 <option key={c.code} value={c.code}>
@@ -641,10 +703,12 @@ function YearRow({
   label,
   sub,
   children,
+  wide = false,
 }: {
   label: string;
   sub?: string;
   children: React.ReactNode;
+  wide?: boolean; // one full-width child (a folded line) instead of a grid of semesters
 }) {
   return (
     <div className="grid gap-4 border-b border-line py-8 first:pt-6 md:grid-cols-[170px_1fr]">
@@ -652,7 +716,11 @@ function YearRow({
         <h2 className="font-display text-xl font-semibold tracking-[-0.01em]">{label}</h2>
         {sub && <p className="text-sm text-mute md:mt-1">{sub}</p>}
       </div>
-      <div className="grid items-start gap-4 xl:grid-cols-2 2xl:grid-cols-3">{children}</div>
+      {wide ? (
+        <div>{children}</div>
+      ) : (
+        <div className="grid items-start gap-4 xl:grid-cols-2 2xl:grid-cols-3">{children}</div>
+      )}
     </div>
   );
 }
