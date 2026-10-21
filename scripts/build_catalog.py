@@ -36,7 +36,12 @@ sys.path.insert(0, str(ROOT / "services" / "audit" / "src"))
 import extract_descriptions as ex  # noqa: E402
 from audit.catalog import CatalogError, parse_catalog  # noqa: E402
 from audit.graph import check_acyclic  # noqa: E402
-from audit.prereq_text import ParsedPrereq, course_refs, parse_prereq_text  # noqa: E402
+from audit.prereq_text import (  # noqa: E402
+    ParsedPrereq,
+    course_refs,
+    parse_prereq_text,
+    with_equivalents,
+)
 
 CREDITS = re.compile(r"\((\d)\s*(?:SCH|credits?|non-degree credits?)\)|\b(\d)\s*SCH\b")
 TABLE_ROW = re.compile(r"^\s*([A-Z]{2,4}) (\d{4})\s{2,}\S.*?\s{2,}(?:\(\d credits?\)\s*)?(\d)\s*$", re.M)
@@ -144,6 +149,11 @@ def main(pdf: Path, edition: str, first: int, last: int) -> None:
         out[code] = entry
     for code, entry in (overrides.get("extra_courses") or {}).items():
         out[code] = entry
+    # A course that can stand in for another meets every prerequisite naming that one.
+    equivalents = overrides.get("equivalents") or {}
+    for code, entry in out.items():
+        if entry.get("prereq") and code not in {a for alts in equivalents.values() for a in alts}:
+            entry["prereq"] = with_equivalents(entry["prereq"], equivalents)
 
     try:
         edition_raw = {"catalog_year": edition, "courses": out}

@@ -29,6 +29,9 @@ macros:
       - course: FRN3210
       - placement: FRN_EXEMPT
       - course: LANG1
+# Courses that can stand in for another: every prerequisite naming the key also accepts them.
+equivalents:
+  MTH2320: [MTH2303]  # A59
 courses:
   FAS0210:
     degree_credit: false
@@ -131,6 +134,13 @@ courses:
     note: Catalog "one of the following, GBU 3311, SSC 2301, or EGR 3393" means any one; SSC 2301 is read
       as STA 2301 (SSC 2301 is not described) (A57).
 extra_courses:
+  MTH2303:
+    title: Linear Algebra and Matrix Theory
+    credits: 3
+    prereq:
+      course: MTH2301
+    note: Equivalent of MTH 2320 Linear and Matrix Algebra (user's account, 2026-10-21); not in the catalog.
+      Credits and prerequisite assumed the same as MTH 2320 (A59).
   GBU4101:
     title: Transition to the Business World
     credits: 1

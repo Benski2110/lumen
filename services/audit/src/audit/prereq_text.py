@@ -320,3 +320,17 @@ def course_refs(expr: Expr | None) -> list[str]:
         if key in expr:
             return [c for e in expr[key] for c in course_refs(e)]
     return []
+
+
+def with_equivalents(expr: Expr | None, equivalents: dict[str, list[str]]) -> Expr | None:
+    """Let every course named in `expr` be met by its equivalents too: {course: X} becomes
+    {any: [X, equivalents...]} (overrides.yaml `equivalents`, e.g. MTH 2303 for MTH 2320)."""
+    if expr is None:
+        return None
+    if "course" in expr:
+        alts = equivalents.get(expr["course"])
+        return {"any": [expr, *({"course": a} for a in alts)]} if alts else expr
+    for key in ("all", "any"):
+        if key in expr:
+            return {key: [with_equivalents(e, equivalents) for e in expr[key]]}
+    return expr

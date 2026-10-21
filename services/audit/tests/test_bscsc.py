@@ -244,3 +244,17 @@ def test_mis3301_can_stand_in_for_csc3351_before_csc4307(bscsc):
     assert missing("CSC3326", "CSC3351") == []
     assert missing("CSC3326", "MIS3301") == []
     assert missing("CSC3326") != []
+
+
+def test_linear_algebra_and_matrix_theory_stands_in_for_mth2320(bscsc):
+    # MTH 2303 meets the linear algebra requirement and every prerequisite naming MTH 2320 (A59).
+    terms = [(t, y, ["MTH2303" if c == "MTH2320" else c for c in cs]) for t, y, cs in CSYS_PLAN]
+    result = validate_plan(bscsc, csys_plan(terms))
+    assert [i for i in result.issues if i.severity != "info"] == []
+    assert all(g.satisfied for g in result.requirements)
+
+    ctx = StudentContext(
+        history={"MTH2303": "B"}, current=frozenset(), placements=frozenset(), credits_earned=60
+    )
+    for code in ("MTH2304", "EGR3392"):
+        assert unmet(bscsc.courses[code].prereq, ctx) == []

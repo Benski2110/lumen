@@ -91,7 +91,11 @@ degrees:
       - id: mse
         area: Mathematics, Sciences and Engineering
         name: Mathematics, Sciences and Engineering Requirements
-        all: [MTH1311, MTH1312, MTH1304, MTH2301, MTH2320, EGR3393, PHY1401, PHY1402]
+        all: [MTH1311, MTH1312, MTH1304, MTH2301, EGR3393, PHY1401, PHY1402]
+      - id: linear-algebra
+        area: Mathematics, Sciences and Engineering
+        name: Linear Algebra
+        choose: {credits: 3, from: [MTH2320, MTH2303]}  # MTH 2303 is its equivalent, A59
       - id: basic-science
         area: Mathematics, Sciences and Engineering
         name: Basic Sciences Elective

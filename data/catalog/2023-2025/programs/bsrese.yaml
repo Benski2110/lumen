@@ -73,7 +73,11 @@ degrees:
       - id: math
         area: Mathematics and Basic Sciences
         name: Mathematics
-        all: [MTH1303, MTH2301, MTH2304, MTH2320, MTH3301]
+        all: [MTH1303, MTH2301, MTH2304, MTH3301]
+      - id: linear-algebra
+        area: Mathematics and Basic Sciences
+        name: Linear Algebra
+        choose: {credits: 3, from: [MTH2320, MTH2303]}  # MTH 2303 is its equivalent, A59
       - id: basic-science
         area: Mathematics and Basic Sciences
         name: Basic Sciences

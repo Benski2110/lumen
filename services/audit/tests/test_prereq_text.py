@@ -172,3 +172,16 @@ def test_course_refs():
     expr = {"all": [C("A1000"), {"any": [C("B1000"), {"classification": "junior"}]}]}
     assert course_refs(expr) == ["A1000", "B1000"]
     assert course_refs(None) == []
+
+
+def test_equivalents_widen_every_reference():
+    from audit.prereq_text import with_equivalents
+
+    eq = {"MTH2320": ["MTH2303"]}
+    either = {"any": [C("MTH2320"), C("MTH2303")]}
+    assert with_equivalents(C("MTH2320"), eq) == either
+    assert with_equivalents({"all": [C("MTH2301"), C("MTH2320")]}, eq) == {
+        "all": [C("MTH2301"), either]
+    }
+    assert with_equivalents({"classification": "junior"}, eq) == {"classification": "junior"}
+    assert with_equivalents(None, eq) is None

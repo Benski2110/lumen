@@ -354,7 +354,7 @@ courses:
   CSC3323:
     title: Analysis of Algorithms
     credits: 3
-    prereq: {all: [{course: CSC2302}, {course: MTH2320}, {classification: junior}]}
+    prereq: {all: [{course: CSC2302}, {any: [{course: MTH2320}, {course: MTH2303}]}, {classification: junior}]}
   CSC3324:
     title: Software Engineering
     credits: 3
@@ -556,11 +556,11 @@ courses:
   EDS4305:
     title: Numerical Analysis
     credits: 3
-    prereq: {course: MTH2320}
+    prereq: {any: [{course: MTH2320}, {course: MTH2303}]}
   EDS4306:
     title: Non-linear Optimization
     credits: 3
-    prereq: {course: MTH2320}
+    prereq: {any: [{course: MTH2320}, {course: MTH2303}]}
   EGR2199:
     title: 2299, 2399, 2499, 2599 Special Topics in Engineering (Title to be assigned when offered)
     credits: 5
@@ -688,7 +688,7 @@ courses:
   EGR3392:
     title: Operations Research and Optimization
     credits: 3
-    prereq: {course: MTH2320}
+    prereq: {any: [{course: MTH2320}, {course: MTH2303}]}
   EGR3393:
     title: Engineering Probability and Statistics
     credits: 3
@@ -716,7 +716,7 @@ courses:
   EGR4333:
     title: Numerical Methods for Engineers
     credits: 3
-    prereq: {course: MTH2320}
+    prereq: {any: [{course: MTH2320}, {course: MTH2303}]}
   EGR4340:
     title: Honors Independent Study
     credits: 3
@@ -1504,10 +1504,15 @@ courses:
     title: Multivariable Calculus
     credits: 3
     prereq: {course: MTH1312}
+  MTH2303:
+    title: Linear Algebra and Matrix Theory
+    credits: 3
+    prereq: {course: MTH2301}
+    note: Equivalent of MTH 2320 Linear and Matrix Algebra (user's account, 2026-10-21); not in the catalog. Credits and prerequisite assumed the same as MTH 2320 (A59).
   MTH2304:
     title: Differential Equations
     credits: 3
-    prereq: {course: MTH2320}
+    prereq: {any: [{course: MTH2320}, {course: MTH2303}]}
   MTH2320:
     title: Linear and Matrix Algebra
     credits: 3
