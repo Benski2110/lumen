@@ -21,6 +21,9 @@ import {
   type Mentor,
 } from "@/lib/users";
 
+import AdvisorStudentsCard from "@/components/advising/AdvisorStudentsCard";
+import { ROLE_LABEL } from "@/components/shell/AccountMenu";
+
 import ExchangeCourses from "./ExchangeCourses";
 
 interface PlanFacts {
@@ -277,8 +280,10 @@ export default function Profile() {
     if (status === "anonymous" && !signedOut) router.replace(loginHref("/profile"));
   }, [status, signedOut, router]);
 
+  // Advisors plan no degree of their own; their students card takes the saved plan's place.
+  const advisor = user?.role === "advisor";
   useEffect(() => {
-    if (!token) return;
+    if (!token || advisor) return;
     let live = true;
     listPlans(token)
       .then(async ([first]) => {
@@ -291,7 +296,7 @@ export default function Profile() {
     return () => {
       live = false;
     };
-  }, [token]);
+  }, [token, advisor]);
 
   if (!user || !token) return <p className="px-8 py-12 text-sm text-mute">Loading…</p>;
   const name = draft ?? user.name;
@@ -325,7 +330,7 @@ export default function Profile() {
       <p className="mt-4 flex items-center gap-3 text-sm text-mute">
         {user.email}
         <span className="rounded-md border border-line px-2 py-0.5 text-[12px] font-medium text-ink">
-          {user.role}
+          {ROLE_LABEL[user.role]}
         </span>
       </p>
 
@@ -334,14 +339,6 @@ export default function Profile() {
         {user.role === "student" && <MentorPicker token={token} />}
         {user.role === "student" && <AdvisorPicker token={token} />}
         {user.role === "student" && <ExchangeCourses token={token} />}
-        {user.role === "advisor" && (
-          <section className="flex flex-wrap items-center justify-between gap-4 card p-6 md:col-span-2 md:p-8">
-            <p className="text-sm text-mute">Students who choose you as their advisor appear on your dashboard.</p>
-            <Link href="/advising" className="btn btn-primary">
-              Open advisor dashboard
-            </Link>
-          </section>
-        )}
         {user.role === "mentor" && (
           <section className="flex flex-wrap items-center justify-between gap-4 card p-6 md:col-span-2 md:p-8">
             <p className="text-sm text-mute">Students who choose you as their mentor appear on your dashboard.</p>
@@ -410,37 +407,41 @@ export default function Profile() {
           </button>
         </section>
 
-        <section aria-labelledby="plan-h" className="card flex flex-col p-6 md:p-8">
-          <h2 id="plan-h" className="eyebrow">Saved plan</h2>
-          {facts === undefined ? (
-            <p className="mt-5 text-sm text-mute">Loading…</p>
-          ) : facts === null ? (
-            <p className="mt-5 text-sm leading-relaxed text-mute">
-              Nothing saved yet. Your plan is saved to this account as you build it in the planner.
-            </p>
-          ) : (
-            <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5">
-              {[
-                ["Major", [facts.program, facts.specialization].filter(Boolean).join(" · ") || "Not chosen"],
-                ["Minor", facts.minor ?? "Not chosen"],
-                ["Semesters planned", String(facts.semesters)],
-                ["Courses planned", String(facts.courses)],
-                ["Courses completed", String(facts.completed)],
-                ["Last saved", new Date(facts.updated).toLocaleString()],
-              ].map(([label, value]) => (
-                <div key={label}>
-                  <dt className="eyebrow">{label}</dt>
-                  <dd className="mt-1.5 text-sm">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          <div className="mt-auto pt-8">
-            <Link href="/planner" className="btn">
-              Open planner
-            </Link>
-          </div>
-        </section>
+        {advisor ? (
+          <AdvisorStudentsCard token={token} />
+        ) : (
+          <section aria-labelledby="plan-h" className="card flex flex-col p-6 md:p-8">
+            <h2 id="plan-h" className="eyebrow">Saved plan</h2>
+            {facts === undefined ? (
+              <p className="mt-5 text-sm text-mute">Loading…</p>
+            ) : facts === null ? (
+              <p className="mt-5 text-sm leading-relaxed text-mute">
+                Nothing saved yet. Your plan is saved to this account as you build it in the planner.
+              </p>
+            ) : (
+              <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5">
+                {[
+                  ["Major", [facts.program, facts.specialization].filter(Boolean).join(" · ") || "Not chosen"],
+                  ["Minor", facts.minor ?? "Not chosen"],
+                  ["Semesters planned", String(facts.semesters)],
+                  ["Courses planned", String(facts.courses)],
+                  ["Courses completed", String(facts.completed)],
+                  ["Last saved", new Date(facts.updated).toLocaleString()],
+                ].map(([label, value]) => (
+                  <div key={label}>
+                    <dt className="eyebrow">{label}</dt>
+                    <dd className="mt-1.5 text-sm">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            <div className="mt-auto pt-8">
+              <Link href="/planner" className="btn">
+                Open planner
+              </Link>
+            </div>
+          </section>
+        )}
       </div>
     </main>
   );
