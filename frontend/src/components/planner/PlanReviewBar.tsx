@@ -1,0 +1,104 @@
+"use client";
+
+// A freshman's or sophomore's degree plan goes to their peer mentor for approval: this line in
+// the planner header says where it stands and sends it. Edits after sending need sending again.
+
+import Link from "next/link";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import type { Plan } from "@/lib/audit";
+import { useAuth } from "@/lib/auth";
+import { needsReview, reviewState } from "@/lib/review";
+import type { Saved } from "@/lib/storage";
+import { getMyMentor, getMyReview, submitPlanReview, withdrawPlanReview } from "@/lib/users";
+
+interface Props {
+  state: Saved; // what is sent: the planner state as it is now
+  plan: Plan;
+  earnedCredits?: number;
+  readyReason: string | null; // why the plan cannot be sent yet; null when it can
+}
+
+const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+
+const ACTION = "btn border-on-panel/30 bg-transparent px-2.5 py-1 text-xs text-on-panel hover:border-on-panel aria-disabled:cursor-not-allowed aria-disabled:opacity-45";
+
+export default function PlanReviewBar({ state, plan, earnedCredits, readyReason }: Props) {
+  const { token, user } = useAuth();
+  const client = useQueryClient();
+  const student = !!token && user?.role === "student";
+  const mentor = useQuery({ queryKey: ["my-mentor", token], queryFn: () => getMyMentor(token!), enabled: student });
+  const review = useQuery({ queryKey: ["my-review", token], queryFn: () => getMyReview(token!), enabled: student });
+  const refresh = (data: unknown) => client.setQueryData(["my-review", token], data ?? null);
+  const send = useMutation({ mutationFn: () => submitPlanReview(token!, state), onSuccess: refresh });
+  const withdraw = useMutation({ mutationFn: () => withdrawPlanReview(token!), onSuccess: () => refresh(null) });
+
+  if (!student || earnedCredits === undefined || !mentor.isSuccess || !review.isSuccess) return null;
+  // Juniors and seniors have no approval step, unless they already sent a plan.
+  if (!needsReview(earnedCredits) && !review.data) return null;
+
+  const who = review.data?.mentor_name ?? mentor.data?.name ?? "your mentor";
+  const status = reviewState(review.data, plan);
+  const busy = send.isPending || withdraw.isPending;
+  const sendButton = (label: string) => (
+    <button
+      type="button"
+      className={ACTION}
+      aria-disabled={!!readyReason || busy}
+      title={readyReason ? `Available once the plan reaches graduation: ${readyReason}.` : `Send the plan to ${who} for approval`}
+      onClick={() => !readyReason && !busy && send.mutate()}
+    >
+      {send.isPending ? "Sending…" : label}
+    </button>
+  );
+
+  let text: React.ReactNode;
+  let action: React.ReactNode = null;
+  if (!mentor.data && status === "none") {
+    text = "Freshmen and sophomores send their plan to a peer mentor for approval.";
+    action = (
+      <Link href="/profile" className={ACTION}>
+        Choose a mentor
+      </Link>
+    );
+  } else if (status === "none") {
+    text = readyReason ? `Send your plan to ${who} once it reaches graduation.` : `Your plan is ready for ${who} to approve.`;
+    action = sendButton(`Send to ${who}`);
+  } else if (status === "submitted") {
+    text = `Sent to ${who} on ${day(review.data!.submitted_at)} · waiting for approval`;
+    action = (
+      <button type="button" className={ACTION} disabled={busy} onClick={() => withdraw.mutate()}>
+        Withdraw
+      </button>
+    );
+  } else if (status === "approved") {
+    text = `✓ Approved by ${who} on ${day(review.data!.reviewed_at ?? review.data!.submitted_at)}`;
+  } else if (status === "changed") {
+    text =
+      review.data!.status === "approved"
+        ? `Changed since ${who} approved it · send it again for approval`
+        : `Changed since you sent it · send it again so ${who} sees the latest`;
+    action = sendButton("Send again");
+  } else {
+    const comment = review.data!.comment;
+    text = (
+      <>
+        {who} sent it back{comment ? ": " : "."}
+        {comment && <span className="text-on-panel">“{comment}”</span>}
+      </>
+    );
+    action = sendButton("Send again");
+  }
+
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-on-panel/70" aria-label="Mentor approval">
+      <span>{text}</span>
+      {action}
+      {(send.error || withdraw.error) && (
+        <span role="alert" className="text-danger-line">
+          {(send.error ?? withdraw.error)!.message}
+        </span>
+      )}
+    </div>
+  );
+}

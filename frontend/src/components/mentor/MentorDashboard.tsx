@@ -13,8 +13,9 @@ import { useAuth } from "@/lib/auth";
 import { countsAs, describeCountsAs, exchangeEntries, exchangeKey, statusOf } from "@/lib/exchange";
 import { buildSheet, exportBlocker } from "@/lib/export/degreePlan";
 import { compareTerms, termLabel } from "@/lib/plan";
+import { planChanges, reviewState } from "@/lib/review";
 import type { Saved } from "@/lib/storage";
-import { listStudents, setApproval, type Approval, type Student } from "@/lib/users";
+import { decidePlanReview, listStudents, setApproval, type Approval, type PlanReview, type Student } from "@/lib/users";
 
 import Concerns from "./Concerns";
 
@@ -199,7 +200,129 @@ function ExchangeReview({ row, onApprovals }: { row: Row; onApprovals: (a: Appro
   );
 }
 
-function PlanView({ row, onApprovals }: { row: Row; onApprovals: (a: Approval[]) => void }) {
+// The student's own saved plan (before the edition is filled in), as the review snapshot holds it.
+const savedPlan = (row: Row) => row.student.plan?.data?.plan ?? null;
+
+const REVIEW_LABEL = {
+  submitted: ["Plan to approve", "border-warn-line bg-warn-soft text-warn"],
+  changed: ["Changed since sent", "border-warn-line bg-warn-soft text-warn"],
+  approved: ["Plan approved", "border-ok-line bg-ok-soft text-ok"],
+  returned: ["Sent back", "border-line bg-paper text-mute"],
+} as const;
+
+function ReviewChip({ row }: { row: Row }) {
+  const plan = savedPlan(row);
+  if (!plan || !row.student.review) return null;
+  const [label, tone] = REVIEW_LABEL[reviewState(row.student.review, plan) as keyof typeof REVIEW_LABEL];
+  return <span className={`rounded-md border px-2 py-0.5 text-[13px] font-medium ${tone}`}>{label}</span>;
+}
+
+// The plan the student sent for approval: approve it, or send it back saying what to fix.
+function PlanReviewSection({ row, onReview }: { row: Row; onReview: (r: PlanReview) => void }) {
+  const { token } = useAuth();
+  const [comment, setComment] = useState("");
+  const [returning, setReturning] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const review = row.student.review;
+  const plan = savedPlan(row);
+  if (!review || !plan || !token) return null;
+  const state = reviewState(review, plan);
+  const changes = planChanges(review.snapshot.plan, plan);
+  const day = (iso: string) => new Date(iso).toLocaleDateString();
+
+  const decide = async (decision: "approve" | "return") => {
+    setBusy(true);
+    setError(null);
+    try {
+      onReview(await decidePlanReview(token, row.student.id, decision, decision === "return" ? comment : ""));
+      setReturning(false);
+      setComment("");
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const summary = {
+    submitted: `Sent ${day(review.submitted_at)} · waiting for your approval`,
+    changed:
+      review.status === "approved"
+        ? `You approved it ${day(review.reviewed_at ?? review.submitted_at)}; the student has changed it since`
+        : `Sent ${day(review.submitted_at)}; the student has changed it since`,
+    approved: `You approved it ${day(review.reviewed_at ?? review.submitted_at)}`,
+    returned: `You sent it back ${day(review.reviewed_at ?? review.submitted_at)}${review.comment ? `: “${review.comment}”` : ""}`,
+    none: "",
+  }[state];
+
+  return (
+    <section className="mt-5 rounded-[10px] border border-line bg-card px-4 py-3" aria-label="Degree plan approval">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm font-semibold">
+          Degree plan <span className="font-normal text-mute">· {summary}</span>
+        </p>
+        {state === "submitted" && !returning && (
+          <span className="flex gap-2">
+            <button type="button" className="btn btn-primary px-2.5 py-1 text-xs" disabled={busy} onClick={() => void decide("approve")}>
+              Approve plan
+            </button>
+            <button type="button" className="btn px-2.5 py-1 text-xs" disabled={busy} onClick={() => setReturning(true)}>
+              Send back
+            </button>
+          </span>
+        )}
+      </div>
+      {changes.length > 0 && state !== "returned" && (
+        <ul className="mt-2 border-t border-line pt-2 text-sm text-mute" aria-label="Changes since it was sent">
+          {changes.slice(0, 8).map((c) => (
+            <li key={c} className="py-0.5">{c}</li>
+          ))}
+          {changes.length > 8 && <li className="py-0.5">and {changes.length - 8} more</li>}
+        </ul>
+      )}
+      {returning && (
+        <form
+          className="mt-3 flex flex-col gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void decide("return");
+          }}
+        >
+          <label className="text-sm" htmlFor={`return-${row.student.id}`}>
+            What should the student change?
+          </label>
+          <textarea
+            id={`return-${row.student.id}`}
+            className="field min-h-20"
+            maxLength={1000}
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+          />
+          <span className="flex gap-2">
+            <button type="submit" className="btn btn-primary px-2.5 py-1 text-xs" disabled={busy || !comment.trim()}>
+              Send back
+            </button>
+            <button type="button" className="btn px-2.5 py-1 text-xs" disabled={busy} onClick={() => setReturning(false)}>
+              Cancel
+            </button>
+          </span>
+        </form>
+      )}
+      {error && <p role="alert" className="mt-2 text-sm text-danger">{error}</p>}
+    </section>
+  );
+}
+
+function PlanView({
+  row,
+  onApprovals,
+  onReview,
+}: {
+  row: Row;
+  onApprovals: (a: Approval[]) => void;
+  onReview: (r: PlanReview) => void;
+}) {
   const plan = row.plan!;
   // Unplanned requirements are progress, not problems (the planner's Still needed list
   // shows them); list errors and warnings a mentor should act on.
@@ -218,6 +341,7 @@ function PlanView({ row, onApprovals }: { row: Row; onApprovals: (a: Approval[])
         </p>
         <DownloadPlan row={row} />
       </div>
+      <PlanReviewSection row={row} onReview={onReview} />
       <ExchangeReview row={row} onApprovals={onApprovals} />
       {problems.length > 0 && (
         <ul className="mt-4 flex flex-col gap-1.5" aria-label="Problems and warnings">
@@ -332,6 +456,7 @@ export default function MentorDashboard() {
                   </div>
                   <div className="flex flex-col items-start gap-1">
                     <Status row={row} />
+                    <ReviewChip row={row} />
                     {pendingExchange(row).length > 0 && (
                       <span className="text-[13px] text-warn">
                         {pendingExchange(row).length} exchange {pendingExchange(row).length === 1 ? "course" : "courses"} to check
@@ -364,6 +489,12 @@ export default function MentorDashboard() {
                       onApprovals={(approvals) =>
                         setRows((all) =>
                           all?.map((r) => (r.student.id === student.id ? { ...r, student: { ...r.student, approvals } } : r)) ?? all,
+                        )
+                      }
+                      onReview={(review) =>
+                        setRows(
+                          (all) =>
+                            all?.map((r) => (r.student.id === student.id ? { ...r, student: { ...r.student, review } } : r)) ?? all,
                         )
                       }
                     />

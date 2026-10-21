@@ -18,6 +18,7 @@ interface Props {
   onExport: () => void;
   onFix: () => void;
   onClear: () => void;
+  review?: React.ReactNode; // the mentor-approval line, for freshmen and sophomores
 }
 
 // The planner's headline: plan title, big live numbers, progress by requirement area,
@@ -71,6 +72,7 @@ export default function PlannerHero(props: Props) {
               {last ? ` · finishes ${termLabel(last)}` : ""}
               {props.checking ? " · checking…" : ""}
             </p>
+            {props.review}
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
             <button

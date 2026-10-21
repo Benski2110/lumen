@@ -1,6 +1,8 @@
 // Typed client for the users service (accounts and saved plans). Mirrors
 // services/users/src/users/schemas.py; keep them in sync.
 
+import type { Plan, TermRef } from "./audit";
+
 export type Role = "student" | "mentor";
 
 export type Bac = "moroccan" | "french" | "international";
@@ -52,9 +54,20 @@ export interface Student<T = unknown> {
   linked_at: string;
   plan: SavedPlanRecord<T> | null;
   approvals?: Approval[];
+  review?: PlanReview | null;
 }
 
 // An advisor conversation a student shared with their mentor.
+// A degree plan sent to the mentor (mirrors PlanReviewOut); `snapshot` is the planner state sent.
+export interface PlanReview {
+  status: "submitted" | "approved" | "returned";
+  snapshot: { plan: Plan; start: TermRef; allowSummer: boolean };
+  comment: string;
+  mentor_name: string | null;
+  submitted_at: string;
+  reviewed_at: string | null;
+}
+
 export interface Concern {
   id: string;
   student_id: string;
@@ -166,3 +179,17 @@ export const listMentorConcerns = (token: string) => request<Concern[]>("/mentor
 export const setConcernResolved = (token: string, id: string, resolved: boolean) =>
   request<Concern>(`/mentor/concerns/${id}`, { method: "PATCH", body: json({ resolved }) }, token);
 
+export const getMyReview = (token: string) => request<PlanReview | null>("/me/plan-review", {}, token);
+
+export const submitPlanReview = (token: string, snapshot: PlanReview["snapshot"]) =>
+  request<PlanReview>("/me/plan-review", { method: "PUT", body: json({ snapshot }) }, token);
+
+export const withdrawPlanReview = (token: string) =>
+  request<void>("/me/plan-review", { method: "DELETE" }, token);
+
+export const decidePlanReview = (token: string, studentId: string, decision: "approve" | "return", comment = "") =>
+  request<PlanReview>(
+    `/mentor/students/${studentId}/plan-review`,
+    { method: "PUT", body: json({ decision, comment }) },
+    token,
+  );

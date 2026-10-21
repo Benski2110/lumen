@@ -64,6 +64,14 @@ It makes a mentor through the API, registers a student who saves a plan and pick
 on Profile, then signs in as the mentor and opens the dashboard from the menu. Delete the
 `check%@example.com` accounts afterwards (same command as above; their mentor links go with them).
 
+## Plan approval (planner header and mentor dashboard)
+
+Same throwaway-code setup as the mentor check, then
+`MENTOR_INVITE_CODE=check-code uv run --with playwright python .claude/skills/ui-check/review_check.py <scratch-dir>`.
+A freshman with a complete generated plan and that mentor (made through the APIs) sends the plan
+from the planner header ("Mentor approval" line); the mentor sends it back with a comment, the
+student sends it again, the mentor approves it; an edit afterwards shows as changed on both sides.
+
 ## Exchange courses (Profile and mentor approval)
 
 Same throwaway-code setup as the mentor check, then

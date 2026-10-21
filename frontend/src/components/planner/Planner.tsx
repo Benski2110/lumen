@@ -53,6 +53,7 @@ import SaveNote, { type SaveStatus } from "./SaveNote";
 import RequirementsPanel from "./RequirementsPanel";
 import SetupBar from "./SetupBar";
 import PlannerHero from "./PlannerHero";
+import PlanReviewBar from "./PlanReviewBar";
 import RetakeNotice from "./RetakeNotice";
 import TakenColumn from "./TakenColumn";
 import TermColumn from "./TermColumn";
@@ -341,6 +342,14 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
         onAddSemester={addSemester}
         exportReason={exportReason}
         onExport={exportPlan}
+        review={
+          <PlanReviewBar
+            state={{ plan: stored, start, allowSummer }}
+            plan={stored}
+            earnedCredits={result?.earned_credits}
+            readyReason={exportReason}
+          />
+        }
         onFix={() => {
           setNotice(null);
           repair.mutate();
