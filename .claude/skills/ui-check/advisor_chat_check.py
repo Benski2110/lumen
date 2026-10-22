@@ -1,8 +1,8 @@
 """Advisor page: a student talks about a worry, shares it, and the mentor resolves it.
 
 Usage: advisor_chat_check.py OUT_DIR
-Needs the full stack, Ollama with the model (answers take about ten seconds; without it the
-reply says the AI is unavailable, which the check accepts), and MENTOR_INVITE_CODE in the
+Needs the full stack, with LLM_API_KEY set for the hosted model (without it the reply says
+the AI is unavailable, which the check accepts), and MENTOR_INVITE_CODE in the
 environment or in the project's .env. Leaves check*@example.com accounts behind; see SKILL.md.
 """
 

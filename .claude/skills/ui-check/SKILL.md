@@ -99,11 +99,11 @@ at 9 pt pdf.js joins that layout's tight header words and nothing is read.
 
 ## Advisor page and shared concerns
 
-With the full stack and Ollama running (`MENTOR_INVITE_CODE` in `.env`), run
+With the full stack running (`MENTOR_INVITE_CODE` and `LLM_API_KEY` in `.env`), run
 `uv run --with playwright python .claude/skills/ui-check/advisor_chat_check.py <scratch-dir>`.
 A student with a real four-semester plan asks about failing CSC2302 on `/advisor`, checks the
 "Lumen checked your plan" fact, shares the conversation, and the mentor reads and resolves it on
-`/mentor`. On the 8 GB Mac, do not run it together with load tests (memory).
+`/mentor`. Each run spends a few of the free tier's daily requests.
 
 ## Advisor tab (recommendations service)
 
@@ -111,7 +111,7 @@ With the recommendations service up as well (`docker compose up -d audit recomme
 port 8003; the first start downloads the embedding model), run
 `uv run --with playwright python .claude/skills/ui-check/advisor_check.py <scratch-dir>`.
 It opens `?tool=advisor`, asks for suggestions, adds one and checks the menu link. Without
-Ollama the cards are ranked by similarity and show an info note; that is expected.
+`LLM_API_KEY` the cards are ranked by similarity and show an info note; that is expected.
 
 ## Transcript import with an invented student
 

@@ -180,7 +180,8 @@ export default function AdvisorChat() {
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-on-panel/70">
             Ask about a course you’re worried about, your workload or graduating on time. Answers use
             your plan and the AUI catalog. For university rules such as retakes, your mentor or an
-            official advisor has the final word.
+            official advisor has the final word. To write the answer, your plan (never your name or
+            ID) is sent to an AI service, Groq.
           </p>
           <p className="mt-6 border-t border-on-panel/15 pt-5 text-sm text-on-panel/70" aria-live="polite">
             {studentPlan.status === "loading"
@@ -228,7 +229,7 @@ export default function AdvisorChat() {
           )}
           {busy && (
             <p className="advisor-turn card max-w-[46rem] px-5 py-4 text-sm text-mute" role="status">
-              Lumen is thinking… this can take about ten seconds.
+              Lumen is thinking…
             </p>
           )}
           {error && (

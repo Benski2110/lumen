@@ -15,18 +15,18 @@ def audit_url() -> str:
     return os.environ.get("AUDIT_URL", "http://localhost:8001")
 
 
-def ollama_url() -> str:
-    return os.environ.get("OLLAMA_URL", "http://localhost:11434")
+def llm_url() -> str:
+    """Base URL of an OpenAI-compatible chat API (Groq's free tier by default)."""
+    return os.environ.get("LLM_URL", "https://api.groq.com/openai/v1")
 
 
-def ollama_model() -> str:
-    return os.environ.get("OLLAMA_MODEL", "llama3.2:3b")
+def llm_model() -> str:
+    return os.environ.get("LLM_MODEL", "openai/gpt-oss-120b")
 
 
-def ollama_keep_alive() -> str | None:
-    """How long Ollama keeps the model in memory after answering ("30s", "0" to unload at
-    once); unset leaves Ollama's default (5 minutes). Short on a laptop with little memory."""
-    return os.environ.get("OLLAMA_KEEP_ALIVE") or None
+def llm_api_key() -> str | None:
+    """The provider's key; unset means no model, and the advisor answers from retrieval."""
+    return os.environ.get("LLM_API_KEY") or None
 
 
 def embed_model() -> str:

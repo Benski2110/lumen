@@ -14,7 +14,7 @@ from recommendations.audit_client import AuditUnavailable, HttpAudit
 from recommendations.chat import chat
 from recommendations.corpus import catalog_codes, load_corpus
 from recommendations.embeddings import FastEmbedder
-from recommendations.llm import OllamaLLM
+from recommendations.llm import HostedLLM
 from recommendations.schemas import (
     AdviseRequest,
     AdviseResponse,
@@ -32,9 +32,7 @@ async def lifespan(app: FastAPI):
         embedder = FastEmbedder(config.embed_model())
         store = PgVectorStore(make_engine(config.database_url()))
         store.sync(load_corpus(config.data_dir(), config.catalog_edition()), embedder)
-        llm = OllamaLLM(
-            config.ollama_url(), config.ollama_model(), keep_alive=config.ollama_keep_alive()
-        )
+        llm = HostedLLM(config.llm_url(), config.llm_model(), config.llm_api_key())
         app.state.advisor = Advisor(store, embedder, llm, HttpAudit(config.audit_url()))
         app.state.catalog_codes = catalog_codes(config.data_dir())
     yield

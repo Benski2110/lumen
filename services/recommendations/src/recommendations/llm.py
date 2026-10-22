@@ -1,4 +1,10 @@
-"""The language model behind one small interface, so it can be swapped (Ollama today)."""
+"""The language model behind one small interface, so it can be swapped.
+
+The model is a hosted one reached through the OpenAI-compatible chat API that most providers
+offer (Groq's free tier by default), so changing provider is a matter of `LLM_URL`,
+`LLM_MODEL` and `LLM_API_KEY`. Only the student's plan and the catalog text are sent, never
+their name or ID.
+"""
 
 from __future__ import annotations
 
@@ -21,14 +27,12 @@ class LLM(Protocol):
         ...
 
 
-class OllamaLLM:
-    def __init__(
-        self, base_url: str, model: str, timeout: float = 120.0, keep_alive: str | None = None
-    ):
+class HostedLLM:
+    def __init__(self, base_url: str, model: str, api_key: str | None, timeout: float = 60.0):
         self.base_url = base_url.rstrip("/")
         self.model = model
+        self.api_key = api_key
         self.timeout = timeout
-        self.keep_alive = keep_alive  # how long Ollama keeps the model loaded afterwards
 
     def complete(self, system: str, prompt: str) -> str:
         return self._send(system, [{"role": "user", "content": prompt}], json_reply=True)
@@ -37,29 +41,27 @@ class OllamaLLM:
         return self._send(system, messages, json_reply=False)
 
     def _send(self, system: str, messages: list[dict], json_reply: bool) -> str:
+        if not self.api_key:
+            raise LLMUnavailable("No LLM_API_KEY is set")
         body = {
             "model": self.model,
-            "stream": False,
-            "options": {"temperature": 0.2},
+            "temperature": 0.2,
             "messages": [{"role": "system", "content": system}, *messages],
         }
         if json_reply:
-            body["format"] = "json"
-        if self.keep_alive is not None:
-            body["keep_alive"] = self.keep_alive
+            body["response_format"] = {"type": "json_object"}
         try:
-            res = httpx.post(f"{self.base_url}/api/chat", json=body, timeout=self.timeout)
-            res.raise_for_status()
-            return res.json()["message"]["content"]
-        except (httpx.HTTPError, KeyError, ValueError) as e:
+            res = httpx.post(
+                f"{self.base_url}/chat/completions",
+                json=body,
+                headers={"Authorization": f"Bearer {self.api_key}"},
+                timeout=self.timeout,
+            )
+            res.raise_for_status()  # 429 when the free tier's limit is reached
+            return res.json()["choices"][0]["message"]["content"]
+        except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError) as e:
             raise LLMUnavailable(str(e)) from e
 
     def available(self) -> bool:
-        """Is Ollama running with the configured model pulled?"""
-        try:
-            res = httpx.get(f"{self.base_url}/api/tags", timeout=3.0)
-            res.raise_for_status()
-            names = {m["name"] for m in res.json().get("models", [])}
-        except (httpx.HTTPError, ValueError, KeyError):
-            return False
-        return self.model in names or f"{self.model}:latest" in names
+        """Is a key configured? (Asking the provider would spend the free quota.)"""
+        return bool(self.api_key)

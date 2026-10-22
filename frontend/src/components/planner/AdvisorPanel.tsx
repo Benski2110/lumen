@@ -104,8 +104,8 @@ function Results({
       {result.summary && <p className="text-sm leading-relaxed">{result.summary}</p>}
       {result.recommendations.length > 0 && !result.llm_used && (
         <p className="border border-info-line bg-info-soft px-3 py-2 text-xs text-info">
-          The AI model isn’t running, so these are ranked by how closely the catalog text matches the
-          request.
+          The AI service couldn’t be reached, so these are ranked by how closely the catalog text
+          matches the request.
         </p>
       )}
       <ul className="space-y-3">

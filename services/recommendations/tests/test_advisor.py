@@ -142,7 +142,7 @@ def test_ready_courses_without_catalog_text_are_not_recommended(make_advisor):
 
 
 def test_parse_picks_reads_the_code_when_the_model_adds_the_title():
-    # What llama3.2:3b actually replied (2026-10-14): code and title in the course field.
+    # What the earlier local model replied (2026-10-14): code and title in the course field.
     raw = (
         '{"summary": "s", "picks": [{"course": "CSC2305 Computer Organization and Architecture",'
         ' "reason": "Fits."}, {"course": "csc 3326", "reason": "Also."},'
