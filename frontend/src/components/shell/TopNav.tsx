@@ -60,6 +60,7 @@ export default function TopNav() {
   const [hidden, setHidden] = useState(false);
 
   const panelRef = useRef<HTMLDivElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
   const layersRef = useRef<HTMLDivElement[]>([]);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
@@ -80,11 +81,13 @@ export default function TopNav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Panel and layers start off-screen to the right.
+  // Panel and layers start off-screen to the right. The server's HTML draws them in place, so
+  // they stay invisible until then: otherwise the menu flashes on every page load.
   useLayoutEffect(() => {
     const panel = panelRef.current;
     if (!panel) return;
     gsap.set([...layersRef.current, panel], { xPercent: 100 });
+    if (drawerRef.current) drawerRef.current.style.visibility = "visible";
   }, []);
 
   const animate = useCallback((opening: boolean) => {
@@ -259,7 +262,7 @@ export default function TopNav() {
         }`}
       />
 
-      <div className="pointer-events-none fixed inset-y-0 right-0 z-[60] w-full sm:w-[clamp(340px,44vw,620px)]">
+      <div ref={drawerRef} className="pointer-events-none invisible fixed inset-y-0 right-0 z-[60] w-full sm:w-[clamp(340px,44vw,620px)]">
         {LAYERS.map((color, i) => (
           <div
             key={color}
