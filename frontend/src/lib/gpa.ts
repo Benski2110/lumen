@@ -1,7 +1,9 @@
-// GPA as the catalog computes it (2025-2026 pp. 97-100): quality points (grade points x
-// credits) over credits attempted. WF counts as 0.00; P, W, WP, CR, TR, NRP, I and audits do not
-// count. A repeated course counts only its latest grade in the cumulative GPA; a semester's own
-// GPA keeps the grades given that semester. Non-degree credit (FAS 0210) is left out (A62).
+// GPA as the catalog computes it (2025-2026 pp. 97-100) and AUI transcripts print it: quality
+// points (grade points x credits) over GPA credits. WF counts as 0.00; P, W, WP, CR, TR, NRP, I
+// and audits do not count. A repeated course counts only its latest grade in the cumulative GPA,
+// unless the transcript printed the earlier attempt without the "*" repeat mark (`in_gpa`); a
+// semester's own GPA keeps every grade given that semester. Rounded to two decimals, as the
+// transcript does. Non-degree credit (FAS 0210) is left out (A62).
 
 import type { Course, Plan } from "./audit";
 import { GRADE_POINTS } from "./grades";
@@ -20,10 +22,10 @@ export interface Tally {
 const EMPTY: Tally = { points: 0, credits: 0 };
 
 export const gpaOf = (t: Tally): number | null => (t.credits > 0 ? t.points / t.credits : null);
-// Shown to two decimals, cut off rather than rounded, as the catalog's worked example does
-// (47.33 / 16 = 2.958 is "GPA 2.95", p. 98).
-export const truncGpa = (gpa: number) => Math.floor(gpa * 100 + 1e-9) / 100;
-export const formatGpa = (gpa: number | null) => (gpa === null ? "—" : truncGpa(gpa).toFixed(2));
+// Shown to two decimals, rounded, as AUI transcripts print it (353.72 / 115 = 3.0758 is "3.08";
+// the catalog's worked example, p. 98, shows 2.958 as 2.95, which the transcripts do not follow).
+export const roundGpa = (gpa: number) => Math.round(gpa * 100 + 1e-9) / 100;
+export const formatGpa = (gpa: number | null) => (gpa === null ? "—" : roundGpa(gpa).toFixed(2));
 
 type Catalog = ReadonlyMap<string, Course>;
 
@@ -37,8 +39,13 @@ export function tally(rows: { course: string; grade: string }[], catalog: Catalo
   }, EMPTY);
 }
 
-// Cumulative GPA so far: completed courses, each with its latest grade.
-export const cumulative = (plan: Plan, catalog: Catalog): Tally => tally(plan.completed ?? [], catalog);
+// Earlier attempts AUI still counts (printed without the "*" repeat mark).
+const stillCounted = (plan: Plan) => (plan.earlier_attempts ?? []).filter((a) => a.in_gpa);
+
+// Cumulative GPA so far: completed courses with their latest grade, and the earlier attempts the
+// transcript still counts.
+export const cumulative = (plan: Plan, catalog: Catalog): Tally =>
+  tally([...(plan.completed ?? []), ...stillCounted(plan)], catalog);
 
 // Each taken semester's GPA, with every grade given that semester (replaced attempts included).
 export function semesterGpas(plan: Plan, catalog: Catalog): Map<string, number | null> {
@@ -57,7 +64,7 @@ export function semesterGpas(plan: Plan, catalog: Catalog): Map<string, number |
 export function projected(plan: Plan, catalog: Catalog, expected: Record<string, string>, retaking: string[] = []): Tally {
   const kept = (plan.completed ?? []).filter((c) => !(c.course in expected) && !retaking.includes(c.course));
   const planned = Object.entries(expected).map(([course, grade]) => ({ course, grade }));
-  return tally([...kept, ...planned], catalog);
+  return tally([...kept, ...stillCounted(plan), ...planned], catalog);
 }
 
 // The semester GPA needed over `credits` more credits to reach `target`; above 4.00 means the

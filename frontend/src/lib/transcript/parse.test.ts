@@ -62,6 +62,25 @@ describe("parseTranscript", () => {
     expect(byCode.COM2404.grade).toBe("A");
   });
 
+  it("marks a replaced attempt printed with \"-\" as still in the GPA, and one with \"*\" as not", () => {
+    const r = parseTranscript(
+      buildTranscript([
+        { heading: "2022-2023 Academic Year - Fall Semester", rows: [row("MTH", "1304", "F"), row("MTH", "1303", "F", { repeat: "*" })] },
+        { heading: "2022-2023 Academic Year - Spring Semester", rows: [row("MTH", "1304", "B"), row("MTH", "1303", "C", { repeat: "R" })] },
+      ]),
+    );
+    expect(r.superseded.map((c) => [c.code, c.grade, c.countsInGpa ?? false])).toEqual(
+      expect.arrayContaining([
+        ["MTH1304", "F", true],
+        ["MTH1303", "F", false],
+      ]),
+    );
+    expect(r.completed.map((c) => [c.code, c.grade])).toEqual([
+      ["MTH1304", "B"],
+      ["MTH1303", "C"],
+    ]);
+  });
+
   it("keeps the counting attempt of a repeated course and lists the replaced one", () => {
     const r = parseTranscript(
       buildTranscript([
@@ -182,6 +201,29 @@ describe("parseTranscript", () => {
     );
     expect(r.warnings).toEqual([]);
     expect(codes(r.completed)).toEqual(["CSC2302", "MTH1311"]);
+  });
+
+  it("drops the browser's page title even when the PDF splits it into fragments", () => {
+    // pdf.js splits the title at the "fi" ligature ("My Unof" + "fi" + "cial Transcript - …"); the
+    // fragments sit just above the first row of the next page and used to be glued to its grade.
+    const pieces = buildTranscript([
+      {
+        heading: "2025-2026 Academic Year - Fall Semester",
+        rows: [row("CSC", "2302", "A"), row("HUM", "3399", "A"), row("MTH", "1311", "C+")],
+        pageBreakAfter: 1,
+      },
+    ]);
+    const title = pieces.findIndex((p) => p.page === 2 && p.text.startsWith("My Unofficial Transcript"));
+    const { x, y } = pieces[title];
+    const fragments = ["My Unof", "fi", "cial Transcript - Unof", "fi", "cial Transcript Details | Portal"];
+    pieces.splice(title, 1, ...fragments.map((text, i) => ({ page: 2, x: x + i * 40, y, text })));
+    const r = parseTranscript(pieces);
+    expect(r.warnings).toEqual([]);
+    expect(r.completed.map((c) => [c.code, c.grade])).toEqual([
+      ["CSC2302", "A"],
+      ["HUM3399", "A"],
+      ["MTH1311", "C+"],
+    ]);
   });
 
   it.each(["30/9/2026, 2:26 pm", "9/28/26, 3:16 AM", "2026-09-28, 15:16", "28.09.2026, 3:16:05 PM", "3/3", "1 of 6"])(

@@ -34,7 +34,8 @@ def call(url, body=None, token=None, method=None):
 
 
 def cut(g):
-    return f"{math.floor(g * 100 + 1e-9) / 100:.2f}"
+    # Rounded to two decimals, as AUI transcripts print GPAs (A62).
+    return f"{math.floor(g * 100 + 0.5 + 1e-9) / 100:.2f}"
 
 
 email = f"check-gpa{int(time.time())}@example.com"

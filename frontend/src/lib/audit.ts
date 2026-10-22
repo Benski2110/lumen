@@ -33,6 +33,8 @@ export interface EarlierAttempt {
   grade: string;
   term?: Term;
   year?: number;
+  // Printed without the "*" repeat mark: AUI still counts it in the cumulative GPA (A62).
+  in_gpa?: boolean;
 }
 
 export interface Plan {

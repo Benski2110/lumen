@@ -30,7 +30,8 @@ describe("tally", () => {
     );
     expect(t.credits).toBe(16);
     expect(t.points).toBeCloseTo(47.33, 2);
-    expect(formatGpa(gpaOf(t))).toBe("2.95"); // 2.958, cut off as the catalog does
+    expect(formatGpa(gpaOf(t))).toBe("2.96"); // 2.958, rounded as transcripts print it
+    expect(formatGpa(353.72 / 115)).toBe("3.08"); // a real transcript's career GPA
     expect(formatGpa(4)).toBe("4.00");
   });
 
@@ -65,6 +66,11 @@ const plan: Plan = {
 describe("cumulative and semester GPAs", () => {
   it("counts only the latest grade of a repeated course in the CGPA", () => {
     expect(gpaOf(cumulative(plan, catalog))).toBeCloseTo(3.5);
+  });
+
+  it("still counts an earlier attempt the transcript printed without the repeat mark", () => {
+    const kept: Plan = { ...plan, earlier_attempts: plan.earlier_attempts!.map((a) => ({ ...a, in_gpa: true })) };
+    expect(cumulative(kept, catalog)).toEqual({ points: 21, credits: 9 }); // A, B and the F
   });
 
   it("keeps the failed attempt in its own semester's GPA", () => {

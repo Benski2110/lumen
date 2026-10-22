@@ -43,7 +43,7 @@ import {
 import CompletedColumn from "./CompletedColumn";
 import Fold from "./Fold";
 import GpaPanel from "./GpaPanel";
-import { cumulative, formatGpa, gpaOf, semesterGpas, truncGpa } from "@/lib/gpa";
+import { cumulative, formatGpa, gpaOf, semesterGpas, roundGpa } from "@/lib/gpa";
 import { earnsCredit } from "@/lib/grades";
 import { prefersReducedMotion } from "@/lib/motion";
 import { useAuth } from "@/lib/auth";
@@ -470,7 +470,7 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
         onAddSemester={addSemester}
         exportReason={exportReason}
         onExport={exportPlan}
-        gpa={cgpa === null ? null : truncGpa(cgpa)}
+        gpa={cgpa === null ? null : roundGpa(cgpa)}
         review={
           <PlanReviewBar
             state={{ plan: stored, start, allowSummer }}

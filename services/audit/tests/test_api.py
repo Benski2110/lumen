@@ -152,3 +152,20 @@ def test_degrees_list_the_minors_open_to_each_program():
         degrees = {d["code"]: d for d in client.get("/degrees").json()}
         assert "Psychology" in degrees["BSCSC"]["minors"]
         assert degrees["BSGE"]["minors"] == []
+
+
+def test_earlier_attempts_carry_the_gpa_mark():
+    # in_gpa is the frontend's (A62); the audit accepts it and ignores it.
+    plan = {
+        "program": "BSCSC",
+        "completed": [{"course": "MTH1304", "grade": "B", "term": "spring", "year": 2023}],
+        "earlier_attempts": [
+            {"course": "MTH1304", "grade": "F", "term": "fall", "year": 2022, "in_gpa": True}
+        ],
+        "terms": [],
+    }
+    with TestClient(app) as client:
+        res = client.post("/validate", json=plan)
+        assert res.status_code == 200
+        without = client.post("/validate", json={**plan, "earlier_attempts": []}).json()
+        assert res.json()["earned_credits"] == without["earned_credits"]

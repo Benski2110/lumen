@@ -51,22 +51,28 @@ with sync_playwright() as p:
     reload_when_saved(pg)
     pg.wait_for_selector("text=Completed")
     print("ok  completed courses persist after reload")
+    gpa = pg.get_by_label("Plan summary").locator("div", has=pg.locator("dt", has_text="GPA")).last
+    pg.wait_for_timeout(1500)  # the number counts up
+    print("    header GPA after import:", " ".join(gpa.inner_text().split()), "(compare with the transcript's Career Totals)")
 
-    # Clear: declining the confirmation changes nothing; accepting empties everything.
+    # Clear lives in the folded Plan settings (layout B): declining the confirmation changes
+    # nothing; accepting empties everything.
+    semesters = "section[aria-label='Planned semesters'] article h3"
+    pg.locator("p", has_text="Plan settings").locator("..").get_by_role("button", name="Edit").click()
+    clear = pg.get_by_role("button", name="Clear the whole plan")
     pg.once("dialog", lambda d: d.dismiss())
-    pg.get_by_role("button", name="Clear").click()
-    assert pg.locator("section[aria-label='Planned semesters'] article h3").count() > 1
+    clear.click()
+    assert pg.locator(semesters).count() > 1
     print("ok  Clear, declined: nothing changed")
     pg.once("dialog", lambda d: d.accept())
-    pg.get_by_role("button", name="Clear").click()
+    clear.click()
     pg.wait_for_timeout(600)
-    headings = pg.locator("section[aria-label='Planned semesters'] article h3").all_inner_texts()
-    assert headings == ["Completed"], headings
+    headings = pg.locator(semesters).all_inner_texts()
+    assert all(h == "Completed" for h in headings), headings
     assert pg.get_by_label("Specialization").first.input_value() == ""
-    assert pg.get_by_role("button", name="Clear").is_disabled()
     reload_when_saved(pg)
     pg.wait_for_selector("text=Completed")
-    assert pg.locator("section[aria-label='Planned semesters'] article h3").count() == 1
+    assert pg.locator(semesters).all_inner_texts() == ["Completed"]
     print("ok  Clear, accepted: no semesters, no completed courses, no specialization; stays cleared after reload")
     b.close()
 

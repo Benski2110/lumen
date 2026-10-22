@@ -18,7 +18,7 @@ interface Props {
   onExport: () => void;
   onFix: () => void;
   review?: React.ReactNode; // the mentor-approval line, for freshmen and sophomores
-  gpa?: number | null; // cumulative GPA so far, already cut to two decimals; null with no grades
+  gpa?: number | null; // cumulative GPA so far, already rounded to two decimals; null with no grades
 }
 
 // The planner's headline: plan title, big live numbers, progress by requirement area,

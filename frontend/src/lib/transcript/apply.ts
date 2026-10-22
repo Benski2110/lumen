@@ -172,7 +172,13 @@ export function applyTranscript(
     ),
     ...parsed.superseded
       .filter((c) => catalog.has(c.code) && c.grade !== "")
-      .map((c) => ({ course: c.code, grade: c.grade, term: c.term.term, year: c.term.year })),
+      .map((c) => ({
+        course: c.code,
+        grade: c.grade,
+        term: c.term.term,
+        year: c.term.year,
+        ...(c.countsInGpa ? { in_gpa: true } : {}),
+      })),
   ];
   let next: Plan = {
     ...plan,

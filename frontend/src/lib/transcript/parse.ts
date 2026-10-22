@@ -36,6 +36,9 @@ export interface TranscriptCourse {
   // Taken on exchange (or transferred): the partner school as printed ("" when none is), and
   // the partner's own code in `code` (A56).
   exchange?: string;
+  // An attempt a later one replaced that the transcript still prints with "-" rather than the
+  // "*" repeat mark: AUI keeps counting it in the cumulative GPA (A62).
+  countsInGpa?: boolean;
 }
 
 export interface ParsedTranscript {
@@ -91,6 +94,23 @@ const PAGE_NOISE = new RegExp(
   "i",
 );
 
+// The browser's page title can arrive in fragments: pdf.js splits it at the "fi" ligature ("My
+// Unof", "fi", "cial Transcript - …"), so no single piece matches PAGE_NOISE. A line whose pieces,
+// joined, read as that title or the page address is dropped whole; otherwise the fragments right
+// above a page's first row were glued to its grade and the course was lost.
+const TITLE_LINE = /My Unofficial Transcript|Unofficial Transcript Details|my\.aui\.ma\/ICS/i;
+
+function titleLinePieces(pieces: TextPiece[]): Set<TextPiece> {
+  const drop = new Set<TextPiece>();
+  for (const p of pieces) {
+    if (drop.has(p)) continue;
+    const line = pieces.filter((q) => q.page === p.page && Math.abs(q.y - p.y) <= SAME_LINE);
+    const joined = [...line].sort((a, b) => a.x - b.x).map((q) => q.text).join("");
+    if (TITLE_LINE.test(joined)) line.forEach((q) => drop.add(q));
+  }
+  return drop;
+}
+
 const HEADER_ROW_SPAN = 12; // header words ("Attempted" / "Credits") sit within this of "Course"
 const SAME_LINE = 3;
 const MAX_ROW_REACH = 26; // a piece further than this from a row's credits belongs to no row
@@ -134,8 +154,9 @@ export function parseTranscript(pieces: TextPiece[]): ParsedTranscript {
 
   // The Transcript report's "ID :" line: the label and the number beside it are never read.
   const idLines = pieces.filter((p) => /^ID\s*:/.test(p.text.trim()));
+  const title = titleLinePieces(pieces);
   const sorted = pieces
-    .filter((p) => p.text.trim() && !PAGE_NOISE.test(p.text.trim()))
+    .filter((p) => p.text.trim() && !PAGE_NOISE.test(p.text.trim()) && !title.has(p))
     .filter((p) => !idLines.some((id) => near(p, id, SAME_LINE)))
     .sort((a, b) => a.page - b.page || b.y - a.y || a.x - b.x);
 
@@ -171,7 +192,11 @@ export function parseTranscript(pieces: TextPiece[]): ParsedTranscript {
 // keeps its credits, A24) and the retake is planned in its semester. Also used for scans.
 export function settle(attempts: { course: TranscriptCourse; repeat: string }[], out: ParsedTranscript) {
   const latest = new Map<string, TranscriptCourse>();
+  const marks = new Map<TranscriptCourse, string>();
+  // Replaced by a later attempt; printed with "-", AUI still counts the grade in the CGPA.
+  const replace = (c: TranscriptCourse) => out.superseded.push(marks.get(c) === "-" ? { ...c, countsInGpa: true } : c);
   for (const { course, repeat } of attempts) {
+    marks.set(course, repeat);
     if (repeat === "*") {
       out.superseded.push(course);
       continue;
@@ -182,10 +207,10 @@ export function settle(attempts: { course: TranscriptCourse; repeat: string }[],
     }
     const seen = latest.get(course.code);
     if (!seen || order(course.term) >= order(seen.term)) {
-      if (seen) out.superseded.push(seen);
+      if (seen) replace(seen);
       latest.set(course.code, course);
     } else {
-      out.superseded.push(course);
+      replace(course);
     }
   }
   const byTerm = (a: TranscriptCourse, b: TranscriptCourse) => order(a.term) - order(b.term);

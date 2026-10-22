@@ -40,6 +40,9 @@ class EarlierAttempt(BaseModel):
     grade: str
     term: Term | None = None
     year: int | None = None
+    # Printed on the transcript without the "*" repeat mark: AUI still counts this grade in the
+    # cumulative GPA (the frontend's GPA only, A62).
+    in_gpa: bool = False
 
 
 class PlannedTerm(BaseModel):
