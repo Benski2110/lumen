@@ -1,6 +1,6 @@
 SERVICES := audit users recommendations
 
-.PHONY: test lint fmt up down audit-dev web-dev loadtest
+.PHONY: test lint fmt up down audit-dev web-dev loadtest eval-ask
 
 test:  ## Run every service's tests
 	@for s in $(SERVICES); do echo "== $$s"; (cd services/$$s && uv run pytest -q) || exit 1; done
@@ -29,3 +29,6 @@ loadtest:   ## Locust: 50 mentors for 2 minutes against the audit service (p95 t
 	mkdir -p loadtests/results
 	uv run --with locust locust -f loadtests/locustfile.py --host $${AUDIT_URL:-http://localhost:8001} \
 		--headless -u $${USERS:-50} -r 10 -t $${TIME:-2m} --csv loadtests/results/run --only-summary
+
+eval-ask:   ## Ask Lumen accuracy set against the running stack (spends free-tier requests)
+	cd services/recommendations && uv run python eval/run.py

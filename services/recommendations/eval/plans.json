@@ -1,0 +1,752 @@
+{
+ "cs_sophomore": {
+  "program": "BSCSC",
+  "specialization": "SE",
+  "catalog_year": "2023-2025",
+  "completed": [
+   {
+    "course": "CSC1401",
+    "grade": "B+"
+   },
+   {
+    "course": "ENG1301",
+    "grade": "A-"
+   },
+   {
+    "course": "FAS0210",
+    "grade": "B"
+   },
+   {
+    "course": "FRN1305",
+    "grade": "C+"
+   },
+   {
+    "course": "FYE1102",
+    "grade": "A"
+   },
+   {
+    "course": "MTH1303",
+    "grade": "B-"
+   },
+   {
+    "course": "SLP1101",
+    "grade": "B"
+   },
+   {
+    "course": "CSC2302",
+    "grade": "B+"
+   },
+   {
+    "course": "FRN1308",
+    "grade": "A-"
+   },
+   {
+    "course": "FYE1101",
+    "grade": "B"
+   },
+   {
+    "course": "MTH1304",
+    "grade": "C+"
+   },
+   {
+    "course": "PHY1401",
+    "grade": "A"
+   },
+   {
+    "course": "PSY1301",
+    "grade": "B-"
+   }
+  ],
+  "terms": [
+   {
+    "term": "fall",
+    "year": 2026,
+    "courses": [
+     "ARA1201",
+     "COM1301",
+     "CSC2306",
+     "EGR2302",
+     "FAS1220",
+     "PHY1402"
+    ]
+   },
+   {
+    "term": "spring",
+    "year": 2027,
+    "courses": [
+     "CHE1401",
+     "CSC2305",
+     "CSC3324",
+     "FRN2310",
+     "PSC2301"
+    ]
+   },
+   {
+    "term": "fall",
+    "year": 2027,
+    "courses": [
+     "CSC3326",
+     "CSC3371",
+     "ENG2303",
+     "FRN3210",
+     "MTH2301",
+     "PHI2302"
+    ]
+   },
+   {
+    "term": "spring",
+    "year": 2028,
+    "courses": [
+     "CSC3323",
+     "CSC3351",
+     "FREE1",
+     "FREE2",
+     "MTH2320"
+    ]
+   },
+   {
+    "term": "fall",
+    "year": 2028,
+    "courses": [
+     "CSC3315",
+     "CSC3374",
+     "EGR4300",
+     "FREE3",
+     "MINOR1"
+    ]
+   },
+   {
+    "term": "spring",
+    "year": 2029,
+    "courses": [
+     "CSC4306",
+     "CSC4307",
+     "MINOR2",
+     "MINOR3",
+     "MTH3301"
+    ]
+   },
+   {
+    "term": "fall",
+    "year": 2029,
+    "courses": [
+     "CSC4309",
+     "CSC4399",
+     "EGR4402",
+     "LIT3370",
+     "MINOR4"
+    ]
+   }
+  ]
+ },
+ "bba_freshman": {
+  "program": "BBA",
+  "specialization": "FIN",
+  "catalog_year": "2025-2026",
+  "completed": [
+   {
+    "course": "CSC1300",
+    "grade": "A-"
+   },
+   {
+    "course": "FAS0210",
+    "grade": "B"
+   },
+   {
+    "course": "FRN1305",
+    "grade": "B+"
+   },
+   {
+    "course": "FYE1101",
+    "grade": "C"
+   },
+   {
+    "course": "FYE1102",
+    "grade": "A"
+   },
+   {
+    "course": "MTH1305",
+    "grade": "A-"
+   },
+   {
+    "course": "SSC1310",
+    "grade": "B"
+   },
+   {
+    "course": "ARA3299",
+    "grade": "B+"
+   },
+   {
+    "course": "ECO2301",
+    "grade": "C"
+   },
+   {
+    "course": "ENG1301",
+    "grade": "A"
+   },
+   {
+    "course": "FAS1220",
+    "grade": "A-"
+   },
+   {
+    "course": "FRN1308",
+    "grade": "B"
+   },
+   {
+    "course": "GBU2301",
+    "grade": "B+"
+   }
+  ],
+  "terms": [
+   {
+    "term": "fall",
+    "year": 2026,
+    "courses": [
+     "ACC2301",
+     "CHE1401",
+     "COM1301",
+     "ECO2302",
+     "FRN2310"
+    ]
+   },
+   {
+    "term": "spring",
+    "year": 2027,
+    "courses": [
+     "ACC2302",
+     "CIP2100",
+     "ENG2302",
+     "FREE1",
+     "HIS2301",
+     "HUM2307"
+    ]
+   },
+   {
+    "term": "fall",
+    "year": 2027,
+    "courses": [
+     "ACC3201",
+     "FREE2",
+     "FREE3",
+     "FRN3210",
+     "GBU3203",
+     "GBU3311"
+    ]
+   },
+   {
+    "term": "spring",
+    "year": 2028,
+    "courses": [
+     "FIN3301",
+     "GBU3302",
+     "LIT3370",
+     "MINOR1",
+     "MINOR2"
+    ]
+   },
+   {
+    "term": "fall",
+    "year": 2028,
+    "courses": [
+     "FIN3303",
+     "GBU4101",
+     "INT4001",
+     "MGT3301",
+     "MINOR3",
+     "MINOR4",
+     "MKT3301"
+    ]
+   },
+   {
+    "term": "spring",
+    "year": 2029,
+    "courses": [
+     "FIN4306",
+     "INT4301",
+     "MGT3302",
+     "MINOR5",
+     "MIS3301"
+    ]
+   },
+   {
+    "term": "fall",
+    "year": 2029,
+    "courses": [
+     "FIN4304",
+     "FIN4307",
+     "FIN4308",
+     "MGT4301",
+     "MGT4303"
+    ]
+   }
+  ]
+ },
+ "ems_junior": {
+  "program": "BSEMS",
+  "specialization": "DSS",
+  "catalog_year": "2023-2025",
+  "completed": [
+   {
+    "course": "CHE1401",
+    "grade": "B"
+   },
+   {
+    "course": "CSC1402",
+    "grade": "B+"
+   },
+   {
+    "course": "ECO1300",
+    "grade": "A-"
+   },
+   {
+    "course": "FAS0210",
+    "grade": "C+"
+   },
+   {
+    "course": "MTH1303",
+    "grade": "B-"
+   },
+   {
+    "course": "EGR2302",
+    "grade": "B"
+   },
+   {
+    "course": "EGR2391",
+    "grade": "B+"
+   },
+   {
+    "course": "FAS1220",
+    "grade": "A-"
+   },
+   {
+    "course": "FRN1305",
+    "grade": "C+"
+   },
+   {
+    "course": "FYE1101",
+    "grade": "B-"
+   },
+   {
+    "course": "FYE1102",
+    "grade": "B"
+   },
+   {
+    "course": "MTH2301",
+    "grade": "B+"
+   },
+   {
+    "course": "CHE1402",
+    "grade": "A-"
+   },
+   {
+    "course": "EGR2201",
+    "grade": "C+"
+   },
+   {
+    "course": "ENG1301",
+    "grade": "B-"
+   },
+   {
+    "course": "FRN1308",
+    "grade": "B"
+   },
+   {
+    "course": "PHY1401",
+    "grade": "B+"
+   },
+   {
+    "course": "ARA1201",
+    "grade": "A-"
+   },
+   {
+    "course": "COM1301",
+    "grade": "C+"
+   },
+   {
+    "course": "EGR2210",
+    "grade": "B-"
+   },
+   {
+    "course": "EGR2301",
+    "grade": "B"
+   },
+   {
+    "course": "MTH2320",
+    "grade": "B+"
+   },
+   {
+    "course": "MTH3301",
+    "grade": "A-"
+   },
+   {
+    "course": "CSC3308",
+    "grade": "C+"
+   },
+   {
+    "course": "CSC3326",
+    "grade": "B-"
+   },
+   {
+    "course": "FRN2310",
+    "grade": "B"
+   },
+   {
+    "course": "HUM2307",
+    "grade": "B+"
+   },
+   {
+    "course": "MTH2304",
+    "grade": "A-"
+   },
+   {
+    "course": "SLP1101",
+    "grade": "C+"
+   },
+   {
+    "course": "EGR3391",
+    "grade": "B-"
+   },
+   {
+    "course": "EGR3392",
+    "grade": "B"
+   },
+   {
+    "course": "ENG2303",
+    "grade": "B+"
+   },
+   {
+    "course": "HUM2302",
+    "grade": "A-"
+   },
+   {
+    "course": "PHY1402",
+    "grade": "C+"
+   }
+  ],
+  "terms": [
+   {
+    "term": "fall",
+    "year": 2026,
+    "courses": [
+     "EDS3302",
+     "EGR2412",
+     "EGR3303",
+     "EGR3304",
+     "EGR4300"
+    ]
+   },
+   {
+    "term": "spring",
+    "year": 2027,
+    "courses": [
+     "ART3399",
+     "EDS4302",
+     "EGR2402",
+     "EGR4393",
+     "FREE1"
+    ]
+   },
+   {
+    "term": "fall",
+    "year": 2027,
+    "courses": [
+     "EDS4306",
+     "EGR3302",
+     "EGR4392",
+     "FREE2",
+     "FRN3210"
+    ]
+   },
+   {
+    "term": "spring",
+    "year": 2028,
+    "courses": [
+     "EGR4394",
+     "EGR4395",
+     "EGR4402",
+     "FREE3"
+    ]
+   }
+  ]
+ },
+ "cs_freshman_new": {
+  "program": "BSCSC",
+  "specialization": "AI",
+  "catalog_year": "2025-2026",
+  "completed": [
+   {
+    "course": "CSC1401",
+    "grade": "A"
+   },
+   {
+    "course": "FAS0210",
+    "grade": "B+"
+   },
+   {
+    "course": "FRN1305",
+    "grade": "B"
+   },
+   {
+    "course": "FYE1101",
+    "grade": "A-"
+   },
+   {
+    "course": "FYE1102",
+    "grade": "B-"
+   },
+   {
+    "course": "MTH1304",
+    "grade": "C+"
+   },
+   {
+    "course": "MTH1311",
+    "grade": "A"
+   },
+   {
+    "course": "CIP2100",
+    "grade": "B+"
+   },
+   {
+    "course": "CSC2302",
+    "grade": "B"
+   },
+   {
+    "course": "FRN1308",
+    "grade": "A-"
+   },
+   {
+    "course": "MTH1312",
+    "grade": "B-"
+   },
+   {
+    "course": "PHY1401",
+    "grade": "C+"
+   },
+   {
+    "course": "SSC1310",
+    "grade": "A"
+   }
+  ],
+  "terms": [
+   {
+    "term": "fall",
+    "year": 2026,
+    "courses": [
+     "ARA3299",
+     "CSC2305",
+     "ENG1301",
+     "FAS1220",
+     "MTH2301",
+     "PHY1402"
+    ]
+   },
+   {
+    "term": "spring",
+    "year": 2027,
+    "courses": [
+     "CHE1401",
+     "COM1301",
+     "CSC2306",
+     "CSC3371",
+     "FRN2310"
+    ]
+   },
+   {
+    "term": "fall",
+    "year": 2027,
+    "courses": [
+     "CSC3326",
+     "CSC3351",
+     "ENG2303",
+     "FRN3210",
+     "MTH2320",
+     "PSC2301"
+    ]
+   },
+   {
+    "term": "spring",
+    "year": 2028,
+    "courses": [
+     "CSC3323",
+     "CSC3324",
+     "EGR3393",
+     "FREE1",
+     "PHI2302"
+    ]
+   },
+   {
+    "term": "fall",
+    "year": 2028,
+    "courses": [
+     "CSC3309",
+     "CSC3374",
+     "EGR4300",
+     "FREE2",
+     "FREE3"
+    ]
+   },
+   {
+    "term": "spring",
+    "year": 2029,
+    "courses": [
+     "CSC3347",
+     "CSC3348",
+     "LIT3370",
+     "MINOR1",
+     "MINOR2"
+    ]
+   },
+   {
+    "term": "fall",
+    "year": 2029,
+    "courses": [
+     "CSC3315",
+     "CSC4399",
+     "EGR4402",
+     "MINOR3",
+     "MINOR4"
+    ]
+   }
+  ]
+ },
+ "cs_struggling": {
+  "program": "BSCSC",
+  "specialization": "SE",
+  "catalog_year": "2023-2025",
+  "completed": [
+   {
+    "course": "CSC1401",
+    "grade": "B+"
+   },
+   {
+    "course": "ENG1301",
+    "grade": "A-"
+   },
+   {
+    "course": "FAS0210",
+    "grade": "B"
+   },
+   {
+    "course": "FRN1305",
+    "grade": "C+"
+   },
+   {
+    "course": "FYE1102",
+    "grade": "A"
+   },
+   {
+    "course": "MTH1303",
+    "grade": "B-"
+   },
+   {
+    "course": "SLP1101",
+    "grade": "B"
+   },
+   {
+    "course": "CSC2302",
+    "grade": "B+"
+   },
+   {
+    "course": "FRN1308",
+    "grade": "A-"
+   },
+   {
+    "course": "FYE1101",
+    "grade": "B"
+   },
+   {
+    "course": "MTH1304",
+    "grade": "F"
+   },
+   {
+    "course": "PHY1401",
+    "grade": "D"
+   },
+   {
+    "course": "PSY1301",
+    "grade": "B-"
+   }
+  ],
+  "terms": [
+   {
+    "term": "fall",
+    "year": 2026,
+    "courses": [
+     "ARA1201",
+     "COM1301",
+     "CSC2306",
+     "EGR2302",
+     "FAS1220",
+     "PHY1402"
+    ]
+   },
+   {
+    "term": "spring",
+    "year": 2027,
+    "courses": [
+     "CHE1401",
+     "CSC2305",
+     "CSC3324",
+     "FRN2310",
+     "PSC2301"
+    ]
+   },
+   {
+    "term": "fall",
+    "year": 2027,
+    "courses": [
+     "CSC3326",
+     "CSC3371",
+     "ENG2303",
+     "FRN3210",
+     "MTH2301",
+     "PHI2302"
+    ]
+   },
+   {
+    "term": "spring",
+    "year": 2028,
+    "courses": [
+     "CSC3323",
+     "CSC3351",
+     "FREE1",
+     "FREE2",
+     "MTH2320"
+    ]
+   },
+   {
+    "term": "fall",
+    "year": 2028,
+    "courses": [
+     "CSC3315",
+     "CSC3374",
+     "EGR4300",
+     "FREE3",
+     "MINOR1"
+    ]
+   },
+   {
+    "term": "spring",
+    "year": 2029,
+    "courses": [
+     "CSC4306",
+     "CSC4307",
+     "MINOR2",
+     "MINOR3",
+     "MTH3301"
+    ]
+   },
+   {
+    "term": "fall",
+    "year": 2029,
+    "courses": [
+     "CSC4309",
+     "CSC4399",
+     "EGR4402",
+     "LIT3370",
+     "MINOR4"
+    ]
+   }
+  ]
+ }
+}
