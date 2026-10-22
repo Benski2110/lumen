@@ -121,7 +121,7 @@ with sync_playwright() as p:
     ad.goto(f"{WEB}/")
     home = ad.get_by_label("Ready to clear")
     ad.get_by_text("1 student is ready for you to clear").wait_for(timeout=20000)
-    assert home.get_by_role("button", name=f"Clear for {label}").count() == 1
+    assert home.get_by_role("link", name="Review form").count() == 1
     assert ad.get_by_role("link", name="Open the planner").count() == 0
     ad.screenshot(path=f"{out}/advising-home.png")
     ad.goto(f"{WEB}/advising")
@@ -138,21 +138,20 @@ with sync_playwright() as p:
     ad.goto(f"{WEB}/advising")
     step("the advisor's Profile shows their students, not a student's saved plan")
 
-    row.get_by_role("button", name="View plan").click()
+    row.get_by_role("button", name="Review form").click()
     row.get_by_text(f"{label} · next").wait_for()
     ad.screenshot(path=f"{out}/advising-plan.png", full_page=True)
-    row.get_by_role("button", name="Hide plan").click()
-    step("View plan opens the whole plan with the next semester marked")
+    step("Review form opens the pre-registration form and the whole plan, the next semester marked")
 
-    row.get_by_role("button", name=f"Clear for {label}").click()
+    row.get_by_role("button", name="Approve form").click()
     ad.locator("ul[aria-label='Cleared'] > li").filter(has_text="Check Student").wait_for()
     ad.screenshot(path=f"{out}/advising.png", full_page=True)
-    step(f"advisor clears {label}; the student moves to Cleared")
+    step(f"advisor approves the {label} form; the student moves to Cleared")
 
     st.goto(f"{WEB}/planner")
-    st.get_by_label("Mentor approval").get_by_text(f"{advisor_name} cleared you for {label}").wait_for(timeout=20000)
+    st.get_by_label("Mentor approval").get_by_text(f"{advisor_name} approved your {label} form").wait_for(timeout=20000)
     st.screenshot(path=f"{out}/advising-student.png")
-    step("student sees the clearance in the planner header")
+    step("student sees the approval in the planner header")
     st.goto(f"{WEB}/profile")
     st.get_by_label("Account: Check Student").click()
     st.locator("#account-menu").get_by_role("button", name="Sign out").click()
@@ -167,7 +166,7 @@ with sync_playwright() as p:
     call(f"{USERS}/plans/{saved['id']}", {"name": "My plan", "data": state}, token, "PUT")
     ad.reload()
     row = ad.locator("ul[aria-label='Not ready yet'] > li").filter(has_text="Check Student")
-    row.get_by_text("Changed since you cleared it").wait_for(timeout=20000)
+    row.get_by_text("Changed since you answered").wait_for(timeout=20000)
     row.get_by_text("Changed since the mentor saw it").wait_for()
     step("a change to the cleared semester shows as changed, and the mentor must approve again")
 

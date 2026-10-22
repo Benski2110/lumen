@@ -65,7 +65,7 @@ const AREA_CATEGORY: Record<string, Category> = {
 };
 
 // The school of each program Lumen covers.
-const SCHOOL: Record<string, string> = {
+export const SCHOOL: Record<string, string> = {
   BSCSC: "SSE",
   BSEMS: "SSE",
   BSGE: "SSE",

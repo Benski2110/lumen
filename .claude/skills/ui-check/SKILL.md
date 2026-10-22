@@ -134,3 +134,13 @@ two taken semesters of invented grades: the header's GPA, the "Taken" line's per
 the GPA tab (expected grades, new CGPA, the semester GPA needed for a target) are compared with
 values the script works out from the catalog's grade points (A62).
 
+## Pre-registration form (advisor review, PDF, verification)
+
+Same two throwaway codes as the advisor check, then
+`MENTOR_INVITE_CODE=check-code ADVISOR_INVITE_CODE=check-advise uv run --with playwright --with pypdf python .claude/skills/ui-check/prereg_check.py <scratch-dir>`.
+The student adds an alternate on the next semester's card and sends the plan; the mentor approves
+(API); the advisor opens "Review form", denies with a reason (the student sees it), undoes, approves
+and downloads the PDF (code and signed payload read from its Keywords); `/verify?code=…` (signed
+out) shows the record and accepts the PDF, reports a copy with an added course as edited, and no
+longer accepts the code or the PDF once the approval is withdrawn (A63).
+

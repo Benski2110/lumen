@@ -1,12 +1,14 @@
 "use client";
 
 // Advisor dashboard: the students who chose this AUI advisor as theirs (A61), each with their mentor's
-// approval of the degree plan and the next semester to register for, which the advisor clears.
+// approval of the degree plan and the next semester's pre-registration form, which the advisor
+// approves or denies (A63).
 
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
-import { getCatalogs, getDegrees, validatePlan, type Degree, type Plan, type ValidationResult } from "@/lib/audit";
+import { getCatalogs, getCourses, getDegrees, validatePlan, type Degree, type Plan, type ValidationResult } from "@/lib/audit";
 import { useAuth } from "@/lib/auth";
 import { withEdition } from "@/lib/catalog";
 import { clearanceState, nextSemester } from "@/lib/clearance";
@@ -14,7 +16,10 @@ import SemesterGrid from "@/components/plan/SemesterGrid";
 import { termKey, termLabel } from "@/lib/plan";
 import { needsReview, reviewState } from "@/lib/review";
 import type { Saved } from "@/lib/storage";
-import { listAdvisees, removeAdvisee, setClearance, type Advisee, type Clearance } from "@/lib/users";
+import { draftForm, formDetails, signedForm } from "@/lib/prereg";
+import { listAdvisees, removeAdvisee, setClearance, type Advisee, type Clearance, type ClearanceAnswer } from "@/lib/users";
+
+import ClearanceForm from "./ClearanceForm";
 
 export interface Row {
   student: Advisee<Saved>;
@@ -61,7 +66,9 @@ export function standing(row: Row) {
         ? `${errors} ${errors === 1 ? "problem" : "problems"} to fix`
         : !semester
           ? "No semester planned"
-          : null;
+          : clearance?.status === "denied"
+            ? "Denied, waiting for the student's changes"
+            : null;
   const group: Group = clearance?.status === "cleared" ? "cleared" : blocker ? "waiting" : "ready";
   return { saved, mentor, semester, clearance, blocker, group };
 }
@@ -75,21 +82,52 @@ const GROUPS: { id: Group; title: string; empty: string }[] = [
 
 const COLUMNS = "md:grid-cols-[minmax(0,1.4fr)_minmax(0,1.3fr)_minmax(0,1.5fr)_auto]";
 
-function StudentRow({ row, onChange, onRemove }: { row: Row; onChange: (c: Clearance[]) => void; onRemove: () => void }) {
+// The next semester's alternates the student gave, if they are for that semester.
+const alternatesFor = (row: Row, semester: { term: string; year: number } | null) => {
+  const alt = row.student.plan?.data?.alternates;
+  return alt && semester && alt.term === semester.term && alt.year === semester.year ? alt.courses : [];
+};
+
+function StudentRow({
+  row,
+  open,
+  onToggle,
+  onChange,
+  onRemove,
+}: {
+  row: Row;
+  open: boolean; // kept by the dashboard, so the form stays open when the student changes group
+  onToggle: () => void;
+  onChange: (c: Clearance[]) => void;
+  onRemove: () => void;
+}) {
   const { token } = useAuth();
   const [busy, setBusy] = useState(false);
-  const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { student, check: result, degree } = row;
   const { saved, mentor, semester, clearance, blocker } = standing(row);
   const junior = result ? !needsReview(result.earned_credits) : false;
+  const courses = useQuery({
+    queryKey: ["courses", row.plan?.catalog_year],
+    queryFn: () => getCourses(row.plan?.catalog_year),
+    enabled: open && !!row.plan,
+  });
+  const catalog = new Map((courses.data ?? []).map((c) => [c.code, c]));
 
-  const send = async (cleared: boolean) => {
-    if (!token || !semester) return;
+  const answer = async (body: Partial<ClearanceAnswer>) => {
+    if (!token || !semester || !row.plan) return;
     setBusy(true);
     setError(null);
     try {
-      onChange(await setClearance(token, student.id, semester, semester.courses, cleared));
+      const base = { term: semester.term, year: semester.year, courses: semester.courses };
+      onChange(
+        await setClearance(token, student.id, {
+          ...base,
+          alternates: alternatesFor(row, semester),
+          form: formDetails(row.plan, degree),
+          ...body,
+        }),
+      );
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -97,9 +135,34 @@ function StudentRow({ row, onChange, onRemove }: { row: Row; onChange: (c: Clear
     }
   };
 
+  const review = student.review;
+  const answered = clearance && clearance.status !== "none" ? clearance.clearance : null;
+  const form =
+    answered?.status === "cleared" && answered.payload && clearance?.status === "cleared"
+      ? signedForm(answered.payload, catalog, review?.submitted_at ?? null)
+      : semester && row.plan
+        ? draftForm({
+            plan: row.plan,
+            degree,
+            semester,
+            alternates: alternatesFor(row, semester),
+            catalog,
+            student: { name: student.name, studentId: student.student_id ?? null },
+            sentAt: review?.submitted_at ?? null,
+            mentor: { name: review?.mentor_name ?? null, approvedAt: mentor === "approved" ? (review?.reviewed_at ?? null) : null },
+          })
+        : null;
+  const download =
+    answered?.status === "cleared" && answered.payload && answered.signature && clearance?.status === "cleared"
+      ? async () => {
+          const { downloadPreregForm } = await import("@/lib/export/preregPdf");
+          await downloadPreregForm(signedForm(answered.payload!, catalog, review?.submitted_at ?? null), answered.payload!, answered.signature!);
+        }
+      : null;
+
   const [label, tone] = MENTOR_LABEL[mentor];
   return (
-    <li className="border-t border-line first:border-t-0">
+    <li className="border-t border-line first:border-t-0" id={`student-${student.id}`}>
       <div className={`grid items-center gap-x-5 gap-y-1.5 px-5 py-3.5 md:px-6 ${COLUMNS}`}>
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold">{student.name}</p>
@@ -118,36 +181,25 @@ function StudentRow({ row, onChange, onRemove }: { row: Row; onChange: (c: Clear
               <span className="font-medium">{termLabel(semester)}</span>
               <span className="text-mute"> · {semester.courses.length} courses</span>
               {clearance?.status === "cleared" && (
-                <p className="text-[13px] text-ok">Cleared {day(clearance.clearance.cleared_at)}</p>
+                <p className="text-[13px] text-ok">Approved {day(clearance.clearance.cleared_at)}</p>
               )}
-              {clearance?.status === "changed" && <p className="text-[13px] text-warn">Changed since you cleared it</p>}
+              {clearance?.status === "denied" && <p className="text-[13px] text-mute">Denied {day(clearance.clearance.cleared_at)}</p>}
+              {clearance?.status === "changed" && <p className="text-[13px] text-warn">Changed since you answered</p>}
             </>
           ) : (
             <span className="text-mute">—</span>
           )}
         </div>
         <div className="flex items-center gap-2 md:justify-end">
-          {clearance?.status === "cleared" ? (
-            <button type="button" className="btn px-2.5 py-1 text-xs" disabled={busy} onClick={() => void send(false)}>
-              Undo
-            </button>
-          ) : (
-            !blocker &&
-            semester && (
-              <button type="button" className="btn btn-primary px-2.5 py-1 text-xs" disabled={busy} onClick={() => void send(true)}>
-                {clearance?.status === "changed" ? "Clear again" : `Clear for ${termLabel(semester)}`}
-              </button>
-            )
-          )}
           {saved && (
             <button
               type="button"
-              className="btn px-2.5 py-1 text-xs"
+              className={`btn px-2.5 py-1 text-xs ${!blocker && clearance?.status !== "cleared" && !open ? "btn-primary" : ""}`}
               aria-expanded={open}
               aria-controls={`advisee-${student.id}`}
-              onClick={() => setOpen(!open)}
+              onClick={onToggle}
             >
-              {open ? "Hide plan" : "View plan"}
+              {open ? "Close" : clearance?.status === "cleared" ? "View form" : !blocker ? "Review form" : "View plan"}
             </button>
           )}
         </div>
@@ -155,7 +207,21 @@ function StudentRow({ row, onChange, onRemove }: { row: Row; onChange: (c: Clear
       {error && <p role="alert" className="px-5 pb-3 text-sm text-danger md:px-6">{error}</p>}
       {open && saved && (
         <div id={`advisee-${student.id}`} className="border-t border-line bg-paper px-5 py-5 md:px-6">
-          <p className="text-sm text-mute">
+          {form && (
+            <ClearanceForm
+              form={form}
+              state={clearance?.status ?? "none"}
+              comment={answered?.comment ?? ""}
+              blocker={blocker}
+              busy={busy}
+              onApprove={() => void answer({ decision: "approve" })}
+              onDeny={(reason) => void answer({ decision: "deny", comment: reason })}
+              onUndo={() => void answer({ cleared: false })}
+              onDownload={download}
+            />
+          )}
+          <h3 className="mt-6 text-sm font-semibold">Whole plan</h3>
+          <p className="mt-1 text-sm text-mute">
             {degree?.title ?? saved.program}
             {saved.specialization ? ` · ${saved.specialization}` : ""}
             {result ? ` · ${result.total_credits} of ${degree?.min_credits ?? "?"} credits, ${result.earned_credits} earned` : ""}
@@ -181,6 +247,8 @@ export default function AdvisorDashboard() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const isAdvisor = user?.role === "advisor";
+  // The student whose form is open; Home's "Review form" opens one here (?review=<id>).
+  const [openId, setOpenId] = useState(() => new URLSearchParams(window.location.search).get("review"));
 
   useEffect(() => {
     if (!token || !isAdvisor) return;
@@ -221,8 +289,9 @@ export default function AdvisorDashboard() {
   return shell(
     <>
       <p className="mt-4 max-w-2xl text-sm text-mute">
-        Freshmen and sophomores need your clearance to register. You can clear the next semester once their peer mentor has
-        approved the plan; a change to that semester’s courses needs clearing again.
+        Freshmen and sophomores need your clearance to register. Once their peer mentor has approved the plan, review the
+        next semester’s pre-registration form and approve it, or deny it with a reason. A change to that semester’s
+        courses needs a new answer.
       </p>
       {error && (
         <p role="alert" className="mt-6 rounded-[var(--radius-ctl)] border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
@@ -260,6 +329,8 @@ export default function AdvisorDashboard() {
                         <StudentRow
                           key={row.student.id}
                           row={row}
+                          open={openId === row.student.id}
+                          onToggle={() => setOpenId(openId === row.student.id ? null : row.student.id)}
                           onChange={(clearances) => update(row.student.id, (r) => ({ ...r, student: { ...r.student, clearances } }))}
                           onRemove={() =>
                             token &&

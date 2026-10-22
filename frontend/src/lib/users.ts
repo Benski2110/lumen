@@ -75,13 +75,59 @@ export interface Advisor {
   email: string;
 }
 
-// An advisor's clearance to register for one semester, with the courses cleared (ClearanceOut).
+// An advisor's answer to a pre-registration form for one semester (ClearanceOut): cleared, with
+// the form's verification code and signed payload, or denied with the reason (A63).
 export interface Clearance {
   term: TermRef["term"];
   year: number;
   courses: string[];
+  alternates: string[];
   advisor_name: string;
-  cleared_at: string;
+  cleared_at: string; // when the advisor answered
+  status: "cleared" | "denied";
+  comment: string;
+  code: string | null;
+  payload: FormPayload | null;
+  signature: string | null;
+}
+
+// What an approved form says, as Lumen signed it (users service forms.py).
+export interface FormPayload {
+  v: number;
+  form: string;
+  code: string;
+  student: { name: string; student_id: string | null };
+  school: string;
+  program: string;
+  degree: string;
+  term: TermRef["term"];
+  year: number;
+  courses: string[];
+  alternates: string[];
+  mentor: { name: string | null; approved_at: string | null };
+  advisor: { name: string; cleared_at: string };
+}
+
+export interface FormRecord {
+  code: string;
+  payload: FormPayload;
+  signature_valid: boolean;
+}
+
+export interface FormCheck {
+  authentic: boolean; // signed by Lumen and not edited since
+  matches_record: boolean; // and still the form Lumen holds for its code
+  record: FormPayload | null;
+}
+
+// The advisor's answer to a form (ClearanceIn).
+export interface ClearanceAnswer extends TermRef {
+  courses: string[];
+  alternates?: string[];
+  decision?: "approve" | "deny";
+  comment?: string;
+  form?: { school: string; program: string; degree: string };
+  cleared?: boolean; // false withdraws the answer
 }
 
 // One of an advisor's assigned students (AdviseeOut).
@@ -236,9 +282,11 @@ export const listAdvisees = <T>(token: string) => request<Advisee<T>[]>("/adviso
 export const removeAdvisee = (token: string, studentId: string) =>
   request<void>(`/advisor/students/${studentId}`, { method: "DELETE" }, token);
 
-export const setClearance = (token: string, studentId: string, term: TermRef, courses: string[], cleared = true) =>
-  request<Clearance[]>(
-    `/advisor/students/${studentId}/clearance`,
-    { method: "PUT", body: json({ ...term, courses, cleared }) },
-    token,
-  );
+export const setClearance = (token: string, studentId: string, answer: ClearanceAnswer) =>
+  request<Clearance[]>(`/advisor/students/${studentId}/clearance`, { method: "PUT", body: json(answer) }, token);
+
+// Public: anyone with the verification code checks a form (no sign-in).
+export const getForm = (code: string) => request<FormRecord>(`/forms/${encodeURIComponent(code.trim())}`);
+
+export const verifyForm = (payload: FormPayload, signature: string) =>
+  request<FormCheck>("/forms/verify", { method: "POST", body: json({ payload, signature }) });

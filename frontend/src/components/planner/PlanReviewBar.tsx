@@ -7,7 +7,7 @@
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import type { Plan } from "@/lib/audit";
+import type { Course, Plan } from "@/lib/audit";
 import { useAuth } from "@/lib/auth";
 import { clearanceState, nextSemester } from "@/lib/clearance";
 import { termLabel } from "@/lib/plan";
@@ -20,13 +20,14 @@ interface Props {
   plan: Plan;
   earnedCredits?: number;
   readyReason: string | null; // why the plan cannot be sent yet; null when it can
+  catalog: Map<string, Course>; // course titles for the pre-registration form's PDF
 }
 
 const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 
 const ACTION = "btn border-on-panel/30 bg-transparent px-2.5 py-1 text-xs text-on-panel hover:border-on-panel aria-disabled:cursor-not-allowed aria-disabled:opacity-45";
 
-export default function PlanReviewBar({ state, plan, earnedCredits, readyReason }: Props) {
+export default function PlanReviewBar({ state, plan, earnedCredits, readyReason, catalog }: Props) {
   const { token, user } = useAuth();
   const client = useQueryClient();
   const student = !!token && user?.role === "student";
@@ -82,13 +83,45 @@ export default function PlanReviewBar({ state, plan, earnedCredits, readyReason 
     const adv = advisor.data?.name;
     if (advisor.isSuccess && !adv) text += " · choose your advisor on your profile so they can clear you";
     if (adv && semester && clearances.data) {
-      const cleared = clearanceState(clearances.data, semester);
+      // The advisor's answer to the semester's pre-registration form (A63).
+      const answer = clearanceState(clearances.data, semester);
       const when = termLabel(semester);
-      text += {
-        none: ` · waiting for ${adv} to clear ${when}`,
-        cleared: ` · ${adv} cleared you for ${when}`,
-        changed: ` · ${when} has changed since ${adv} cleared it`,
-      }[cleared.status];
+      if (answer.status === "denied") {
+        text = (
+          <>
+            {text} · {adv} denied your {when} form: <span className="text-on-panel">“{answer.clearance.comment}”</span> Change
+            the semester, then send the plan again.
+          </>
+        );
+      } else {
+        text += {
+          none: ` · waiting for ${adv} to approve your ${when} form`,
+          cleared: ` · ${adv} approved your ${when} form`,
+          changed: ` · ${when} has changed since ${adv} answered`,
+        }[answer.status];
+      }
+      const signed = answer.status === "cleared" ? answer.clearance : null;
+      if (signed?.payload && signed.signature) {
+        action = (
+          <button
+            type="button"
+            className={ACTION}
+            onClick={async () => {
+              const [{ downloadPreregForm }, { signedForm }] = await Promise.all([
+                import("@/lib/export/preregPdf"),
+                import("@/lib/prereg"),
+              ]);
+              await downloadPreregForm(
+                signedForm(signed.payload!, catalog, review.data?.submitted_at ?? null),
+                signed.payload!,
+                signed.signature!,
+              );
+            }}
+          >
+            Download form
+          </button>
+        );
+      }
     }
   } else if (status === "changed") {
     text =

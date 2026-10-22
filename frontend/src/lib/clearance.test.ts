@@ -13,12 +13,18 @@ const plan: Plan = {
   ],
 };
 
-const cleared = (courses: string[]): Clearance => ({
+const cleared = (courses: string[], status: Clearance["status"] = "cleared"): Clearance => ({
   term: "fall",
   year: 2026,
   courses,
+  alternates: [],
   advisor_name: "Dr. Idrissi",
   cleared_at: "2026-10-21T10:00:00Z",
+  status,
+  comment: status === "denied" ? "Take MTH 2301 first." : "",
+  code: null,
+  payload: null,
+  signature: null,
 });
 
 describe("nextSemester", () => {
@@ -35,6 +41,11 @@ describe("clearanceState", () => {
     expect(clearanceState([cleared(["MTH1304", "CSC1401"])], fall).status).toBe("cleared");
     expect(clearanceState([cleared(["CSC1401"])], fall).status).toBe("changed");
   });
+  it("is denied while the courses are the ones the advisor saw, changed once they differ", () => {
+    expect(clearanceState([cleared(["CSC1401", "MTH1304"], "denied")], fall).status).toBe("denied");
+    expect(clearanceState([cleared(["CSC1401"], "denied")], fall).status).toBe("changed");
+  });
+
   it("ignores clearances for other semesters", () => {
     expect(clearanceState([{ ...cleared(["CSC2302"]), term: "spring", year: 2027 }], fall).status).toBe("none");
   });

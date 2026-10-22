@@ -4,7 +4,7 @@
 // expired or revoked token falls back to signed-out instead of failing later.
 
 import { usePathname } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, Suspense, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 import {
   getMe,
@@ -58,10 +58,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     user: null,
     token: null,
   });
-  // The page the person signed out on; forgotten as soon as they are on another page.
-  const path = usePathname();
+  // The page the person signed out on; forgotten as soon as they are on another page. The path
+  // comes from PathWatcher (inside Suspense, as Next requires for usePathname in a provider).
+  const [path, setPath] = useState<string | null>(null);
   const [signedOutOn, setSignedOutOn] = useState<string | null>(null);
-  if (signedOutOn !== null && signedOutOn !== path) setSignedOutOn(null);
+  if (signedOutOn !== null && path !== null && signedOutOn !== path) setSignedOutOn(null);
   const signedOut = signedOutOn !== null;
 
   // The token is read after mount (localStorage does not exist while rendering on the server).
@@ -99,15 +100,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       register: async (input) => start(await apiRegister(input)),
       logout: () => {
         writeToken(null);
-        setSignedOutOn(path);
+        setSignedOutOn(window.location.pathname);
         setState({ status: "anonymous", user: null, token: null });
       },
       setUser: (user) => setState((s) => ({ ...s, user })),
     }),
-    [state, signedOut, path, start],
+    [state, signedOut, start],
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      <Suspense fallback={null}>
+        <PathWatcher onPath={setPath} />
+      </Suspense>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+function PathWatcher({ onPath }: { onPath: (path: string) => void }) {
+  const path = usePathname();
+  useEffect(() => onPath(path), [path, onPath]);
+  return null;
 }
 
 export function useAuth(): Auth {

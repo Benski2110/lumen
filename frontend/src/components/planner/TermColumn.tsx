@@ -20,6 +20,7 @@ interface Props {
   onAdd: (code: string) => void;
   onRemove: (code: string) => void;
   onRemoveTerm: () => void;
+  extra?: React.ReactNode; // shown above the footer (the next semester's alternates)
 }
 
 export default function TermColumn(props: Props) {
@@ -163,6 +164,8 @@ export default function TermColumn(props: Props) {
           </div>
         </div>
       )}
+
+      {props.extra}
 
       <div className="mt-auto flex items-center gap-3 border-t border-line px-4 py-3">
         <form onSubmit={submit} className="min-w-0 flex-1">

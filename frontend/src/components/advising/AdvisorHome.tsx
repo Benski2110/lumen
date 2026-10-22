@@ -1,8 +1,8 @@
 "use client";
 
 // Home for a signed-in advisor, on the same layout as the student Home (HomeHero, Roles): a
-// greeting, and in the green panel the students ready to clear, each with its Clear button
-// (user's choice, 2026-10-21).
+// greeting, and in the green panel the students ready to clear, each opening their
+// pre-registration form on the dashboard (A63).
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -11,7 +11,6 @@ import HomeHero, { PANEL } from "@/components/home/HomeHero";
 import Roles from "@/components/home/Roles";
 import { useAuth } from "@/lib/auth";
 import { termLabel } from "@/lib/plan";
-import { setClearance } from "@/lib/users";
 
 import { loadRows, standing, type Row } from "./AdvisorDashboard";
 
@@ -26,7 +25,6 @@ export default function AdvisorHome() {
   const { token, user } = useAuth();
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
 
   useEffect(() => {
     if (!token) return;
@@ -42,21 +40,6 @@ export default function AdvisorHome() {
   const by = (g: string) => (rows ?? []).filter((r) => standing(r).group === g);
   const ready = by("ready");
 
-  const clear = async (row: Row) => {
-    const { semester } = standing(row);
-    if (!token || !semester) return;
-    setBusy(row.student.id);
-    setError(null);
-    try {
-      const clearances = await setClearance(token, row.student.id, semester, semester.courses);
-      setRows((all) => all?.map((r) => (r.student.id === row.student.id ? { ...r, student: { ...r.student, clearances } } : r)) ?? all);
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(null);
-    }
-  };
-
   const summary =
     rows === null
       ? "Loading your students…"
@@ -68,7 +51,7 @@ export default function AdvisorHome() {
     <main>
       <HomeHero
         headline={greeting(user?.name ?? "")}
-        text={`${summary} You clear a student's next semester once their peer mentor has approved the plan.`}
+        text={`${summary} Review a student's pre-registration form once their peer mentor has approved the plan.`}
         actions={
           <>
             <Link href="/advising" className="btn btn-primary">
@@ -103,14 +86,12 @@ export default function AdvisorHome() {
                             {semester ? ` · ${termLabel(semester)}, ${semester.courses.length} courses` : ""}
                           </p>
                         </div>
-                        <button
-                          type="button"
+                        <Link
+                          href={`/advising?review=${row.student.id}`}
                           className="btn border-gold bg-gold px-3 py-1.5 text-xs text-on-gold hover:opacity-85"
-                          disabled={busy === row.student.id}
-                          onClick={() => void clear(row)}
                         >
-                          {semester ? `Clear for ${termLabel(semester)}` : "Clear"}
-                        </button>
+                          Review form
+                        </Link>
                       </li>
                     );
                   })}

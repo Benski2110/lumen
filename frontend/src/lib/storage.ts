@@ -6,10 +6,18 @@ import type { Plan, TermRef } from "./audit";
 export const PROGRAM = "BSCSC";
 const STORAGE_KEY = "lumen.planner.v1";
 
+// Up to two courses the student would take instead if one of the next semester's is closed or
+// clashes, as the pre-registration form asks (A63). Kept beside the plan, not in it: the audit
+// never sees them.
+export interface Alternates extends TermRef {
+  courses: string[];
+}
+
 export interface Saved {
   plan: Plan;
   start: TermRef;
   allowSummer: boolean;
+  alternates?: Alternates;
 }
 
 export const DEFAULTS: Saved = {

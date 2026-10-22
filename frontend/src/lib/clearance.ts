@@ -14,11 +14,13 @@ const same = (a: string[], b: string[]) => a.length === b.length && [...a].sort(
 
 export type ClearanceState =
   | { status: "none" }
-  | { status: "cleared" | "changed"; clearance: Clearance };
+  | { status: "cleared" | "denied" | "changed"; clearance: Clearance };
 
-// "changed": cleared, but the semester's courses are no longer the ones the advisor cleared.
+// "changed": answered (cleared or denied), but the semester's courses are no longer the ones the
+// advisor saw, so the form needs answering again.
 export function clearanceState(clearances: Clearance[], semester: PlannedTerm): ClearanceState {
   const clearance = clearances.find((c) => c.term === semester.term && c.year === semester.year);
   if (!clearance) return { status: "none" };
-  return { status: same(clearance.courses, semester.courses) ? "cleared" : "changed", clearance };
+  if (!same(clearance.courses, semester.courses)) return { status: "changed", clearance };
+  return { status: clearance.status === "denied" ? "denied" : "cleared", clearance };
 }

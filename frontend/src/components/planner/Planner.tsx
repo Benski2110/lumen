@@ -41,8 +41,10 @@ import {
   termLabel,
 } from "@/lib/plan";
 import CompletedColumn from "./CompletedColumn";
+import AlternatesBox from "./AlternatesBox";
 import Fold from "./Fold";
 import GpaPanel from "./GpaPanel";
+import { nextSemester } from "@/lib/clearance";
 import { cumulative, formatGpa, gpaOf, semesterGpas, roundGpa } from "@/lib/gpa";
 import { earnsCredit } from "@/lib/grades";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -103,6 +105,7 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
   const [stored, setPlan] = useState<Plan>(initial.plan);
   const [start, setStart] = useState<TermRef>(initial.start);
   const [allowSummer, setAllowSummer] = useState(initial.allowSummer);
+  const [alternates, setAlternates] = useState(initial.alternates);
   const [notice, setNotice] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [chosenTarget, setChosenTarget] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<{ key: string; codes: string[] } | null>(null);
@@ -120,7 +123,10 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
     if (wanted) setTool(wanted.id);
   }
 
-  useEffect(() => onChange({ plan: stored, start, allowSummer }), [stored, start, allowSummer, onChange]);
+  useEffect(
+    () => onChange({ plan: stored, start, allowSummer, ...(alternates ? { alternates } : {}) }),
+    [stored, start, allowSummer, alternates, onChange],
+  );
 
   // The catalog edition whose rules apply: the plan's own choice; a plan saved before editions
   // existed (no key at all) is the oldest; a fresh plan (null) follows the first semester,
@@ -382,6 +388,13 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
   const gpas = semesterGpas(plan, catalog);
   const cgpa = gpaOf(cumulative(plan, catalog));
 
+  // The next semester takes alternates for the pre-registration form (A63); alternates kept for
+  // another semester are not shown.
+  const upcoming = nextSemester(stored);
+  const upcomingKey = upcoming ? termKey(upcoming) : null;
+  const alternatesNow =
+    alternates && upcoming && alternates.term === upcoming.term && alternates.year === upcoming.year ? alternates.courses : [];
+
   // One semester's cards: taken (with grades) and/or planned; `part` picks one of them.
   const renderTerm = (ref: TermRef, part: "both" | "taken" | "planned" = "both") => {
     const key = termKey(ref);
@@ -436,6 +449,17 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
         onAdd={(code) => addTo(key, [code])}
         onRemove={(code) => withFlip(() => setPlan((p) => removeCourse(p, key, code)))}
         onRemoveTerm={() => withFlip(() => setPlan((p) => removeTerm(p, key)))}
+        extra={
+          key === upcomingKey ? (
+            <AlternatesBox
+              plan={plan}
+              semester={t}
+              catalog={catalog}
+              alternates={alternatesNow}
+              onChange={(courses) => setAlternates({ term: t.term, year: t.year, courses })}
+            />
+          ) : undefined
+        }
       />
         )}
       </Fragment>
@@ -473,10 +497,11 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
         gpa={cgpa === null ? null : roundGpa(cgpa)}
         review={
           <PlanReviewBar
-            state={{ plan: stored, start, allowSummer }}
+            state={{ plan: stored, start, allowSummer, ...(alternates ? { alternates } : {}) }}
             plan={stored}
             earnedCredits={result?.earned_credits}
             readyReason={exportReason}
+            catalog={catalog}
           />
         }
         onFix={() => {
