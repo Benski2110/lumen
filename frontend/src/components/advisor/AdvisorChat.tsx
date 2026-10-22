@@ -21,6 +21,14 @@ const STARTERS = [
   "My next semester feels too heavy. What can I do?",
 ];
 
+// "CSC2302 Data Structures, catalog p. 236", "Course Repeat Policy (AUI Academic Catalog 2026,
+// p. 105)", "Academic calendar, Fall 2026", "Bachelor of Business Administration (AUI ...)".
+function sourceLabel(s: ChatResult["sources"][number]): string {
+  if (s.code && s.page) return `${s.code} ${s.title}, catalog p. ${s.page}`;
+  if (s.page) return `${s.title} (${s.document}, p. ${s.page})`;
+  return s.document && !s.title.startsWith("Academic calendar") ? `${s.title} (${s.document})` : s.title;
+}
+
 function Answer({ turn }: { turn: Turn }) {
   const r = turn.result;
   return (
@@ -38,11 +46,11 @@ function Answer({ turn }: { turn: Turn }) {
       )}
       {r && r.sources.length > 0 && (
         <p className="mt-3 text-[13px] text-mute">
-          From the catalog:{" "}
+          Sources:{" "}
           {r.sources.map((s, i) => (
-            <span key={s.code}>
-              {i > 0 && ", "}
-              {s.code} {s.title}, p. {s.page}
+            <span key={`${s.document}|${s.code}|${s.title}|${s.page}`}>
+              {i > 0 && "; "}
+              {sourceLabel(s)}
             </span>
           ))}
         </p>

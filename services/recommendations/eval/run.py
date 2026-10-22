@@ -3,15 +3,17 @@
 Usage (from services/recommendations, with the stack and LLM_API_KEY up):
     uv run python eval/run.py [--only ID ...] [--pace SECONDS] [--no-save]
     uv run python eval/run.py --rescore   # check the saved replies again, asking nothing
+    uv run python eval/run.py --resume    # ask only what the last run left unanswered
 
 Talks to the running recommendations service (RECOMMENDATIONS_URL, default
 http://localhost:8003), so it measures what students get, model and all. Each run spends about
-one free-tier request per question; the free tier allows a few thousand tokens a minute, so the
-questions are paced and a reply that comes back without the model (the limit was hit) is retried
-after a pause. Unless --no-save, writes docs/eval/ask-lumen.md (every question, reply and check)
-and adds a line to docs/eval/ask-lumen-history.tsv, so runs can be compared over time; the
-replies are kept in docs/eval/ask-lumen-replies.json so that a corrected check can be applied
-to them (--rescore) without spending the quota again.
+one free-tier request per question, about 5,000 tokens. Groq's free tier allows 8,000 tokens a
+minute (so the questions are paced, and a reply without the model is retried after a pause) and
+200,000 a day, rolling: a full run does not fit in one day. Unless --no-save, the files are
+written after every question: docs/eval/ask-lumen.md (every question, reply and check), a line
+in docs/eval/ask-lumen-history.tsv (runs compared over time) and docs/eval/ask-lumen-replies.json,
+from which --rescore applies a corrected check without spending the quota and --resume asks only
+the questions still unanswered (the daily limit stops a run after STOP_AFTER failures in a row).
 """
 
 from __future__ import annotations
@@ -37,6 +39,8 @@ URL = os.environ.get("RECOMMENDATIONS_URL", "http://localhost:8003")
 DEFER = ("mentor", "advisor")
 RETRIES = 3
 RETRY_WAIT = 60  # seconds; the free tier's limits are per minute
+STOP_AFTER = 2  # questions in a row without the model: the daily limit, so stop and --resume later
+TODAY = "2026-10-22"  # the date every question is asked on (cases.yaml)
 CODE = re.compile(r"\b([A-Z]{3})\s(\d{4})\b")
 
 
@@ -81,7 +85,8 @@ def check(reply: str, expect: dict) -> list[str]:
 
 def ask(case: dict, plans: dict, client: httpx.Client) -> Result:
     messages = [*case.get("conversation", []), {"role": "student", "content": case["ask"]}]
-    body = {"messages": messages, "plan": plans[case["plan"]] if case.get("plan") else None}
+    plan = plans[case["plan"]] if case.get("plan") else None
+    body = {"messages": messages, "plan": plan, "today": TODAY}
     res = Result(case)
     for attempt in range(RETRIES + 1):
         start = time.monotonic()
@@ -125,6 +130,7 @@ def groups(results: list[Result]) -> dict[str, tuple[int, int]]:
 
 def report(results: list[Result], model: str, when: str, rev: str) -> str:
     ok = sum(r.passed for r in results)
+    unasked = sum(r.error is not None for r in results)
     lines = [
         "# Ask Lumen accuracy",
         "",
@@ -132,7 +138,8 @@ def report(results: list[Result], model: str, when: str, rev: str) -> str:
         "`services/recommendations/eval/cases.yaml` (invented students; answers checked against",
         "the audit engine and the catalog). Rerun with `make eval-ask`.",
         "",
-        f"**{ok} of {len(results)} answers right ({100 * ok / len(results):.0f}%).**",
+        f"**{ok} of {len(results)} answers right ({100 * ok / len(results):.0f}%)**"
+        + (f", {unasked} not answered yet (`--resume`)." if unasked else "."),
         "",
         "| Group | Right |",
         "|---|---|",
@@ -183,12 +190,14 @@ def save(results: list[Result], model: str, when: str, rev: str) -> None:
     history.write_text("\n".join(rows) + "\n")
 
 
-def rescore(cases: list[dict]) -> tuple[list[Result], dict]:
+def rescore(cases: list[dict], keep_missing: bool = False) -> tuple[list[Result], dict]:
     saved = json.loads((DOCS / "ask-lumen-replies.json").read_text())
     results = []
     for case in cases:
         got = saved["replies"].get(case["id"])
         if got is None:
+            if keep_missing:  # not asked yet: --resume asks it
+                results.append(Result(case, error="not asked yet"))
             continue  # a question added since that run
         r = Result(case, got["reply"], got["facts"], got["seconds"], error=got["error"])
         if r.error is None:
@@ -201,7 +210,8 @@ def summary(results: list[Result]) -> None:
     for r in results:
         print(f"{'ok  ' if r.passed else 'FAIL'} {r.case['id']}", r.error or "; ".join(r.failed))
     ok = sum(r.passed for r in results)
-    print(f"\n{ok} of {len(results)} right")
+    unasked = sum(r.error is not None for r in results)
+    print(f"\n{ok} of {len(results)} right" + (f", {unasked} not answered" if unasked else ""))
     for g, (a, n) in groups(results).items():
         print(f"  {g}: {a} of {n}")
 
@@ -209,19 +219,21 @@ def summary(results: list[Result]) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--only", nargs="*", help="case ids to run")
-    ap.add_argument("--pace", type=float, default=12.0, help="seconds between questions")
+    ap.add_argument("--pace", type=float, default=35.0, help="seconds between questions")
     ap.add_argument("--no-save", action="store_true", help="print only; write no files")
     ap.add_argument("--rescore", action="store_true", help="check the saved replies again")
+    ap.add_argument("--resume", action="store_true", help="ask what the last run left unanswered")
     args = ap.parse_args()
 
     cases = yaml.safe_load((HERE / "cases.yaml").read_text())
     plans = json.loads((HERE / "plans.json").read_text())
     if args.only:
         cases = [c for c in cases if c["id"] in args.only]
+    saving = not (args.no_save or args.only)
     if args.rescore:
         results, saved = rescore(cases)
         summary(results)
-        if not (args.no_save or args.only):
+        if saving:
             save(results, saved["model"], saved["when"], saved["code"])
         return 0
     with httpx.Client(timeout=120) as client:
@@ -229,16 +241,28 @@ def main() -> int:
         if not status["llm_available"]:
             print("The recommendations service has no model (is LLM_API_KEY set?).")
             return 2
-        results = []
-        for i, case in enumerate(cases):
-            if i:
+        if args.resume:
+            results, saved = rescore(cases, keep_missing=True)
+            when, rev = saved["when"], saved["code"]
+        else:
+            results = [Result(c, error="not asked yet") for c in cases]
+            when, rev = dt.datetime.now().strftime("%Y-%m-%d %H:%M"), commit()
+        todo = [i for i, r in enumerate(results) if r.error is not None]
+        missed = 0
+        for n, i in enumerate(todo):
+            if n:
                 time.sleep(args.pace)
-            results.append(ask(case, plans, client))
-            print(f"  asked {case['id']}", flush=True)
+            results[i] = ask(results[i].case, plans, client)
+            print(f"  asked {results[i].case['id']}", flush=True)
+            if saving:
+                save(results, status["llm_model"], when, rev)
+            missed = missed + 1 if results[i].error else 0
+            if missed >= STOP_AFTER:
+                left = sum(r.error is not None for r in results)
+                print(f"\nNo model answers ({results[i].error}): stopping with {left} unanswered.")
+                print("The free tier's daily limit is likely spent: run --resume later.")
+                break
     summary(results)
-    if not (args.no_save or args.only):
-        when = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
-        save(results, status["llm_model"], when, commit())
     return 0
 
 

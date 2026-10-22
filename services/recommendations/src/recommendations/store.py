@@ -31,8 +31,17 @@ class VectorStore(Protocol):
 
     def count(self) -> int: ...
 
-    def search(self, vector: list[float], codes: set[str] | None, k: int) -> list[Hit]:
-        """The `k` chunks nearest to `vector`, among the courses in `codes` (None: all)."""
+    def search(
+        self,
+        vector: list[float],
+        k: int,
+        *,
+        kind: str = "course",
+        edition: str | None = None,
+        codes: set[str] | None = None,
+    ) -> list[Hit]:
+        """The `k` passages of `kind` nearest to `vector`, from `edition` (None: any) and among
+        `codes` (None: all)."""
         ...
 
 
@@ -40,13 +49,17 @@ class Base(DeclarativeBase):
     metadata = MetaData(schema=SCHEMA)
 
 
-class ChunkRow(Base):
-    __tablename__ = "chunk"
+class PassageRow(Base):
+    __tablename__ = "passage"
 
-    code: Mapped[str] = mapped_column(String(16), primary_key=True)
+    key: Mapped[str] = mapped_column(String(120), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(16), index=True)
+    edition: Mapped[str] = mapped_column(String(32))
+    code: Mapped[str] = mapped_column(String(16))
     title: Mapped[str] = mapped_column(String(200))
     credits: Mapped[int]
-    page: Mapped[int]
+    page: Mapped[int | None]
+    source: Mapped[str] = mapped_column(String(200))
     text: Mapped[str] = mapped_column(Text)
     digest: Mapped[str] = mapped_column(String(64))
     embedding: Mapped[list[float]] = mapped_column(Vector(DIM))
@@ -60,11 +73,23 @@ def create_tables(engine: Engine) -> None:
     with engine.begin() as conn:
         conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
         conn.execute(text(f"CREATE SCHEMA IF NOT EXISTS {SCHEMA}"))
+        # Course descriptions only, one edition (before 2026-10-22); `passage` replaces it.
+        conn.execute(text(f"DROP TABLE IF EXISTS {SCHEMA}.chunk"))
     Base.metadata.create_all(engine)
 
 
-def _to_chunk(row: ChunkRow) -> Chunk:
-    return Chunk(row.code, row.title, row.credits, row.page, row.text)
+def _to_chunk(row: PassageRow) -> Chunk:
+    return Chunk(
+        row.code,
+        row.title,
+        row.credits,
+        row.page,
+        row.text,
+        row.kind,
+        row.edition,
+        row.source,
+        row.key,
+    )
 
 
 class PgVectorStore:
@@ -74,36 +99,50 @@ class PgVectorStore:
 
     def sync(self, chunks: list[Chunk], embedder: Embedder) -> int:
         with Session(self.engine) as db:
-            have = {r.code: r for r in db.scalars(select(ChunkRow))}
-            stale = [c for c in chunks if c.code not in have or have[c.code].digest != c.digest]
+            have = {r.key: r.digest for r in db.execute(select(PassageRow.key, PassageRow.digest))}
+            stale = [c for c in chunks if have.get(c.id) != c.digest]
             vectors = embedder.embed([c.text for c in stale]) if stale else []
             for c, vec in zip(stale, vectors, strict=True):
                 db.merge(
-                    ChunkRow(
+                    PassageRow(
+                        key=c.id,
+                        kind=c.kind,
+                        edition=c.edition,
                         code=c.code,
                         title=c.title,
                         credits=c.credits,
                         page=c.page,
+                        source=c.source,
                         text=c.text,
                         digest=c.digest,
                         embedding=vec,
                     )
                 )
-            keep = {c.code for c in chunks}
-            db.execute(delete(ChunkRow).where(ChunkRow.code.not_in(keep)))
+            keep = {c.id for c in chunks}
+            db.execute(delete(PassageRow).where(PassageRow.key.not_in(keep)))
             db.commit()
         return len(stale)
 
     def count(self) -> int:
         with Session(self.engine) as db:
-            return len(db.scalars(select(ChunkRow.code)).all())
+            return len(db.scalars(select(PassageRow.key)).all())
 
-    def search(self, vector: list[float], codes: set[str] | None, k: int) -> list[Hit]:
-        distance = ChunkRow.embedding.cosine_distance(vector)
-        stmt = select(ChunkRow, distance.label("distance"))
+    def search(
+        self,
+        vector: list[float],
+        k: int,
+        *,
+        kind: str = "course",
+        edition: str | None = None,
+        codes: set[str] | None = None,
+    ) -> list[Hit]:
+        distance = PassageRow.embedding.cosine_distance(vector)
+        stmt = select(PassageRow, distance.label("distance")).where(PassageRow.kind == kind)
+        if edition is not None:
+            stmt = stmt.where(PassageRow.edition == edition)
         if codes is not None:
-            stmt = stmt.where(ChunkRow.code.in_(codes))
-        stmt = stmt.order_by(distance).limit(k)
+            stmt = stmt.where(PassageRow.code.in_(codes))
+        stmt = stmt.order_by(distance, PassageRow.key).limit(k)
         with Session(self.engine) as db:
             return [Hit(_to_chunk(row), 1.0 - float(d)) for row, d in db.execute(stmt)]
 
@@ -113,17 +152,25 @@ class MemoryStore:
         self._rows: dict[str, tuple[Chunk, list[float]]] = {}
 
     def sync(self, chunks: list[Chunk], embedder: Embedder) -> int:
-        stale = [c for c in chunks if c.code not in self._rows or self._rows[c.code][0] != c]
+        stale = [c for c in chunks if c.id not in self._rows or self._rows[c.id][0] != c]
         for c, vec in zip(stale, embedder.embed([c.text for c in stale]), strict=True):
-            self._rows[c.code] = (c, vec)
-        for code in set(self._rows) - {c.code for c in chunks}:
-            del self._rows[code]
+            self._rows[c.id] = (c, vec)
+        for key in set(self._rows) - {c.id for c in chunks}:
+            del self._rows[key]
         return len(stale)
 
     def count(self) -> int:
         return len(self._rows)
 
-    def search(self, vector: list[float], codes: set[str] | None, k: int) -> list[Hit]:
+    def search(
+        self,
+        vector: list[float],
+        k: int,
+        *,
+        kind: str = "course",
+        edition: str | None = None,
+        codes: set[str] | None = None,
+    ) -> list[Hit]:
         def cosine(a: list[float], b: list[float]) -> float:
             dot = sum(x * y for x, y in zip(a, b, strict=True))
             na = math.sqrt(sum(x * x for x in a)) or 1.0
@@ -133,6 +180,8 @@ class MemoryStore:
         hits = [
             Hit(c, cosine(vector, v))
             for c, v in self._rows.values()
-            if codes is None or c.code in codes
+            if c.kind == kind
+            and (edition is None or c.edition == edition)
+            and (codes is None or c.code in codes)
         ]
-        return sorted(hits, key=lambda h: h.score, reverse=True)[:k]
+        return sorted(hits, key=lambda h: (-h.score, h.chunk.id))[:k]

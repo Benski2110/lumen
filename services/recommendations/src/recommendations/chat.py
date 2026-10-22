@@ -1,11 +1,18 @@
 """The advisor conversation: a student talks about their plan and their worries.
 
-Each answer is grounded in two things the service can vouch for, given to the model as
-context: the student's plan as the audit service checks it (credits, problems, unmet
-requirements, expected graduation) and the catalog descriptions closest to the latest
-message (with any course the student names). The model is told to answer only from them
-and to say when a question needs a rule Lumen does not have (retakes, probation, fees),
-pointing the student to their mentor instead of guessing.
+Each answer is grounded in what the service can vouch for, given to the model as context:
+
+- KEY FACTS that Lumen works out itself for the courses the student names: the prerequisites
+  in the student's catalog edition, where the course sits in their plan, the earliest planned
+  semester that meets its prerequisites, and what failing or dropping it would push back;
+- today's date and the current semester's academic calendar;
+- the student's plan as the audit service checks it (program, credits, problems, unmet
+  requirements, last semester);
+- the passages nearest to the question: course descriptions and program rules from the
+  student's edition, the academic regulations of the catalog in force, the calendar (A64).
+
+The model is told to answer only from them and to say when a question needs a rule Lumen does
+not have (fees, for example), pointing the student to their mentor instead of guessing.
 
 The reply is plain text and untrusted: a course code it names that is not in the catalog
 gets a visible note. Without the model, the reply says so and offers the plan facts.
@@ -13,34 +20,41 @@ gets a visible note. Without the model, the reply says so and offers the plan fa
 
 from __future__ import annotations
 
+import datetime as dt
 import logging
 import re
 
 from recommendations.audit_client import Audit, AuditUnavailable
+from recommendations.corpus import Chunk, Library, Semester, when
 from recommendations.embeddings import Embedder
 from recommendations.llm import LLM, LLMUnavailable
-from recommendations.schemas import ChatRequest, ChatResponse, ChatSource, Plan
+from recommendations.schemas import ChatRequest, ChatResponse, ChatSource, Plan, PlannedTerm
 from recommendations.store import Hit, VectorStore
 
 log = logging.getLogger("recommendations.chat")
 
 COURSE_CODE = re.compile(r"\b([A-Z]{3})\s?(\d{4})\b")
 HISTORY = 8  # most recent messages sent to the model; older ones are dropped
-SOURCES = 4  # catalog descriptions given as context
-EXCERPT_CHARS = 400
+NAMED = 3  # courses named by the student that get KEY FACTS
+PASSAGES = 6  # passages given as context, besides the named courses
+PER_KIND = {"course": 4, "program": 2, "rule": 3, "calendar": 1}  # candidates searched per kind
+EXCERPT = {"course": 400, "program": 900, "rule": 1100}  # characters; calendars go in whole
 TERMS = ("spring", "summer", "fall")
+AHEAD = 30  # days of upcoming calendar dates listed with today
 
 SYSTEM = (
-    "You are Lumen's academic advisor for Al Akhawayn University students, working alongside "
-    "their peer mentor. Be warm, calm and brief: at most about 120 words, plain sentences, no "
-    "headings. Answer ONLY from the student's plan facts and the catalog excerpts below. "
-    "Name courses by their code. Never invent a course, a rule, a grade policy, a date or a "
-    "fee. If the question needs a rule that is not below (for example retakes, probation, "
-    "GPA, withdrawal, fees or deadlines), say that Lumen does not have that rule and suggest "
-    "asking their peer mentor or an official AUI advisor. If the student sounds worried, "
-    "acknowledge it in one short sentence first. When a KEY FACT below says what failing or "
-    "dropping a course would change, tell the student exactly those courses. You may suggest "
-    "the planner's What-If tab to see how a failed or dropped course changes the plan."
+    "You are Lumen's academic advisor for Al Akhawayn University (AUI) students, working "
+    "alongside their peer mentor. Be warm, calm and brief: at most about 150 words, plain "
+    "sentences, no headings. Answer ONLY from the key facts, the student's plan and the "
+    "excerpts below (course descriptions, program rules, AUI's academic regulations and the "
+    "academic calendar). Name courses by their code. When you use a regulation, say where it "
+    "is from, e.g. (catalog p. 105); when you use a date, say it is from the academic "
+    "calendar. Never invent a course, a rule, a grade policy, a date or a fee. KEY FACTS are "
+    "checked by Lumen: prefer them to your own reading of the excerpts. If the question needs "
+    "something that is not below (for example fees), say that Lumen does not have it and "
+    "suggest asking their peer mentor or an official AUI advisor. If the student sounds "
+    "worried, acknowledge it in one short sentence first. You may suggest the planner's "
+    "What-If tab to see how a failed or dropped course changes the plan."
 )
 
 NO_MODEL = (
@@ -57,29 +71,47 @@ def _sort_key(t) -> tuple[int, int]:
     return (t.year, TERMS.index(t.term))
 
 
-def plan_facts(plan: Plan, check: dict | None) -> str:
+def _label(t) -> str:
+    return f"{t.term.capitalize()} {t.year}"
+
+
+def plan_facts(plan: Plan, check: dict | None, library: Library | None = None) -> str:
     """The plan in a few lines, as the audit service sees it."""
-    lines = [f"Program: {plan.program}"]
-    lines.append(f"Specialization: {plan.specialization or 'not chosen yet'}")
-    if plan.catalog_year:
-        lines.append(f"Catalog edition: {plan.catalog_year}")
-    done = [c.course for c in plan.completed]
+    edition = library.edition_of(plan.catalog_year) if library else plan.catalog_year
+    degree = library.degrees.get((edition, plan.program)) if library else None
+    if degree:
+        lines = [f"Program: {degree.title} ({plan.program}), {edition} catalog edition"]
+        spec = degree.specializations.get(plan.specialization or "", plan.specialization)
+        lines.append(f"{degree.label}: {spec or 'not chosen yet'}")
+    else:
+        lines = [f"Program: {plan.program}"]
+        lines.append(f"Specialization: {plan.specialization or 'not chosen yet'}")
+        if plan.catalog_year:
+            lines.append(f"Catalog edition: {plan.catalog_year}")
+    done = [f"{c.course} ({c.grade})" for c in plan.completed]
     if done:
-        lines.append(f"Completed courses: {', '.join(done)}")
+        lines.append(f"Completed courses (grade): {', '.join(done)}")
     terms = sorted((t for t in plan.terms if t.courses), key=_sort_key)
+    credits = library.credits.get(edition, {}) if library else {}
     for t in terms:
-        lines.append(f"Planned {t.term.capitalize()} {t.year}: {', '.join(t.courses)}")
+        load = ""
+        if credits and all(c in credits for c in t.courses):
+            load = f" ({sum(credits[c] for c in t.courses)} SCH)"
+        lines.append(f"Planned {_label(t)}{load}: {', '.join(t.courses)}")
     if terms:
-        last = terms[-1]
-        lines.append(f"Last planned semester: {last.term.capitalize()} {last.year}")
+        lines.append(f"Last planned semester (expected graduation): {_label(terms[-1])}")
     else:
         lines.append("No semesters planned yet.")
     if plan.internship == "combined":
         lines.append("Internship and capstone: combined in one semester")
     if check is None:
         return "\n".join(lines)
-    required = sum(r["required_credits"] for r in check.get("requirements", []))
-    lines.append(f"Credits completed and planned: {check['total_credits']} of {required}")
+    needed = degree.min_credits if degree else None
+    needed = needed or sum(r["required_credits"] for r in check.get("requirements", []))
+    lines.append(
+        f"Credits in the plan, completed and planned together: {check['total_credits']}; "
+        f"the degree needs {needed}"
+    )
     errors = [i["message"] for i in check["issues"] if i["severity"] == "error"]
     lines.append("Problems in the plan: " + ("; ".join(errors[:6]) if errors else "none"))
     unmet = [
@@ -97,6 +129,14 @@ def _without(plan: Plan, code: str) -> Plan:
     out.completed = [c for c in out.completed if c.course != code]
     for t in out.terms:
         t.courses = [c for c in t.courses if c != code]
+    return out
+
+
+def _moved(plan: Plan, code: str, to: PlannedTerm) -> Plan:
+    out = _without(plan, code)
+    for t in out.terms:
+        if (t.term, t.year) == (to.term, to.year):
+            t.courses.append(code)
     return out
 
 
@@ -124,22 +164,188 @@ def impact(plan: Plan, code: str, audit: Audit) -> str | None:
     )
 
 
-def _excerpt(hit: Hit) -> str:
-    c = hit.chunk
+def _blocker(plan: Plan, code: str, audit: Audit) -> str | None:
+    """The error the audit reports for `code` itself in this plan, if any."""
+    for i in audit.check(plan)["issues"]:
+        if i["severity"] == "error" and i.get("course") == code:
+            return i["message"]
+    return None
+
+
+def course_facts(code: str, plan: Plan | None, audit: Audit, edition: str) -> list[str]:
+    """What Lumen can check about a course the student names, in the student's edition."""
+    course = audit.course(code, edition)
+    if course is None:
+        return [f"{code} is not a course in the {edition} catalog."]
+    req = course["prereq"] or "none"
+    with_ = f"; to be taken with {', '.join(course['coreqs'])}" if course["coreqs"] else ""
+    facts = [
+        f"{code} {course['title']} ({course['credits']} SCH, {edition} catalog): "
+        f"prerequisites: {req}{with_}."
+    ]
+    if plan is None:
+        return facts
+    done = {c.course: c.grade for c in plan.completed}
+    if code in done:
+        facts.append(f"The student completed {code} with grade {done[code]}.")
+        return facts
+    terms = sorted(plan.terms, key=_sort_key)
+    planned = next((t for t in terms if code in t.courses), None)
+    facts.append(
+        f"{code} is planned in {_label(planned)}." if planned else f"{code} is not in the plan."
+    )
+    if not terms:
+        return facts
+    first = _blocker(_moved(plan, code, terms[0]), code, audit)
+    if first is None:
+        facts.append(
+            f"Its prerequisites would be met in {_label(terms[0])}, the first planned semester."
+        )
+        return facts
+    facts.append(f"In {_label(terms[0])} it would not be allowed: {first}")
+    for t in terms[1:]:
+        if _blocker(_moved(plan, code, t), code, audit) is None:
+            facts.append(
+                f"The earliest planned semester where its prerequisites are met is {_label(t)}."
+            )
+            return facts
+    facts.append("No planned semester meets its prerequisites yet.")
+    return facts
+
+
+def _current(semesters: list[Semester], today: dt.date) -> tuple[Semester | None, Semester | None]:
+    """The semester `today` falls in (or the next one, between semesters), and the one after."""
+    ahead = [s for s in semesters if s.end >= today]
+    if not ahead:
+        return None, None
+    return ahead[0], ahead[1] if len(ahead) > 1 else None
+
+
+def today_facts(library: Library, today: dt.date) -> str:
+    now, after = _current(library.semesters, today)
+    line = f"Today is {today:%A}, {today:%B} {today.day}, {today.year}."
+    if now is None:
+        return line + " Lumen's academic calendar does not cover today."
+    where = "the current semester" if now.start <= today else "the next semester"
+    line += f" {now.name} is {where}"
+    line += f"; then {after.name}." if after else "."
+    horizon = today + dt.timedelta(days=AHEAD)
+    soon = [
+        f"{when(a, b)}: {text}"
+        for s in library.semesters
+        for a, b, text in s.dates
+        if b >= today and a <= horizon
+    ]
+    if soon:
+        line += (
+            f"\nComing up in the next {AHEAD} days (academic calendar): " + "; ".join(soon) + "."
+        )
+    return line
+
+
+def _excerpt(c: Chunk) -> str:
+    if c.kind == "calendar":
+        return f"[{c.source}] {c.text}"
     body = c.text.removeprefix(f"{c.title}.").strip()
-    if len(body) > EXCERPT_CHARS:
-        body = body[:EXCERPT_CHARS].rsplit(" ", 1)[0] + "…"
-    return f"{c.code} {c.title} ({c.credits} SCH, catalog p. {c.page}): {body}"
+    limit = EXCERPT[c.kind]
+    if len(body) > limit:
+        body = body[:limit].rsplit(" ", 1)[0] + "…"
+    if c.kind == "course":
+        return f"{c.code} {c.title} ({c.credits} SCH, {c.source}, p. {c.page}): {body}"
+    if c.kind == "rule":
+        return f"[{c.source}, p. {c.page}] {body}"
+    return f"[{c.source}] {body}"
 
 
-def _context(facts: str | None, key: list[str], hits: list[Hit]) -> str:
+def _context(facts: str | None, key: list[str], when: str | None, hits: list[Hit]) -> str:
     parts = []
+    if when:
+        parts.append("TODAY\n" + when)
     if key:
-        parts.append("KEY FACTS FOR THIS QUESTION\n" + "\n".join(key))
+        parts.append("KEY FACTS FOR THIS QUESTION (checked by Lumen)\n" + "\n".join(key))
     parts.append("STUDENT'S PLAN\n" + facts if facts else "No plan was shared.")
-    if hits:
-        parts.append("CATALOG EXCERPTS\n" + "\n".join(_excerpt(h) for h in hits))
+    titles = {
+        "course": "COURSE DESCRIPTIONS (the student's catalog edition)",
+        "program": "PROGRAM RULES (the student's catalog edition)",
+        "rule": "AUI ACADEMIC REGULATIONS (the catalog in force)",
+        "calendar": "ACADEMIC CALENDAR",
+    }
+    for kind, title in titles.items():
+        found = [_excerpt(h.chunk) for h in hits if h.chunk.kind == kind]
+        if found:
+            parts.append(title + "\n" + "\n".join(found))
     return "\n\n".join(parts)
+
+
+def retrieve(
+    store: VectorStore,
+    vector: list[float],
+    named: list[str],
+    edition: str,
+    library: Library,
+    program: str | None,
+    today: dt.date,
+) -> list[Hit]:
+    """The named courses, then the passages of every kind nearest to the question.
+
+    Each kind is searched in its own place (courses and programs in the student's edition, the
+    student's own program when there is a plan, rules from the catalog in force) and the best
+    PASSAGES are kept. When the calendar is among them, the current and next semesters'
+    calendars are given instead of whichever semester matched best."""
+    hits = (
+        store.search(vector, len(named), kind="course", edition=edition, codes=set(named))
+        if named
+        else []
+    )
+    found: list[Hit] = []
+    for kind, k in PER_KIND.items():
+        where = {"edition": library.newest} if kind == "rule" else {"edition": edition}
+        if kind == "program" and program:
+            where["codes"] = {program}
+        if kind == "calendar":
+            where = {}
+        found += store.search(vector, k, kind=kind, **where)
+    seen = {h.chunk.id for h in hits}
+    best = [h for h in sorted(found, key=lambda h: -h.score) if h.chunk.id not in seen]
+    best = best[:PASSAGES]
+    # A program's overview (credits, its specializations, minors, loads) frames any of its rules:
+    # always the student's own program, and any program a passage comes from.
+    programs = ([program] if program else []) + [
+        h.chunk.code for h in best if h.chunk.kind == "program"
+    ]
+    for code in dict.fromkeys(programs):
+        rows = store.search(vector, 200, kind="program", edition=edition, codes={code})
+        overview = [h for h in rows if h.chunk.id.endswith(":overview")]
+        best = [h for h in best if h.chunk.id not in {o.chunk.id for o in overview}] + overview
+    if any(h.chunk.kind == "calendar" for h in best):
+        best = [h for h in best if h.chunk.kind != "calendar"]
+        now, after = _current(library.semesters, today)
+        wanted = {s.name for s in (now, after) if s}
+        calendars = store.search(vector, len(library.semesters), kind="calendar")
+        best += [h for h in calendars if h.chunk.edition in wanted]
+    return hits + best
+
+
+def _sources(hits: list[Hit], reply: str, named: list[str]) -> list[ChatSource]:
+    """The passages the answer is about: courses named on either side, regulations whose page
+    the reply cites, the calendar when the reply uses it, the program when it names it."""
+    codes = set(_codes(reply)) | set(named)
+    pages = {int(p) for p in re.findall(r"\bp(?:age|\.)\s?(\d{1,3})\b", reply)}
+    text = reply.lower()
+    out, seen = [], set()
+    for h in hits:
+        c = h.chunk
+        keep = (
+            (c.kind == "course" and c.code in codes)
+            or (c.kind == "rule" and c.page in pages)
+            or (c.kind == "calendar" and "calendar" in text)
+            or (c.kind == "program" and c.code.lower() in text)
+        )
+        if keep and (c.kind, c.code, c.page) not in seen:
+            seen.add((c.kind, c.code, c.page))
+            title = c.title.split(" (")[0] if c.kind == "program" else c.title
+            out.append(ChatSource(code=c.code, title=title, page=c.page, document=c.source))
+    return out
 
 
 def chat(
@@ -148,66 +354,68 @@ def chat(
     embedder: Embedder,
     llm: LLM,
     audit: Audit,
-    catalog_codes: set[str],
+    library: Library,
 ) -> ChatResponse:
-    """Answer the student's latest message; `catalog_codes` are every course in the catalog."""
+    """Answer the student's latest message."""
     question = req.messages[-1].content.strip()
-    # Courses named in the student's recent messages, latest first: a follow-up such as
-    # "can I retake it?" is still about the course named before.
+    today = req.today or dt.date.today()
+    # Courses named in the student's recent messages (by code or by title), latest first: a
+    # follow-up such as "can I retake it?" is still about the course named before.
     recent = [m.content for m in req.messages[-HISTORY:] if m.role == "student"]
-    named = list(dict.fromkeys(code for text in reversed(recent) for code in _codes(text)))[:3]
+    edition = library.edition_of(req.plan.catalog_year) if req.plan else library.newest
+    named = [
+        code
+        for text in reversed(recent)
+        for code in _codes(text) + library.courses_named(text, edition)
+    ]
+    named = list(dict.fromkeys(named))[:NAMED]
 
     check = None
     facts = None
     key: list[str] = []  # what Lumen checked for the courses in question, shown with the reply
-    if req.plan is not None:
-        try:
+    try:
+        for code in named:
+            key += course_facts(code, req.plan, audit, edition)
+        if req.plan is not None:
             check = audit.check(req.plan)
-            facts = plan_facts(req.plan, check)
-            key = [e for e in (impact(req.plan, code, audit) for code in named) if e]
-        except AuditUnavailable as e:
-            log.warning("Audit unavailable; answering without the plan check: %s", e)
-            facts = plan_facts(req.plan, None)
+            facts = plan_facts(req.plan, check, library)
+            key += [e for e in (impact(req.plan, code, audit) for code in named) if e]
+    except AuditUnavailable as e:
+        log.warning("Audit unavailable; answering without the plan check: %s", e)
+        facts = plan_facts(req.plan, None, library) if req.plan else None
 
-    # Courses the student names come first, then the descriptions nearest the question.
     vector = embedder.embed_query(question)
-    hits = store.search(vector, set(named), len(named)) if named else []
-    for h in store.search(vector, None, SOURCES):
-        if len(hits) >= SOURCES + len(named):
-            break
-        if h.chunk.code not in {x.chunk.code for x in hits}:
-            hits.append(h)
-    sources = [ChatSource(code=h.chunk.code, title=h.chunk.title, page=h.chunk.page) for h in hits]
+    program = req.plan.program if req.plan else None
+    hits = retrieve(store, vector, named, edition, library, program, today)
+    when = today_facts(library, today) if library.semesters else None
 
     history = [
         {"role": "user" if m.role == "student" else "assistant", "content": m.content}
         for m in req.messages[-HISTORY:]
     ]
     try:
-        reply = llm.chat(f"{SYSTEM}\n\n{_context(facts, key, hits)}", history).strip()
+        reply = llm.chat(f"{SYSTEM}\n\n{_context(facts, key, when, hits)}", history).strip()
     except LLMUnavailable as e:
         log.warning("Model unavailable for chat: %s", e)
         return ChatResponse(
             reply=NO_MODEL,
             facts=key,
-            sources=sources,
+            sources=_sources(hits, "", named),
             llm_used=False,
             plan_checked=check is not None,
         )
 
     # A code the model names that is not in the catalog may be made up: say so.
-    unknown = [c for c in _codes(reply) if c not in catalog_codes]
+    unknown = [c for c in _codes(reply) if c not in library.codes]
     if unknown:
         reply += (
             f"\n\n(Note: {', '.join(unknown)} is not a course in Lumen's catalog; please check "
             "with your mentor.)"
         )
-    # Only the catalog pages the conversation is about: courses named by either side.
-    about = set(_codes(reply)) | set(named)
     return ChatResponse(
         reply=reply,
         facts=key,
-        sources=[s for s in sources if s.code in about],
+        sources=_sources(hits, reply, named),
         llm_used=True,
         plan_checked=check is not None,
     )

@@ -8,9 +8,14 @@ from recommendations.embeddings import HashEmbedder
 from recommendations.store import MemoryStore, PgVectorStore
 
 
+def courses(corpus, edition="2023-2025"):
+    return [c for c in corpus if c.kind == "course" and c.edition == edition]
+
+
 def test_corpus_has_real_courses_with_catalog_pages(corpus):
-    by_code = {c.code: c for c in corpus}
-    assert len(corpus) >= 80 and all(c.page for c in corpus)
+    found = courses(corpus)
+    by_code = {c.code: c for c in found}
+    assert len(found) >= 80 and all(c.page for c in found)
     assert by_code["CSC2302"].title == "Data Structures"
     assert by_code["CSC2302"].page and by_code["CSC2302"].page >= 222
     assert "data structures" in by_code["CSC2302"].text.lower()
@@ -22,17 +27,45 @@ def test_placeholder_slots_are_not_courses(corpus):
 
 def test_courses_without_catalog_text_are_left_out(corpus):
     # They cannot be searched or cited (the catalog has no description for them).
-    assert "FYE1101" not in {c.code for c in corpus}
+    assert "FYE1101" not in {c.code for c in courses(corpus)}
+
+
+def test_every_edition_has_its_own_courses_and_programs(corpus):
+    newer = {c.code for c in courses(corpus, "2025-2026")}
+    assert "CSC4391" in newer and "CSC4391" not in {c.code for c in courses(corpus)}
+    programs = {(c.edition, c.code) for c in corpus if c.kind == "program"}
+    assert ("2023-2025", "BSCSC") in programs and ("2025-2026", "BBA") in programs
+    ids = [c.id for c in corpus]
+    assert len(ids) == len(set(ids))
+
+
+def test_programs_spell_out_their_requirement_groups(corpus):
+    by_id = {c.id: c for c in corpus}
+    fin = by_id["program:2025-2026:BBA:FIN-concentration"].text
+    assert "Concentration Finance: Finance: 15 SCH from FIN3302 Money and Banking" in fin
+    overview = by_id["program:2025-2026:BBA:overview"].text
+    assert "129 credits (SCH) to graduate" in overview and "Finance (FIN)" in overview
+
+
+def test_rules_and_calendar_are_in_the_corpus(corpus):
+    rules = [c for c in corpus if c.kind == "rule"]
+    assert rules and {c.edition for c in rules} == {"2025-2026"}  # the catalog in force (A64)
+    repeat = [c for c in rules if c.title == "Course Repeat Policy"]
+    assert repeat and repeat[0].page == 105 and "only repeat four courses" in repeat[0].text
+    fall = next(c for c in corpus if c.id == "calendar:Fall 2026")
+    assert "October 30, 2026: Last day to drop a course with a W" in fall.text
 
 
 def test_search_only_considers_the_allowed_courses(corpus):
     store, emb = MemoryStore(), HashEmbedder()
-    store.sync(corpus, emb)
+    store.sync(courses(corpus), emb)
     query = emb.embed(["relational databases and SQL"])[0]
-    best = store.search(query, {"CSC3326", "CSC2302", "CSC3371"}, 3)
+    best = store.search(query, 3, codes={"CSC3326", "CSC2302", "CSC3371"})
     assert best[0].chunk.code == "CSC3326"
     assert {h.chunk.code for h in best} <= {"CSC3326", "CSC2302", "CSC3371"}
-    assert store.search(query, {"NOPE0000"}, 3) == []
+    assert store.search(query, 3, codes={"NOPE0000"}) == []
+    assert store.search(query, 3, edition="1999-2000") == []
+    assert store.search(query, 3, kind="rule") == []
 
 
 def test_sync_embeds_only_what_changed(corpus):
@@ -71,6 +104,7 @@ def pg_engine():
 
 
 def test_pgvector_store_matches_the_memory_store(corpus, pg_engine):
+    corpus = courses(corpus) + [c for c in corpus if c.kind != "course"]
     emb = HashEmbedder()
     pg = PgVectorStore(pg_engine)
     assert pg.sync(corpus, emb) == len(corpus)
@@ -81,6 +115,8 @@ def test_pgvector_store_matches_the_memory_store(corpus, pg_engine):
     mem.sync(corpus, emb)
     query = emb.embed(["neural networks and machine learning"])[0]
     allowed = {c.code for c in corpus if c.code.startswith("CSC")}
-    from_pg = [h.chunk.code for h in pg.search(query, allowed, 5)]
-    assert from_pg == [h.chunk.code for h in mem.search(query, allowed, 5)]
-    assert from_pg and set(from_pg) <= allowed
+    from_pg = [h.chunk for h in pg.search(query, 5, codes=allowed)]
+    assert from_pg == [h.chunk for h in mem.search(query, 5, codes=allowed)]
+    assert from_pg and {c.code for c in from_pg} <= allowed
+    rules = [h.chunk.id for h in pg.search(query, 3, kind="rule", edition="2025-2026")]
+    assert rules == [h.chunk.id for h in mem.search(query, 3, kind="rule", edition="2025-2026")]

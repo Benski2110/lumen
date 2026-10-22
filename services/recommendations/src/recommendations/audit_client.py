@@ -44,6 +44,11 @@ class Audit(Protocol):
         """The audit service's full validation result for the plan."""
         ...
 
+    def course(self, code: str, edition: str) -> dict | None:
+        """The course in that catalog edition (title, credits, prereq in words, coreqs), or
+        None when the edition has no such course."""
+        ...
+
 
 class HttpAudit:
     def __init__(self, base_url: str, timeout: float = 20.0):
@@ -79,6 +84,17 @@ class HttpAudit:
 
     def check(self, plan: Plan) -> dict:
         return self._post("/validate", plan.model_dump())
+
+    def course(self, code: str, edition: str) -> dict | None:
+        url = f"{self.base_url}/courses/{code}"
+        try:
+            res = httpx.get(url, params={"catalog_year": edition}, timeout=self.timeout)
+            if res.status_code == 404:
+                return None
+            res.raise_for_status()
+            return res.json()
+        except (httpx.HTTPError, ValueError) as e:
+            raise AuditUnavailable(f"The audit service did not answer /courses: {e}") from e
 
     def issues(self, plan: Plan) -> list[Issue]:
         data = self.check(plan)

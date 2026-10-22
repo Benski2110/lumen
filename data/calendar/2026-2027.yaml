@@ -1,0 +1,74 @@
+# AUI Academic Calendar 2026-2027 (version 9), transcribed from the public PDF
+# https://aui.ma/hubfs/Academic%20Calendar%20-2026-2027-V9.pdf (read 2026-10-22). Ask Lumen gives it
+# to the model as dated facts. The PDF's own caveat: the University may revise the calendar; the
+# latest one is on aui.ma and the student portal.
+source: AUI Academic Calendar 2026-2027 (V9)
+url: https://aui.ma/hubfs/Academic%20Calendar%20-2026-2027-V9.pdf
+note: The University may revise this calendar; the latest version is on aui.ma and the student portal.
+semesters:
+  - name: Fall 2026
+    term: fall
+    year: 2026
+    dates:
+      - [2026-08-24, 2026-08-24, General Faculty Convocation]
+      - [2026-08-24, 2026-09-04, "Summer intersession program (August 26-27: holiday, Eid Al Mawlid)"]
+      - [2026-09-02, 2026-09-04, New and international students' registration]
+      - [2026-09-02, 2026-09-06, New and international students' orientation program]
+      - [2026-09-05, 2026-09-06, Continuing student registration]
+      - [2026-09-07, 2026-09-07, "Classes begin. First day of late registration and of add/drop (schedule revision)"]
+      - [2026-09-10, 2026-09-10, "Last day to revise schedule (courses dropped will not show on the transcript). Last day of late registration"]
+      - [2026-10-22, 2026-10-22, "Common midterm exams for all T/TH classes, 8:00 a.m. to 12:50 p.m. (no regular classes in those hours)"]
+      - [2026-10-23, 2026-10-23, "Common midterm exams for all M/W/F classes, 8:00 a.m. to 1:20 p.m. (no regular classes in those hours)"]
+      - [2026-10-28, 2026-10-28, Last day for faculty to return the mid-semester evaluations]
+      - [2026-10-30, 2026-10-30, "Last day to drop a course with a W. After this date, a dropped course gets WP or WF"]
+      - [2026-11-02, 2026-11-17, Mandatory pre-registration for Spring 2027]
+      - [2026-11-05, 2026-11-06, "Holiday: Green March (long weekend)"]
+      - [2026-11-13, 2026-11-13, Last day to drop a course with WP or WF]
+      - [2026-11-18, 2026-11-18, "Holiday: Independence Day"]
+      - [2026-11-27, 2026-11-27, Last day for graduate students to register for a project or thesis defense]
+      - [2026-12-04, 2026-12-04, Last day to withdraw from the University]
+      - [2026-12-11, 2026-12-11, "Last day of classes; make-up day for the two midterm mornings (each academic unit announces the afternoon class times)"]
+      - [2026-12-12, 2026-12-12, Review day]
+      - [2026-12-13, 2026-12-21, Final exams (including common exams)]
+      - [2026-12-25, 2026-12-25, Final day for faculty to submit semester grades]
+  - name: Spring 2027
+    term: spring
+    year: 2027
+    dates:
+      - [2027-01-04, 2027-01-15, "Winter intersession program (holidays: January 11, Independence Manifesto Day; January 14, Amazigh New Year)"]
+      - [2027-01-12, 2027-01-12, General Faculty Convocation]
+      - [2027-01-13, 2027-01-17, New and international students' registration and orientation]
+      - [2027-01-16, 2027-01-17, Continuing student registration]
+      - [2027-01-18, 2027-01-18, "Classes begin. First day of late registration and of add/drop (schedule revision)"]
+      - [2027-01-21, 2027-01-21, "Last day to revise schedule (courses dropped will not show on the transcript). Last day of late registration"]
+      - [2027-03-08, 2027-03-15, "Spring break for students and faculty (includes the Eid Al Fitr holiday)"]
+      - [2027-03-18, 2027-03-18, "Common midterm exams for all T/TH classes, 8:00 a.m. to 12:50 p.m. (no regular classes in those hours)"]
+      - [2027-03-19, 2027-03-19, "Common midterm exams for all M/W/F classes, 8:00 a.m. to 1:20 p.m. (no regular classes in those hours)"]
+      - [2027-03-22, 2027-03-22, Last day to return the mid-semester evaluations]
+      - [2027-03-24, 2027-03-24, "Last day to drop a course with a W. After this date, a dropped course gets WP or WF"]
+      - [2027-04-02, 2027-04-02, Last day to drop a course with WP or WF]
+      - [2027-04-05, 2027-04-19, Mandatory pre-registration for Summer and Fall 2027]
+      - [2027-04-21, 2027-04-21, Last day for graduate students to register for a project or thesis defense]
+      - [2027-04-22, 2027-04-22, Last day to withdraw from the University]
+      - [2027-04-30, 2027-04-30, "Last day of classes; make-up day for the two midterm mornings (each academic unit announces the afternoon class times)"]
+      - [2027-05-02, 2027-05-02, Review day]
+      - [2027-05-03, 2027-05-11, Final exams (including common exams)]
+      - [2027-05-15, 2027-05-15, Final day for faculty to submit semester grades]
+  - name: Summer 2027
+    term: summer
+    year: 2027
+    dates:
+      - [2027-05-22, 2027-05-31, Summer intersession program]
+      - [2027-05-31, 2027-06-01, Registration]
+      - [2027-06-02, 2027-06-02, "Classes begin. First day of late registration and of add/drop (schedule revision)"]
+      - [2027-06-03, 2027-06-03, "Last day to revise schedule (courses dropped will not show on the transcript). Last day of late registration"]
+      - [2027-06-06, 2027-06-07, "Holiday: 1st of Muharram (to be confirmed)"]
+      - [2027-06-12, 2027-06-12, Commencement (to be confirmed)]
+      - [2027-06-25, 2027-06-25, "Last day to drop a course with a W. After this date, a dropped course gets WP or WF"]
+      - [2027-06-30, 2027-06-30, Last day to drop a course with WP or WF]
+      - [2027-07-06, 2027-07-06, Last day for graduate students to register for a project or thesis defense]
+      - [2027-07-08, 2027-07-08, Last day to withdraw from the University]
+      - [2027-07-14, 2027-07-14, Last regular class day]
+      - [2027-07-15, 2027-07-15, Review day]
+      - [2027-07-16, 2027-07-17, Final exams]
+      - [2027-07-20, 2027-07-20, Final day for faculty to submit summer grades]

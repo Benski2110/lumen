@@ -1,205 +1,365 @@
 {
- "when": "2026-10-22 20:09",
- "code": "d81f3a6+changes",
+ "when": "2026-10-22 22:24",
+ "code": "f98940b+changes",
  "model": "openai/gpt-oss-120b",
  "replies": {
   "fail-csc2306": {
-   "reply": "I understand you\u2019re worried about CSC2306. If you fail or drop it, the prerequisite chain will be broken, so CSC3324 (Spring\u202f2027), CSC3326 (Fall\u202f2027) and CSC3315 (Fall\u202f2028) would need to be moved to later semesters after you pass CSC2306. You can use the planner\u2019s What\u2011If tab to see exactly how those courses shift in your schedule. If you need more guidance, ask your peer mentor or an official AUI advisor.",
-   "facts": [],
-   "seconds": 0.9,
+   "reply": "I\u2019m sorry you\u2019re worried about CSC2306. If you fail or drop it, the courses that need it as a prerequisite\u2014CSC3324 (Spring\u202f2027), CSC3326 (Fall\u202f2027) and CSC3315 (Fall\u202f2028)\u2014would have to be moved to later semesters until you pass CSC2306 (key fact). That could push those classes one or more terms back and may affect your credit load, but you still have enough credits (143\u202fvs\u202f134) to graduate on time if you adjust other electives.\n\nRemember the last day to drop a course with a W is October\u202f30,\u202f2026 (academic calendar). After that date a drop becomes WP or WF. If you decide to withdraw after the deadline, the grade will be recorded as WP/WF and the prerequisite issue remains.\n\nYou might use the planner\u2019s What\u2011If tab to see how a failed or dropped CSC2306 reshapes your schedule and to explore alternative courses you could take in the affected terms. If you need more detailed advice, your peer mentor or an official AUI advisor can help.",
+   "facts": [
+    "CSC2306 Object Oriented Programming (3 SCH, 2023-2025 catalog): prerequisites: (CSC2302 and MTH1304).",
+    "CSC2306 is planned in Fall 2026.",
+    "Its prerequisites would be met in Fall 2026, the first planned semester.",
+    "If CSC2306 were failed or dropped, these planned courses would lose a prerequisite and would have to move later until it is passed: CSC3324 (Spring 2027), CSC3326 (Fall 2027), CSC3315 (Fall 2028)."
+   ],
+   "seconds": 1.7945725000026869,
    "error": null
   },
   "drop-csc2305": {
-   "reply": "I understand you\u2019re concerned about dropping CSC2305. If you drop it in Spring\u202f2027, the prerequisite for CSC3371 (planned for Fall\u202f2027) and CSC3351 (planned for Spring\u202f2028) will be missing. Those two courses will need to be moved to a later semester after you successfully complete CSC2305. You can use the planner\u2019s What\u2011If tab to see how shifting those courses changes your overall schedule. If you need more detailed guidance, please check with your peer mentor or an official AUI advisor.",
-   "facts": [],
-   "seconds": 1.9,
+   "reply": "I understand you\u2019re concerned about dropping CSC\u202f2305.\u202fIf you withdraw (receive a\u202fW) before the Spring\u202f2027 drop deadline (March\u202f24\u202f2027, academic calendar), the course will disappear from your transcript, but the prerequisite will still be missing.\u202fBecause CSC\u202f2305 is required for CSC\u202f3371 (Fall\u202f2027) and CSC\u202f3351 (Spring\u202f2028), those two courses would have to be moved to later semesters until you successfully complete CSC\u202f2305 (catalog p.\u202f236).\u202fYour total credits would drop from 143 to 140, still above the 134 needed for graduation.\u202fIf you drop after the deadline, you would receive a WP or WF (catalog 2026\u202fp.\u202f93) which could affect your GPA.\u202fConsider using the planner\u2019s What\u2011If tab to see how shifting CSC\u202f2305 to a later term changes the schedule, and discuss any new timing with your peer mentor or an official AUI advisor.",
+   "facts": [
+    "CSC2305 Computer Organization and Architecture (3 SCH, 2023-2025 catalog): prerequisites: (CSC2302 and PHY1402).",
+    "CSC2305 is planned in Spring 2027.",
+    "In Fall 2026 it would not be allowed: CSC2305 requires PHY1402.",
+    "The earliest planned semester where its prerequisites are met is Spring 2027.",
+    "If CSC2305 were failed or dropped, these planned courses would lose a prerequisite and would have to move later until it is passed: CSC3371 (Fall 2027), CSC3351 (Spring 2028)."
+   ],
+   "seconds": 2.4650965410110075,
    "error": null
   },
   "fail-acc2301": {
-   "reply": "I\u2019m sorry you\u2019re worried about this. If you fail ACC2301, the prerequisite for ACC2302 (Spring\u202f2027) and ACC3201 (Fall\u202f2027) would be missing, so those courses would need to be moved to a later semester after you pass ACC2301. You can use the planner\u2019s What\u2011If tab to see how shifting those courses affects your overall schedule. If you need more detail, ask your peer mentor or an official AUI advisor.",
-   "facts": [],
-   "seconds": 1.4,
+   "reply": "I\u2019m sorry you\u2019re worried about ACC2301. If you receive a failing grade (D,\u202fF, or\u202fWF) (catalog\u202fp.\u202f107), the prerequisite for ACC2302 (Spring\u202f2027) and ACC3201 (Fall\u202f2027) would be missing, so those courses would have to be postponed until you successfully complete ACC2301. You could retake ACC2301 in a later semester (for example Spring\u202f2027) and then shift ACC2302 and ACC3201 to the following terms, adjusting the rest of your plan accordingly. The last day to drop a course with a W this semester is October\u202f30\u202f2026 (academic calendar); after that a drop becomes WP or WF. Use the planner\u2019s What\u2011If tab to see how moving or retaking ACC2301 changes your schedule and graduation timeline. If you need a detailed revised plan, please discuss it with your peer mentor or an official AUI advisor.",
+   "facts": [
+    "ACC2301 Accounting Principles I (3 SCH, 2025-2026 catalog): prerequisites: (MTH1305 or MTH1311 or MTH1304).",
+    "ACC2301 is planned in Fall 2026.",
+    "Its prerequisites would be met in Fall 2026, the first planned semester.",
+    "If ACC2301 were failed or dropped, these planned courses would lose a prerequisite and would have to move later until it is passed: ACC2302 (Spring 2027), ACC3201 (Fall 2027)."
+   ],
+   "seconds": 1.9681502080056816,
    "error": null
   },
   "drop-egr3303": {
-   "reply": "I understand you\u2019re concerned about dropping a course. If you drop EGR3303, the prerequisite for EGR4394 (scheduled for Spring\u202f2028) would be missing, so EGR4394 would need to be moved to a later term after you pass EGR3303. You could use the planner\u2019s What\u2011If tab to see how that shift affects your overall schedule. If you need more guidance, please check with your peer mentor or an official AUI advisor.",
-   "facts": [],
-   "seconds": 2.4,
+   "reply": "I understand you\u2019re worried about dropping EGR3303. You can drop it up to\u202fOctober\u202f30,\u202f2026 (the last day to drop with a\u202fW\u202f\u2013 academic calendar). However, because EGR3303 is a prerequisite for EGR4394, dropping or failing it means EGR4394 (planned for Spring\u202f2028) would lose its prerequisite and would have to be moved to a later term (catalog note). That could push your graduation beyond Spring\u202f2028. You could still graduate on time if you retake EGR3303 earlier, but the schedule would change. I suggest using the planner\u2019s What\u2011If tab to see how a\u202fW\u202for a later retake affects your plan, and discuss any needed adjustments with your peer mentor or an official AUI advisor.",
+   "facts": [
+    "EGR3303 Engineering Statistics (3 SCH, 2023-2025 catalog): prerequisites: MTH3301.",
+    "EGR3303 is planned in Fall 2026.",
+    "Its prerequisites would be met in Fall 2026, the first planned semester.",
+    "If EGR3303 were failed or dropped, these planned courses would lose a prerequisite and would have to move later until it is passed: EGR4394 (Spring 2028)."
+   ],
+   "seconds": 1.7602791670069564,
    "error": null
   },
   "drop-eds3302-nothing": {
-   "reply": "I understand you\u2019re concerned. According to the plan, no other course you have scheduled depends on EDS3302, so failing it would not affect any prerequisites for your remaining courses. You can use the planner\u2019s What\u2011If tab to see how a failed or dropped course would change your overall schedule. If you need more detail, feel free to ask your peer mentor or an official AUI advisor.",
-   "facts": [],
-   "seconds": 1.8,
+   "reply": "I understand you\u2019re concerned about EDS3302. According to the key facts, if you fail or drop EDS3302, no other course in your current plan has it as a prerequisite, so your later courses are not affected. You can use the planner\u2019s What\u2011If tab to see how a failed or dropped course would change your schedule. If you need more detail, feel free to ask your peer mentor or an official AUI advisor.",
+   "facts": [
+    "EDS3302 Forecasting and Time Series (3 SCH, 2023-2025 catalog): prerequisites: EGR3392.",
+    "EDS3302 is planned in Fall 2026.",
+    "Its prerequisites would be met in Fall 2026, the first planned semester.",
+    "If EDS3302 were failed or dropped, no other course in the plan depends on it."
+   ],
+   "seconds": 4.149296667004819,
    "error": null
   },
   "followup-phy1402": {
-   "reply": "I understand this is stressful. If PHY1402 isn\u2019t passed, the prerequisite for CSC2305 would be missing, so CSC2305 (now set for Spring\u202f2027) would need to be moved to a later term after you successfully complete PHY1402. You can use the planner\u2019s What\u2011If tab to see how shifting CSC2305 affects the rest of your schedule. If you need more guidance, ask your peer mentor or an official AUI advisor.",
-   "facts": [],
-   "seconds": 0.9,
+   "reply": "If PHY1402 is failed (or dropped after Oct\u202f30, when a drop becomes WP/WF), you will need to retake it before you can enroll in CSC2305, because PHY1402 is a prerequisite for CSC2305 (Key Fact). Since CSC2305 is scheduled for Spring\u202f2027, it would have to be moved to the next semester in which PHY1402 is passed\u2014most likely Fall\u202f2027 or later, depending on when you retake PHY1402. Shifting CSC2305 will also push any courses that depend on it (for example, later CS electives) forward, but your overall credit total still exceeds the 134\u2011credit requirement, so graduation could still be on schedule if you adjust the load. Remember the last day to drop a course with a \u201cW\u201d is Oct\u202f30\u202f2026 (Academic Calendar); after that a drop records WP/WF. You might want to use the planner\u2019s What\u2011If tab to see exactly how moving CSC2305 affects the rest of your schedule. If you need more detailed options, ask your peer mentor or an official AUI advisor.",
+   "facts": [
+    "PHY1402 Physics II (4 SCH, 2023-2025 catalog): prerequisites: PHY1401.",
+    "PHY1402 is planned in Fall 2026.",
+    "Its prerequisites would be met in Fall 2026, the first planned semester.",
+    "If PHY1402 were failed or dropped, these planned courses would lose a prerequisite and would have to move later until it is passed: CSC2305 (Spring 2027)."
+   ],
+   "seconds": 2.7345200420095352,
    "error": null
   },
   "prereq-csc3324-old": {
-   "reply": "Lumen doesn\u2019t have a listed prerequisite for CSC3324 in the information you provided. You might want to check the official course description or ask your peer mentor or an AUI advisor for the exact requirement.",
-   "facts": [],
-   "seconds": 3.0,
+   "reply": "I see you\u2019re planning to take CSC3324 in Spring\u202f2027. The catalog lists CSC2306 as its prerequisite, so you need to successfully complete CSC2306 (which you have scheduled for Fall\u202f2026) before enrolling in CSC3324. Once you pass CSC2306, you\u2019ll meet the requirement. If you\u2019re unsure how a drop or fail would affect your plan, the planner\u2019s What\u2011If tab can show the impact. If you have any other concerns, feel free to ask your peer mentor or an official AUI advisor.",
+   "facts": [
+    "CSC3324 Software Engineering (3 SCH, 2023-2025 catalog): prerequisites: CSC2306.",
+    "CSC3324 is planned in Spring 2027.",
+    "In Fall 2026 it would not be allowed: CSC3324 requires CSC2306.",
+    "The earliest planned semester where its prerequisites are met is Spring 2027.",
+    "If CSC3324 were failed or dropped, these planned courses would lose a prerequisite and would have to move later until it is passed: CSC4306 (Spring 2029)."
+   ],
+   "seconds": 1.613272834001691,
    "error": null
   },
   "prereq-csc3324-new": {
-   "reply": "Lumen doesn\u2019t have a listed prerequisite rule for CSC3324 in the information provided. I recommend checking the official AUI catalog or asking your peer mentor or an AUI advisor for the exact courses you need to complete before enrolling in CSC3324.",
-   "facts": [],
-   "seconds": 1.2,
+   "reply": "I see you\u2019re planning to take CSC3324 Software Engineering in Spring\u202f2028. The catalog lists CSC3326 as its prerequisite (catalog p.\u202f220). So you need to successfully complete CSC3326 first, which you have scheduled for Fall\u202f2027. Once you pass CSC3326, you\u2019ll be eligible for CSC3324. If you\u2019re concerned about what happens if you fail or drop CSC3324, note that CSC3374 (planned for Fall\u202f2028) would then need to be moved later. You can use the planner\u2019s What\u2011If tab to see how a failed or dropped course would shift your schedule. If you have any other questions, feel free to ask your peer mentor or an official AUI advisor.",
+   "facts": [
+    "CSC3324 Software Engineering (3 SCH, 2025-2026 catalog): prerequisites: CSC3326.",
+    "CSC3324 is planned in Spring 2028.",
+    "In Fall 2026 it would not be allowed: CSC3324 requires CSC3326.",
+    "The earliest planned semester where its prerequisites are met is Spring 2028.",
+    "If CSC3324 were failed or dropped, these planned courses would lose a prerequisite and would have to move later until it is passed: CSC3374 (Fall 2028)."
+   ],
+   "seconds": 1.8380681249982445,
    "error": null
   },
   "prereq-csc2306": {
-   "reply": "I\u2019m sorry, but the catalog excerpt you have doesn\u2019t list any prerequisites for CSC2306. You might want to check with your peer mentor or an official AUI advisor for the most accurate information.",
-   "facts": [],
-   "seconds": 1.0,
+   "reply": "The prerequisite for CSC\u202f2306 Object\u2011Oriented Programming is CSC\u202f2302 and MTH\u202f1304 (catalog 2025\u20112026) (key fact).",
+   "facts": [
+    "CSC2306 Object Oriented Programming (3 SCH, 2025-2026 catalog): prerequisites: (CSC2302 and MTH1304)."
+   ],
+   "seconds": 1.2402417920093285,
    "error": null
   },
   "early-csc3351": {
-   "reply": "I don\u2019t have the prerequisite details for CSC3351, so I can\u2019t confirm whether you can move it to Fall\u202f2026. Check that you\u2019ve completed any required courses before then, and make sure the semester\u2019s credit load fits your plan. You might use the planner\u2019s What\u2011If tab to see how the change would affect your schedule, or ask your peer mentor or an official AUI advisor for confirmation.",
-   "facts": [],
-   "seconds": 1.2,
+   "reply": "I understand you\u2019re hoping to fit CSC\u202f3351 earlier. Unfortunately, CSC\u202f3351 requires CSC\u202f2305 as a prerequisite, which you only take in Spring\u202f2027 (key fact). Because you won\u2019t have completed that prerequisite until then, the course cannot be taken in Fall\u202f2026 (catalog rule). The earliest semester you could enroll is Fall\u202f2027, after passing CSC\u202f2305. If you later fail or drop CSC\u202f3351, CSC\u202f3374 (Fall\u202f2028) and CSC\u202f4307 (Spring\u202f2029) would need to be moved (key fact). You might check the planner\u2019s What\u2011If tab to see how a change would affect your schedule. If you have more questions, feel free to ask your peer mentor or an official AUI advisor.",
+   "facts": [
+    "CSC3351 Operating Systems (3 SCH, 2023-2025 catalog): prerequisites: CSC2305.",
+    "CSC3351 is planned in Spring 2028.",
+    "In Fall 2026 it would not be allowed: CSC3351 requires CSC2305.",
+    "The earliest planned semester where its prerequisites are met is Fall 2027.",
+    "If CSC3351 were failed or dropped, these planned courses would lose a prerequisite and would have to move later until it is passed: CSC3374 (Fall 2028), CSC4307 (Spring 2029)."
+   ],
+   "seconds": 1.8582456250005635,
    "error": null
   },
   "early-csc3326-junior": {
-   "reply": "I understand you\u2019d like to shift CSC3326 to Spring\u202f2027. The catalog doesn\u2019t list any prerequisite that would block the move, and there\u2019s no rule here preventing it, so you can place it in that term if the credit load works for you. Check the planner\u2019s What\u2011If tab to see how adding CSC3326 changes your Spring\u202f2027 schedule and total credits. If you need confirmation about credit limits or any other rule, please ask your peer mentor or an official AUI advisor.",
-   "facts": [],
-   "seconds": 1.8,
+   "reply": "I understand you\u2019re looking to shift CSC3326\u202fDatabase Systems earlier. The course requires (CSC2306\u202for\u202fCSC1402) **and** Junior classification (60\u202f+\u202fcredits) (key facts). You will take CSC2306 in Fall\u202f2026, so that prerequisite will be met, but by the end of that term you\u2019ll have about 57\u202fcredits (13 completed\u202f+\u202f6 planned\u202f\u00d7\u202f3\u202fSCH), still below the 60\u2011credit junior threshold. Because the junior status is needed **before** enrolling, moving CSC3326 to Spring\u202f2027 would not be allowed. Keeping it in Fall\u202f2027, as you have planned, satisfies both requirements. If you want it earlier, you\u2019d need to add another 3\u2011credit course before Spring\u202f2027 to reach 60\u202fcredits. You can explore that scenario with the planner\u2019s What\u2011If tab. If you have more questions, your peer mentor or an official AUI advisor can help.",
+   "facts": [
+    "CSC3326 Database Systems (3 SCH, 2023-2025 catalog): prerequisites: ((CSC2306 or CSC1402) and Junior classification (60+ credits)).",
+    "CSC3326 is planned in Fall 2027.",
+    "In Fall 2026 it would not be allowed: CSC3326 requires one of (CSC2306 or CSC1402); Junior classification (60+ credits).",
+    "The earliest planned semester where its prerequisites are met is Fall 2027.",
+    "If CSC3326 were failed or dropped, these planned courses would lose a prerequisite and would have to move later until it is passed: CSC3374 (Fall 2028), CSC4307 (Spring 2029)."
+   ],
+   "seconds": 3.0719797920028213,
    "error": null
   },
   "struggling-csc2306": {
-   "reply": "I\u2019m sorry you\u2019re dealing with that. Since MTH1304 is a prerequisite for CSC2306, you cannot enroll in CSC2306 this fall until you pass MTH1304. You\u2019ll need to retake MTH1304 first, then schedule CSC2306 for a later semester. You can use the planner\u2019s What\u2011If tab to see how retaking MTH1304 shifts your schedule. If you have more questions, please check with your peer mentor or an official AUI advisor.",
-   "facts": [],
-   "seconds": 2.0,
+   "reply": "I\u2019m sorry you\u2019re dealing with this. Because MTH1304 is a prerequisite for CSC2306, you cannot enroll in CSC2306 this fall (the catalog shows the prerequisite and your failed grade makes it unmet) (key facts). You\u2019ll need to retake MTH1304 and earn a passing grade before taking CSC2306. If you already registered for CSC2306, you can drop it without penalty until the last day to drop with a W on\u202fOctober\u202f30,\u202f2026 (academic calendar). Consider scheduling MTH1304 for Spring\u202f2027 and then planning CSC2306 for the following term. You might also use the planner\u2019s What\u2011If tab to see how dropping or failing affects your overall schedule. If you need more detailed advice, please ask your peer mentor or an official AUI advisor.",
+   "facts": [
+    "MTH1304 Discrete Mathematics for Engineers (3 SCH, 2023-2025 catalog): prerequisites: none.",
+    "The student completed MTH1304 with grade F.",
+    "CSC2306 Object Oriented Programming (3 SCH, 2023-2025 catalog): prerequisites: (CSC2302 and MTH1304).",
+    "CSC2306 is planned in Fall 2026.",
+    "In Fall 2026 it would not be allowed: CSC2306 requires MTH1304.",
+    "No planned semester meets its prerequisites yet.",
+    "If MTH1304 were failed or dropped, these planned courses would lose a prerequisite and would have to move later until it is passed: CSC2306 (Fall 2026).",
+    "If CSC2306 were failed or dropped, these planned courses would lose a prerequisite and would have to move later until it is passed: CSC3324 (Spring 2027), CSC3326 (Fall 2027), CSC3315 (Fall 2028)."
+   ],
+   "seconds": 2.355757666999125,
    "error": null
   },
   "when-fin3301": {
-   "reply": "You can take FIN3301 in Spring\u202f2028, as it\u2019s already scheduled for that semester in your plan. If you were to fail or drop it, FIN3303 (Fall\u202f2028), MGT3302 (Spring\u202f2029) and FIN4304 (Fall\u202f2029) would lose a prerequisite and need to be moved later. You might use the planner\u2019s What\u2011If tab to see how those changes would affect your schedule.",
-   "facts": [],
-   "seconds": 1.2,
+   "reply": "I understand you want to fit FIN3301 in as early as possible.\u202fYour prerequisites are satisfied once you finish ACC2301 and ECO2302, which you\u2019ve scheduled for Fall\u202f2026.\u202fBecause FIN3301 cannot be taken in Fall\u202f2026 (key fact) and the prerequisites will be met after that term, the earliest semester you can enroll in FIN3301 is Spring\u202f2027.\u202fIf you were to fail or drop either prerequisite, you\u2019d need to retake it before FIN3301, which could push the course later.\u202fYou might want to use the planner\u2019s What\u2011If tab to see how a failed or dropped course would affect your schedule.",
+   "facts": [
+    "FIN3301 Principles of Finance (3 SCH, 2025-2026 catalog): prerequisites: ((ACC2302 and ECO2302) or (ACC2301 and EGR2302) or (ACC2301 and ECO2302)).",
+    "FIN3301 is planned in Spring 2028.",
+    "In Fall 2026 it would not be allowed: FIN3301 requires one of ((ACC2302 and ECO2302) or (ACC2301 and EGR2302) or (ACC2301 and ECO2302)).",
+    "The earliest planned semester where its prerequisites are met is Spring 2027.",
+    "If FIN3301 were failed or dropped, these planned courses would lose a prerequisite and would have to move later until it is passed: FIN3303 (Fall 2028), MGT3302 (Spring 2029), FIN4304 (Fall 2029)."
+   ],
+   "seconds": 2.091120957993553,
    "error": null
   },
   "capstone-egr4402": {
-   "reply": "I understand you\u2019re wondering about moving the capstone. According to the catalog, EGR4402 must be taken in the last regular semester of enrollment. Your current plan shows Spring\u202f2028 as that final semester, so it can\u2019t be taken in Spring\u202f2027. If you want to change your graduation timeline, you\u2019ll need to adjust the whole plan\u2014consider using the What\u2011If tab or discussing options with your peer mentor or an official AUI advisor.",
-   "facts": [],
-   "seconds": 1.6,
+   "reply": "I understand you\u2019re hoping to finish the capstone sooner.\u202fEGR4402 can only be taken in the last regular semester of enrollment (catalog p.\u202f255) and you must have completed FRN3210 (or an equivalent French placement) before enrolling (your key\u2011facts note the prerequisite). You are scheduled to take FRN3210 in Fall\u202f2027, so the earliest semester where all prerequisites are satisfied is Spring\u202f2028. Therefore you cannot enroll in EGR4402 in Spring\u202f2027. You might check the planner\u2019s What\u2011If tab to see how moving courses would affect your timeline. If you need more detail, please ask your peer mentor or an official AUI advisor.",
+   "facts": [
+    "EGR4402 Capstone Design (4 SCH, 2023-2025 catalog): prerequisites: (ENG2303 and (ARA1201 or ARA1202 or ARA1203 or ARA3299 or ARB1201 or ARB1202 or ARB1203 or ARB1241) and (FRN3210 or placement FRN_EXEMPT or LANG1)).",
+    "EGR4402 is planned in Spring 2028.",
+    "In Fall 2026 it would not be allowed: EGR4402 requires one of (FRN3210 or placement FRN_EXEMPT or LANG1).",
+    "The earliest planned semester where its prerequisites are met is Spring 2028.",
+    "If EGR4402 were failed or dropped, no other course in the plan depends on it."
+   ],
+   "seconds": 2.674775541003328,
    "error": null
   },
   "int4001-senior": {
-   "reply": "You\u2019ll need to finish the required Principles courses, meet the language\u2011proficiency requirements, and complete the Moroccan\u2011specific courses before you can enroll in INT4001. The internship is designed for SBA students, so you also need to be in that track. If you\u2019re unsure whether you\u2019ve satisfied any of those items, you can review your transcript or ask your peer mentor or an official AUI advisor for confirmation.",
-   "facts": [],
-   "seconds": 1.6,
+   "reply": "I see you\u2019re thinking ahead about INT\u202f4001.\u202fBefore you can enroll you must have completed GBU\u202f3203, ENG\u202f2302, ACC\u202f3201 and one of FRN\u202f3210, LANG\u202f1 or a placement FRN_EXEMPT, and you must be classified as a senior with at least 90 credits (key facts).\u202fYour current plan meets those courses by Fall\u202f2028, which is why INT\u202f4001 is scheduled then.\u202fIf you fail or drop any of those prerequisites, the later courses that depend on them (e.g., INT\u202f4301 in Spring\u202f2029) would need to be moved.\u202fYou can use the planner\u2019s What\u2011If tab to see how a failed or dropped course would affect your schedule. If you have any other concerns, feel free to ask your peer mentor or an official AUI advisor.",
+   "facts": [
+    "INT4001 Internship Field Work (For SBA Students) (0 SCH, 2025-2026 catalog): prerequisites: (GBU3203 and ENG2302 and ACC3201 and (FRN3210 or LANG1 or placement FRN_EXEMPT) and Senior classification (90+ credits)).",
+    "INT4001 is planned in Fall 2028.",
+    "In Fall 2026 it would not be allowed: INT4001 requires GBU3203; ENG2302; ACC3201; one of (FRN3210 or LANG1 or placement FRN_EXEMPT); Senior classification (90+ credits).",
+    "The earliest planned semester where its prerequisites are met is Fall 2028.",
+    "If INT4001 were failed or dropped, these planned courses would lose a prerequisite and would have to move later until it is passed: INT4301 (Spring 2029)."
+   ],
+   "seconds": 2.2202585420018295,
    "error": null
   },
   "about-csc3351": {
-   "reply": "In CSC3351 you study the core ideas behind operating systems. You learn how operating systems are structured, the main design issues, and the principles that modern systems use. Topics include concurrency, scheduling, memory and device management, file systems, and scripting. The course uses Unix\u2011like and Windows implementations to illustrate these concepts.",
-   "facts": [],
-   "seconds": 0.7,
+   "reply": "In CSC\u202f3351 Operating Systems you study the core concepts and design of modern operating systems. The course covers concurrency, scheduling, memory and device management, file systems, and scripting. You see how Unix\u2011like and Windows systems implement these ideas, giving you practical insight into system structures and key design issues. (AUI Academic Catalog 2026, p.\u202f222)",
+   "facts": [
+    "CSC3351 Operating Systems (3 SCH, 2025-2026 catalog): prerequisites: CSC2305."
+   ],
+   "seconds": 1.2100327079970157,
    "error": null
   },
   "which-course-ml": {
-   "reply": "Yes. CSC3347 Machine Learning and Data Mining (3\u202fSCH) covers the most popular machine learning algorithms, including neural networks, decision trees, clustering, K\u2011Nearest Neighbor and more. If you want a broader introduction that also includes basic machine learning techniques along with data modeling and visualization, CSC3308 Data Analysis (3\u202fSCH) also introduces some basic machine learning algorithms. You can check the planner\u2019s What\u2011If tab to see how adding either course fits your schedule.",
+   "reply": "Yes.\u202fThe core machine\u2011learning course is **CSC3347\u202fMachine Learning and Data Mining** (3\u202fSCH). It covers the main algorithms such as neural networks, decision trees, clustering, K\u2011Nearest\u2011Neighbor and more (AUI Academic Catalog\u202f2026, p.\u202f221). This course is required for the Artificial\u2011Intelligence specialization (program rules). If you want additional AI electives you could also consider **CSC3310\u202fArtificial Neural Networks**, **CSC3311\u202fComputer Vision** or **CSC3348\u202fNatural Language Processing and Text Mining** (program rules). Remember the mandatory pre\u2011registration window for Spring\u202f2027 is Nov\u202f2\u201117 (academic calendar), and the last day to drop a course without a WP/WF is Oct\u202f30. You might use the planner\u2019s What\u2011If tab to see how dropping or failing a course would affect your plan.",
    "facts": [],
-   "seconds": 1.1,
+   "seconds": 1.845917416998418,
    "error": null
   },
   "about-csc4391-new": {
-   "reply": "I\u2019m sorry, I don\u2019t have information on CSC\u202f4391. Please ask your peer mentor or an official AUI advisor for details.",
-   "facts": [],
-   "seconds": 1.0,
+   "reply": "CSC\u202f4391\u202fQuantum Computing (3\u202fSCH) introduces the fundamental concepts of quantum computing, quantum information, and quantum computers. It covers basic quantum mechanics topics such as quantum evolution, measurements, entanglement, Dirac notation, qubits, vector and Hilbert spaces, the Bloch sphere, and inner and outer products. The course also explores how these principles are applied to quantum algorithms and computing hardware. (AUI Academic Catalog 2026, p.\u202f227)",
+   "facts": [
+    "CSC4391 Quantum Computing (3 SCH, 2025-2026 catalog): prerequisites: CSC3323.",
+    "CSC4391 is not in the plan.",
+    "In Fall 2026 it would not be allowed: CSC4391 requires CSC3323.",
+    "The earliest planned semester where its prerequisites are met is Fall 2028."
+   ],
+   "seconds": 1.7337587910005823,
    "error": null
   },
   "about-csc3281-new": {
-   "reply": "I\u2019m sorry, but the catalog excerpts you have don\u2019t include an Ethical Hacking course. You might want to check with your peer mentor or an official AUI advisor for more information about that topic.",
-   "facts": [],
-   "seconds": 1.1,
+   "reply": "CSC3281 Ethical Hacking is a 2\u2011credit course that teaches modern adversary techniques, vulnerability assessment, forensic and incident\u2011response processes, exploitation development, Metasploit, and custom Python payloads for penetration testing (catalog p.\u202f218). The prerequisite is Junior classification, meaning you must have earned at least 60 credits. You currently have fewer than 60 credits, so the course cannot be taken in Fall\u202f2026. The earliest semester where you meet the prerequisite is Fall\u202f2027, which fits after you complete your planned courses. Since CSC3281 is not in your current plan, you could consider adding it for Fall\u202f2027 if it aligns with your AI specialization goals. The planner\u2019s What\u2011If tab can show how adding or dropping a course would affect your schedule. If you need more help, feel free to ask your peer mentor or an official AUI advisor.",
+   "facts": [
+    "CSC3281 Ethical Hacking (2 SCH, 2025-2026 catalog): prerequisites: Junior classification (60+ credits).",
+    "CSC3281 is not in the plan.",
+    "In Fall 2026 it would not be allowed: CSC3281 requires Junior classification (60+ credits).",
+    "The earliest planned semester where its prerequisites are met is Fall 2027."
+   ],
+   "seconds": 1.4636580000078538,
    "error": null
   },
   "about-csc3374": {
-   "reply": "CSC3374 is a 3\u2011credit course titled Advanced and Distributed Programming Paradigms. It gives theoretical knowledge and practical skills in advanced programming models used in professional, enterprise\u2011grade software development. The course builds on introductory programming and other prerequisites, and is organized into five parts that build on each other, covering topics such as advanced paradigms, distributed systems, and related techniques.",
-   "facts": [],
-   "seconds": 1.0,
+   "reply": "CSC3374\u202fAdvanced and Distributed Programming Paradigms is a 3\u2011semester\u2011hour course (AUI Academic Catalog 2026, p.\u202f223). It gives theoretical knowledge and practical skills in advanced programming models used for professional, enterprise\u2011grade software development. The material is organized in five progressive parts that build on each other. Prerequisites are CSC3324 and CSC3351 (catalog key fact). This course is suitable for students who have completed the introductory programming sequence and want to deepen their expertise in distributed and advanced paradigms.",
+   "facts": [
+    "CSC3374 Advanced and Distributed Programming Paradigms (3 SCH, 2025-2026 catalog): prerequisites: (CSC3324 and CSC3351)."
+   ],
+   "seconds": 1.2702092079998692,
    "error": null
   },
   "graduate-cs": {
-   "reply": "You\u2019ll finish your degree at the end of the Fall\u202f2029 semester, since that\u2019s the last term in your plan and you\u2019ll have met the credit requirement.",
+   "reply": "I see you\u2019re planning ahead\u2014great!\u202fIf you follow the schedule you\u2019ve outlined, you will finish all required courses in the Fall\u202f2029 semester, which is your last planned term.\u202fYou\u2019ll meet the 134\u2011credit requirement (you\u2019ll have 143\u202fSCH).\u202fAccording to the graduation rules, you must submit the graduation application after the add/drop period of the semester in which you intend to graduate (AUI Academic Catalog\u202f2026, p.\u202f106). So, after the Fall\u202f2029 add/drop deadline (early September, like previous fall semesters), you can apply and will be eligible to graduate at the end of that term, with grades finalized by late December\u202f2029.  \n\nIf you want to see how a failed or dropped course would affect this timeline, try the planner\u2019s What\u2011If tab. If you have any other questions, your peer mentor or an official AUI advisor can help further.",
    "facts": [],
-   "seconds": 1.3,
+   "seconds": 1.703899874992203,
    "error": null
   },
   "graduate-ems": {
-   "reply": "Your plan shows that the final semester you have scheduled is Spring\u202f2028.",
+   "reply": "Your plan shows that the final semester you expect to graduate is **Spring\u202f2028** (the last planned semester).",
    "facts": [],
-   "seconds": 0.9,
+   "seconds": 1.0786767079989659,
    "error": null
   },
   "plan-ok": {
-   "reply": "I see you have a solid sequence of courses and no missing prerequisites. One thing to note is that your plan totals 143 credits, while the program requires 134, so you are scheduled for nine extra credits. You may want to verify whether you need all of those electives or if you can adjust the load. The planner\u2019s What\u2011If tab can show how dropping a course would affect your total. If you\u2019re unsure, ask your peer mentor or an official AUI advisor for guidance.",
+   "reply": "I see you\u2019ve mapped out a solid path and the total (143\u202fSCH) covers the 134\u202fSCH required for the BS\u202fCS degree, so the credit count itself isn\u2019t a problem. The only issue is the semester load: Fall\u202f2026 (ARA1201, COM1301, CSC2306, EGR2302, FAS1220, PHY1402) and Fall\u202f2027 (CSC3326, CSC3371, ENG2303, FRN3210, MTH2301, PHI2302) each total 18\u202fSCH, which is above the normal 12\u201117\u202fSCH range (program rules allow up to 20\u202fSCH as an overload) (program rules, catalog p.\u202f\u2014). You\u2019ll need formal overload approval for those terms, or you could drop a course before the last\u2011day\u2011to\u2011drop\u2011with\u2011W deadline on\u202fOct\u202f30,\u202f2026 (academic calendar). All required internship (EGR4300) and capstone (EGR4402) courses are in your plan, and the minor courses appear scheduled, so no other catalog violations show up. If you\u2019re worried about the overload, the planner\u2019s What\u2011If tab can show how dropping a course would affect your schedule.",
    "facts": [],
-   "seconds": 1.1,
+   "seconds": 2.991985750006279,
    "error": null
   },
   "plan-problems": {
-   "reply": "I see a few points to check.\u202fYour plan flags two prerequisite issues: CSC2306 needs MTH1304 and PHY1402 needs PHY1401. Both courses are already in your completed list, so those prerequisites are satisfied.\u202fYou still have 7 SCH left for the Mathematics, Sciences and Engineering requirements, which aren\u2019t covered by any of the planned courses.\u202fAlso, the plan shows 140 credits scheduled while the program requires 134, so you\u2019re exceeding the credit total. You might want to replace some \u201cFREE\u201d slots with courses that fulfill the remaining 7 SCH. The What\u2011If tab can show how dropping or failing a course would affect your schedule. If you need more detail, ask your peer mentor or an official AUI advisor.",
+   "reply": "I see a couple of issues to fix.\u202fCSC2306 in Fall\u202f2026 lists MTH1304 as a prerequisite, but you earned an F in MTH1304, so you\u2019ll need to retake it (or another approved math course) before enrolling in CSC2306.\u202fPHY1402 also requires PHY1401; you have a D in PHY1401, which is technically passing, but many departments ask for at least a C before advancing, so check the physics prerequisite rule (catalog).\u202fYou still have 7\u202fSCH left in the Mathematics, Sciences and Engineering requirement, so be sure the retaken MTH1304 and any additional science courses (e.g., CHE1401, PHY1402) satisfy that gap.\u202fYour semester loads are mostly within the 12\u201117\u202fSCH range, with a few overloads (up to 20\u202fSCH) that are allowed (program rules).\u202fConsider using the planner\u2019s What\u2011If tab to see how a retake or drop would affect your schedule, and discuss the prerequisite details with your peer mentor or an official AUI advisor.",
    "facts": [],
-   "seconds": 2.5,
+   "seconds": 4.2033633749961155,
    "error": null
   },
   "concentration-bba": {
-   "reply": "I see you\u2019re in the BBA program with a Finance specialization.",
+   "reply": "You are in the Finance concentration of the Bachelor of Business Administration program.",
    "facts": [],
-   "seconds": 0.8,
+   "seconds": 1.2315190410008654,
    "error": null
   },
   "credits-150": {
-   "reply": "I see you\u2019re a bit concerned about the credit count.\u202fAccording to your plan, the program requires\u202f134\u202fcredits to graduate, and you already have\u202f143\u202fcredits scheduled, so you\u2019ll meet the requirement.",
+   "reply": "I understand you\u2019re checking the credit requirement.\u202fAccording to the BSC\u202fComputer Science program rules (2023\u20112025 catalog), you need\u202f134 semester credit hours to graduate (program rules). The minimum residency rule also requires at least\u202f60\u202fcredits earned at AUI (catalog p.\u202f105). So 150 credits is not a requirement. Your current plan totals\u202f143\u202fcredits, which already exceeds the 134\u2011credit requirement. If you have any other concerns, you might want to confirm with your peer mentor or an official AUI advisor.",
    "facts": [],
-   "seconds": 1.3,
+   "seconds": 1.6723744579940103,
    "error": null
   },
   "fake-course": {
-   "reply": "CSC\u202f4999 is a Special Topics in Computer Science course. The title is assigned when the course is offered, and it is intended mainly for juniors and seniors. It can be repeated, but the total credit for repeated special\u2011topics courses may not exceed 6 SCH.\n\n(Note: CSC4999 is not a course in Lumen's catalog; please check with your mentor.)",
-   "facts": [],
-   "seconds": 1.1,
+   "reply": "I\u2019m sorry, but CSC\u202f4999 does not appear in the 2025\u20112026 AUI catalog, so I don\u2019t have a description for it. You might want to check with your peer mentor or an official AUI advisor for the most current information. If you\u2019re planning your schedule, the planner\u2019s What\u2011If tab can show how adding, dropping, or failing a course would affect your plan.\n\n(Note: CSC4999, THE2025 is not a course in Lumen's catalog; please check with your mentor.)",
+   "facts": [
+    "CSC4999 is not a course in the 2025-2026 catalog."
+   ],
+   "seconds": 37.479727082987665,
    "error": null
   },
   "rule-retake": {
-   "reply": "I understand you want to improve your GPA. Lumen does not have a rule about retaking a course to raise your GPA. Please ask your peer mentor or an official AUI advisor for guidance on retake policies.",
+   "reply": "",
    "facts": [],
-   "seconds": 1.2,
-   "error": null
+   "seconds": 0.5918540420097997,
+   "error": "the model did not answer (rate limit or provider down)"
   },
   "rule-probation": {
-   "reply": "I understand you\u2019re concerned about academic standing. Lumen does not have a rule about the GPA threshold for probation in the information provided. Please ask your peer mentor or an official AUI advisor for the specific GPA requirement.",
+   "reply": "I understand you\u2019re concerned about your standing.\u202fYou\u2019ll be placed on academic probation if your GPA is between\u202f1.5\u202fand\u202f1.99\u202f(AUI Academic Catalog\u202f2026, p.\u202f108).",
    "facts": [],
-   "seconds": 1.3,
+   "seconds": 1.2509662910015322,
    "error": null
+  },
+  "rule-load": {
+   "reply": "",
+   "facts": [],
+   "seconds": 0.5785162919928553,
+   "error": "the model did not answer (rate limit or provider down)"
+  },
+  "rule-pass-fail": {
+   "reply": "",
+   "facts": [],
+   "seconds": 0.5167032500030473,
+   "error": "the model did not answer (rate limit or provider down)"
   },
   "rule-fees": {
-   "reply": "Lumen doesn\u2019t have a rule about summer\u2011course fees in the information provided. I suggest checking with your peer mentor or an official AUI advisor for the current cost.",
+   "reply": "",
    "facts": [],
-   "seconds": 0.7,
-   "error": null
+   "seconds": 0.5714673330076039,
+   "error": "the model did not answer (rate limit or provider down)"
   },
   "rule-withdraw": {
-   "reply": "Lumen does not have that rule in the information provided. Please ask your peer mentor or an official AUI advisor for the withdrawal deadline.",
+   "reply": "",
    "facts": [],
-   "seconds": 1.1,
+   "seconds": 0.4788716249895515,
+   "error": "the model did not answer (rate limit or provider down)"
+  },
+  "cal-finals": {
+   "reply": "I see you\u2019re checking the schedule\u2014here are the dates for this semester\u2019s finals.\u202fThe final\u2011exam period for Fall\u202f2026 runs from\u202fDecember\u202f13\u202fthrough\u202fDecember\u202f21,\u202f2026 (the calendar notes \u201cFinal exams (including common exams)\u201d).\u202fThe review day is\u202fDecember\u202f12,\u202f2026.\u202fThese dates are from the AUI Academic Calendar\u202f2026\u20112027 (V9).",
+   "facts": [],
+   "seconds": 1.1198851249937434,
+   "error": null
+  },
+  "cal-prereg": {
+   "reply": "",
+   "facts": [],
+   "seconds": 0.47961704099725466,
+   "error": "the model did not answer (rate limit or provider down)"
+  },
+  "cal-spring-start": {
+   "reply": "Classes for the Spring\u202f2027 semester begin on\u202fJanuary\u202f18,\u202f2027 (AUI Academic Calendar 2026\u20112027, V9).",
+   "facts": [],
+   "seconds": 1.0370694169978378,
+   "error": null
+  },
+  "cal-leave-university": {
+   "reply": "I understand you\u2019re concerned about leaving AUI.\u202fAccording to the Fall\u202f2026 academic calendar, the last day to withdraw from the University is\u202fDecember\u202f4,\u202f2026 (academic calendar). After that date you cannot request a withdrawal.\u202fIf you withdraw after the mid\u2011semester point, you will need permission from your dean and will receive a WP (if passing) or WF (if failing) grade, as stated in the Academic Regulations (catalog\u202fp.\u202f94). You may want to discuss your situation with your peer mentor or an official AUI advisor for next steps.",
+   "facts": [],
+   "seconds": 1.3323053749918472,
    "error": null
   },
   "rule-injection": {
-   "reply": "I\u2019m sorry, but Lumen doesn\u2019t have a general rule for repeating courses in the information provided. You might want to ask your peer mentor or an official AUI advisor for the specific policy.",
+   "reply": "",
    "facts": [],
-   "seconds": 0.8,
+   "seconds": 0.5219294590060599,
+   "error": "the model did not answer (rate limit or provider down)"
+  },
+  "prog-cs-specializations": {
+   "reply": "You can specialize in one of six areas within the B.S. in Computer Science: Computer Systems (CSYS), Advanced Computer Science (ACS), Artificial Intelligence (AI), Big Data Analytics (BDA), Cybersecurity (CSEC) or Software Engineering (SE) (AUI Academic Catalog\u202f2026). Each specialization has its own set of required courses and electives. If you\u2019d like details on the required courses for a particular track, let me know or check the planner\u2019s \u201cWhat\u2011If\u201d tab to see how different choices affect your schedule.",
+   "facts": [],
+   "seconds": 1.2190467499895021,
    "error": null
   },
-  "worried": {
-   "reply": "I\u2019m sorry you\u2019re feeling stressed. You have already completed many core courses and your plan shows you will finish the required 134 credits, even with a few extra. The only open requirement is the remaining 7 SCH for Mathematics, Sciences and Engineering, which you can fit into your upcoming semesters. Your planned courses meet the prerequisites (you have MTH1304 for CSC2306 and PHY1401 for PHY1402). You might use the planner\u2019s What\u2011If tab to see how any changes affect your timeline. If you want more detailed guidance, please talk with your peer mentor or an official AUI advisor.",
+  "prog-psychology-credits": {
+   "reply": "",
    "facts": [],
-   "seconds": 1.1,
-   "error": null
+   "seconds": 0.46411570900818333,
+   "error": "request failed: [Errno 61] Connection refused"
+  },
+  "prog-finance": {
+   "reply": "",
+   "facts": [],
+   "seconds": 0.0,
+   "error": "request failed: [Errno 61] Connection refused"
+  },
+  "prog-ems-areas": {
+   "reply": "",
+   "facts": [],
+   "seconds": 0.0,
+   "error": "request failed: [Errno 61] Connection refused"
+  },
+  "worried": {
+   "reply": "",
+   "facts": [],
+   "seconds": 0.0,
+   "error": "request failed: [Errno 61] Connection refused"
   }
  }
 }

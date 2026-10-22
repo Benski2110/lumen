@@ -63,7 +63,8 @@ export interface ChatMessage {
 export interface ChatResult {
   reply: string;
   facts: string[]; // what Lumen checked itself (e.g. what failing a course would push back)
-  sources: { code: string; title: string; page: number }[];
+  // What the answer drew on: courses, program rules, regulations (code ""), the calendar.
+  sources: { code: string; title: string; page: number | null; document: string }[];
   llm_used: boolean; // false: the model is unavailable and the reply says so
   plan_checked: boolean;
 }

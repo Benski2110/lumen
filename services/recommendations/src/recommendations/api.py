@@ -12,7 +12,7 @@ from recommendations import config
 from recommendations.advisor import Advisor
 from recommendations.audit_client import AuditUnavailable, HttpAudit
 from recommendations.chat import chat
-from recommendations.corpus import catalog_codes, load_corpus
+from recommendations.corpus import load_corpus, load_library
 from recommendations.embeddings import FastEmbedder
 from recommendations.llm import HostedLLM
 from recommendations.schemas import (
@@ -31,10 +31,10 @@ async def lifespan(app: FastAPI):
     if getattr(app.state, "advisor", None) is None:
         embedder = FastEmbedder(config.embed_model())
         store = PgVectorStore(make_engine(config.database_url()))
-        store.sync(load_corpus(config.data_dir(), config.catalog_edition()), embedder)
+        store.sync(load_corpus(config.data_dir()), embedder)
         llm = HostedLLM(config.llm_url(), config.llm_model(), config.llm_api_key())
-        app.state.advisor = Advisor(store, embedder, llm, HttpAudit(config.audit_url()))
-        app.state.catalog_codes = catalog_codes(config.data_dir())
+        library = load_library(config.data_dir())
+        app.state.advisor = Advisor(store, embedder, llm, HttpAudit(config.audit_url()), library)
     yield
 
 
@@ -82,5 +82,4 @@ def advisor_chat(body: ChatRequest, request: Request) -> ChatResponse:
     if body.messages[-1].role != "student":
         raise HTTPException(422, "The last message must be the student's")
     a = _advisor(request)
-    codes = getattr(request.app.state, "catalog_codes", None) or set()
-    return chat(body, a.store, a.embedder, a.llm, a.audit, codes)
+    return chat(body, a.store, a.embedder, a.llm, a.audit, a.library)

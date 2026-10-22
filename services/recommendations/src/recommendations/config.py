@@ -3,8 +3,6 @@
 import os
 from pathlib import Path
 
-CATALOG_NAME = "AUI Academic Catalog 2024-2025"
-
 
 def database_url() -> str:
     url = os.environ.get("DATABASE_URL", "postgresql://lumen:lumen@localhost:5432/lumen")
@@ -38,8 +36,3 @@ def data_dir() -> Path:
     if env := os.environ.get("LUMEN_DATA"):
         return Path(env)
     return Path(__file__).resolve().parents[4] / "data"
-
-
-def catalog_edition() -> str:
-    """The catalog edition whose course descriptions the advisor searches."""
-    return os.environ.get("CATALOG_EDITION", "2023-2025")

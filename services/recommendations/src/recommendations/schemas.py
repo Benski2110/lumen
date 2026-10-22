@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -91,12 +92,14 @@ class ChatRequest(BaseModel):
 
     plan: Plan | None = None  # without a plan the advisor answers from the catalog only
     messages: list[ChatMessage] = Field(min_length=1, max_length=40)
+    today: date | None = None  # for tests and the accuracy set; the server's date otherwise
 
 
 class ChatSource(BaseModel):
-    code: str
+    code: str  # course or program code; empty for a regulation or the calendar
     title: str
-    page: int  # catalog page of the description the answer could draw on
+    page: int | None  # catalog page, when the passage has one
+    document: str  # e.g. "AUI Academic Catalog 2026", "AUI Academic Calendar 2026-2027 (V9)"
 
 
 class ChatResponse(BaseModel):

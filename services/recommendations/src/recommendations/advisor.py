@@ -21,9 +21,8 @@ import json
 import logging
 import re
 
-from recommendations import config
 from recommendations.audit_client import Audit, Candidate
-from recommendations.corpus import Chunk
+from recommendations.corpus import Chunk, Library
 from recommendations.embeddings import Embedder
 from recommendations.llm import LLM, LLMUnavailable
 from recommendations.schemas import (
@@ -120,11 +119,19 @@ def _with_courses(plan: Plan, term: str, year: int, codes: list[str]) -> Plan:
 
 
 class Advisor:
-    def __init__(self, store: VectorStore, embedder: Embedder, llm: LLM, audit: Audit):
+    def __init__(
+        self,
+        store: VectorStore,
+        embedder: Embedder,
+        llm: LLM,
+        audit: Audit,
+        library: Library | None = None,
+    ):
         self.store = store
         self.embedder = embedder
         self.llm = llm
         self.audit = audit
+        self.library = library  # editions; without it, descriptions from any edition
 
     def advise(self, req: AdviseRequest) -> AdviseResponse:
         term = req.term
@@ -143,7 +150,9 @@ class Advisor:
             )
 
         query = req.question.strip() or DEFAULT_QUERY
-        hits = self.store.search(self.embedder.embed_query(query), ready, POOL)
+        edition = self.library.edition_of(req.plan.catalog_year) if self.library else None
+        vector = self.embedder.embed_query(query)
+        hits = self.store.search(vector, POOL, kind="course", edition=edition, codes=ready)
         if not hits:
             return AdviseResponse(
                 term=label,
@@ -205,5 +214,5 @@ class Advisor:
             reason=reason or f"Matches your request: {_first_sentence(body)}",
             take_with=cand.take_with,
             score=round(max(0.0, min(1.0, hit.score)), 3),
-            source=Source(catalog=config.CATALOG_NAME, page=chunk.page, excerpt=body),
+            source=Source(catalog=chunk.source, page=chunk.page or 0, excerpt=body),
         )

@@ -5,7 +5,7 @@ import pytest
 
 from recommendations.advisor import Advisor
 from recommendations.audit_client import AuditUnavailable, Candidate
-from recommendations.corpus import load_corpus
+from recommendations.corpus import load_corpus, load_library
 from recommendations.embeddings import HashEmbedder
 from recommendations.llm import LLMUnavailable
 from recommendations.schemas import AdviseRequest, Plan, TermRef
@@ -24,8 +24,9 @@ def candidate(code, ready=True, area="Computer Science Core", take_with=None):
 class FakeAudit:
     """Stands in for the audit service: fixed candidates, scripted issues, records what it saw."""
 
-    def __init__(self, candidates, issues=None, down=False, check=None):
+    def __init__(self, candidates, issues=None, down=False, check=None, courses=None):
         self.candidates = candidates
+        self.courses = courses or {}  # code -> /courses result; others are unknown
         self.scripted = issues or []
         self.down = down
         self.validated: list[Plan] = []
@@ -47,6 +48,11 @@ class FakeAudit:
         if callable(self.checked):  # a function of the plan, for what-if style checks
             return self.checked(plan)
         return self.checked or {"valid": True, "issues": [], "total_credits": 0, "requirements": []}
+
+    def course(self, code, edition):
+        if self.down:
+            raise AuditUnavailable("audit is down")
+        return self.courses.get(code)
 
 
 class FakeLLM:
@@ -71,15 +77,27 @@ class FakeLLM:
 
 @pytest.fixture(scope="session")
 def corpus():
-    return load_corpus(DATA, "2023-2025")
+    return load_corpus(DATA)
+
+
+@pytest.fixture(scope="session")
+def library():
+    return load_library(DATA)
+
+
+@pytest.fixture(scope="session")
+def indexed(corpus):
+    """The whole corpus in a memory store, embedded once for the session."""
+    store, embedder = MemoryStore(), HashEmbedder()
+    store.sync(corpus, embedder)
+    return store, embedder
 
 
 @pytest.fixture
-def make_advisor(corpus):
+def make_advisor(indexed, library):
     def build(audit, llm):
-        store, embedder = MemoryStore(), HashEmbedder()
-        store.sync(corpus, embedder)
-        return Advisor(store, embedder, llm, audit)
+        store, embedder = indexed
+        return Advisor(store, embedder, llm, audit, library)
 
     return build
 
