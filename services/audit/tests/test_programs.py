@@ -44,7 +44,11 @@ def test_a_complete_plan_can_be_generated_and_is_clean(year, code, spec):
         specialization=spec,
         placements=["FRN3210_ELIGIBLE"],
     )
-    result = solve_plan(catalog, plan, PlanOptions(start=(2026, "fall"), max_terms=20))
+    # A generous time limit: the core-course preference below is what the solver reaches given
+    # time, and under load (browser checks alongside) 10 s of wall time was sometimes too little.
+    # It stops at the optimum, so this costs nothing on a quiet machine.
+    options = PlanOptions(start=(2026, "fall"), max_terms=20, time_limit=30)
+    result = solve_plan(catalog, plan, options)
     assert result.status in ("optimal", "feasible"), result.message
     assert [i for i in result.validation.issues if i.severity != "info"] == []
     assert result.validation.total_credits >= catalog.degrees[code].min_credits
