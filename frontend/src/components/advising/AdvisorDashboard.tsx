@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
+import { Enter, Stagger, Words } from "@/components/motion/Enter";
 import { getCatalogs, getCourses, getDegrees, validatePlan, type Degree, type Plan, type ValidationResult } from "@/lib/audit";
 import { useAuth } from "@/lib/auth";
 import { withEdition } from "@/lib/catalog";
@@ -265,10 +266,10 @@ export default function AdvisorDashboard() {
 
   const shell = (body: React.ReactNode) => (
     <main className="mx-auto w-full max-w-[1100px] flex-1 px-5 py-16 md:px-8 md:py-20">
-      <p className="eyebrow">Advisor dashboard</p>
-      <h1 className="mt-3 font-display text-[clamp(2.4rem,5.5vw,4rem)] font-semibold leading-[1.05] tracking-[-0.025em]">
-        Your advisees
-      </h1>
+      <Enter as="p" className="eyebrow">
+        Advisor dashboard
+      </Enter>
+      <Words as="h1" step={1} text={"Your advisees"} className="mt-3 font-display text-[clamp(2.4rem,5.5vw,4rem)] font-semibold leading-[1.05] tracking-[-0.025em]" />
       {body}
     </main>
   );
@@ -306,7 +307,7 @@ export default function AdvisorDashboard() {
             : `${rows.length} ${rows.length === 1 ? "student" : "students"}.`}
       </p>
       {rows && rows.length > 0 && (
-        <div className="mt-4 flex flex-col gap-8">
+        <Stagger from="up" gap={0.12} className="mt-4 flex flex-col gap-8">
           {GROUPS.map((g) => {
             const members = rows.filter((r) => standing(r).group === g.id);
             return (
@@ -346,7 +347,7 @@ export default function AdvisorDashboard() {
               </section>
             );
           })}
-        </div>
+        </Stagger>
       )}
     </>,
   );

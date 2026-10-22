@@ -7,6 +7,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { Enter, Stagger, Words } from "@/components/motion/Enter";
 import { getCatalogs, getCourses, getDegrees, validatePlan, type Degree, type Plan, type ValidationResult } from "@/lib/audit";
 import { withEdition } from "@/lib/catalog";
 import { useAuth } from "@/lib/auth";
@@ -380,10 +381,10 @@ export default function MentorDashboard() {
 
   const shell = (body: React.ReactNode) => (
     <main className="mx-auto w-full max-w-[1100px] flex-1 px-5 py-16 md:px-8 md:py-20">
-      <p className="eyebrow">Mentor dashboard</p>
-      <h1 className="mt-3 font-display text-[clamp(2.4rem,5.5vw,4rem)] font-semibold leading-[1.05] tracking-[-0.025em]">
-        Your students
-      </h1>
+      <Enter as="p" className="eyebrow">
+        Mentor dashboard
+      </Enter>
+      <Words as="h1" step={1} text={"Your students"} className="mt-3 font-display text-[clamp(2.4rem,5.5vw,4rem)] font-semibold leading-[1.05] tracking-[-0.025em]" />
       {body}
     </main>
   );
@@ -418,7 +419,7 @@ export default function MentorDashboard() {
       )}
       {token && <Concerns token={token} />}
       {rows && rows.length > 0 && (
-        <ul className="card mt-10" aria-label="Students">
+        <Stagger as="ul" from="left" className="card mt-10" aria-label="Students">
           {rows.map((row) => {
             const { student, plan, degree, check } = row;
             const expanded = open === student.id;
@@ -486,7 +487,7 @@ export default function MentorDashboard() {
               </li>
             );
           })}
-        </ul>
+        </Stagger>
       )}
     </>,
   );

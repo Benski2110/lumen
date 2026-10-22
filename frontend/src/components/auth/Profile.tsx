@@ -22,6 +22,7 @@ import {
 } from "@/lib/users";
 
 import AdvisorStudentsCard from "@/components/advising/AdvisorStudentsCard";
+import { Enter, Stagger, Words } from "@/components/motion/Enter";
 import { ROLE_LABEL } from "@/components/shell/AccountMenu";
 
 import ExchangeCourses from "./ExchangeCourses";
@@ -323,18 +324,23 @@ export default function Profile() {
 
   return (
     <main className="mx-auto w-full max-w-[1100px] flex-1 px-5 py-16 md:px-8 md:py-20">
-      <p className="eyebrow">Profile</p>
-      <h1 className="mt-3 font-display text-[clamp(2.4rem,5.5vw,4.5rem)] font-semibold leading-[1.05] tracking-[-0.025em]">
-        {user.name}
-      </h1>
-      <p className="mt-4 flex items-center gap-3 text-sm text-mute">
+      <Enter as="p" className="eyebrow">
+        Profile
+      </Enter>
+      <Words
+        as="h1"
+        step={1}
+        text={user.name}
+        className="mt-3 font-display text-[clamp(2.4rem,5.5vw,4.5rem)] font-semibold leading-[1.05] tracking-[-0.025em]"
+      />
+      <Enter as="p" step={3} className="mt-4 flex items-center gap-3 text-sm text-mute">
         {user.email}
         <span className="rounded-md border border-line px-2 py-0.5 text-[12px] font-medium text-ink">
           {ROLE_LABEL[user.role]}
         </span>
-      </p>
+      </Enter>
 
-      <div className="mt-12 grid gap-6 md:grid-cols-2">
+      <Stagger from="scale" step={4} className="mt-12 grid gap-6 md:grid-cols-2">
         {user.role === "student" && <BacPicker />}
         {user.role === "student" && <MentorPicker token={token} />}
         {user.role === "student" && <AdvisorPicker token={token} />}
@@ -442,7 +448,7 @@ export default function Profile() {
             </div>
           </section>
         )}
-      </div>
+      </Stagger>
     </main>
   );
 }

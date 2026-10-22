@@ -6,6 +6,7 @@
 
 import { useEffect, useState } from "react";
 
+import { Enter, Words } from "@/components/motion/Enter";
 import { readFormKeywords } from "@/lib/prereg";
 import { getForm, verifyForm, type FormPayload, type FormRecord, UsersError } from "@/lib/users";
 
@@ -99,8 +100,11 @@ export default function VerifyForm({ code: initial }: { code?: string }) {
     }
   };
 
+  // A result arrives with a small scale, so a new answer is noticed.
   const banner = (tone: "ok" | "danger" | "warn", title: string, text?: string) => (
-    <div
+    <Enter
+      from="scale"
+      duration={0.45}
       role="status"
       className={`mt-5 rounded-[var(--radius-ctl)] border px-4 py-3 text-sm ${
         tone === "ok" ? "border-ok-line bg-ok-soft text-ok" : tone === "warn" ? "border-warn-line bg-warn-soft text-warn" : "border-danger-line bg-danger-soft text-danger"
@@ -108,21 +112,26 @@ export default function VerifyForm({ code: initial }: { code?: string }) {
     >
       <p className="font-semibold">{title}</p>
       {text && <p className="mt-1">{text}</p>}
-    </div>
+    </Enter>
   );
 
   return (
     <main className="mx-auto w-full max-w-[900px] flex-1 px-5 py-16 md:px-8 md:py-20">
-      <p className="eyebrow">Verify a form</p>
-      <h1 className="mt-3 font-display text-[clamp(2.2rem,5vw,3.4rem)] font-semibold leading-[1.05] tracking-[-0.025em]">
-        Pre-registration form
-      </h1>
-      <p className="mt-4 max-w-2xl text-base leading-relaxed text-mute">
+      <Enter as="p" className="eyebrow">
+        Verify a form
+      </Enter>
+      <Words
+        as="h1"
+        step={1}
+        text="Pre-registration form"
+        className="mt-3 font-display text-[clamp(2.2rem,5vw,3.4rem)] font-semibold leading-[1.05] tracking-[-0.025em]"
+      />
+      <Enter as="p" step={3} className="mt-4 max-w-2xl text-base leading-relaxed text-mute">
         Every form approved in Lumen carries a verification code and a QR code. Enter the code to see the form Lumen
         recorded, or check the PDF file itself.
-      </p>
+      </Enter>
 
-      <section className="card mt-10 p-6 md:p-8" aria-label="Look up a code">
+      <Enter as="section" step={4} className="card mt-10 p-6 md:p-8" aria-label="Look up a code">
         <form
           className="flex flex-wrap items-end gap-3"
           onSubmit={(e) => {
@@ -146,9 +155,9 @@ export default function VerifyForm({ code: initial }: { code?: string }) {
             ? banner("ok", `Approved in Lumen · ${record.code}`, "This is the form Lumen recorded. A printed copy should match it exactly.")
             : banner("danger", "Lumen's record for this code fails its own signature check.", "Report this to the CLE."))}
         {record && <Record p={record.payload} />}
-      </section>
+      </Enter>
 
-      <section className="card mt-6 p-6 md:p-8" aria-label="Check a PDF">
+      <Enter as="section" step={5} className="card mt-6 p-6 md:p-8" aria-label="Check a PDF">
         <h2 className="text-base font-semibold">Check a PDF</h2>
         <p className="mt-1 text-sm text-mute">
           The form’s contents are signed inside the PDF. Choose the file to see whether it is Lumen’s and unedited. It is
@@ -171,7 +180,7 @@ export default function VerifyForm({ code: initial }: { code?: string }) {
           banner("warn", "Signed by Lumen, but no longer valid.", "The approval was withdrawn, or replaced by a newer form for the same semester.")}
         {file?.kind === "not-lumen" && banner("danger", "This PDF is not a form from Lumen.", "It carries no Lumen signature.")}
         {file?.kind === "error" && banner("danger", "The file could not be checked.", file.message)}
-      </section>
+      </Enter>
     </main>
   );
 }

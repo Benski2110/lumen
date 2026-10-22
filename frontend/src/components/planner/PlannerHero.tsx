@@ -1,4 +1,5 @@
 import CountUp from "@/components/motion/CountUp";
+import { Enter, Stagger, Words } from "@/components/motion/Enter";
 import type { Plan, ValidationResult } from "@/lib/audit";
 import { areaTag, byAreaOrder } from "@/lib/areas";
 import { termLabel } from "@/lib/plan";
@@ -64,15 +65,20 @@ export default function PlannerHero(props: Props) {
       <div className="relative mx-auto max-w-[1500px] px-5 pb-8 pt-10 md:px-8 md:pt-12">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-[13px] font-medium text-on-panel/55">Degree planner</p>
-            <h1 className="mt-2 font-display text-[clamp(2rem,4.2vw,3.25rem)] font-semibold leading-[1.05] tracking-[-0.025em]">
-              {props.specialization ? `${props.specialization} plan` : "Your degree plan"}
-            </h1>
-            <p className="mt-4 text-sm text-on-panel/55">
+            <Enter as="p" from="fade" className="text-[13px] font-medium text-on-panel/55">
+              Degree planner
+            </Enter>
+            <Words
+              as="h1"
+              step={1}
+              text={props.specialization ? `${props.specialization} plan` : "Your degree plan"}
+              className="mt-2 font-display text-[clamp(2rem,4.2vw,3.25rem)] font-semibold leading-[1.05] tracking-[-0.025em]"
+            />
+            <Enter as="p" from="fade" step={3} className="mt-4 text-sm text-on-panel/55">
               {first ? `Starts ${termLabel(first)}` : "No semesters yet"}
               {last ? ` · finishes ${termLabel(last)}` : ""}
               {props.checking ? " · checking…" : ""}
-            </p>
+            </Enter>
             {props.review}
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
@@ -105,7 +111,8 @@ export default function PlannerHero(props: Props) {
           </div>
         </div>
 
-        <dl className="mt-10 grid grid-cols-2 gap-6 border-t border-on-panel/15 pt-6 md:grid-cols-5">
+        {/* The numbers rise one after another, each counting up as it arrives. */}
+        <Stagger as="dl" from="up" step={4} className="mt-10 grid grid-cols-2 gap-6 border-t border-on-panel/15 pt-6 md:grid-cols-5">
           {stats.map(([label, value, suffix, tone, decimals]) => (
             <div key={label}>
               <dt className="text-[13px] font-medium text-on-panel/55">{label}</dt>
@@ -117,7 +124,7 @@ export default function PlannerHero(props: Props) {
               </dd>
             </div>
           ))}
-        </dl>
+        </Stagger>
 
         {areas.length > 0 && (
           <div className="mt-8" aria-label="Progress by requirement area">

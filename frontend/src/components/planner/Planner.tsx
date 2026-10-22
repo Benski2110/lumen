@@ -40,6 +40,7 @@ import {
   termKey,
   termLabel,
 } from "@/lib/plan";
+import { Enter } from "@/components/motion/Enter";
 import CompletedColumn from "./CompletedColumn";
 import AlternatesBox from "./AlternatesBox";
 import Fold from "./Fold";
@@ -568,7 +569,8 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
         accessibility={{ announcements }}
       >
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_384px]">
-          <section aria-label="Planned semesters" className="flex flex-col">
+          {/* Fades only: a moving ancestor would throw off dragging and the course animations. */}
+          <Enter as="section" from="fade" step={5} aria-label="Planned semesters" className="flex flex-col">
             <YearRow label="Completed" wide>
               <Fold
                 label="Completed courses"
@@ -637,9 +639,9 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
                 </option>
               ))}
             </datalist>
-          </section>
+          </Enter>
 
-          <aside className="card flex flex-col lg:sticky lg:top-[74px] lg:max-h-[calc(100vh-90px)]">
+          <Enter as="aside" from="fade" step={7} className="card flex flex-col lg:sticky lg:top-[74px] lg:max-h-[calc(100vh-90px)]">
             {/* Five tabs fit the panel on wide screens; on a phone the row scrolls sideways. */}
             <div role="tablist" aria-label="Planning tools" className="flex overflow-x-auto border-b border-line" data-lenis-prevent>
               {TOOLS.map((t) => (
@@ -703,7 +705,7 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
                 onAdd={(codes) => targetKey && addTo(targetKey, codes)}
               />
             </div>
-          </aside>
+          </Enter>
         </div>
         {/* Drawn above everything, so a course dragged out of the scrolling list stays visible. */}
         <DragOverlay dropAnimation={null}>

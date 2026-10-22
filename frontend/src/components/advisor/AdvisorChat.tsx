@@ -12,6 +12,7 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import { Enter, Stagger } from "@/components/motion/Enter";
 import BlurText from "@/components/reactbits/BlurText";
 import RotatingText from "@/components/reactbits/RotatingText";
 import ShinyText from "@/components/reactbits/ShinyText";
@@ -462,7 +463,7 @@ export default function AdvisorChat() {
         {/* Beside the chat on wide screens: the plan Lumen reads and what else it knows. On phones
             the plan is a pill above the chat instead. */}
         <aside className="hidden md:sticky md:top-24 md:block md:self-start">
-          <div className="rounded-[var(--radius-card)] bg-panel p-5 text-on-panel">
+          <Enter from="left" duration={0.8} className="rounded-[var(--radius-card)] bg-panel p-5 text-on-panel">
             <p className="text-[12px] font-medium text-on-panel/70">Your plan</p>
             {loadingPlan ? (
               <p className="mt-2 text-sm">Loading…</p>
@@ -495,10 +496,10 @@ export default function AdvisorChat() {
                 </Link>
               </p>
             )}
-          </div>
+          </Enter>
           <div className="mt-4 px-1">
             <p className="text-[12px] font-semibold text-mute">What Lumen reads</p>
-            <ul className="mt-2.5 space-y-2.5 text-[13px] leading-snug">
+            <Stagger as="ul" from="fade" step={4} gap={0.1} className="mt-2.5 space-y-2.5 text-[13px] leading-snug">
               {[
                 ["Your plan", "checked rule by rule"],
                 ["Courses and programs", summary ? `${summary.edition} catalog, yours` : "AUI Academic Catalog"],
@@ -515,7 +516,7 @@ export default function AdvisorChat() {
                   </span>
                 </li>
               ))}
-            </ul>
+            </Stagger>
             <p className="mt-4 text-[12px] leading-relaxed text-mute">{PRIVACY}</p>
           </div>
         </aside>
@@ -555,7 +556,7 @@ export default function AdvisorChat() {
                 Enter to send, Shift+Enter for a new line.
                 <span className="md:hidden"> {PRIVACY}</span>
               </p>
-              <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+              <Stagger as="ul" from="scale" step={5} className="mt-8 grid gap-3 sm:grid-cols-2">
                 {STARTERS.map((s, i) => (
                   <li key={s.text} className={i === STARTERS.length - 1 ? "sm:col-span-2" : ""}>
                     <SpotlightCard
@@ -577,7 +578,7 @@ export default function AdvisorChat() {
                     </SpotlightCard>
                   </li>
                 ))}
-              </ul>
+              </Stagger>
             </>
           ) : (
             <>

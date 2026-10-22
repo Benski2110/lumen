@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { InView } from "./HomeMotion";
+import { Enter } from "@/components/motion/Enter";
 
 // Who does what in a planning session. Links go to the screens each person uses.
 const ROLES: { who: string; text: string; links: { label: string; href: string }[] }[] = [
@@ -34,15 +34,15 @@ export default function Roles({ advisor = false }: { advisor?: boolean }) {
   );
   return (
     <section className="mx-auto max-w-[1500px] px-5 py-16 md:px-10 md:py-24">
-      <InView>
+      <Enter inView>
         <h2 className="max-w-[22ch] font-display text-[clamp(1.8rem,3.5vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.02em]">
           One plan, three people
         </h2>
-      </InView>
+      </Enter>
       {/* The card rises with the heading; the three people follow in turn. */}
-      <InView step={1} className="card mt-10 grid md:grid-cols-3">
+      <Enter inView step={1} className="card mt-10 grid md:grid-cols-3">
         {roles.map((r, i) => (
-          <InView key={r.who} step={i + 2} className="flex flex-col border-line p-6 max-md:border-b max-md:last:border-b-0 md:border-r md:p-8 md:last:border-r-0">
+          <Enter inView key={r.who} step={i + 2} className="flex flex-col border-line p-6 max-md:border-b max-md:last:border-b-0 md:border-r md:p-8 md:last:border-r-0">
             <h3 className="font-display text-xl font-semibold tracking-[-0.01em]">{r.who}</h3>
             <p className="mt-3 flex-1 text-base leading-relaxed text-mute">{r.text}</p>
             {r.links.length > 0 && (
@@ -54,17 +54,17 @@ export default function Roles({ advisor = false }: { advisor?: boolean }) {
                 ))}
               </div>
             )}
-          </InView>
+          </Enter>
         ))}
-      </InView>
-      <InView step={5}>
+      </Enter>
+      <Enter inView step={5}>
         <p className="mt-8 max-w-2xl text-sm leading-relaxed text-mute">
         Covers Computer Science, Engineering and Management Science, General Engineering, Renewable
         Energy Systems Engineering, Business Administration, Communication Studies, International
         Studies, Environmental Studies and Sustainability, Human Resources Development, Psychology,
         and Territorial Planning and Management, in the 2023-2025 and 2025-2026 catalogs.
         </p>
-      </InView>
+      </Enter>
     </section>
   );
 }
