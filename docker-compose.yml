@@ -36,6 +36,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:-dev-only-change-me-dev-only-change-me}
       MENTOR_INVITE_CODE: ${MENTOR_INVITE_CODE:-}
       ADVISOR_INVITE_CODE: ${ADVISOR_INVITE_CODE:-}
+      FORM_SIGNING_KEY: ${FORM_SIGNING_KEY:-}
     ports: ["8002:8000"]
     depends_on:
       postgres: {condition: service_healthy}

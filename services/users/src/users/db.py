@@ -157,9 +157,11 @@ class Advising(Base):
 
 
 class Clearance(Base):
-    """An advisor's clearance for a student to register for one semester.
+    """An advisor's answer to a student's pre-registration form for one semester: cleared or
+    denied (with the reason).
 
-    `courses` are the semester's courses when cleared, so a later change can be told apart.
+    `courses` are the semester's courses when answered, so a later change can be told apart. A
+    clearance carries the form's verification code, its signed payload and the signature (A63).
     """
 
     __tablename__ = "clearance"
@@ -175,6 +177,12 @@ class Clearance(Base):
     )
     advisor_name: Mapped[str] = mapped_column(String(120))
     cleared_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    status: Mapped[str] = mapped_column(String(16), default="cleared")  # "cleared" | "denied"
+    comment: Mapped[str] = mapped_column(String(1000), default="")
+    alternates: Mapped[list] = mapped_column(JSON, default=list)
+    code: Mapped[str | None] = mapped_column(String(16), nullable=True, index=True)
+    payload: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    signature: Mapped[str | None] = mapped_column(String(128), nullable=True)
 
 
 def make_engine(url: str) -> Engine:
@@ -200,3 +208,15 @@ def create_tables(engine: Engine) -> None:
                     f"ALTER TABLE {SCHEMA}.account ADD COLUMN IF NOT EXISTS student_id VARCHAR(10)"
                 )
             )
+            # Pre-registration forms (A63) on clearances made before they existed.
+            for column in (
+                "status VARCHAR(16) NOT NULL DEFAULT 'cleared'",
+                "comment VARCHAR(1000) NOT NULL DEFAULT ''",
+                "alternates JSON NOT NULL DEFAULT '[]'",
+                "code VARCHAR(16)",
+                "payload JSON",
+                "signature VARCHAR(128)",
+            ):
+                conn.execute(
+                    text(f"ALTER TABLE {SCHEMA}.clearance ADD COLUMN IF NOT EXISTS {column}")
+                )

@@ -18,7 +18,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from users import config, security
+from users import config, forms, security
 from users.db import (
     Account,
     Advising,
@@ -42,6 +42,9 @@ from users.schemas import (
     ConcernIn,
     ConcernOut,
     ConcernPatch,
+    FormCheckIn,
+    FormCheckOut,
+    FormOut,
     LoginIn,
     MentorChoice,
     MentorOut,
@@ -513,29 +516,104 @@ def remove_advisee(student_id: uuid.UUID, account: Me, db: DB) -> Response:
 def clear_semester(
     student_id: uuid.UUID, body: ClearanceIn, account: Me, db: DB
 ) -> list[ClearanceOut]:
-    """Clear a student to register for one semester (or withdraw it). The mentor approves the
-    plan first; that the plan has not changed since is checked by the dashboard, which can read it.
+    """Answer a student's pre-registration form for one semester: approve it (the mentor approves
+    the plan first) or deny it with the reason, or withdraw the answer. An approval records the
+    form with a verification code and Lumen's signature (A63). That the plan has not changed
+    since the mentor saw it is checked by the dashboard, which can read the plan.
     """
-    _my_advisee(db, account, student_id)
+    student = _my_advisee(db, account, student_id)
     clearance = db.get(Clearance, (student_id, body.term, body.year))
     if not body.cleared:
         if clearance is not None:
             db.delete(clearance)
-    else:
-        review = db.get(PlanReview, student_id)
-        if review is None or review.status != "approved":
-            raise HTTPException(
-                status.HTTP_409_CONFLICT, "The student's mentor has not approved the plan yet"
-            )
-        if clearance is None:
-            clearance = Clearance(student_id=student_id, term=body.term, year=body.year)
-            db.add(clearance)
-        clearance.courses = body.courses
-        clearance.advisor_id = account.id
-        clearance.advisor_name = account.name
-        clearance.cleared_at = datetime.now(UTC)
+        db.commit()
+        return _clearances(db, student_id)
+
+    review = db.get(PlanReview, student_id)
+    if body.decision == "deny":
+        if not body.comment.strip():
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Say why the form is denied")
+    elif review is None or review.status != "approved":
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "The student's mentor has not approved the plan yet"
+        )
+    if clearance is None:
+        clearance = Clearance(student_id=student_id, term=body.term, year=body.year)
+        db.add(clearance)
+    now = datetime.now(UTC)
+    clearance.courses = body.courses
+    clearance.alternates = body.alternates
+    clearance.advisor_id = account.id
+    clearance.advisor_name = account.name
+    clearance.cleared_at = now
+    clearance.status = "cleared" if body.decision == "approve" else "denied"
+    clearance.comment = body.comment.strip() if body.decision == "deny" else ""
+    clearance.code = clearance.payload = clearance.signature = None
+    if body.decision == "approve":
+        code = forms.new_code()
+        while db.scalars(select(Clearance).where(Clearance.code == code)).first():
+            code = forms.new_code()
+        payload = {
+            "v": 1,
+            "form": "AUI pre-registration form",
+            "code": code,
+            "student": {"name": student.name, "student_id": student.student_id},
+            "school": body.form.school,
+            "program": body.form.program,
+            "degree": body.form.degree,
+            "term": body.term,
+            "year": body.year,
+            "courses": body.courses,
+            "alternates": body.alternates,
+            "mentor": {
+                "name": review.mentor_name,
+                "approved_at": review.reviewed_at.isoformat() if review.reviewed_at else None,
+            },
+            "advisor": {"name": account.name, "cleared_at": now.isoformat()},
+        }
+        clearance.code, clearance.payload = code, payload
+        clearance.signature = forms.sign(payload)
     db.commit()
     return _clearances(db, student_id)
+
+
+# ---------- verifying a pre-registration form (public: the code is the key) ----------
+
+
+def _form(db: Session, code: str) -> Clearance | None:
+    stmt = select(Clearance).where(Clearance.code == code.strip().upper())
+    found = db.scalars(stmt).first()
+    return found if found is not None and found.status == "cleared" else None
+
+
+@app.get("/forms/{code}", response_model=FormOut)
+def get_form(code: str, db: DB) -> FormOut:
+    """The approved form Lumen holds for a verification code (no sign-in: the registrar checks)."""
+    form = _form(db, code)
+    if form is None or form.payload is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No approved form has this code")
+    return FormOut(
+        code=form.code,
+        payload=form.payload,
+        signature_valid=forms.is_authentic(form.payload, form.signature or ""),
+    )
+
+
+@app.post("/forms/verify", response_model=FormCheckOut)
+def verify_form(body: FormCheckIn, db: DB) -> FormCheckOut:
+    """Check the payload and signature read from a form's PDF: signed by Lumen and unedited, and
+    still the form Lumen holds for its code (a withdrawn or replaced approval no longer matches)."""
+    authentic = forms.is_authentic(body.payload, body.signature)
+    record = _form(db, str(body.payload.get("code", "")))
+    matches = (
+        authentic
+        and record is not None
+        and record.payload is not None
+        and forms.canonical(record.payload) == forms.canonical(body.payload)
+    )
+    return FormCheckOut(
+        authentic=authentic, matches_record=matches, record=record.payload if record else None
+    )
 
 
 # ---------- concerns shared with the mentor ----------

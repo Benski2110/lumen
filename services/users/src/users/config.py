@@ -24,3 +24,15 @@ def mentor_invite_code() -> str | None:
 def advisor_invite_code() -> str | None:
     """Code that lets an AUI advisor register; unset means advisors cannot self-register."""
     return os.environ.get("ADVISOR_INVITE_CODE") or None
+
+
+def form_signing_key() -> bytes:
+    """Key that signs pre-registration forms (A63). FORM_SIGNING_KEY when set; otherwise derived
+    from the JWT secret, so every deployment signs with its own key without extra setup."""
+    import hashlib
+    import hmac
+
+    explicit = os.environ.get("FORM_SIGNING_KEY")
+    if explicit:
+        return explicit.encode()
+    return hmac.new(jwt_secret().encode(), b"lumen pre-registration forms", hashlib.sha256).digest()

@@ -64,20 +64,58 @@ class AdvisorChoice(BaseModel):
 
 
 class ClearanceOut(BaseModel):
-    """An advisor's clearance for one semester: the courses cleared, by whom and when."""
+    """An advisor's answer to a pre-registration form for one semester: cleared, with the form's
+    verification code and signed payload, or denied with the reason (A63)."""
 
     term: Literal["fall", "spring", "summer"]
     year: int
     courses: list[str]
+    alternates: list[str] = Field(default_factory=list)
     advisor_name: str
-    cleared_at: datetime
+    cleared_at: datetime  # when the advisor answered
+    status: Literal["cleared", "denied"] = "cleared"
+    comment: str = ""
+    code: str | None = None
+    payload: dict | None = None
+    signature: str | None = None
+
+
+class FormDetails(BaseModel):
+    """What the form names the student's program by, as the dashboard shows it."""
+
+    school: str = Field("", max_length=40)
+    program: str = Field("", max_length=160)
+    degree: str = Field("", max_length=160)  # the specialization or concentration
 
 
 class ClearanceIn(BaseModel):
     term: Literal["fall", "spring", "summer"]
     year: int = Field(ge=2000, le=2100)
     courses: list[str] = Field(default_factory=list, max_length=20)
-    cleared: bool = True  # False withdraws the clearance
+    alternates: list[str] = Field(default_factory=list, max_length=2)
+    decision: Literal["approve", "deny"] = "approve"
+    comment: str = Field("", max_length=1000)  # why, when denying
+    form: FormDetails = Field(default_factory=FormDetails)
+    cleared: bool = True  # False withdraws the answer
+
+
+class FormOut(BaseModel):
+    """A pre-registration form as Lumen recorded it, for anyone holding its code."""
+
+    code: str
+    payload: dict
+    signature_valid: bool
+
+
+class FormCheckIn(BaseModel):
+    payload: dict  # as read from the PDF's metadata
+    signature: str = Field(max_length=128)
+
+
+class FormCheckOut(BaseModel):
+    authentic: bool  # signed by Lumen and not edited since
+    matches_record: bool  # and the same as the form Lumen holds for its code (not withdrawn)
+    record: dict | None = None
 
 
 class MentorChoice(BaseModel):
