@@ -5,8 +5,8 @@ export function loginHref(next: string) {
 }
 
 // Where to go after signing in: the page that sent the visitor here, if it is one of ours,
-// else `home` (the planner; the dashboard for advisors).
-export function nextPath(search: string, home = "/planner"): string {
+// else `home` (Home, which shows each role its own).
+export function nextPath(search: string, home = "/"): string {
   const next = new URLSearchParams(search).get("next");
   // "//host" and "/\\host" would leave the site, so only plain paths are followed.
   return next && /^\/(?![/\\])/.test(next) ? next : home;

@@ -72,9 +72,9 @@ with sync_playwright() as p:
     b = p.chromium.launch(channel="chrome")
     pg = b.new_context(viewport={"width": 1440, "height": 900}).new_page()
     pg.on("pageerror", lambda e: errors.append(str(e)))
-    pg.goto(f"{WEB}/login")
+    pg.goto(f"{WEB}/login?next=%2Fplanner")
     pg.get_by_label("Email").fill(email)
-    pg.get_by_label("Password").fill("longenough1")
+    pg.get_by_label("Password", exact=True).fill("longenough1")
     pg.get_by_role("button", name="Sign in").last.click()
     pg.wait_for_url("**/planner")
     stat = pg.get_by_label("Plan summary").locator("div", has=pg.locator("dt", has_text="GPA")).last

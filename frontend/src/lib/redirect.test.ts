@@ -8,17 +8,17 @@ describe("sign-in redirect", () => {
     expect(nextPath(href.slice(href.indexOf("?")))).toBe("/planner?tool=advisor");
   });
 
-  it("falls back to the planner without a next page", () => {
-    expect(nextPath("")).toBe("/planner");
+  it("falls back to Home without a next page (students and advisors alike)", () => {
+    expect(nextPath("")).toBe("/");
   });
 
   it("never follows a link off the site", () => {
     for (const next of ["https://evil.example", "//evil.example", "/\\evil.example", "planner"]) {
-      expect(nextPath(`?next=${encodeURIComponent(next)}`)).toBe("/planner");
+      expect(nextPath(`?next=${encodeURIComponent(next)}`)).toBe("/");
     }
   });
 
-  it("falls back to the given home page (advisors land on their dashboard)", () => {
+  it("falls back to the given page", () => {
     expect(nextPath("", "/advising")).toBe("/advising");
     expect(nextPath("?next=%2Fprofile", "/advising")).toBe("/profile");
   });

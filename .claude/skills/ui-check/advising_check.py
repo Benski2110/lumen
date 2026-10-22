@@ -69,9 +69,9 @@ def page(b):
 
 def sign_in(b, email):
     pg = page(b)
-    pg.goto(f"{WEB}/login")
+    pg.goto(f"{WEB}/login?next=%2Fplanner")
     pg.get_by_label("Email").fill(email)
-    pg.get_by_label("Password").fill(PASSWORD)
+    pg.get_by_label("Password", exact=True).fill(PASSWORD)
     pg.get_by_role("button", name="Sign in").last.click()
     pg.wait_for_url("**/planner")
     return pg
@@ -86,11 +86,11 @@ with sync_playwright() as p:
     ad.get_by_role("tab", name="Create account").click()
     ad.get_by_label("Name").fill(advisor_name)
     ad.get_by_label("Email").fill(advisor_email)
-    ad.get_by_label("Password").fill(PASSWORD)
-    ad.get_by_label("AUI advisor").check()
+    ad.get_by_label("Password", exact=True).fill(PASSWORD)
+    ad.locator("form label", has_text="AUI advisor").click()
     ad.get_by_label("Advisor invite code").fill(advisor_code)
     ad.get_by_role("button", name="Create account").last.click()
-    ad.wait_for_url("**/advising")
+    ad.wait_for_url(f"{WEB}/")  # signing in lands on Home, for advisors too
     quick = ad.get_by_label("Quick links")
     assert quick.get_by_role("link", name="Advisor dashboard").count() == 1
     assert quick.get_by_role("link", name="Planner").count() == 0
@@ -98,8 +98,9 @@ with sync_playwright() as p:
     menu = ad.locator("#site-menu")
     assert menu.get_by_role("link", name="Degree planner").count() == 0
     ad.get_by_label("Close menu").click()
-    step("advisor signs up with the advisor code and lands on their dashboard, without the student tools")
+    step("advisor signs up with the advisor code and lands on their Home, without the student tools")
 
+    ad.goto(f"{WEB}/advising")
     assert ad.get_by_placeholder("Student ID or email").count() == 0
     ad.get_by_text("No students yet").wait_for()
 
@@ -155,7 +156,7 @@ with sync_playwright() as p:
     st.goto(f"{WEB}/profile")
     st.get_by_label("Account: Check Student").click()
     st.locator("#account-menu").get_by_role("button", name="Sign out").click()
-    st.wait_for_url(f"{WEB}/")
+    st.wait_for_url(f"{WEB}/login")  # signing out goes to the sign-in page
     st.get_by_label("Account: Check Student").wait_for(state="detached")
     step("Sign out from the account button in the top bar")
     st.close()

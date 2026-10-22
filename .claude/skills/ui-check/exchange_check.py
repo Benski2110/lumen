@@ -79,9 +79,9 @@ with sync_playwright() as p:
 
     mt = b.new_context(viewport={"width": 1440, "height": 900}).new_page()
     mt.on("pageerror", lambda e: errors.append(str(e)))
-    mt.goto(f"{WEB}/login")
+    mt.goto(f"{WEB}/login?next=%2Fplanner")
     mt.get_by_label("Email").fill(mentor_email)
-    mt.get_by_label("Password").fill(PASSWORD)
+    mt.get_by_label("Password", exact=True).fill(PASSWORD)
     mt.get_by_role("button", name="Sign in").last.click()
     mt.wait_for_url("**/planner")
     mt.goto(f"{WEB}/mentor")
@@ -100,7 +100,8 @@ with sync_playwright() as p:
     card.locator("li").filter(has_text="ABC1459").get_by_role("button", name="Change").click()
     card.get_by_role("form", name="Exchange course").get_by_label(re.compile("^Counts as")).select_option("minor")
     card.get_by_role("button", name="Save changes").click()
-    card.get_by_text("Minor course").wait_for()
+    # The row's own words, not the closing form's "Minor course" options (a race otherwise).
+    expect(card.locator("li").filter(has_text="ABC1459")).to_contain_text("Counts as Minor course")
     expect(card.get_by_text("Pending mentor check")).to_have_count(1)
     st.screenshot(path=f"{out}/exchange_profile_changed.png", full_page=True)
     step("approved on Profile; a changed match is pending again")

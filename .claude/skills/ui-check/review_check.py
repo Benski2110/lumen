@@ -58,9 +58,9 @@ step("freshman with a complete plan and a mentor (made through the APIs)")
 def sign_in(b, email):
     pg = b.new_context(viewport={"width": 1440, "height": 900}).new_page()
     pg.on("pageerror", lambda e: errors.append(str(e)))
-    pg.goto(f"{WEB}/login")
+    pg.goto(f"{WEB}/login?next=%2Fplanner")
     pg.get_by_label("Email").fill(email)
-    pg.get_by_label("Password").fill(PASSWORD)
+    pg.get_by_label("Password", exact=True).fill(PASSWORD)
     pg.get_by_role("button", name="Sign in").last.click()
     pg.wait_for_url("**/planner")
     return pg

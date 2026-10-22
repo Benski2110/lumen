@@ -56,9 +56,9 @@ step("mentor, student with a four-semester plan, linked")
 
 
 def sign_in(pg, email):
-    pg.goto("http://localhost:3000/login")
+    pg.goto("http://localhost:3000/login?next=%2Fplanner")
     pg.get_by_label("Email").fill(email)
-    pg.get_by_label("Password").fill(PASSWORD)
+    pg.get_by_label("Password", exact=True).fill(PASSWORD)
     pg.get_by_role("button", name="Sign in").last.click()
     pg.wait_for_url("**/planner")
 

@@ -68,13 +68,13 @@ def page(b):
     return pg
 
 
-def sign_in(b, email, lands="**/planner"):
+def sign_in(b, email, lands="/planner"):
     pg = page(b)
-    pg.goto(f"{WEB}/login")
+    pg.goto(f"{WEB}/login?next={lands.replace('/', '%2F')}")
     pg.get_by_label("Email").fill(email)
-    pg.get_by_label("Password").fill(PASSWORD)
+    pg.get_by_label("Password", exact=True).fill(PASSWORD)
     pg.get_by_role("button", name="Sign in").last.click()
-    pg.wait_for_url(lands)
+    pg.wait_for_url(f"**{lands}")
     return pg
 
 
@@ -104,7 +104,7 @@ with sync_playwright() as p:
     step(f"student adds {alternate} as an alternate for {label} and sends the plan")
     mentor_approves()
 
-    ad = sign_in(b, advisor_email, "**/advising")
+    ad = sign_in(b, advisor_email, "/advising")
     row = form_row(ad)
     row.get_by_role("button", name="Review form").click()
     form = row.get_by_label(f"Pre-registration form, {label}")
