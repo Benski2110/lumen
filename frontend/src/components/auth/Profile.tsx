@@ -276,7 +276,8 @@ export default function Profile() {
   const [error, setError] = useState<string | null>(null);
   const [facts, setFacts] = useState<PlanFacts | null | undefined>(undefined);
 
-  // Signing out goes home; only a visitor who was never signed in is sent to the login page.
+  // Signing out goes to the sign-in page (the button does it); a visitor who was never signed
+  // in is sent there too, to come back here afterwards.
   useEffect(() => {
     if (status === "anonymous" && !signedOut) router.replace(loginHref("/profile"));
   }, [status, signedOut, router]);
@@ -406,7 +407,7 @@ export default function Profile() {
             className="btn mt-8"
             onClick={() => {
               logout();
-              router.replace("/");
+              router.replace("/login");
             }}
           >
             Sign out

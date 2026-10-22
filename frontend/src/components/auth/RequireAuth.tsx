@@ -14,7 +14,7 @@ export default function RequireAuth({ children }: { children: React.ReactNode })
   const path = usePathname();
 
   useEffect(() => {
-    if (status === "anonymous") router.replace(signedOut ? "/" : loginHref(path + window.location.search));
+    if (status === "anonymous") router.replace(signedOut ? "/login" : loginHref(path + window.location.search));
   }, [status, signedOut, router, path]);
 
   if (status !== "signed-in") return <p className="px-8 py-12 text-sm text-mute">Loading…</p>;

@@ -81,7 +81,7 @@ export default function AccountMenu({ hidden }: { hidden: boolean }) {
           onClick={() => {
             setOpen(false);
             logout();
-            router.replace("/");
+            router.replace("/login");
           }}
         >
           Sign out
