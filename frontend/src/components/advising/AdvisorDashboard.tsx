@@ -470,8 +470,13 @@ export default function AdvisorDashboard() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const isAdvisor = user?.role === "advisor";
-  // The student whose form is open; Home's "Review form" opens one here (?review=<id>).
-  const [openId, setOpenId] = useState(() => new URLSearchParams(window.location.search).get("review"));
+  // The student whose form is open; Home's "Review form" opens one here (?review=<id>). Read after
+  // the page has arrived: on a link from Home the address changes only once the page is shown.
+  const [openId, setOpenId] = useState<string | null>(null);
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("review");
+    if (id) queueMicrotask(() => setOpenId(id));
+  }, []);
 
   useEffect(() => {
     if (!token || !isAdvisor) return;

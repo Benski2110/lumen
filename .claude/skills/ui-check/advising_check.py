@@ -125,6 +125,9 @@ with sync_playwright() as p:
     assert home.get_by_role("link", name="Review form").count() == 1
     assert ad.get_by_role("link", name="Open the planner").count() == 0
     ad.screenshot(path=f"{out}/advising-home.png")
+    # Home's Review form opens that student's form on the dashboard (it opened nobody once).
+    home.get_by_role("link", name="Review form").click()
+    ad.get_by_role("region", name="Check Student's form and plan").wait_for(timeout=20000)
     ad.goto(f"{WEB}/advising")
     row = ad.locator("ul[aria-label='Ready to clear'] > li").filter(has_text="Check Student")
     row.wait_for(timeout=20000)
