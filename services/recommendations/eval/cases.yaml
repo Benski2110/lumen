@@ -283,6 +283,15 @@
     all: [["October 30", "Oct 30", "30 October"]]
   why: "Calendar 2026-2027: October 30, 2026, last day to drop with a W (WP/WF until November 13). Asked on 2026-10-22."
 
+- id: cal-wp-wf
+  group: Academic calendar
+  plan: cs_sophomore
+  ask: "What's the last day to drop a course with WP or WF this semester?"
+  expect:
+    all: [["November 13", "Nov 13", "13 November"]]
+    none: ["October 13", "Oct 13", "13 October"]
+  why: "Calendar 2026-2027: November 13, 2026, last day to drop with WP or WF (a real answer said Oct 13 on 2026-10-22)."
+
 - id: cal-finals
   group: Academic calendar
   plan: cs_sophomore

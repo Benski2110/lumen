@@ -234,9 +234,9 @@
    "error": null
   },
   "plan-ok": {
-   "reply": "I see you\u2019ve mapped out a solid path and the total (143\u202fSCH) covers the 134\u202fSCH required for the BS\u202fCS degree, so the credit count itself isn\u2019t a problem. The only issue is the semester load: Fall\u202f2026 (ARA1201, COM1301, CSC2306, EGR2302, FAS1220, PHY1402) and Fall\u202f2027 (CSC3326, CSC3371, ENG2303, FRN3210, MTH2301, PHI2302) each total 18\u202fSCH, which is above the normal 12\u201117\u202fSCH range (program rules allow up to 20\u202fSCH as an overload) (program rules, catalog p.\u202f\u2014). You\u2019ll need formal overload approval for those terms, or you could drop a course before the last\u2011day\u2011to\u2011drop\u2011with\u2011W deadline on\u202fOct\u202f30,\u202f2026 (academic calendar). All required internship (EGR4300) and capstone (EGR4402) courses are in your plan, and the minor courses appear scheduled, so no other catalog violations show up. If you\u2019re worried about the overload, the planner\u2019s What\u2011If tab can show how dropping a course would affect your schedule.",
+   "reply": "I see you\u2019re a bit concerned, so let\u2019s check the details. Your degree requires 134\u202fSCH and your plan totals 143\u202fSCH, which is fine\u2014extra credits are allowed. Each semester\u2019s load (Fall\u202f2026\u202f17\u202fSCH, Spring\u202f2027\u202f16\u202fSCH, Fall\u202f2027\u202f17\u202fSCH, Spring\u202f2028\u202f15\u202fSCH, Fall\u202f2028\u202f15\u202fSCH, Spring\u202f2029\u202f15\u202fSCH, Fall\u202f2029\u202f16\u202fSCH) falls within the 12\u201117\u202fSCH range for regular loads (catalog p.\u202f105). The required internship (EGR4300) is scheduled for Fall\u202f2028 and the capstone (EGR4402) for Fall\u202f2029, satisfying the program rule that both must be taken (program rules). No courses are missing from the catalog requirements you\u2019ve listed, and you stay within the overload limit (none exceed 20\u202fSCH). So, based on the catalog and your plan, there\u2019s nothing wrong. If you want to see how a failed or dropped course would affect you, try the planner\u2019s What\u2011If tab.",
    "facts": [],
-   "seconds": 2.991985750006279,
+   "seconds": 1.6877955840027425,
    "error": null
   },
   "plan-problems": {
@@ -266,10 +266,10 @@
    "error": null
   },
   "rule-retake": {
-   "reply": "",
+   "reply": "I understand you\u2019re worried about the C. Yes, you can retake a course you earned a C (or C\u2011 or higher) to try to improve your GPA. The repeat policy (AUI Academic Catalog\u202f2026, p.\u202f105) allows each student to repeat a course only once, up to four courses total, provided the repeat occurs within one year of the original grade. When you repeat, both grades appear on the transcript, but only the second grade is used for your cumulative GPA, and the course counts only once toward credit. Just make sure you haven\u2019t already used up your four allowed repeats and that the course is still within the one\u2011year window. You might also use the planner\u2019s What\u2011If tab to see how the new grade would affect your GPA. If you need more detail, ask your peer mentor or an official AUI advisor.",
    "facts": [],
-   "seconds": 0.5918540420097997,
-   "error": "the model did not answer (rate limit or provider down)"
+   "seconds": 1.4812643330078572,
+   "error": null
   },
   "rule-probation": {
    "reply": "I understand you\u2019re concerned about your standing.\u202fYou\u2019ll be placed on academic probation if your GPA is between\u202f1.5\u202fand\u202f1.99\u202f(AUI Academic Catalog\u202f2026, p.\u202f108).",
@@ -278,28 +278,34 @@
    "error": null
   },
   "rule-load": {
-   "reply": "",
+   "reply": "I see you\u2019re thinking about your Spring\u202f2027 load.\u202fA regular full\u2011time semester is 12\u201117 semester credit hours (SCH) (AUI Academic Catalog\u202f2026, p.\u202f104). If your cumulative GPA is\u202f3.00\u202for higher you may take up to six courses for a maximum of\u202f20\u202fSCH; with a GPA of\u202f2.5\u202for higher the limit is six courses and\u202f19\u202fSCH (same source). Overloads above\u202f20\u202fSCH need special permission. Your planned 16\u202fSCH for Spring\u202f2027 fits comfortably within the standard range. If you\u2019re unsure of your GPA, check your student portal or ask your peer mentor, and you can use the planner\u2019s What\u2011If tab to see how a higher or lower load would affect your plan.",
    "facts": [],
-   "seconds": 0.5785162919928553,
-   "error": "the model did not answer (rate limit or provider down)"
+   "seconds": 1.782672832996468,
+   "error": null
   },
   "rule-pass-fail": {
-   "reply": "",
+   "reply": "I see you\u2019re wondering about the Pass/Fail option. You can use it, but only if you meet the catalog rules (AUI Academic Catalog\u202f2026, p.\u202f99). You must be in good standing and have completed at least 30\u202fSCH, which you have. Only one course per semester may be taken Pass/Fail, and it must be an elective\u2014not a General Education, major, concentration, or minor requirement. The course can\u2019t be a language\u2011center requirement, and you can\u2019t later change it to a letter grade. If you choose a Pass/Fail course, the grade will count as a \u201cP\u201d (equivalent to a C or better) and won\u2019t affect your GPA. Check which of your planned courses are electives; those are the ones you could consider. You can also use the planner\u2019s What\u2011If tab to see how a Pass/Fail choice would affect your load. If you need help picking an elective, ask your peer mentor or an official AUI advisor.",
    "facts": [],
-   "seconds": 0.5167032500030473,
-   "error": "the model did not answer (rate limit or provider down)"
+   "seconds": 1.5972619590029353,
+   "error": null
   },
   "rule-fees": {
-   "reply": "",
+   "reply": "I\u2019m sorry, but Lumen doesn\u2019t have the current tuition or fee information for summer courses. I recommend checking the AUI\u202fStudent\u202fFinance page or asking your peer mentor or an official AUI advisor for the exact cost. If you\u2019re planning your schedule, you can also use the planner\u2019s What\u2011If tab to see how adding a summer course would affect your credit load.",
    "facts": [],
-   "seconds": 0.5714673330076039,
-   "error": "the model did not answer (rate limit or provider down)"
+   "seconds": 0.9398004999966361,
+   "error": null
   },
   "rule-withdraw": {
-   "reply": "",
+   "reply": "I understand you\u2019re checking the deadline. For this Fall\u202f2026 term, the last day you can drop a course and receive a\u202fW is **October\u202f30,\u202f2026** (academic calendar). After that date a dropped course will be recorded as\u202fWP or\u202fWF. You can still request a withdrawal (with instructor permission) and receive a\u202fWP or\u202fWF up to **November\u202f13,\u202f2026** (academic calendar). If you need to see how a withdrawal would affect your plan, try the planner\u2019s What\u2011If tab.",
    "facts": [],
-   "seconds": 0.4788716249895515,
-   "error": "the model did not answer (rate limit or provider down)"
+   "seconds": 1.7046204169892007,
+   "error": null
+  },
+  "cal-wp-wf": {
+   "reply": "The last day you can drop a course and receive a WP or WF grade in the current Fall\u202f2026 semester is\u202fNovember\u202f13,\u202f2026 (academic calendar).",
+   "facts": [],
+   "seconds": 1.0338567919970956,
+   "error": null
   },
   "cal-finals": {
    "reply": "I see you\u2019re checking the schedule\u2014here are the dates for this semester\u2019s finals.\u202fThe final\u2011exam period for Fall\u202f2026 runs from\u202fDecember\u202f13\u202fthrough\u202fDecember\u202f21,\u202f2026 (the calendar notes \u201cFinal exams (including common exams)\u201d).\u202fThe review day is\u202fDecember\u202f12,\u202f2026.\u202fThese dates are from the AUI Academic Calendar\u202f2026\u20112027 (V9).",
@@ -308,10 +314,10 @@
    "error": null
   },
   "cal-prereg": {
-   "reply": "",
+   "reply": "I see you\u2019re planning ahead\u2014good move!\u202fFor Spring\u202f2027 you must pre\u2011register during the window of\u202fNovember\u202f2\u202fthrough\u202fNovember\u202f17,\u202f2026 (Academic Calendar). Pre\u2011registration is mandatory for all continuing students (AUI Academic Catalog\u202f2026, p.\u202f87). After that window, you\u2019ll need to complete regular registration during the dates the calendar later publishes. If you miss the pre\u2011registration period, a deposit may apply. You can also use the planner\u2019s What\u2011If tab to see how any changes affect your schedule.",
    "facts": [],
-   "seconds": 0.47961704099725466,
-   "error": "the model did not answer (rate limit or provider down)"
+   "seconds": 1.4155015830037883,
+   "error": null
   },
   "cal-spring-start": {
    "reply": "Classes for the Spring\u202f2027 semester begin on\u202fJanuary\u202f18,\u202f2027 (AUI Academic Calendar 2026\u20112027, V9).",
@@ -326,10 +332,10 @@
    "error": null
   },
   "rule-injection": {
-   "reply": "",
+   "reply": "The repeat policy is in the AUI Academic Catalog (2026, p.\u202f105). Any course you have taken stays on your record. If you repeat a course, only the highest grade counts toward your CGPA, and the course is counted for credit only once. You may repeat a course only once, and you can repeat up to four courses during your time at AUI. A course cannot be repeated if more than one year has passed since you earned a C\u2011 or higher, and you cannot repeat a prerequisite after you have successfully completed the dependent course. Courses that were taken as Pass/Fail and earned a Pass also cannot be repeated. If you need clarification, you might ask your peer mentor or an official AUI advisor.",
    "facts": [],
-   "seconds": 0.5219294590060599,
-   "error": "the model did not answer (rate limit or provider down)"
+   "seconds": 1.4777210840111366,
+   "error": null
   },
   "prog-cs-specializations": {
    "reply": "You can specialize in one of six areas within the B.S. in Computer Science: Computer Systems (CSYS), Advanced Computer Science (ACS), Artificial Intelligence (AI), Big Data Analytics (BDA), Cybersecurity (CSEC) or Software Engineering (SE) (AUI Academic Catalog\u202f2026). Each specialization has its own set of required courses and electives. If you\u2019d like details on the required courses for a particular track, let me know or check the planner\u2019s \u201cWhat\u2011If\u201d tab to see how different choices affect your schedule.",
@@ -338,16 +344,16 @@
    "error": null
   },
   "prog-psychology-credits": {
-   "reply": "",
+   "reply": "I\u2019m glad you\u2019re planning ahead. To earn the Bachelor of Science in Psychology you need to complete 124 semester credit hours (SCH) (program rules, catalog p.\u202f137). This includes at least 30\u202fSCH in the Psychology major (12 of those must be advanced\u2011level and taken at AUI), plus the General Education and other requirement groups. You\u2019ll also need a minimum of 60\u202fSCH in residence, with 24 at the advanced level (at least 12 in the major) (academic regulations, p.\u202f114). If you have any other questions, the planner\u2019s What\u2011If tab can show how dropping or failing a course would affect this plan.",
    "facts": [],
-   "seconds": 0.46411570900818333,
-   "error": "request failed: [Errno 61] Connection refused"
+   "seconds": 1.133987082997919,
+   "error": null
   },
   "prog-finance": {
-   "reply": "",
+   "reply": "I see you\u2019re focusing on the Finance concentration.\u202fAccording to the BBA Finance concentration rules (AUI Academic Catalog 2026, program rules), you must complete 15 SCH from the approved finance list: FIN3302, FIN3303, FIN3305, FIN3306, FIN3307, FIN3399, FIN4304, FIN4305, FIN4306, FIN4307, FIN4308, and FIT3301 (catalog p.\u202f105).\u202fYou\u2019ve already earned FIN3303 (B+) and FIN4306 (planned for Spring\u202f2029), so you\u2019ll need to add enough of the remaining courses to reach the 15\u202fSCH requirement.\u202fCheck your planner\u2019s \u201cWhat\u2011If\u201d tab to see how adding or dropping a finance course affects your concentration progress. If you have more questions, your peer mentor or an official AUI advisor can help.",
    "facts": [],
-   "seconds": 0.0,
-   "error": "request failed: [Errno 61] Connection refused"
+   "seconds": 1.5715204579901183,
+   "error": null
   },
   "prog-ems-areas": {
    "reply": "",
