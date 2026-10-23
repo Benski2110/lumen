@@ -1,0 +1,27 @@
+#!/bin/sh
+# Refuses a commit that would publish a secret: an .env file (other than .env.example), or an added
+# line that looks like an API key or a private key. The repository is meant to go public, and a
+# secret pushed once stays in its history. Enable with `make hooks`. A false alarm can be
+# committed with `git commit --no-verify`, after checking the lines it shows.
+
+status=0
+
+# .env files carry the real keys; only the example belongs in git.
+envs=$(git diff --cached --name-only --diff-filter=AM | grep -E '(^|/)\.env(\..+)?$' | grep -v '\.env\.example$')
+if [ -n "$envs" ]; then
+  echo "Commit refused: these files hold secrets and must stay out of git:" >&2
+  echo "$envs" | sed 's/^/  /' >&2
+  status=1
+fi
+
+# Added lines that look like keys: Groq, OpenAI, Anthropic, GitHub, AWS, Slack, private keys.
+pattern='(gsk_[A-Za-z0-9]{20,}|sk-(ant-|proj-)?[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)'
+found=$(git diff --cached -U0 --diff-filter=AM | grep -E '^\+[^+]' | grep -En "$pattern")
+if [ -n "$found" ]; then
+  echo "Commit refused: these added lines look like an API key or a private key:" >&2
+  echo "$found" | sed -E "s/$pattern/[hidden]/g; s/^/  /" >&2
+  echo "Put keys in .env (git-ignored), never in the code." >&2
+  status=1
+fi
+
+exit $status

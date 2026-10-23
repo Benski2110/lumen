@@ -11,9 +11,10 @@ node_modules/
 out/
 *.tsbuildinfo
 
-# Env and local
+# Env and local: every .env file holds secrets; only the example is shared
 .env
-.env.local
+.env.*
+!.env.example
 .DS_Store
 
 # Data that must never be committed (raw / identifiable)
