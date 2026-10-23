@@ -87,14 +87,16 @@ with sync_playwright() as p:
     mt.get_by_label("Open menu").click()
     mt.get_by_role("link", name="Mentor dashboard", exact=True).click()
     mt.wait_for_url("**/mentor")
-    row = mt.locator("ul[aria-label='Students'] > li").filter(has_text="Check Student")
+    row = mt.locator("[aria-label='Students'] li").filter(has_text="Check Student")
     row.wait_for(timeout=20000)
-    assert mt.locator("ul[aria-label='Students'] > li").count() == 1
+    assert mt.locator("[aria-label='Students'] li").count() == 1
     row.get_by_text("Valid").wait_for(timeout=20000)
     step("mentor sees the student, checked as valid")
     row.get_by_role("button", name="View plan").click()
-    row.get_by_text("Fall").first.wait_for()
-    assert "specialization CSYS" in row.inner_text()
+    # The plan opens beside the list (a side panel on narrow screens).
+    plan = mt.get_by_role("region", name="Check Student's plan")
+    plan.get_by_text("Fall").first.wait_for()
+    assert "CSYS" in plan.inner_text()
     mt.screenshot(path=f"{out}/mentor_dashboard.png", full_page=True)
     step("View plan shows the semesters read-only")
 

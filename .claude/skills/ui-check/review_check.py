@@ -87,7 +87,7 @@ def sign_in(b, email):
 
 def mentor_row(pg):
     pg.goto(f"{WEB}/mentor")
-    row = pg.locator("ul[aria-label='Students'] > li").filter(has_text="Check Student")
+    row = pg.locator("[aria-label='Students'] li").filter(has_text="Check Student")
     row.wait_for(timeout=20000)
     return row
 
@@ -106,7 +106,9 @@ with sync_playwright() as p:
     row = mentor_row(mt)
     row.get_by_text("Plan to approve").wait_for(timeout=20000)
     row.get_by_role("button", name="View plan").click()
-    section = row.get_by_label("Degree plan approval")
+    # The plan opens beside the list (a side panel on narrow screens).
+    detail = mt.get_by_role("region", name="Check Student's plan")
+    section = detail.get_by_label("Degree plan approval")
     section.get_by_role("button", name="Send back").click()
     section.get_by_label("What should the student change?").fill("Take MTH 2301 a semester earlier.")
     section.get_by_label("When").fill(MEETING_AT)
@@ -129,8 +131,9 @@ with sync_playwright() as p:
 
     row = mentor_row(mt)
     row.get_by_role("button", name="View plan").click()
-    row.get_by_role("button", name="Approve plan").click()
-    row.get_by_text("You approved it").wait_for()
+    detail = mt.get_by_role("region", name="Check Student's plan")
+    detail.get_by_role("button", name="Approve plan").click()
+    detail.get_by_text("You approved it").wait_for()
     mt.screenshot(path=f"{out}/review-mentor.png", full_page=True)
     wait_mail(student_email, "Your mentor approved your degree plan")
     step("mentor approves it; the student gets an email")
@@ -150,7 +153,7 @@ with sync_playwright() as p:
     row = mentor_row(mt)
     row.get_by_text("Changed since sent").wait_for(timeout=20000)
     row.get_by_role("button", name="View plan").click()
-    row.get_by_text(f"{moved} moved from").wait_for()
+    mt.get_by_role("region", name="Check Student's plan").get_by_text(f"{moved} moved from").wait_for()
     mt.screenshot(path=f"{out}/review-changed.png", full_page=True)
     step(f"an edit after approval shows as changed ({moved} moved), on both sides")
 

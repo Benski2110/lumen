@@ -92,7 +92,7 @@ const alternatesFor = (row: Row, semester: { term: string; year: number } | null
 };
 
 // Wide screens keep the open student beside the list; narrower ones use the side panel.
-function useWide() {
+export function useWide() {
   return useSyncExternalStore(
     (on) => {
       const m = window.matchMedia("(min-width: 1024px)");
@@ -353,7 +353,7 @@ function StudentDetail({
 }
 
 // A panel that slides in from the right over the page; Escape or the backdrop closes it.
-function SidePanel({ open, label, onClose, children }: { open: boolean; label: string; onClose: () => void; children: React.ReactNode }) {
+export function SidePanel({ open, label, onClose, children }: { open: boolean; label: string; onClose: () => void; children: React.ReactNode }) {
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
