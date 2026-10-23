@@ -107,7 +107,8 @@ with sync_playwright() as p:
     ad = sign_in(b, advisor_email, "/advising")
     row = form_row(ad)
     row.get_by_role("button", name="Review form").click()
-    form = row.get_by_label(f"Pre-registration form, {label}")
+    # The form opens beside the list, not inside the student's row.
+    form = ad.get_by_label(f"Pre-registration form, {label}")
     for text in ["Check Student", "998877", alternate, "Check Mentor"]:
         form.get_by_text(text).first.wait_for()
     ad.screenshot(path=f"{out}/prereg-form.png", full_page=True)

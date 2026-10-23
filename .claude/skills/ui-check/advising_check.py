@@ -131,7 +131,7 @@ with sync_playwright() as p:
     step("Home shows the advisor the students ready to clear, not the student landing page")
 
     ad.goto(f"{WEB}/profile")
-    ad.get_by_text("AUI advisor").first.wait_for()
+    ad.locator("main").get_by_text("AUI advisor").first.wait_for()  # not the hidden account card
     ad.get_by_role("heading", name="Your students").wait_for()
     assert ad.get_by_role("heading", name="Saved plan").count() == 0
     assert ad.get_by_role("link", name="Open planner").count() == 0
@@ -140,11 +140,13 @@ with sync_playwright() as p:
     step("the advisor's Profile shows their students, not a student's saved plan")
 
     row.get_by_role("button", name="Review form").click()
-    row.get_by_text(f"{label} · next").wait_for()
+    # The form and plan open beside the list (a side panel on narrow screens).
+    detail = ad.get_by_role("region", name="Check Student's form and plan")
+    detail.get_by_text(f"{label} · next").wait_for()
     ad.screenshot(path=f"{out}/advising-plan.png", full_page=True)
     step("Review form opens the pre-registration form and the whole plan, the next semester marked")
 
-    row.get_by_role("button", name="Approve form").click()
+    detail.get_by_role("button", name="Approve form").click()
     ad.locator("ul[aria-label='Cleared'] > li").filter(has_text="Check Student").wait_for()
     ad.screenshot(path=f"{out}/advising.png", full_page=True)
     step(f"advisor approves the {label} form; the student moves to Cleared")
