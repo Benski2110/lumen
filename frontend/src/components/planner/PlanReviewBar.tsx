@@ -2,7 +2,8 @@
 
 // A freshman's or sophomore's degree plan goes to their peer mentor for approval: this line in
 // the planner header says where it stands and sends it. Edits after sending need sending again.
-// Once approved, it shows the advisor's clearance for the next semester (A61).
+// Once approved, it shows the advisor's clearance for the next semester (A61). A meeting the mentor
+// or advisor called (sending the plan back, denying the form) shows below, to confirm (A65).
 
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -10,10 +11,21 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Course, Plan } from "@/lib/audit";
 import { useAuth } from "@/lib/auth";
 import { clearanceState, nextSemester } from "@/lib/clearance";
+import { meetingWhen, upcoming } from "@/lib/meetings";
 import { termLabel } from "@/lib/plan";
 import { needsReview, reviewState } from "@/lib/review";
 import type { Saved } from "@/lib/storage";
-import { getMyAdvisor, getMyMentor, getMyReview, listMyClearances, submitPlanReview, withdrawPlanReview } from "@/lib/users";
+import {
+  confirmMeeting,
+  getMyAdvisor,
+  getMyMeetings,
+  getMyMentor,
+  getMyReview,
+  listMyClearances,
+  submitPlanReview,
+  withdrawPlanReview,
+  type Meeting,
+} from "@/lib/users";
 
 interface Props {
   state: Saved; // what is sent: the planner state as it is now
@@ -38,6 +50,12 @@ export default function PlanReviewBar({ state, plan, earnedCredits, readyReason,
   const refresh = (data: unknown) => client.setQueryData(["my-review", token], data ?? null);
   const send = useMutation({ mutationFn: () => submitPlanReview(token!, state), onSuccess: refresh });
   const withdraw = useMutation({ mutationFn: () => withdrawPlanReview(token!), onSuccess: () => refresh(null) });
+  const meetings = useQuery({ queryKey: ["my-meetings", token], queryFn: () => getMyMeetings(token!), enabled: student });
+  const confirm = useMutation({
+    mutationFn: (id: string) => confirmMeeting(token!, id),
+    onSuccess: (done) =>
+      client.setQueryData<Meeting[]>(["my-meetings", token], (all) => all?.map((m) => (m.id === done.id ? done : m))),
+  });
 
   if (!student || earnedCredits === undefined || !mentor.isSuccess || !review.isSuccess) return null;
   // Juniors and seniors have no approval step, unless they already sent a plan.
@@ -140,15 +158,45 @@ export default function PlanReviewBar({ state, plan, earnedCredits, readyReason,
     action = sendButton("Send again");
   }
 
+  const coming = (meetings.data ?? []).filter((m) => upcoming(m));
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-on-panel/70" aria-label="Mentor approval">
-      <span>{text}</span>
-      {action}
-      {(send.error || withdraw.error) && (
-        <span role="alert" className="text-danger-line">
-          {(send.error ?? withdraw.error)!.message}
-        </span>
+    <>
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-on-panel/70" aria-label="Mentor approval">
+        <span>{text}</span>
+        {action}
+        {(send.error || withdraw.error) && (
+          <span role="alert" className="text-danger-line">
+            {(send.error ?? withdraw.error)!.message}
+          </span>
+        )}
+      </div>
+      {coming.map((m) => (
+        <div
+          key={m.id}
+          className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-on-panel/70"
+          aria-label={`Meeting with your ${m.host_role}`}
+        >
+          <span>
+            <span className="font-semibold text-on-panel">
+              Meeting with {m.host_name}, your {m.host_role === "advisor" ? "AUI advisor" : "peer mentor"}:
+            </span>{" "}
+            {meetingWhen(m.starts_at)} · {m.place}
+            {m.note ? ` · ${m.note}` : ""}
+          </span>
+          {m.status === "confirmed" ? (
+            <span className="text-on-panel">✓ You confirmed</span>
+          ) : (
+            <button type="button" className={ACTION} disabled={confirm.isPending} onClick={() => confirm.mutate(m.id)}>
+              {confirm.isPending ? "Confirming…" : "Confirm I’ll come"}
+            </button>
+          )}
+        </div>
+      ))}
+      {confirm.error && (
+        <p role="alert" className="mt-1 text-sm text-danger-line">
+          {confirm.error.message}
+        </p>
       )}
-    </div>
+    </>
   );
 }

@@ -2,11 +2,15 @@
 
 // The pre-registration form as the advisor reviews it: the registrar's paper form, section by
 // section (student, selected courses, alternates, the student's certification, mentor and
-// advisor), with the decision at the bottom: approve, or deny with the reason (A63).
+// advisor), with the decision at the bottom: approve, or deny with the reason and a meeting the
+// student is called to (A63, A65).
 
 import { useState } from "react";
 
+import MeetingFields, { MeetingLine } from "@/components/meetings/MeetingFields";
+import { EMPTY_MEETING, meetingReady, meetingWhen } from "@/lib/meetings";
 import { formCredits, type FormRow, type PreregForm } from "@/lib/prereg";
+import type { Meeting, MeetingIn } from "@/lib/users";
 
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString() : "");
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
@@ -17,10 +21,11 @@ interface Props {
   form: PreregForm;
   state: FormState;
   comment: string; // the reason, when denied
+  meeting: Meeting | null; // the meeting called with the denial
   blocker: string | null; // why it cannot be approved yet
   busy: boolean;
   onApprove: () => void;
-  onDeny: (reason: string) => void;
+  onDeny: (reason: string, meeting: MeetingIn) => void;
   onUndo: () => void;
   onDownload: (() => void) | null; // once approved
 }
@@ -57,9 +62,11 @@ function Courses({ label, rows, empty }: { label: string; rows: FormRow[]; empty
   );
 }
 
-export default function ClearanceForm({ form, state, comment, blocker, busy, onApprove, onDeny, onUndo, onDownload }: Props) {
+export default function ClearanceForm({ form, state, comment, meeting, blocker, busy, onApprove, onDeny, onUndo, onDownload }: Props) {
   const [denying, setDenying] = useState(false);
   const [reason, setReason] = useState("");
+  const [call, setCall] = useState<MeetingIn>(EMPTY_MEETING);
+  const ready = reason.trim().length > 0 && meetingReady(call);
   const field = (label: string, value: React.ReactNode) => (
     <div>
       <dt className="text-[12px] text-mute">{label}</dt>
@@ -113,28 +120,34 @@ export default function ClearanceForm({ form, state, comment, blocker, busy, onA
             </button>
           </div>
         ) : state === "denied" ? (
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="rounded-full border border-line bg-paper px-2.5 py-0.5 text-[12px] font-medium text-mute">Denied</span>
-            <span className="text-sm text-mute">“{comment}” · waiting for the student to change the semester</span>
-            <button type="button" className="btn px-3 py-1.5 text-xs" disabled={busy} onClick={onUndo}>
-              Undo
-            </button>
+          <div className="flex flex-col gap-2.5">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="rounded-full border border-line bg-paper px-2.5 py-0.5 text-[12px] font-medium text-mute">Denied</span>
+              <span className="text-sm text-mute">“{comment}” · waiting for the student to change the semester</span>
+              <button type="button" className="btn px-3 py-1.5 text-xs" disabled={busy} onClick={onUndo}>
+                Undo
+              </button>
+            </div>
+            {meeting?.about === "form" && (
+              <MeetingLine starts={meetingWhen(meeting.starts_at)} place={meeting.place} confirmed={meeting.status === "confirmed"} />
+            )}
           </div>
         ) : denying ? (
           <form
-            className="flex flex-col gap-2"
+            className="flex flex-col gap-3"
             onSubmit={(e) => {
               e.preventDefault();
-              if (reason.trim()) onDeny(reason);
+              if (ready) onDeny(reason, call);
             }}
           >
-            <label className="text-sm" htmlFor="deny-reason">
+            <label className="flex flex-col gap-1.5 text-sm" htmlFor="deny-reason">
               Why is the form denied? The student sees this.
+              <textarea id="deny-reason" className="field min-h-20" maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} />
             </label>
-            <textarea id="deny-reason" className="field min-h-20" maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} />
+            <MeetingFields value={call} onChange={setCall} />
             <span className="flex gap-2">
-              <button type="submit" className="btn btn-primary px-3 py-1.5 text-xs" disabled={busy || !reason.trim()}>
-                Deny form
+              <button type="submit" className="btn btn-primary px-3 py-1.5 text-xs" disabled={busy || !ready}>
+                Deny and call a meeting
               </button>
               <button type="button" className="btn px-3 py-1.5 text-xs" onClick={() => setDenying(false)}>
                 Cancel

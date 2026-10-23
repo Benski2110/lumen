@@ -22,7 +22,7 @@ import { termKey } from "@/lib/plan";
 import { needsReview, reviewState } from "@/lib/review";
 import type { Saved } from "@/lib/storage";
 import { draftForm, formDetails, signedForm } from "@/lib/prereg";
-import { listAdvisees, removeAdvisee, setClearance, type Advisee, type Clearance, type ClearanceAnswer } from "@/lib/users";
+import { listAdvisees, removeAdvisee, setClearance, type Advisee, type Clearance, type ClearanceAnswer, type Meeting } from "@/lib/users";
 
 import ClearanceForm from "./ClearanceForm";
 
@@ -195,12 +195,12 @@ function StudentDetail({
 }: {
   row: Row;
   next: Row | null; // the next student ready to clear, if any
-  onChange: (c: Clearance[]) => void;
+  onChange: (c: Clearance[], meeting?: Meeting) => void;
   onRemove: () => void;
   onNext: () => void;
   onClose?: () => void;
 }) {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [answeredNow, setAnsweredNow] = useState(false);
@@ -220,14 +220,26 @@ function StudentDetail({
     setError(null);
     try {
       const base = { term: semester.term, year: semester.year, courses: semester.courses };
-      onChange(
-        await setClearance(token, student.id, {
-          ...base,
-          alternates: alternatesFor(row, semester),
-          form: formDetails(row.plan, degree),
-          ...body,
-        }),
-      );
+      const clearances = await setClearance(token, student.id, {
+        ...base,
+        alternates: alternatesFor(row, semester),
+        form: formDetails(row.plan, degree),
+        ...body,
+      });
+      // The meeting just called, as the dashboard will list it on the next load.
+      const meeting: Meeting | undefined = body.meeting && {
+        id: "new",
+        host_name: user?.name ?? "",
+        host_role: "advisor",
+        about: "form",
+        starts_at: body.meeting.starts_at,
+        place: body.meeting.place,
+        note: body.meeting.note ?? "",
+        status: "proposed",
+        created_at: new Date().toISOString(),
+        confirmed_at: null,
+      };
+      onChange(clearances, meeting);
       setAnsweredNow(body.cleared !== false);
     } catch (e) {
       setError((e as Error).message);
@@ -291,10 +303,11 @@ function StudentDetail({
             form={form}
             state={clearance?.status ?? "none"}
             comment={answered?.comment ?? ""}
+            meeting={student.meeting ?? null}
             blocker={blocker}
             busy={busy}
             onApprove={() => void answer({ decision: "approve" })}
-            onDeny={(reason) => void answer({ decision: "deny", comment: reason })}
+            onDeny={(reason, meeting) => void answer({ decision: "deny", comment: reason, meeting })}
             onUndo={() => void answer({ cleared: false })}
             onDownload={download}
           />
@@ -502,7 +515,9 @@ export default function AdvisorDashboard() {
       key={row.student.id}
       row={row}
       next={nextAfter(row.student.id)}
-      onChange={(clearances) => update(row.student.id, (r) => ({ ...r, student: { ...r.student, clearances } }))}
+      onChange={(clearances, meeting) =>
+        update(row.student.id, (r) => ({ ...r, student: { ...r.student, clearances, ...(meeting ? { meeting } : {}) } }))
+      }
       onRemove={() =>
         token &&
         removeAdvisee(token, row.student.id)

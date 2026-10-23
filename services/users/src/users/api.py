@@ -10,7 +10,7 @@ from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException, Response, status
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
@@ -18,13 +18,14 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from users import config, forms, security
+from users import config, forms, mail, security
 from users.db import (
     Account,
     Advising,
     Clearance,
     Concern,
     ExchangeApproval,
+    Meeting,
     Mentorship,
     PlanReview,
     SavedPlan,
@@ -46,6 +47,8 @@ from users.schemas import (
     FormCheckOut,
     FormOut,
     LoginIn,
+    MeetingIn,
+    MeetingOut,
     MentorChoice,
     MentorOut,
     PlanDecisionIn,
@@ -67,6 +70,8 @@ async def lifespan(app: FastAPI):
     # Tests install their own engine before startup.
     if getattr(app.state, "engine", None) is None:
         app.state.engine = make_engine(config.database_url())
+    if getattr(app.state, "mailer", None) is None:
+        app.state.mailer = mail.SmtpMailer(config.mail())
     create_tables(app.state.engine)
     yield
 
@@ -290,6 +295,7 @@ def my_students(account: Me, db: DB) -> list[StudentOut]:
                 plan=PlanOut.model_validate(plan, from_attributes=True) if plan else None,
                 approvals=_approvals(db, student.id),
                 review=_review(db, student.id),
+                meeting=_meeting(db, student.id, "mentor"),
             )
         )
     return students
@@ -391,9 +397,94 @@ def withdraw_plan(account: Me, db: DB) -> Response:
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+# ---------- meetings called on a plan sent back or a form denied, and the emails (A65) ----------
+
+
+def _send(tasks: BackgroundTasks, message: mail.Mail) -> None:
+    """After the answer is saved: a slow or failing mail server never holds it up."""
+    tasks.add_task(app.state.mailer.send, message)
+
+
+def _call_meeting(
+    db: Session, student_id: uuid.UUID, host: Account, about: str, m: MeetingIn
+) -> Meeting:
+    # A new meeting from the same kind of host replaces one the student has not confirmed yet.
+    stale = select(Meeting).where(
+        Meeting.student_id == student_id,
+        Meeting.host_role == host.role,
+        Meeting.status == "proposed",
+    )
+    for old in db.scalars(stale):
+        db.delete(old)
+    meeting = Meeting(
+        student_id=student_id,
+        host_id=host.id,
+        host_name=host.name,
+        host_role=host.role,
+        about=about,
+        starts_at=m.starts_at,
+        place=m.place.strip(),
+        note=m.note.strip(),
+    )
+    db.add(meeting)
+    return meeting
+
+
+def _meeting(db: Session, student_id: uuid.UUID, role: str) -> MeetingOut | None:
+    stmt = (
+        select(Meeting)
+        .where(Meeting.student_id == student_id, Meeting.host_role == role)
+        .order_by(Meeting.created_at.desc())
+        .limit(1)
+    )
+    found = db.scalars(stmt).first()
+    return MeetingOut.model_validate(found, from_attributes=True) if found else None
+
+
+def _needs_meeting(m: MeetingIn | None) -> MeetingIn:
+    if m is None:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "Set a time and place to meet the student"
+        )
+    return m
+
+
+@app.get("/me/meetings", response_model=list[MeetingOut])
+def my_meetings(account: Me, db: DB) -> list[MeetingOut]:
+    """The student's latest meeting with their mentor and with their advisor, if any."""
+    found = [_meeting(db, account.id, role) for role in ("advisor", "mentor")]
+    return [m for m in found if m is not None]
+
+
+@app.post("/me/meetings/{meeting_id}/confirm", response_model=MeetingOut)
+def confirm_meeting(
+    meeting_id: uuid.UUID, account: Me, db: DB, tasks: BackgroundTasks
+) -> MeetingOut:
+    """The student says they will come; the host is told by email."""
+    meeting = db.get(Meeting, meeting_id)
+    if meeting is None or meeting.student_id != account.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Meeting not found")
+    if meeting.status != "confirmed":
+        meeting.status = "confirmed"
+        meeting.confirmed_at = datetime.now(UTC)
+        db.commit()
+        host = db.get(Account, meeting.host_id) if meeting.host_id else None
+        if host is not None:
+            _send(
+                tasks,
+                mail.meeting_confirmed(
+                    host.email, host.role, account.name, meeting.starts_at, meeting.place
+                ),
+            )
+    return MeetingOut.model_validate(meeting, from_attributes=True)
+
+
 @app.put("/mentor/students/{student_id}/plan-review", response_model=PlanReviewOut)
-def review_plan(student_id: uuid.UUID, body: PlanDecisionIn, account: Me, db: DB) -> PlanReviewOut:
-    """Approve a student's sent plan, or send it back with a comment."""
+def review_plan(
+    student_id: uuid.UUID, body: PlanDecisionIn, account: Me, db: DB, tasks: BackgroundTasks
+) -> PlanReviewOut:
+    """Approve a student's sent plan, or send it back with a comment and a meeting (A65). The
+    student is told by email."""
     if account.role != "mentor":
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Only mentors review plans")
     link = db.get(Mentorship, student_id)
@@ -402,12 +493,25 @@ def review_plan(student_id: uuid.UUID, body: PlanDecisionIn, account: Me, db: DB
     review = db.get(PlanReview, student_id)
     if review is None:
         raise HTTPException(status.HTTP_409_CONFLICT, "The student has not sent a plan")
+    meeting = _needs_meeting(body.meeting) if body.decision == "return" else None
     review.status = "approved" if body.decision == "approve" else "returned"
     review.comment = body.comment.strip()
     review.mentor_id = account.id
     review.mentor_name = account.name
     review.reviewed_at = datetime.now(UTC)
+    if meeting is not None:
+        _call_meeting(db, student_id, account, "plan", meeting)
     db.commit()
+    student = db.get(Account, student_id)
+    if meeting is None:
+        _send(tasks, mail.plan_approved(student.email, student.name, account.name))
+    else:
+        _send(
+            tasks,
+            mail.plan_returned(
+                student.email, student.name, account.name, review.comment, meeting.model_dump()
+            ),
+        )
     return _review(db, student_id)
 
 
@@ -435,6 +539,7 @@ def _advisee_out(db: Session, student: Account) -> AdviseeOut:
         plan=PlanOut.model_validate(plan, from_attributes=True) if plan else None,
         review=_review(db, student.id),
         clearances=_clearances(db, student.id),
+        meeting=_meeting(db, student.id, "advisor"),
     )
 
 
@@ -514,12 +619,13 @@ def remove_advisee(student_id: uuid.UUID, account: Me, db: DB) -> Response:
 
 @app.put("/advisor/students/{student_id}/clearance", response_model=list[ClearanceOut])
 def clear_semester(
-    student_id: uuid.UUID, body: ClearanceIn, account: Me, db: DB
+    student_id: uuid.UUID, body: ClearanceIn, account: Me, db: DB, tasks: BackgroundTasks
 ) -> list[ClearanceOut]:
     """Answer a student's pre-registration form for one semester: approve it (the mentor approves
     the plan first) or deny it with the reason, or withdraw the answer. An approval records the
     form with a verification code and Lumen's signature (A63). That the plan has not changed
-    since the mentor saw it is checked by the dashboard, which can read the plan.
+    since the mentor saw it is checked by the dashboard, which can read the plan. Denying calls
+    a meeting; the student is told by email of an approval or a denial (A65).
     """
     student = _my_advisee(db, account, student_id)
     clearance = db.get(Clearance, (student_id, body.term, body.year))
@@ -533,6 +639,7 @@ def clear_semester(
     if body.decision == "deny":
         if not body.comment.strip():
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Say why the form is denied")
+        _needs_meeting(body.meeting)
     elif review is None or review.status != "approved":
         raise HTTPException(
             status.HTTP_409_CONFLICT, "The student's mentor has not approved the plan yet"
@@ -573,7 +680,27 @@ def clear_semester(
         }
         clearance.code, clearance.payload = code, payload
         clearance.signature = forms.sign(payload)
+    else:
+        _call_meeting(db, student_id, account, "form", body.meeting)
     db.commit()
+    semester = f"{body.term.capitalize()} {body.year}"
+    if body.decision == "approve":
+        _send(
+            tasks,
+            mail.form_approved(student.email, student.name, account.name, semester, clearance.code),
+        )
+    else:
+        _send(
+            tasks,
+            mail.form_denied(
+                student.email,
+                student.name,
+                account.name,
+                semester,
+                clearance.comment,
+                body.meeting.model_dump(),
+            ),
+        )
     return _clearances(db, student_id)
 
 

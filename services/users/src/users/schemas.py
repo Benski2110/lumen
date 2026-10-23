@@ -88,6 +88,27 @@ class FormDetails(BaseModel):
     degree: str = Field("", max_length=160)  # the specialization or concentration
 
 
+class MeetingIn(BaseModel):
+    """A meeting the mentor or advisor calls (A65): local AUI time, a place, a note."""
+
+    starts_at: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$")  # "2026-10-27T10:00"
+    place: str = Field(min_length=1, max_length=200)  # an office, or an online meeting link
+    note: str = Field("", max_length=1000)
+
+
+class MeetingOut(BaseModel):
+    id: uuid.UUID
+    host_name: str
+    host_role: Literal["mentor", "advisor"]
+    about: Literal["plan", "form"]
+    starts_at: str
+    place: str
+    note: str = ""
+    status: Literal["proposed", "confirmed"]
+    created_at: datetime
+    confirmed_at: datetime | None = None
+
+
 class ClearanceIn(BaseModel):
     term: Literal["fall", "spring", "summer"]
     year: int = Field(ge=2000, le=2100)
@@ -97,6 +118,7 @@ class ClearanceIn(BaseModel):
     comment: str = Field("", max_length=1000)  # why, when denying
     form: FormDetails = Field(default_factory=FormDetails)
     cleared: bool = True  # False withdraws the answer
+    meeting: MeetingIn | None = None  # required when denying (A65)
 
 
 class FormOut(BaseModel):
@@ -176,6 +198,7 @@ class PlanSubmitIn(BaseModel):
 class PlanDecisionIn(BaseModel):
     decision: Literal["approve", "return"]
     comment: str = Field("", max_length=1000)  # what to fix, when sending it back
+    meeting: MeetingIn | None = None  # required when sending it back (A65)
 
 
 class StudentOut(BaseModel):
@@ -189,6 +212,7 @@ class StudentOut(BaseModel):
     plan: PlanOut | None
     approvals: list[ApprovalOut] = Field(default_factory=list)
     review: PlanReviewOut | None = None
+    meeting: MeetingOut | None = None  # the latest one this mentor called
 
 
 class ConcernMessage(BaseModel):
@@ -229,3 +253,4 @@ class AdviseeOut(BaseModel):
     plan: PlanOut | None
     review: PlanReviewOut | None = None
     clearances: list[ClearanceOut] = Field(default_factory=list)
+    meeting: MeetingOut | None = None  # the latest one this advisor called

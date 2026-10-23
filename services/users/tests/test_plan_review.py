@@ -31,7 +31,11 @@ def test_sending_back_carries_a_comment_and_sending_again_clears_it(client):
     url = f"/mentor/students/{student_id_of(client, mentor)}/plan-review"
     client.put(
         url,
-        json={"decision": "return", "comment": " Move MTH 2301 earlier. "},
+        json={
+            "decision": "return",
+            "comment": " Move MTH 2301 earlier. ",
+            "meeting": {"starts_at": "2026-10-27T10:00", "place": "CLE"},
+        },
         headers=auth(mentor),
     )
     seen = client.get("/me/plan-review", headers=auth(student)).json()

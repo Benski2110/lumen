@@ -9,6 +9,7 @@ see SKILL.md. Needs pypdf (uv run --with playwright --with pypdf).
 """
 
 import base64
+import datetime
 import json
 import os
 import sys
@@ -29,6 +30,24 @@ errors = []
 
 def step(name):
     print(f"ok  {name}")
+
+def inbox(to):
+    """The subjects Mailpit (the local test inbox, A65) holds for an address, newest first."""
+    with urllib.request.urlopen("http://localhost:8025/api/v1/messages?limit=200", timeout=10) as r:
+        found = json.loads(r.read())["messages"]
+    return [m["Subject"] for m in found if any(t["Address"] == to for t in m["To"])]
+
+
+def wait_mail(to, words, tries=20):
+    for _ in range(tries):
+        if any(words in s for s in inbox(to)):
+            return
+        time.sleep(0.5)
+    raise AssertionError(f"no email to {to} with {words!r}: {inbox(to)}")
+
+
+# A meeting a week from now, in the form's own format.
+MEETING_AT = (datetime.date.today() + datetime.timedelta(days=7)).strftime("%Y-%m-%dT10:00")
 
 
 def call(url, body=None, token=None, method=None):
@@ -116,15 +135,23 @@ with sync_playwright() as p:
 
     form.get_by_role("button", name="Deny…").click()
     form.get_by_label("Why is the form denied? The student sees this.").fill("Take MTH 2301 before CSC 3323.")
-    form.get_by_role("button", name="Deny form").click()
+    form.get_by_label("When").fill(MEETING_AT)
+    form.get_by_label("Where").fill("Building 8, office 204")
+    form.get_by_role("button", name="Deny and call a meeting").click()
     form.get_by_text("Denied", exact=True).wait_for()
+    form.get_by_text("Waiting for the student", exact=True).wait_for()  # the meeting's chip
+    wait_mail(student_email, "form needs changes: meet your advisor")
     st.reload()
     st.get_by_label("Mentor approval").get_by_text("Take MTH 2301 before CSC 3323.").wait_for(timeout=20000)
-    step("advisor denies with a reason; the student sees it in the planner header")
+    st.get_by_label("Meeting with your advisor").get_by_role("button", name="Confirm I’ll come").click()
+    st.get_by_label("Meeting with your advisor").get_by_text("You confirmed").wait_for()
+    wait_mail(advisor_email, "confirmed your meeting")
+    step("advisor denies with a reason and a meeting; the student is emailed, sees it and confirms")
 
     form.get_by_role("button", name="Undo").click()
     form.get_by_role("button", name="Approve form").click()
     form.get_by_text("Approved", exact=True).wait_for()
+    wait_mail(student_email, "pre-registration form is approved")
     with ad.expect_download() as dl:
         form.get_by_role("button", name="Download form").click()
     pdf = f"{out}/prereg-form.pdf"

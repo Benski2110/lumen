@@ -55,6 +55,28 @@ export interface Student<T = unknown> {
   plan: SavedPlanRecord<T> | null;
   approvals?: Approval[];
   review?: PlanReview | null;
+  meeting?: Meeting | null; // the latest one this mentor called (A65)
+}
+
+// A meeting a mentor calls when sending a plan back, or an advisor when denying a form (MeetingOut,
+// A65). `starts_at` is AUI's local time as typed: "2026-10-27T10:00".
+export interface Meeting {
+  id: string;
+  host_name: string;
+  host_role: "mentor" | "advisor";
+  about: "plan" | "form";
+  starts_at: string;
+  place: string;
+  note: string;
+  status: "proposed" | "confirmed";
+  created_at: string;
+  confirmed_at: string | null;
+}
+
+export interface MeetingIn {
+  starts_at: string;
+  place: string;
+  note?: string;
 }
 
 // An advisor conversation a student shared with their mentor.
@@ -128,6 +150,7 @@ export interface ClearanceAnswer extends TermRef {
   comment?: string;
   form?: { school: string; program: string; degree: string };
   cleared?: boolean; // false withdraws the answer
+  meeting?: MeetingIn; // required when denying (A65)
 }
 
 // One of an advisor's assigned students (AdviseeOut).
@@ -140,6 +163,7 @@ export interface Advisee<T = unknown> {
   plan: SavedPlanRecord<T> | null;
   review: PlanReview | null;
   clearances: Clearance[];
+  meeting?: Meeting | null; // the latest one this advisor called (A65)
 }
 
 export interface Concern {
@@ -261,12 +285,24 @@ export const submitPlanReview = (token: string, snapshot: PlanReview["snapshot"]
 export const withdrawPlanReview = (token: string) =>
   request<void>("/me/plan-review", { method: "DELETE" }, token);
 
-export const decidePlanReview = (token: string, studentId: string, decision: "approve" | "return", comment = "") =>
+export const decidePlanReview = (
+  token: string,
+  studentId: string,
+  decision: "approve" | "return",
+  comment = "",
+  meeting?: MeetingIn, // required when sending back (A65)
+) =>
   request<PlanReview>(
     `/mentor/students/${studentId}/plan-review`,
-    { method: "PUT", body: json({ decision, comment }) },
+    { method: "PUT", body: json({ decision, comment, meeting }) },
     token,
   );
+
+// The student's latest meeting with their advisor and with their mentor (A65).
+export const getMyMeetings = (token: string) => request<Meeting[]>("/me/meetings", {}, token);
+
+export const confirmMeeting = (token: string, id: string) =>
+  request<Meeting>(`/me/meetings/${id}/confirm`, { method: "POST" }, token);
 
 export const listAdvisors = (token: string) => request<Advisor[]>("/advisors", {}, token);
 

@@ -36,3 +36,24 @@ def form_signing_key() -> bytes:
     if explicit:
         return explicit.encode()
     return hmac.new(jwt_secret().encode(), b"lumen pre-registration forms", hashlib.sha256).digest()
+
+
+def web_url() -> str:
+    """Where Lumen's pages are, for the links in emails."""
+    return os.environ.get("WEB_URL", "http://localhost:3000").rstrip("/")
+
+
+def mail() -> dict | None:
+    """SMTP settings for the emails Lumen sends (A65); None when MAIL_SMTP_HOST is unset, and the
+    emails are then only logged. Docker sends them to Mailpit, a local test inbox."""
+    host = os.environ.get("MAIL_SMTP_HOST")
+    if not host:
+        return None
+    return {
+        "host": host,
+        "port": int(os.environ.get("MAIL_SMTP_PORT", "587")),
+        "user": os.environ.get("MAIL_SMTP_USER") or None,
+        "password": os.environ.get("MAIL_SMTP_PASSWORD") or None,
+        "starttls": os.environ.get("MAIL_STARTTLS", "").lower() in ("1", "true", "yes"),
+        "sender": os.environ.get("MAIL_FROM", "Lumen <no-reply@lumen.local>"),
+    }

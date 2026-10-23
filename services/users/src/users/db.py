@@ -185,6 +185,34 @@ class Clearance(Base):
     signature: Mapped[str | None] = mapped_column(String(128), nullable=True)
 
 
+class Meeting(Base):
+    """A meeting a mentor calls when sending a plan back, or an advisor when denying a form (A65).
+
+    `starts_at` is the local time as the host typed it ("2026-10-27T10:00", AUI's time): one
+    campus, one time zone. The student confirms it; a new meeting from the same host replaces an
+    unconfirmed one.
+    """
+
+    __tablename__ = "meeting"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    student_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(f"{SCHEMA}.account.id", ondelete="CASCADE"), index=True
+    )
+    host_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey(f"{SCHEMA}.account.id", ondelete="SET NULL"), nullable=True
+    )
+    host_name: Mapped[str] = mapped_column(String(120))
+    host_role: Mapped[str] = mapped_column(String(16))  # "mentor" | "advisor"
+    about: Mapped[str] = mapped_column(String(16))  # "plan" (sent back) | "form" (denied)
+    starts_at: Mapped[str] = mapped_column(String(16))
+    place: Mapped[str] = mapped_column(String(200))
+    note: Mapped[str] = mapped_column(String(1000), default="")
+    status: Mapped[str] = mapped_column(String(16), default="proposed")  # | "confirmed"
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
 def make_engine(url: str) -> Engine:
     if url.startswith("sqlite"):
         # SQLite has no schemas; tests map `users` away.

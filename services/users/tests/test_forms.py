@@ -70,9 +70,12 @@ def test_withdrawn_or_replaced_forms_no_longer_match(client):
     assert client.get(f"/forms/{second['code']}").status_code == 404
 
 
+MEETING = {"starts_at": "2026-10-27T10:00", "place": "Building 8, office 204", "note": ""}
+
+
 def test_denying_needs_a_reason_and_creates_no_form(client):
     student, adv, url = setup(client)
-    deny = {**FORM, "decision": "deny"}
+    deny = {**FORM, "decision": "deny", "meeting": MEETING}
     assert client.put(url, json=deny, headers=auth(adv)).status_code == 422
     r = client.put(url, json={**deny, "comment": " Take MTH 2301 first. "}, headers=auth(adv))
     [c] = r.json()

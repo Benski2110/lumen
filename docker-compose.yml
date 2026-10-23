@@ -37,9 +37,24 @@ services:
       MENTOR_INVITE_CODE: ${MENTOR_INVITE_CODE:-}
       ADVISOR_INVITE_CODE: ${ADVISOR_INVITE_CODE:-}
       FORM_SIGNING_KEY: ${FORM_SIGNING_KEY:-}
+      # Emails to students, mentors and advisors (A65). Mailpit by default: a local test inbox at
+      # http://localhost:8025, nothing leaves the laptop. Real sending: set these in .env.
+      MAIL_SMTP_HOST: ${MAIL_SMTP_HOST:-mailpit}
+      MAIL_SMTP_PORT: ${MAIL_SMTP_PORT:-1025}
+      MAIL_SMTP_USER: ${MAIL_SMTP_USER:-}
+      MAIL_SMTP_PASSWORD: ${MAIL_SMTP_PASSWORD:-}
+      MAIL_STARTTLS: ${MAIL_STARTTLS:-}
+      MAIL_FROM: ${MAIL_FROM:-Lumen <no-reply@lumen.local>}
+      WEB_URL: ${WEB_URL:-http://localhost:3000}
     ports: ["8002:8000"]
     depends_on:
       postgres: {condition: service_healthy}
+
+  mailpit:
+    image: axllent/mailpit:v1.31.4
+    ports: ["8025:8025"]  # the inbox in the browser; SMTP stays inside Docker (port 1025)
+    environment:
+      MP_MAX_MESSAGES: 500
 
   recommendations:
     build: ./services/recommendations

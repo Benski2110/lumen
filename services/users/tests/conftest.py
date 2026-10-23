@@ -7,6 +7,16 @@ from users.api import app
 from users.db import SCHEMA
 
 
+class Outbox:
+    """Stands in for the mail server: keeps what would have been sent."""
+
+    def __init__(self):
+        self.sent = []
+
+    def send(self, mail):
+        self.sent.append(mail)
+
+
 @pytest.fixture
 def client(monkeypatch):
     monkeypatch.setenv("MENTOR_INVITE_CODE", "let-me-mentor")
@@ -18,6 +28,13 @@ def client(monkeypatch):
         connect_args={"check_same_thread": False},
         execution_options={"schema_translate_map": {SCHEMA: None}},
     )
+    app.state.mailer = Outbox()
     with TestClient(app) as c:
         yield c
     app.state.engine = None
+    app.state.mailer = None
+
+
+@pytest.fixture
+def outbox(client):
+    return app.state.mailer

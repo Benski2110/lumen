@@ -7,16 +7,27 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import MeetingFields, { MeetingLine } from "@/components/meetings/MeetingFields";
 import { Enter, Stagger, Words } from "@/components/motion/Enter";
 import { getCatalogs, getCourses, getDegrees, validatePlan, type Degree, type Plan, type ValidationResult } from "@/lib/audit";
 import { withEdition } from "@/lib/catalog";
 import { useAuth } from "@/lib/auth";
 import { countsAs, describeCountsAs, exchangeEntries, exchangeKey, statusOf } from "@/lib/exchange";
 import { buildSheet, exportBlocker } from "@/lib/export/degreePlan";
+import { EMPTY_MEETING, meetingReady, meetingWhen } from "@/lib/meetings";
 import { compareTerms, termLabel } from "@/lib/plan";
 import { planChanges, reviewState } from "@/lib/review";
 import type { Saved } from "@/lib/storage";
-import { decidePlanReview, listStudents, setApproval, type Approval, type PlanReview, type Student } from "@/lib/users";
+import {
+  decidePlanReview,
+  listStudents,
+  setApproval,
+  type Approval,
+  type Meeting,
+  type MeetingIn,
+  type PlanReview,
+  type Student,
+} from "@/lib/users";
 
 import SemesterGrid from "@/components/plan/SemesterGrid";
 
@@ -220,10 +231,12 @@ function ReviewChip({ row }: { row: Row }) {
   return <span className={`rounded-md border px-2 py-0.5 text-[13px] font-medium ${tone}`}>{label}</span>;
 }
 
-// The plan the student sent for approval: approve it, or send it back saying what to fix.
-function PlanReviewSection({ row, onReview }: { row: Row; onReview: (r: PlanReview) => void }) {
-  const { token } = useAuth();
+// The plan the student sent for approval: approve it, or send it back saying what to fix and
+// calling a meeting (A65).
+function PlanReviewSection({ row, onReview }: { row: Row; onReview: (r: PlanReview, meeting?: Meeting) => void }) {
+  const { token, user } = useAuth();
   const [comment, setComment] = useState("");
+  const [call, setCall] = useState<MeetingIn>(EMPTY_MEETING);
   const [returning, setReturning] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -238,9 +251,27 @@ function PlanReviewSection({ row, onReview }: { row: Row; onReview: (r: PlanRevi
     setBusy(true);
     setError(null);
     try {
-      onReview(await decidePlanReview(token, row.student.id, decision, decision === "return" ? comment : ""));
+      const back = decision === "return";
+      const review = await decidePlanReview(token, row.student.id, decision, back ? comment : "", back ? call : undefined);
+      // The meeting just called, as the dashboard will list it on the next load.
+      const meeting: Meeting | undefined = back
+        ? {
+            id: "new",
+            host_name: user?.name ?? "",
+            host_role: "mentor",
+            about: "plan",
+            starts_at: call.starts_at,
+            place: call.place,
+            note: call.note ?? "",
+            status: "proposed",
+            created_at: new Date().toISOString(),
+            confirmed_at: null,
+          }
+        : undefined;
+      onReview(review, meeting);
       setReturning(false);
       setComment("");
+      setCall(EMPTY_MEETING);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -276,6 +307,15 @@ function PlanReviewSection({ row, onReview }: { row: Row; onReview: (r: PlanRevi
           </span>
         )}
       </div>
+      {state === "returned" && row.student.meeting?.about === "plan" && (
+        <div className="mt-2">
+          <MeetingLine
+            starts={meetingWhen(row.student.meeting.starts_at)}
+            place={row.student.meeting.place}
+            confirmed={row.student.meeting.status === "confirmed"}
+          />
+        </div>
+      )}
       {changes.length > 0 && state !== "returned" && (
         <ul className="mt-2 border-t border-line pt-2 text-sm text-mute" aria-label="Changes since it was sent">
           {changes.slice(0, 8).map((c) => (
@@ -292,19 +332,20 @@ function PlanReviewSection({ row, onReview }: { row: Row; onReview: (r: PlanRevi
             void decide("return");
           }}
         >
-          <label className="text-sm" htmlFor={`return-${row.student.id}`}>
+          <label className="flex flex-col gap-1.5 text-sm" htmlFor={`return-${row.student.id}`}>
             What should the student change?
+            <textarea
+              id={`return-${row.student.id}`}
+              className="field min-h-20"
+              maxLength={1000}
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+            />
           </label>
-          <textarea
-            id={`return-${row.student.id}`}
-            className="field min-h-20"
-            maxLength={1000}
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-          />
+          <MeetingFields value={call} onChange={setCall} />
           <span className="flex gap-2">
-            <button type="submit" className="btn btn-primary px-2.5 py-1 text-xs" disabled={busy || !comment.trim()}>
-              Send back
+            <button type="submit" className="btn btn-primary px-2.5 py-1 text-xs" disabled={busy || !comment.trim() || !meetingReady(call)}>
+              Send back and call a meeting
             </button>
             <button type="button" className="btn px-2.5 py-1 text-xs" disabled={busy} onClick={() => setReturning(false)}>
               Cancel
@@ -324,7 +365,7 @@ function PlanView({
 }: {
   row: Row;
   onApprovals: (a: Approval[]) => void;
-  onReview: (r: PlanReview) => void;
+  onReview: (r: PlanReview, meeting?: Meeting) => void;
 }) {
   const plan = row.plan!;
   // Unplanned requirements are progress, not problems (the planner's Still needed list
@@ -475,10 +516,12 @@ export default function MentorDashboard() {
                           all?.map((r) => (r.student.id === student.id ? { ...r, student: { ...r.student, approvals } } : r)) ?? all,
                         )
                       }
-                      onReview={(review) =>
+                      onReview={(review, meeting) =>
                         setRows(
                           (all) =>
-                            all?.map((r) => (r.student.id === student.id ? { ...r, student: { ...r.student, review } } : r)) ?? all,
+                            all?.map((r) =>
+                              r.student.id === student.id ? { ...r, student: { ...r.student, review, ...(meeting ? { meeting } : {}) } } : r,
+                            ) ?? all,
                         )
                       }
                     />
