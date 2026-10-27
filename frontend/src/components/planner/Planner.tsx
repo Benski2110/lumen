@@ -16,7 +16,8 @@ import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { gsap } from "gsap";
 import { Flip } from "gsap/Flip";
 import { useSearchParams } from "next/navigation";
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLenis } from "lenis/react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import {
   getCatalogs,
@@ -114,6 +115,18 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
   const [suggestions, setSuggestions] = useState<{ key: string; codes: string[] } | null>(null);
   const [dragging, setDragging] = useState<DragData | null>(null);
   const [focus, setFocus] = useState<string | null>(null); // category picked in the category bar
+  // When the last empty dropdown of Plan settings is filled in, glide on to the semesters below it.
+  const lenis = useLenis();
+  const afterSettings = useRef<HTMLDivElement>(null);
+  const [announce, setAnnounce] = useState("");
+  const settingsComplete = useCallback(() => {
+    const el = afterSettings.current;
+    if (!el) return;
+    if (lenis && !prefersReducedMotion()) lenis.scrollTo(el, { offset: -84, duration: 1.1 });
+    else el.scrollIntoView({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    setAnnounce("Settings complete. Showing your semesters.");
+    setTimeout(() => setAnnounce(""), 4000);
+  }, [lenis]);
   const [tool, setTool] = useState<Tool>(
     () => TOOLS.find((t) => t.id === new URLSearchParams(window.location.search).get("tool"))?.id ?? "needed",
   );
@@ -368,6 +381,8 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
         setStart(next);
       }}
       onAllowSummerChange={setAllowSummer}
+      onClear={clearPlan}
+      onComplete={settingsComplete}
     />
   );
 
@@ -524,11 +539,11 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
       />
 
       <div className="mx-auto max-w-[1500px] px-5 pb-16 md:px-8">
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b border-line py-6">
+      <div className="border-b border-line py-6">
         {/* Set once and rarely changed, so folded into one line (user's pick, 2026-10-21). */}
         <Fold
-          className="min-w-0 flex-1"
           label="Plan settings"
+          note={<SaveNote status={saveStatus} />}
           summary={[
             degree?.title ?? plan.program,
             specTitle ?? `no ${(degree?.specialization_label ?? "specialization").toLowerCase()} yet`,
@@ -541,12 +556,12 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
           defaultOpen={plan.terms.length === 0 && !plan.completed?.length}
         >
           {setupBar}
-          <button type="button" className="btn mt-5" onClick={clearPlan}>
-            Clear the whole plan
-          </button>
         </Fold>
-        <SaveNote status={saveStatus} />
       </div>
+      <div ref={afterSettings} className="scroll-mt-24" aria-hidden />
+      <p className="sr-only" aria-live="polite">
+        {announce}
+      </p>
 
       {general.length > 0 && (
         <div className="flex flex-wrap gap-x-6 gap-y-1 pt-4 text-xs">

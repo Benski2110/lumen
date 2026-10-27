@@ -1,5 +1,8 @@
+import { useEffect, useRef, useState } from "react";
+
 import type { Catalog, Degree, Plan, Term, TermRef } from "@/lib/audit";
 import { describeEdition } from "@/lib/catalog";
+import { allFilled, degreeFilled, placementsFilled, scheduleFilled } from "@/lib/setup";
 
 // Placement keys used by the prerequisites in data/catalog/<edition>/courses.yaml.
 const PLACEMENTS = [
@@ -26,160 +29,192 @@ interface Props {
   onPlanChange: (plan: Plan) => void;
   onStartChange: (start: TermRef) => void;
   onAllowSummerChange: (allow: boolean) => void;
+  onClear: () => void;
+  onComplete: () => void; // the third card was just filled in (see lib/setup.ts)
 }
 
-// The student's setup: specialization, placements, where the plan starts.
-export default function SetupBar(props: Props) {
-  const { plan, start } = props;
-  const placements = plan.placements ?? [];
+function Label({ text, children }: { text: string; children: React.ReactNode }) {
+  return (
+    <label className="flex min-w-0 flex-col gap-1.5">
+      <span className="eyebrow">{text}</span>
+      {children}
+    </label>
+  );
+}
 
-  const togglePlacement = (key: string, on: boolean) =>
-    props.onPlanChange({
-      ...plan,
-      placements: on ? [...placements, key] : placements.filter((p) => p !== key),
-    });
+// A small mark on each card: a tick once its section is filled in.
+function Filled({ on }: { on: boolean }) {
+  return (
+    <span
+      role="img"
+      aria-label={on ? "Filled in" : "Not filled in yet"}
+      className={`grid size-5 shrink-0 place-items-center rounded-full border text-[11px] leading-none transition-colors duration-300 ${
+        on ? "border-ok-line bg-ok-soft text-ok" : "border-line text-transparent"
+      }`}
+    >
+      ✓
+    </span>
+  );
+}
+
+function Card({ title, hint, filled, children }: { title: string; hint?: string; filled: boolean; children: React.ReactNode }) {
+  return (
+    <section className="card flex flex-col overflow-hidden">
+      <header className="flex items-start justify-between gap-3 border-b border-line bg-tint px-4 py-3">
+        <div>
+          <h4 className="text-sm font-bold">{title}</h4>
+          {hint && <p className="mt-0.5 text-xs text-mute">{hint}</p>}
+        </div>
+        <Filled on={filled} />
+      </header>
+      <div className="flex flex-1 flex-col gap-4 p-4">{children}</div>
+    </section>
+  );
+}
+
+// The student's setup in three cards: the degree, the schedule, the placements. Each shows a tick once
+// it is filled in (lib/setup.ts); when the third one gets its tick (and not when the page loads, or
+// when something already complete is changed) the page scrolls on to the semesters (`onComplete`).
+export default function SetupBar(props: Props) {
+  const { plan, start, onComplete } = props;
+  const placements = plan.placements ?? [];
+  // Placements are optional, so they count once dealt with: something ticked, or "None of these apply".
+  // A plan that already has courses has been through this before.
+  const [saidNone, setSaidNone] = useState(() => placements.length === 0 && (plan.terms.length > 0 || (plan.completed?.length ?? 0) > 0));
+  const togglePlacement = (key: string, on: boolean) => {
+    if (on) setSaidNone(false); // ticking something replaces "None of these apply"
+    props.onPlanChange({ ...plan, placements: on ? [...placements, key] : placements.filter((p) => p !== key) });
+  };
+
+  const sections = {
+    degree: degreeFilled(plan, props.catalogYear, props.degree),
+    schedule: scheduleFilled(start),
+    placements: placementsFilled(plan, saidNone),
+  };
+  const done = allFilled(sections);
+  const wasDone = useRef(done);
+  useEffect(() => {
+    if (done && !wasDone.current) onComplete();
+    wasDone.current = done;
+  }, [done, onComplete]);
+  const noneApply = saidNone && placements.length === 0;
+  const setNone = (on: boolean) => {
+    setSaidNone(on);
+    if (on && placements.length > 0) props.onPlanChange({ ...plan, placements: [] });
+  };
+
+  const hasMinor = (props.degree?.minors.length ?? 0) > 0;
+  const hasInternship = Boolean(props.degree?.internship && props.degree.capstone);
+  // A checkbox drawn as a field, so it lines up with the dropdowns around it.
+  const box = (checked: boolean, label: string, onChange: (on: boolean) => void) => (
+    <label key={label} className="field flex cursor-pointer items-center gap-2.5">
+      <input type="checkbox" className="size-4 accent-ink" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      {label}
+    </label>
+  );
 
   return (
-    <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
-      <label className="flex flex-col gap-1.5">
-        <span className="eyebrow">Catalog (year entered)</span>
-        <select
-          aria-label="Catalog"
-          className="field min-w-56"
-          value={props.catalogYear ?? ""}
-          onChange={(e) => props.onCatalogChange(e.target.value)}
-        >
-          {props.catalogs.map((c) => (
-            <option key={c.year} value={c.year}>
-              {describeEdition(c)}
-            </option>
-          ))}
-        </select>
-        {props.entryNote && <span className="max-w-64 text-[11px] text-warn">{props.entryNote}</span>}
-      </label>
+    <div>
+      <div className="grid gap-5 lg:grid-cols-3">
+        <Card title="Degree" hint="What you are studying and under which catalog." filled={sections.degree}>
+          <Label text="Catalog (year entered)">
+            <select aria-label="Catalog" className="field w-full" value={props.catalogYear ?? ""} onChange={(e) => props.onCatalogChange(e.target.value)}>
+              {props.catalogs.map((c) => (
+                <option key={c.year} value={c.year}>
+                  {describeEdition(c)}
+                </option>
+              ))}
+            </select>
+            {props.entryNote && <p className="mt-1.5 text-[11px] text-warn">{props.entryNote}</p>}
+          </Label>
+          <Label text="Program">
+            <select aria-label="Program" className="field w-full" value={plan.program} onChange={(e) => props.onProgramChange(e.target.value)}>
+              {props.programs.map((d) => (
+                <option key={d.code} value={d.code}>
+                  {d.title}
+                </option>
+              ))}
+            </select>
+          </Label>
+          <Label text={props.specializationLabel}>
+            <select
+              aria-label={props.specializationLabel}
+              className="field w-full"
+              value={plan.specialization ?? ""}
+              onChange={(e) => props.onPlanChange({ ...plan, specialization: e.target.value || null })}
+            >
+              <option value="">Not chosen yet</option>
+              {props.specializations.map((s) => (
+                <option key={s.code} value={s.code}>
+                  {s.title}
+                </option>
+              ))}
+            </select>
+          </Label>
+          {hasMinor && (
+            <Label text="Minor">
+              <select aria-label="Minor" className="field w-full" value={plan.minor ?? ""} onChange={(e) => props.onPlanChange({ ...plan, minor: e.target.value || null })}>
+                <option value="">Not chosen yet</option>
+                {props.degree!.minors.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+            </Label>
+          )}
+        </Card>
 
-      <label className="flex flex-col gap-1.5">
-        <span className="eyebrow">Program</span>
-        <select
-          aria-label="Program"
-          className="field min-w-56"
-          value={plan.program}
-          onChange={(e) => props.onProgramChange(e.target.value)}
-        >
-          {props.programs.map((d) => (
-            <option key={d.code} value={d.code}>
-              {d.title}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <label className="flex flex-col gap-1.5">
-        <span className="eyebrow">{props.specializationLabel}</span>
-        <select
-          aria-label={props.specializationLabel}
-          className="field min-w-56"
-          value={plan.specialization ?? ""}
-          onChange={(e) => props.onPlanChange({ ...plan, specialization: e.target.value || null })}
-        >
-          <option value="">Not chosen yet</option>
-          {props.specializations.map((s) => (
-            <option key={s.code} value={s.code}>
-              {s.title}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      {(props.degree?.minors.length ?? 0) > 0 && (
-        <label className="flex flex-col gap-1.5">
-          <span className="eyebrow">Minor</span>
-          <select
-            aria-label="Minor"
-            className="field min-w-56"
-            value={plan.minor ?? ""}
-            onChange={(e) => props.onPlanChange({ ...plan, minor: e.target.value || null })}
-          >
-            <option value="">Not chosen yet</option>
-            {props.degree!.minors.map((m) => (
-              <option key={m} value={m}>
-                {m}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-
-      {props.degree?.internship && props.degree.capstone && (
-        <label className="flex flex-col gap-1.5">
-          <span className="eyebrow">Internship &amp; capstone</span>
-          <select
-            aria-label="Internship and capstone"
-            className="field min-w-56"
-            value={plan.internship ?? "separate"}
-            onChange={(e) =>
-              props.onPlanChange({ ...plan, internship: e.target.value as "separate" | "combined" })
-            }
-          >
-            <option value="separate">Separate (internship in summer)</option>
-            <option value="combined">Combined, 7 SCH (needs approval)</option>
-          </select>
-        </label>
-      )}
-
-      <fieldset className="flex flex-col gap-1.5">
-        <legend className="eyebrow mb-1.5">Placements</legend>
-        <div className="flex flex-wrap gap-x-5 gap-y-2 py-1.5 text-sm">
-          {PLACEMENTS.map((p) => (
-            <label key={p.key} className="flex items-center gap-2">
+        <Card title="Schedule" hint="Where the plan starts and how it runs." filled={sections.schedule}>
+          <fieldset className="flex min-w-0 flex-col gap-1.5">
+            <legend className="eyebrow mb-1.5">First semester</legend>
+            <div className="flex gap-2">
+              <select aria-label="First semester" className="field min-w-0 flex-1" value={start.term} onChange={(e) => props.onStartChange({ ...start, term: e.target.value as Term })}>
+                {TERMS.map((t) => (
+                  <option key={t} value={t}>
+                    {t[0].toUpperCase() + t.slice(1)}
+                  </option>
+                ))}
+              </select>
               <input
-                type="checkbox"
-                className="size-4 accent-ink"
-                checked={placements.includes(p.key)}
-                onChange={(e) => togglePlacement(p.key, e.target.checked)}
+                aria-label="First year"
+                type="number"
+                className="field w-24"
+                value={start.year}
+                min={2000}
+                max={2100}
+                onChange={(e) => props.onStartChange({ ...start, year: Number(e.target.value) })}
               />
-              {p.label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+            </div>
+          </fieldset>
+          {hasInternship && (
+            <Label text="Internship & capstone">
+              <select
+                aria-label="Internship and capstone"
+                className="field w-full"
+                value={plan.internship ?? "separate"}
+                onChange={(e) => props.onPlanChange({ ...plan, internship: e.target.value as "separate" | "combined" })}
+              >
+                <option value="separate">Separate (internship in summer)</option>
+                <option value="combined">Combined, 7 SCH (needs approval)</option>
+              </select>
+            </Label>
+          )}
+          {box(props.allowSummer, "Allow summer semesters", props.onAllowSummerChange)}
+        </Card>
 
-      <fieldset className="flex flex-col gap-1.5">
-        <legend className="eyebrow mb-1.5">First semester</legend>
-        <div className="flex gap-2">
-          <select
-            aria-label="First semester"
-            className="field"
-            value={start.term}
-            onChange={(e) => props.onStartChange({ ...start, term: e.target.value as Term })}
-          >
-            {TERMS.map((t) => (
-              <option key={t} value={t}>
-                {t[0].toUpperCase() + t.slice(1)}
-              </option>
-            ))}
-          </select>
-          <input
-            aria-label="First year"
-            type="number"
-            className="field w-24"
-            value={start.year}
-            min={2000}
-            max={2100}
-            onChange={(e) => props.onStartChange({ ...start, year: Number(e.target.value) })}
-          />
-        </div>
-      </fieldset>
+        <Card title="Placements" hint="Tick what applies, or say none do." filled={sections.placements}>
+          {PLACEMENTS.map((p) => box(placements.includes(p.key), p.label, (on) => togglePlacement(p.key, on)))}
+          {box(noneApply, "None of these apply", setNone)}
+        </Card>
+      </div>
 
-      <label className="flex items-center gap-2 py-2 text-sm">
-        <input
-          type="checkbox"
-          className="size-4 accent-ink"
-          checked={props.allowSummer}
-          onChange={(e) => props.onAllowSummerChange(e.target.checked)}
-        />
-        Summer semesters
-      </label>
+      <div className="mt-7 flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-xs text-mute">Changes are saved as you make them.</p>
+        <button type="button" className="btn self-start whitespace-nowrap sm:self-auto" onClick={props.onClear}>
+          Clear the whole plan
+        </button>
+      </div>
     </div>
   );
 }

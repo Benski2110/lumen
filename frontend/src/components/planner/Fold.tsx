@@ -8,21 +8,23 @@ import { useState } from "react";
 interface Props {
   label: string; // what the section is, e.g. "Plan settings"
   summary: React.ReactNode;
+  note?: React.ReactNode; // small text beside the button (the planner puts "Saved to your account" here)
   defaultOpen?: boolean;
   children: React.ReactNode;
   className?: string;
 }
 
-export default function Fold({ label, summary, defaultOpen = false, children, className = "" }: Props) {
+export default function Fold({ label, summary, note, defaultOpen = false, children, className = "" }: Props) {
   const [open, setOpen] = useState(defaultOpen);
   return (
     <div className={className}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <p className="min-w-0 flex-1 text-sm text-mute">
+        <p className="min-w-0 basis-full text-sm text-mute sm:basis-0 sm:flex-1">
           <span className="font-semibold text-ink">{label}</span>
           <span> · {summary}</span>
         </p>
-        <button type="button" className="btn px-3 py-1.5 text-xs" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {note && <div className="min-w-0 max-w-sm text-right sm:ml-0">{note}</div>}
+        <button type="button" className="btn ml-auto px-3 py-1.5 text-xs sm:ml-0" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? "Hide" : label === "Plan settings" ? "Edit" : "Show"}
         </button>
       </div>
