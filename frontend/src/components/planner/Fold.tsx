@@ -1,7 +1,7 @@
 "use client";
 
-// A section folded into one summary line, opened by a button beside it (the planner's settings,
-// completed courses and semesters already taken).
+// A section folded into one summary line, opened by a button beside it (the planner's settings).
+// Completed courses and semesters already taken are always shown (user's request, 2026-10-27).
 
 import { useState } from "react";
 

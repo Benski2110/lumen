@@ -1,4 +1,5 @@
 import type { Course, CompletedEntry, Issue } from "@/lib/audit";
+import { inCategory } from "@/lib/areas";
 import { isPlaceholder, termLabel, type EarlierEntry, type TakenSemester } from "@/lib/plan";
 import { formatGpa } from "@/lib/gpa";
 import { earnsCredit, needsRetake, retakeNote } from "@/lib/grades";
@@ -14,11 +15,13 @@ interface Props {
   onGrade: (course: string, grade: string) => void;
   onRemove: (course: string) => void;
   gpa?: number | null; // this semester's GPA (lib/gpa.ts)
+  areaOf: Map<string, string>; // course -> requirement area it counts toward
+  focus: string | null; // the category picked in the category bar ("—": counts toward nothing)
 }
 
 // A semester already taken: its courses with the grades earned. Unlike a planned semester
 // nothing can be dragged in or out; a grade can still be corrected.
-export default function TakenColumn({ semester, catalog, issues, onGrade, onRemove, gpa }: Props) {
+export default function TakenColumn({ semester, catalog, issues, onGrade, onRemove, gpa, areaOf, focus }: Props) {
   const label = termLabel(semester);
   // Passed courses count toward the semester's credits (failed and withdrawn ones earn none).
   const credits = [...semester.entries, ...semester.earlier]
@@ -46,6 +49,8 @@ export default function TakenColumn({ semester, catalog, issues, onGrade, onRemo
             problems={issues.filter((i) => i.course === e.course && !i.term)}
             onGrade={onGrade}
             onRemove={onRemove}
+            area={areaOf.get(e.course)}
+            focus={focus}
           />
         ))}
         {semester.earlier.map((e) => (
@@ -84,7 +89,11 @@ function Row({
   problems,
   onGrade,
   onRemove,
+  area,
+  focus,
 }: {
+  area?: string;
+  focus: string | null;
   entry: CompletedEntry;
   catalog: Map<string, Course>;
   problems: Issue[];
@@ -96,7 +105,11 @@ function Row({
   const slot = isPlaceholder(e.course);
   const title = slot ? (e.title ?? course?.title ?? e.course) : (course?.title ?? e.title ?? "Unknown course");
   return (
-    <li className="group flex items-start justify-between gap-3 border-b border-line px-4 py-3 last:border-b-0">
+    <li
+      className={`group flex items-start justify-between gap-3 border-b border-line px-4 py-3 last:border-b-0 ${
+        focus ? (inCategory(area, focus) ? "bg-tint" : "opacity-30") : ""
+      }`}
+    >
       <div className="min-w-0">
         <div className="text-[11px] tracking-wide text-mute">
           {slot ? (course?.title ?? e.course) : e.course}

@@ -1,3 +1,5 @@
+import type { GroupStatus } from "./audit";
+
 // Short tags for requirement areas, shown on course rows and under the planner's progress bar.
 // Every program's areas are listed; an area not listed gets its initials, so a tag always fits.
 export const AREA_TAGS: Record<string, string> = {
@@ -39,3 +41,20 @@ export function byAreaOrder(a: string, b: string): number {
   const rank = (x: string) => (ORDER.includes(x) ? ORDER.indexOf(x) : ORDER.length);
   return rank(a) - rank(b);
 }
+
+// The category bar above the semesters: one chip per area with the number of the plan's courses the
+// audit counted toward it, then (when there are any) a chip for courses that count toward nothing,
+// whose area is NONE.
+export const NONE = "—";
+
+export function categoryChips(groups: GroupStatus[], extra: number): { area: string; count: number }[] {
+  const areas = [...new Set(groups.map((g) => g.area))].sort(byAreaOrder);
+  const chips = areas.map((area) => ({
+    area,
+    count: groups.filter((g) => g.area === area).reduce((n, g) => n + g.courses.length, 0),
+  }));
+  return extra > 0 ? [...chips, { area: NONE, count: extra }] : chips;
+}
+
+// Whether a course whose area is `area` (undefined: counts toward nothing) is in the picked category.
+export const inCategory = (area: string | undefined, focus: string) => (area ?? NONE) === focus;

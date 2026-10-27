@@ -53,8 +53,10 @@ import { useAuth } from "@/lib/auth";
 import { buildSheet, exportBlocker } from "@/lib/export/degreePlan";
 import { languageInsteadOfFrench, LANGUAGE_PLACEMENT, withLanguagePlacement } from "@/lib/bac";
 import { academicYearStart, editionForEntry, planEdition } from "@/lib/catalog";
+import { inCategory, NONE } from "@/lib/areas";
 import { type Saved } from "@/lib/storage";
 import AdvisorPanel from "./AdvisorPanel";
+import CategoryBar from "./CategoryBar";
 import NeededPanel from "./NeededPanel";
 import SaveNote, { type SaveStatus } from "./SaveNote";
 import RequirementsPanel from "./RequirementsPanel";
@@ -111,6 +113,7 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
   const [chosenTarget, setChosenTarget] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<{ key: string; codes: string[] } | null>(null);
   const [dragging, setDragging] = useState<DragData | null>(null);
+  const [focus, setFocus] = useState<string | null>(null); // category picked in the category bar
   const [tool, setTool] = useState<Tool>(
     () => TOOLS.find((t) => t.id === new URLSearchParams(window.location.search).get("tool"))?.id ?? "needed",
   );
@@ -407,6 +410,8 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
           <TakenColumn
             semester={done}
             gpa={gpas.get(key)}
+            areaOf={areaOf}
+            focus={focus}
             catalog={catalog}
             issues={result?.issues ?? []}
             onGrade={(course, grade) =>
@@ -432,6 +437,7 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
         catalog={catalog}
         issues={result?.issues ?? []}
         areaOf={areaOf}
+        focus={focus}
         isLast={t === plan.terms.at(-1)}
         isTarget={key === targetKey}
         suggestions={suggestions?.key === key ? suggestions.codes : null}
@@ -471,6 +477,12 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
   const areaOf = new Map(
     (result?.requirements ?? []).flatMap((g) => g.courses.map((c) => [c, g.area] as const)),
   );
+  // The category bar: courses of the plan (taken or planned) that count toward no requirement.
+  const extraCount = new Set(
+    [...plan.terms.flatMap((t) => t.courses), ...(plan.completed ?? []).map((c) => c.course)].filter(
+      (c) => !areaOf.has(c),
+    ),
+  ).size;
   // Plan-wide notices (load, missing specialization); unmet requirements live in the
   // hero bar and the Requirements tab, course problems on their rows.
   const progressCodes = new Set(["REQUIREMENT_UNMET", "CREDITS_SHORT"]);
@@ -561,6 +573,10 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
 
       <RetakeNotice plan={plan} catalog={catalog} />
 
+      {result && (
+        <CategoryBar groups={result.requirements} extra={extraCount} focus={focus} onFocus={setFocus} />
+      )}
+
       <DndContext
         sensors={sensors}
         onDragStart={({ active }) => setDragging(active.data.current as DragData)}
@@ -572,17 +588,15 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
           {/* Fades only: a moving ancestor would throw off dragging and the course animations. */}
           <Enter as="section" from="fade" step={5} aria-label="Planned semesters" className="flex flex-col">
             <YearRow label="Completed" wide>
-              <Fold
+              <SectionLine
                 label="Completed courses"
                 summary={
                   plan.completed?.length
                     ? `${plan.completed.length} courses · ${completedCredits} SCH${taken.length ? ", shown in the semesters they were taken" : ""}`
                     : "none yet. Add them one by one or import your transcript."
                 }
-                defaultOpen={!plan.completed?.length}
-              >
-                {completedColumn}
-              </Fold>
+              />
+              {completedColumn}
             </YearRow>
             {plan.terms.length === 0 && taken.length === 0 && (
               <YearRow label="Year 1">
@@ -611,17 +625,22 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
                 const planned = y.terms.filter((r) => !isTaken(r) || plan.terms.some((p) => termKey(p) === termKey(r)));
                 return (
                   <YearRow key={y.year} label={label} sub={sub} wide>
-                    <Fold
+                    <SectionLine
                       label="Taken"
                       summary={`${past
                         .map((r) => {
                           const g = gpas.get(termKey(r));
                           return g === undefined || g === null ? termLabel(r) : `${termLabel(r)} (GPA ${formatGpa(g)})`;
                         })
-                        .join(", ")} · ${entries.length} courses · ${credits} SCH`}
-                    >
-                      <div className={grid}>{past.map((r) => renderTerm(r, "taken"))}</div>
-                    </Fold>
+                        .join(", ")} · ${entries.length} courses · ${credits} SCH${
+                        focus
+                          ? ` · ${entries.filter((c) => inCategory(areaOf.get(c.course), focus)).length} ${
+                              focus === NONE ? "counting toward nothing" : `in ${focus}`
+                            }`
+                          : ""
+                      }`}
+                    />
+                    <div className={grid}>{past.map((r) => renderTerm(r, "taken"))}</div>
                     {planned.length > 0 && <div className={`mt-5 ${grid}`}>{planned.map((r) => renderTerm(r, "planned"))}</div>}
                   </YearRow>
                 );
@@ -642,8 +661,9 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
           </Enter>
 
           <Enter as="aside" from="fade" step={7} className="card flex flex-col lg:sticky lg:top-[74px] lg:max-h-[calc(100vh-90px)]">
-            {/* Five tabs fit the panel on wide screens; on a phone the row scrolls sideways. */}
-            <div role="tablist" aria-label="Planning tools" className="flex overflow-x-auto border-b border-line" data-lenis-prevent>
+            {/* Five tabs fit the panel on wide screens; on a phone the row scrolls sideways. shrink-0: a long
+                panel must not squeeze the bar and clip the tab text. */}
+            <div role="tablist" aria-label="Planning tools" className="flex shrink-0 overflow-x-auto border-b border-line" data-lenis-prevent>
               {TOOLS.map((t) => (
                 <button
                   key={t.id}
@@ -747,6 +767,16 @@ function groupByYear(refs: TermRef[]) {
 }
 
 // One academic year: its name beside its semesters.
+// A line naming a section of the plan (completed courses, a year already taken) above its cards.
+function SectionLine({ label, summary }: { label: string; summary: string }) {
+  return (
+    <p className="mb-4 text-sm text-mute">
+      <span className="font-semibold text-ink">{label}</span>
+      <span> · {summary}</span>
+    </p>
+  );
+}
+
 function YearRow({
   label,
   sub,

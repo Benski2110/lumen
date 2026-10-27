@@ -97,6 +97,14 @@ again. For the import dialog's exchange section, build an invented Transcript re
 `buildReport` (a row with `organization`) and render it with `make_transcript.py` at a 5 pt font:
 at 9 pt pdf.js joins that layout's tight header words and nothing is read.
 
+## Category bar
+
+`uv run --with playwright python .claude/skills/ui-check/category_check.py <scratch-dir>` (audit and
+users services and `make web-dev`; no invite codes). An invented plan with some courses dated as
+taken: the chips above the semesters count courses per category, picking one lights its courses in
+planned and taken semesters and fades the rest, picking it again clears, and "Counts toward nothing"
+lights only the courses no requirement uses.
+
 ## Advisor page and shared concerns
 
 With the full stack running (`MENTOR_INVITE_CODE` and `LLM_API_KEY` in `.env`), run
@@ -123,9 +131,10 @@ real record, build an invented transcript with the parser's own fixture geometry
 Import it in the planner (set the French placement first, or the rest of the plan cannot be built).
 
 Planner layout (user's pick B, 2026-10-21): the setup controls fold into a "Plan settings" line
-(open only for an empty plan; "Edit" opens it, Clear is inside), completed courses into a
-"Completed courses" line, and semesters already taken into a "Taken" line per year. A check that
-changes setup on a plan with semesters clicks "Edit" first; read the choices from the summary line.
+(open only for an empty plan; "Edit" opens it, Clear is inside). Completed courses and semesters
+already taken are always open (user's request, 2026-10-27, no Show/Hide): a "Completed courses" line
+above the card and a "Taken" line per year above its semesters. A check that changes setup on a plan
+with semesters clicks "Edit" first; read the choices from the summary line.
 
 ## GPA (header, taken semesters, GPA tab)
 

@@ -1,7 +1,7 @@
 import { useDraggable, useDroppable } from "@dnd-kit/core";
 import { useState } from "react";
 
-import { areaTag } from "@/lib/areas";
+import { areaTag, inCategory } from "@/lib/areas";
 import type { Course, Issue, PlannedTerm } from "@/lib/audit";
 import { isPlaceholder, termCredits, termKey, termLabel } from "@/lib/plan";
 
@@ -10,6 +10,7 @@ interface Props {
   catalog: Map<string, Course>;
   issues: Issue[];
   areaOf: Map<string, string>; // course -> requirement area it counts toward (shown as a short tag)
+  focus: string | null; // the category picked in the category bar ("—": counts toward nothing)
   isLast: boolean; // the final semester may be light (A18)
   isTarget: boolean; // the semester the Still needed list adds to
   suggestions: string[] | null; // proposed courses, null when none were asked for
@@ -115,6 +116,7 @@ export default function TermColumn(props: Props) {
             credits={catalog.get(code)?.credits}
             prereq={catalog.get(code)?.prereq}
             area={props.areaOf.get(code)}
+            focus={props.focus}
             issues={termIssues.filter((i) => i.course === code)}
             onRemove={() => onRemove(code)}
           />
@@ -202,11 +204,12 @@ interface RowProps {
   credits?: number;
   prereq?: string | null;
   area?: string;
+  focus: string | null;
   issues: Issue[];
   onRemove: () => void;
 }
 
-function CourseRow({ code, termKey, title, credits, prereq, area, issues, onRemove }: RowProps) {
+function CourseRow({ code, termKey, title, credits, prereq, area, focus, issues, onRemove }: RowProps) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `${termKey}:${code}`,
     data: { code, from: termKey },
@@ -222,7 +225,9 @@ function CourseRow({ code, termKey, title, credits, prereq, area, issues, onRemo
       data-flip-id={code}
       className={`group relative flex cursor-grab touch-none items-start gap-3 border-b border-line px-4 py-3 last:border-b-0 active:cursor-grabbing ${
         error ? "bg-danger-soft/60" : warning ? "bg-warn-soft/60" : ""
-      } ${isDragging ? "opacity-40" : ""}`}
+      } ${isDragging ? "opacity-40" : ""} ${
+        focus ? (inCategory(area, focus) ? "bg-tint" : "opacity-30") : ""
+      }`}
       title={prereq ? `Prerequisites: ${prereq}` : undefined}
     >
       <span
