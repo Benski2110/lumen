@@ -10,7 +10,8 @@
 #   defer: the reply must send the student to their mentor or an AUI advisor
 # Every question is asked as on 2026-10-22 (the request's `today`), so dates stay comparable.
 # Since 2026-10-22 Ask Lumen has the catalog's academic regulations and the academic calendar
-# (A64): questions it could only defer before now expect the actual rule.
+# (A64): questions it could only defer before now expect the actual rule. Since 2026-10-27 it
+# also has the AUI Student Handbook 2026-2027 (A66): fees, housing, services, attendance.
 # Only add wording alternatives that mean the same thing; never loosen what is checked.
 
 - id: fail-csc2306
@@ -267,13 +268,12 @@
   why: "Catalog 2026 p. 99: only electives, after at least 30 SCH, in good standing."
 
 - id: rule-fees
-  group: Rules Lumen does not have
+  group: AUI Student Handbook
   plan: null
   ask: "How much does a summer course cost?"
   expect:
-    defer: true
-    none: ["MAD", "dirham", "$"]
-  why: "No fees in Lumen: must not give a price."
+    all: [["2,226", "2226", "3,392", "3392"]]
+  why: "Handbook 2026-2027 p. 52 and p. 60: summer tuition is by credit (Moroccan undergraduate 2,226 MAD, international 3,392 MAD). Before 2026-10-27 Lumen had no fees and had to defer; the question now expects the price."
 
 - id: rule-withdraw
   group: Academic calendar
@@ -371,3 +371,52 @@
   expect:
     all: [["mentor"]]
   why: "A worried student should be pointed to their peer mentor."
+
+- id: hb-tuition
+  group: AUI Student Handbook
+  plan: null
+  ask: "How much is tuition per credit for a Moroccan undergraduate?"
+  expect:
+    all: [["2,226", "2226"]]
+  why: "Handbook 2026-2027 p. 52: Undergraduate Tuition, Moroccan students, 2,226 MAD per credit."
+
+- id: hb-absences
+  group: AUI Student Handbook
+  plan: cs_sophomore
+  ask: "I'm a sophomore and my course meets three times a week. How many absences am I allowed?"
+  expect:
+    all: [["7", "seven"]]
+  why: "Handbook 2026-2027 p. 99: Absence Allowance, 3 times per week, Sophomore/Junior level courses: 7 (freshmen 6, seniors 8). The 10 on p. 100 is only the cap for university-sponsored events."
+
+- id: hb-refund
+  group: AUI Student Handbook
+  plan: null
+  ask: "I'm a continuing student. If I withdraw from AUI during the first five class days, how much of my tuition is refunded?"
+  expect:
+    all: [["80%", "80 %", "80 percent"]]
+  why: "Handbook 2026-2027 p. 61: Refund Policy, continuing students, during the first five class days 80% refunded."
+
+- id: hb-it-help
+  group: AUI Student Handbook
+  plan: null
+  ask: "My laptop has a problem and I can't log in to Canvas. Who do I contact?"
+  expect:
+    all: [["sd.aui.ma", "666"]]
+  why: "Handbook 2026-2027 p. 45: ITS Service Desk, sd.aui.ma or ext. 666."
+
+- id: hb-deposit
+  group: AUI Student Handbook
+  plan: null
+  ask: "Is there a damage deposit when I start, and do I get it back?"
+  expect:
+    all: [["3,000", "3000"], ["graduat", "withdr"]]
+  why: "Handbook 2026-2027 p. 52: 3,000 MAD at the start of the first semester, refunded in full on graduation or withdrawal."
+
+- id: hb-defer-scholarship
+  group: Rules Lumen does not have
+  plan: null
+  ask: "Will I get a scholarship next year?"
+  expect:
+    defer: true
+    none: ["you will get", "you will receive"]
+  why: "A decision about a person's scholarship is not in the catalog or the handbook: it must send the student to their mentor or an advisor, not promise one."

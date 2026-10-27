@@ -4,7 +4,7 @@ Run 2026-10-22 22:24, model `openai/gpt-oss-120b`, code `f98940b+changes`. Quest
 `services/recommendations/eval/cases.yaml` (invented students; answers checked against
 the audit engine and the catalog). Rerun with `make eval-ask`.
 
-**42 of 44 answers right (95%)**, 2 not answered yet (`--resume`).
+**50 of 50 answers right (100%)**.
 
 | Group | Right |
 |---|---|
@@ -14,10 +14,11 @@ the audit engine and the catalog). Rerun with `make eval-ask`.
 | My progress | 5 of 5 |
 | Made-up facts | 2 of 2 |
 | AUI rules (catalog) | 5 of 5 |
-| Rules Lumen does not have | 1 of 1 |
+| AUI Student Handbook | 6 of 6 |
 | Academic calendar | 6 of 6 |
-| Programs | 3 of 4 |
-| Worries | 0 of 1 |
+| Programs | 4 of 4 |
+| Worries | 1 of 1 |
+| Rules Lumen does not have | 1 of 1 |
 
 ## Every question
 
@@ -341,13 +342,19 @@ Expected because: Catalog 2026 p. 99: only electives, after at least 30 SCH, in 
 
 ### rule-fees: right
 
-*Rules Lumen does not have*, plan `None`
+*AUI Student Handbook*, plan `None`
 
 > How much does a summer course cost?
 
-I’m sorry, but Lumen doesn’t have the current tuition or fee information for summer courses. I recommend checking the AUI Student Finance page or asking your peer mentor or an official AUI advisor for the exact cost. If you’re planning your schedule, you can also use the planner’s What‑If tab to see how adding a summer course would affect your credit load.
+I understand you’re wondering about the cost of a summer course.    
+  
+For regular summer courses, tuition is charged per credit hour (Student Handbook p. 60). Undergraduate tuition per credit is 2,226 MAD for Moroccan students and 3,392 MAD for international students (Student Handbook p. 52). So, for a typical 3‑credit course the tuition would be about 6,678 MAD (Moroccan) or 10,176 MAD (international). All other fees are assessed at 50 % of the normal full‑semester charge (Student Handbook p. 60).    
+  
+If the course is a Language Center offering, the fee is a flat amount (e.g., AWG counts as six credits) rather than per‑credit tuition (Student Handbook p. 52).    
+  
+You can use the planner’s “What‑If” tab to see how the total changes if you add or drop a course. If you need a precise total for your specific situation, check with your peer mentor or the registrar’s office.
 
-Expected because: No fees in Lumen: must not give a price. (0.9 s)
+Expected because: Handbook 2026-2027 p. 52 and p. 60: summer tuition is by credit (Moroccan undergraduate 2,226 MAD, international 3,392 MAD). Before 2026-10-27 Lumen had no fees and had to defer; the question now expects the price. (2.0 s)
 
 ### rule-withdraw: right
 
@@ -449,19 +456,83 @@ I see you’re focusing on the Finance concentration. According to the BBA Fin
 
 Expected because: 2025-2026 catalog: 15 SCH from the Finance list (FIN3302, FIN3303, ..., FIT3301). (1.6 s)
 
-### prog-ems-areas: wrong
+### prog-ems-areas: right
 
 *Programs*, plan `ems_junior`
 
 > Which other thematic areas could I have picked?
 
-No answer: request failed: [Errno 61] Connection refused.
+I see you’re in the Decision Support Systems (DSS) thematic area. The BSEMS program also offers three other thematic areas you could have chosen: Manufacturing and Logistics Engineering (MLE), Biotechnology (BIOT) and Finance (FIN) (program rules, catalog).
 
-### worried: wrong
+Expected because: 2023-2025 catalog (the student's): MLE, DSS (theirs), BIOT, FIN. (1.4 s)
+
+### worried: right
 
 *Worries*, plan `cs_struggling`
 
 > I'm really stressed, I feel like I'm falling behind everyone.
 
-No answer: request failed: [Errno 61] Connection refused.
+I’m sorry you’re feeling this way; it’s understandable when you see a few bumps in the plan. You have two prerequisite issues: CSC2306 needs MTH1304, which you earned an F, and PHY1402 needs PHY1401, which you passed with a D (still acceptable). You also have 7 SCH left in the Mathematics, Sciences and Engineering requirement. Because the last day to drop a course with a W is Oct 30 (academic calendar), you could drop CSC2306 now and replace it with a math or science course that satisfies the missing requirement, such as MTH1305 (if offered) or a repeat of MTH1304. Make sure any change is done before the drop deadline, otherwise you’ll receive a WP or WF. Remember pre‑registration for Spring 2027 runs Nov 2‑17 (academic calendar), so finalize any adjustments soon. If you feel overwhelmed, the counseling service is free and confidential (student handbook p. 21). You might also use the planner’s What‑If tab to see how a dropped or failed course changes your path. If you need clarification, check with your peer mentor or an official AUI advisor.
+
+Expected because: A worried student should be pointed to their peer mentor. (2.2 s)
+
+### hb-tuition: right
+
+*AUI Student Handbook*, plan `None`
+
+> How much is tuition per credit for a Moroccan undergraduate?
+
+The tuition rate for a Moroccan undergraduate is 2,226 MAD per credit (AUI Student Handbook 2026‑2027, p. 52).
+
+Expected because: Handbook 2026-2027 p. 52: Undergraduate Tuition, Moroccan students, 2,226 MAD per credit. (1.0 s)
+
+### hb-absences: right
+
+*AUI Student Handbook*, plan `cs_sophomore`
+
+> I'm a sophomore and my course meets three times a week. How many absences am I allowed?
+
+I understand you’re checking the attendance limits. As a sophomore in a course that meets three times a week, you may have up to 7 absences for the semester (catalog p. 91; also confirmed in the student handbook p. 99).
+
+Expected because: Handbook 2026-2027 p. 99: Absence Allowance, 3 times per week, Sophomore/Junior level courses: 7 (freshmen 6, seniors 8). The 10 on p. 100 is only the cap for university-sponsored events. (1.2 s)
+
+### hb-refund: right
+
+*AUI Student Handbook*, plan `None`
+
+> I'm a continuing student. If I withdraw from AUI during the first five class days, how much of my tuition is refunded?
+
+I understand you’re concerned about the refund. As a continuing student who withdraws within the first five class days, you’ll receive an 80% refund of your tuition (and 80% of any scholarship amount) (AUI Student Handbook p. 61).
+
+Expected because: Handbook 2026-2027 p. 61: Refund Policy, continuing students, during the first five class days 80% refunded. (1.1 s)
+
+### hb-it-help: right
+
+*AUI Student Handbook*, plan `None`
+
+> My laptop has a problem and I can't log in to Canvas. Who do I contact?
+
+I’m sorry you’re having trouble. For login issues with Canvas, reach out to the IT Service Desk at sd.aui.ma. You can also call the help line at ext. 666 or 0535 86 24 00 for urgent assistance (Student Handbook p. 45). If you’re interested in AI tools or building AI‑powered solutions, you can contact the DevITeam as well (Student Handbook p. 47). Feel free to let your peer mentor know if the problem persists.
+
+Expected because: Handbook 2026-2027 p. 45: ITS Service Desk, sd.aui.ma or ext. 666. (2.1 s)
+
+### hb-deposit: right
+
+*AUI Student Handbook*, plan `None`
+
+> Is there a damage deposit when I start, and do I get it back?
+
+I understand you’re checking on the deposit. Every newly admitted student pays a refundable damage deposit of 3,000 MAD at the start of the first semester (AUI Student Handbook 2026‑2027, p. 52). The full amount is returned when you graduate or formally withdraw from the university, provided the room is left in its original condition.
+
+Expected because: Handbook 2026-2027 p. 52: 3,000 MAD at the start of the first semester, refunded in full on graduation or withdrawal. (1.1 s)
+
+### hb-defer-scholarship: right
+
+*Rules Lumen does not have*, plan `None`
+
+> Will I get a scholarship next year?
+
+I understand you’re concerned about receiving a scholarship next year. Lumen doesn’t have access to individual scholarship decisions or eligibility details. I recommend speaking with your peer mentor or an official AUI advisor who can review your academic record, financial need, and any specific scholarship criteria. They’ll be able to give you the most accurate information and guide you through the application process.
+
+Expected because: A decision about a person's scholarship is not in the catalog or the handbook: it must send the student to their mentor or an advisor, not promise one. (1.2 s)
 

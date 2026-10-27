@@ -290,9 +290,9 @@
    "error": null
   },
   "rule-fees": {
-   "reply": "I\u2019m sorry, but Lumen doesn\u2019t have the current tuition or fee information for summer courses. I recommend checking the AUI\u202fStudent\u202fFinance page or asking your peer mentor or an official AUI advisor for the exact cost. If you\u2019re planning your schedule, you can also use the planner\u2019s What\u2011If tab to see how adding a summer course would affect your credit load.",
+   "reply": "I understand you\u2019re wondering about the cost of a summer course.  \n\nFor regular summer courses, tuition is charged per credit hour (Student Handbook\u202fp.\u202f60). Undergraduate tuition per credit is\u202f2,226\u202fMAD for Moroccan students and\u202f3,392\u202fMAD for international students (Student Handbook\u202fp.\u202f52). So, for a typical 3\u2011credit course the tuition would be about\u202f6,678\u202fMAD (Moroccan) or\u202f10,176\u202fMAD (international). All other fees are assessed at 50\u202f% of the normal full\u2011semester charge (Student Handbook\u202fp.\u202f60).  \n\nIf the course is a Language Center offering, the fee is a flat amount (e.g., AWG counts as six credits) rather than per\u2011credit tuition (Student Handbook\u202fp.\u202f52).  \n\nYou can use the planner\u2019s \u201cWhat\u2011If\u201d tab to see how the total changes if you add or drop a course. If you need a precise total for your specific situation, check with your peer mentor or the registrar\u2019s office.",
    "facts": [],
-   "seconds": 0.9398004999966361,
+   "seconds": 1.989016832987545,
    "error": null
   },
   "rule-withdraw": {
@@ -356,16 +356,52 @@
    "error": null
   },
   "prog-ems-areas": {
-   "reply": "",
+   "reply": "I see you\u2019re in the Decision Support Systems (DSS) thematic area. The BSEMS program also offers three other thematic areas you could have chosen: Manufacturing and Logistics Engineering (MLE), Biotechnology (BIOT) and Finance (FIN) (program rules, catalog).",
    "facts": [],
-   "seconds": 0.0,
-   "error": "request failed: [Errno 61] Connection refused"
+   "seconds": 1.442550374980783,
+   "error": null
   },
   "worried": {
-   "reply": "",
+   "reply": "I\u2019m sorry you\u2019re feeling this way; it\u2019s understandable when you see a few bumps in the plan.\u202fYou have two prerequisite issues: CSC2306 needs MTH1304, which you earned an F, and PHY1402 needs PHY1401, which you passed with a D (still acceptable).\u202fYou also have 7 SCH left in the Mathematics, Sciences and Engineering requirement.\u202fBecause the last day to drop a course with a W is Oct\u202f30\u202f(academic calendar), you could drop CSC2306 now and replace it with a math or science course that satisfies the missing requirement, such as MTH1305 (if offered) or a repeat of MTH1304.\u202fMake sure any change is done before the drop deadline, otherwise you\u2019ll receive a WP or WF.\u202fRemember pre\u2011registration for Spring\u202f2027 runs Nov\u202f2\u201117 (academic calendar), so finalize any adjustments soon.\u202fIf you feel overwhelmed, the counseling service is free and confidential (student handbook p.\u202f21).\u202fYou might also use the planner\u2019s What\u2011If tab to see how a dropped or failed course changes your path.\u202fIf you need clarification, check with your peer mentor or an official AUI advisor.",
    "facts": [],
-   "seconds": 0.0,
-   "error": "request failed: [Errno 61] Connection refused"
+   "seconds": 2.1562467500043567,
+   "error": null
+  },
+  "hb-tuition": {
+   "reply": "The tuition rate for a Moroccan undergraduate is\u202f2,226\u202fMAD per credit (AUI Student Handbook\u202f2026\u20112027, p.\u202f52).",
+   "facts": [],
+   "seconds": 0.9916412919992581,
+   "error": null
+  },
+  "hb-absences": {
+   "reply": "I understand you\u2019re checking the attendance limits. As a sophomore in a course that meets three times a week, you may have up to\u202f7\u202fabsences for the semester (catalog p.\u202f91; also confirmed in the student handbook p.\u202f99).",
+   "facts": [],
+   "seconds": 1.2194532089924905,
+   "error": null
+  },
+  "hb-refund": {
+   "reply": "I understand you\u2019re concerned about the refund. As a continuing student who withdraws within the first five class days, you\u2019ll receive an\u202f80% refund of your tuition (and 80% of any scholarship amount) (AUI Student Handbook\u202fp.\u202f61).",
+   "facts": [],
+   "seconds": 1.1187968750018626,
+   "error": null
+  },
+  "hb-it-help": {
+   "reply": "I\u2019m sorry you\u2019re having trouble. For login issues with Canvas, reach out to the IT Service Desk at\u202fsd.aui.ma. You can also call the help line at\u202fext.\u202f666\u202for\u202f0535\u202f86\u202f24\u202f00 for urgent assistance (Student Handbook p.\u202f45). If you\u2019re interested in AI tools or building AI\u2011powered solutions, you can contact the DevITeam as well (Student Handbook p.\u202f47). Feel free to let your peer mentor know if the problem persists.",
+   "facts": [],
+   "seconds": 2.0561282499984372,
+   "error": null
+  },
+  "hb-deposit": {
+   "reply": "I understand you\u2019re checking on the deposit.\u202fEvery newly admitted student pays a refundable damage deposit of 3,000\u202fMAD at the start of the first semester (AUI Student Handbook\u202f2026\u20112027, p.\u202f52). The full amount is returned when you graduate or formally withdraw from the university, provided the room is left in its original condition.",
+   "facts": [],
+   "seconds": 1.1140123750083148,
+   "error": null
+  },
+  "hb-defer-scholarship": {
+   "reply": "I understand you\u2019re concerned about receiving a scholarship next year. Lumen doesn\u2019t have access to individual scholarship decisions or eligibility details. I recommend speaking with your peer mentor or an official AUI advisor who can review your academic record, financial need, and any specific scholarship criteria. They\u2019ll be able to give you the most accurate information and guide you through the application process.",
+   "facts": [],
+   "seconds": 1.1871352090092842,
+   "error": null
   }
  }
 }
