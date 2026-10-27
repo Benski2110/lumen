@@ -3,32 +3,42 @@
 from __future__ import annotations
 
 from datetime import date
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints, field_validator
+
+from recommendations.guard import clean_text
 
 Term = Literal["spring", "summer", "fall"]
+
+# Everything of the plan that reaches the model's prompt is a short code, never free text, so a
+# field cannot carry an instruction (A67): a course code, a grade, a program or specialization
+# code, an edition. The audit service checks them against the catalog afterwards.
+Code = Annotated[str, StringConstraints(pattern=r"^[A-Z]{2,6}\d{1,4}$")]
+Grade = Annotated[str, StringConstraints(pattern=r"^[A-Za-z][A-Za-z+-]{0,3}$")]
+Token = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_.-]{1,40}$")]
+Edition = Annotated[str, StringConstraints(pattern=r"^\d{4}-\d{4}$")]
 
 
 class PlannedTerm(BaseModel):
     term: Term
-    year: int
-    courses: list[str] = []
+    year: int = Field(ge=1990, le=2100)
+    courses: list[Code] = Field(default=[], max_length=30)
 
 
 class CompletedCourse(BaseModel):
-    course: str
-    grade: str
+    course: Code
+    grade: Grade
 
 
 class Plan(BaseModel):
-    program: str
-    catalog_year: str | None = None  # catalog edition; the audit service resolves it
-    specialization: str | None = None
-    placements: list[str] = []
+    program: Token
+    catalog_year: Edition | None = None  # catalog edition; the audit service resolves it
+    specialization: Token | None = None
+    placements: list[Token] = Field(default=[], max_length=20)
     internship: Literal["separate", "combined"] = "separate"  # internship with the capstone or not
-    completed: list[CompletedCourse] = []
-    terms: list[PlannedTerm] = []
+    completed: list[CompletedCourse] = Field(default=[], max_length=300)
+    terms: list[PlannedTerm] = Field(default=[], max_length=30)
 
 
 class TermRef(BaseModel):
@@ -41,6 +51,8 @@ class AdviseRequest(BaseModel):
     term: TermRef  # the semester the mentor is filling
     question: str = Field(default="", max_length=500)  # interests, in the mentor's words
     limit: int = Field(default=4, ge=1, le=8)
+
+    _clean = field_validator("question")(lambda v: clean_text(v))
 
 
 class Source(BaseModel):
@@ -85,6 +97,9 @@ class Status(BaseModel):
 class ChatMessage(BaseModel):
     role: Literal["student", "advisor"]
     content: str = Field(min_length=1, max_length=2000)
+
+    # Invisible and control characters can hide an instruction from a reader (A67).
+    _clean = field_validator("content")(lambda v: clean_text(v))
 
 
 class ChatRequest(BaseModel):
