@@ -1,5 +1,5 @@
-"""Eclipse buttons (planner header, sign-in): the inverted circle follows a real mouse, clicks still
-work, an aria-disabled button stays inactive, reduced motion drops the lean, the label has one
+"""Eclipse buttons (planner header, top bar, Home, sign-in): the inverted circle follows a real mouse, clicks still
+work, links stay links, an aria-disabled button stays inactive, reduced motion drops the lean, the label has one
 accessible name, and the keyboard focus ring shows.
 
 Usage: eclipse_check.py OUT_DIR
@@ -90,6 +90,23 @@ with sync_playwright() as p:
     ring = add.evaluate("b => getComputedStyle(b).boxShadow")
     assert ring and ring != "none", ring
     step("keyboard focus shows a ring")
+
+    # The top bar's links: real links with one accessible name, the effect, and navigation.
+    quick = pg.locator("nav[aria-label='Quick links']")
+    here = quick.get_by_role("link", name="Planner")
+    other = quick.get_by_role("link", name="Ask Lumen")
+    assert here.count() == 1 and other.count() == 1
+    assert here.get_attribute("aria-current") == "page" and other.get_attribute("href") == "/advisor"
+    obox = other.bounding_box()
+    pg.mouse.move(obox["x"] + 4, obox["y"] + obox["height"] / 2)
+    pg.mouse.move(obox["x"] + obox["width"] * 0.6, obox["y"] + obox["height"] / 2, steps=5)
+    pg.wait_for_timeout(600)
+    assert radius(clip(pg, other)) > 30
+    step("top bar: Planner and Ask Lumen are links with the effect (the current page is ticked 'soft')")
+    pg.screenshot(path=f"{out}/eclipse-topbar.png", clip={"x": 400, "y": 0, "width": 640, "height": 80})
+    other.click()
+    pg.wait_for_url("**/advisor**", timeout=15000)
+    step("clicking the top bar's Ask Lumen navigates to /advisor")
     ctx.close()
 
     # Reduced motion: the colours still swap, nothing leans or trails.
@@ -114,7 +131,24 @@ with sync_playwright() as p:
     ctx = browser.new_context(viewport={"width": 1440, "height": 900})
     pg = ctx.new_page()
     pg.on("pageerror", lambda e: errors.append(str(e)))
-    pg.goto(f"{WEB}/login?intro=0")
+    pg.goto(f"{WEB}/?intro=0")
+    pg.wait_for_timeout(2000)
+    # The first of each is the hero's (the "One plan, three people" section below has text links of the same names).
+    open_planner = pg.get_by_role("link", name="Open the planner").first
+    ask = pg.get_by_role("link", name="Ask Lumen")
+    assert open_planner.get_attribute("href") == "/planner"
+    assert open_planner.locator("[aria-hidden=true]").count() == 1, "the hero button should be an eclipse link"
+    hbox = open_planner.bounding_box()
+    pg.mouse.move(hbox["x"] + 4, hbox["y"] + hbox["height"] / 2)
+    pg.mouse.move(hbox["x"] + hbox["width"] * 0.6, hbox["y"] + hbox["height"] / 2, steps=5)
+    pg.wait_for_timeout(600)
+    assert radius(clip(pg, open_planner)) > 40
+    pg.screenshot(path=f"{out}/eclipse-home.png", clip={"x": hbox["x"] - 30, "y": hbox["y"] - 30, "width": 420, "height": hbox["height"] + 60})
+    assert ask.count() >= 1
+    step("Home: Open the planner and Ask Lumen are real links with the effect")
+    open_planner.click()
+    pg.wait_for_url("**/login**", timeout=15000)  # signed out, so the planner asks to sign in
+    step("clicking Open the planner navigates (signed out: to the sign-in page)")
     pg.wait_for_timeout(1500)
     submit = pg.locator("form button[type=submit]")
     assert submit.count() == 1 and submit.inner_text().strip().startswith("Sign in")

@@ -13,6 +13,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 
 import { useAuth } from "@/lib/auth";
 import { prefersReducedMotion } from "@/lib/motion";
+import { EclipseLink } from "@/components/ui/EclipseButton";
 import AccountMenu from "./AccountMenu";
 
 type Item = { href?: string; label: string; note?: string };
@@ -192,16 +193,14 @@ export default function TopNav() {
             {quick.map((q) => {
               const here = path.startsWith(q.href);
               return (
-                <Link
+                <EclipseLink
                   key={q.href}
                   href={q.href}
                   aria-current={here ? "page" : undefined}
-                  className={`rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
-                    here ? "bg-tint text-ink" : "text-mute hover:text-ink"
-                  }`}
-                >
-                  {q.label}
-                </Link>
+                  variant={here ? "soft" : "ghost"}
+                  size="nav"
+                  text={q.label}
+                />
               );
             })}
           </nav>

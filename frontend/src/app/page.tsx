@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { EclipseLink } from "@/components/ui/EclipseButton";
 import HomeForRole from "@/components/home/HomeForRole";
 import HomeHero from "@/components/home/HomeHero";
 import HomeStatus from "@/components/home/HomeStatus";
@@ -14,12 +14,8 @@ export default function Home() {
           text="Built for students and their peer mentors. Lumen suggests and explains; you and your mentor decide."
           actions={
             <>
-              <Link href="/planner" className="btn btn-primary">
-                Open the planner
-              </Link>
-              <Link href="/advisor" className="btn">
-                Ask Lumen
-              </Link>
+              <EclipseLink href="/planner" text="Open the planner" />
+              <EclipseLink href="/advisor" variant="outline" text="Ask Lumen" />
             </>
           }
           aside={<HomeStatus />}

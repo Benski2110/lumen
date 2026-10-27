@@ -151,11 +151,13 @@ only); they are still real selects, so `select_option` works.
 
 `uv run --with playwright python .claude/skills/ui-check/eclipse_check.py <scratch-dir>` (audit and
 users services, web app on :3000). `components/ui/EclipseButton.tsx` (adapted from 21st.dev, see
-docs/THIRD_PARTY.md) is the planner header's Add semester, Fix problems and Download plan, the
-send-to-mentor button and the sign-in/create-account button. A mouse over it opens an inverted circle
+docs/THIRD_PARTY.md; `EclipseButton` is a button, `EclipseLink` a real Next.js link) is the planner
+header's Add semester, Fix problems and Download plan, the send-to-mentor button, the sign-in/create-account
+button, Home's two hero buttons and the top bar's Planner and Ask Lumen links. A mouse over it opens an inverted circle
 that follows the pointer and leans the button; the check reads the computed clip-path and transform.
-The label is drawn twice (the copy is `aria-hidden`), so find these buttons by role and name
-(`get_by_role("button", name=...)`), not by exact text; `aria-disabled` ones stay inactive.
+The label is drawn twice (the copy is `aria-hidden`), so find these by role and name
+(`get_by_role("button"|"link", name=...)`), not by exact text; `aria-disabled` ones stay inactive. Home also
+has text links of the same names in "One plan, three people": the hero's is the first.
 
 ## GPA (header, taken semesters, GPA tab)
 
