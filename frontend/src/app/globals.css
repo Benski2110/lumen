@@ -308,3 +308,121 @@
     }
   }
 }
+
+/* Dropdown menus, Apple style (user's request and pick, 2026-10-27: the iOS look). The selects stay
+   real <select>s (keyboard, screen readers, forms); a browser with customizable selects (Chrome and
+   Edge 135+, Safari 27) draws the popup as a rounded, softly blurred menu that springs out of the
+   field and eases back, the current choice ticked on the right; others keep their own menu. Desktop
+   pointers only: on a phone the native picker is better. */
+@media (hover: hover) and (pointer: fine) {
+  @supports (appearance: base-select) {
+    :root {
+      --menu-ease: cubic-bezier(0.32, 0.72, 0, 1); /* the account card's curve */
+    }
+    select.field,
+    select.field::picker(select) {
+      appearance: base-select;
+    }
+    select.field {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      cursor: pointer;
+      text-align: left;
+    }
+    select.field::picker-icon {
+      content: "";
+      width: 0.75rem;
+      height: 0.75rem;
+      flex: none;
+      background-color: var(--mute);
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+      transition: transform 240ms var(--menu-ease);
+    }
+    select.field:open::picker-icon {
+      transform: rotate(180deg);
+    }
+
+    /* The menu: out of the field's top edge with a little spring, closing quicker than it opens. */
+    select.field::picker(select) {
+      box-sizing: border-box;
+      min-width: anchor-size(width);
+      width: max-content;
+      max-width: min(34rem, calc(100vw - 2rem));
+      max-height: min(22rem, 60vh);
+      margin-block: 6px;
+      padding: 6px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border: 0.5px solid color-mix(in srgb, var(--ink) 14%, transparent);
+      border-radius: 16px;
+      background: color-mix(in srgb, var(--card) 92%, transparent);
+      -webkit-backdrop-filter: blur(22px) saturate(1.7);
+      backdrop-filter: blur(22px) saturate(1.7);
+      box-shadow:
+        0 0 0 0.5px rgb(18 38 26 / 0.06),
+        0 20px 44px -14px rgb(18 38 26 / 0.3),
+        0 4px 12px -4px rgb(18 38 26 / 0.12);
+      transform-origin: top center;
+      opacity: 0;
+      transform: translateY(-4px) scale(0.92);
+      transition:
+        opacity 120ms ease-in,
+        transform 180ms var(--menu-ease),
+        overlay 180ms allow-discrete,
+        display 180ms allow-discrete;
+    }
+    select.field:open::picker(select) {
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity 180ms ease-out,
+        transform 340ms cubic-bezier(0.34, 1.4, 0.64, 1),
+        overlay 180ms allow-discrete,
+        display 180ms allow-discrete;
+    }
+    @starting-style {
+      select.field:open::picker(select) {
+        opacity: 0;
+        transform: translateY(-4px) scale(0.92);
+      }
+    }
+
+    select.field option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      min-height: 2.5rem;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.3;
+      color: var(--ink);
+      cursor: pointer;
+      transition: background-color 80ms;
+    }
+    select.field option:checked {
+      font-weight: 600;
+    }
+    select.field option::checkmark {
+      order: 2;
+      flex: none;
+      width: 0.9rem;
+      height: 0.9rem;
+    }
+    select.field option:not(:disabled):hover,
+    select.field option:not(:disabled):focus-visible {
+      background: color-mix(in srgb, var(--ink) 8%, transparent);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  select.field::picker(select),
+  select.field::picker-icon {
+    transition: opacity 100ms linear, overlay 100ms allow-discrete, display 100ms allow-discrete !important;
+    transform: none !important;
+  }
+}

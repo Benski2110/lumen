@@ -22,7 +22,8 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
   const [enabled] = useState(() => !prefersReducedMotion());
   if (!enabled) return <>{children}</>;
   return (
-    <ReactLenis root options={{ lerp: 0.09, anchors: true }}>
+    // A dropdown menu is a scrollable popup of its own: the wheel scrolls its list, not the page.
+    <ReactLenis root options={{ lerp: 0.09, anchors: true, prevent: (node) => !!node.closest?.("select") }}>
       <SyncScrollTrigger />
       {children}
     </ReactLenis>
