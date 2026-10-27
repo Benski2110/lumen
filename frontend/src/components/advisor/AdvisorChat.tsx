@@ -22,6 +22,7 @@ import { useAuth } from "@/lib/auth";
 import { chat, type ChatMessage, type ChatResult } from "@/lib/recommendations";
 import { useStudentPlan } from "@/lib/useStudentPlan";
 import { shareConcern, UsersError } from "@/lib/users";
+import { EclipseButton } from "@/components/ui/EclipseButton";
 
 type Turn = ChatMessage & { result?: ChatResult };
 
@@ -262,14 +263,7 @@ function Composer({
         }}
         aria-describedby={hint ? "advisor-hint" : undefined}
       />
-      <button
-        type="submit"
-        aria-label="Send"
-        className="grid size-10 shrink-0 place-items-center rounded-full bg-ink text-paper transition-[opacity,transform] duration-150 active:scale-[0.97] disabled:opacity-30"
-        disabled={busy || !draft.trim()}
-      >
-        <ArrowUp />
-      </button>
+      <EclipseButton type="submit" size="icon" aria-label="Send" className="shrink-0" disabled={busy || !draft.trim()} leftIcon={<ArrowUp />} />
     </form>
   );
 }
@@ -304,9 +298,9 @@ function Share({ turns }: { turns: Turn[] }) {
           <p className="text-sm font-semibold">Want your mentor to see this?</p>
           <p className="mt-0.5 text-[13px] text-mute">They can follow up in your next session.</p>
         </div>
-        <button type="button" className="btn" onClick={() => setOpen(true)}>
+        <EclipseButton variant="outline" onClick={() => setOpen(true)}>
           Share with my mentor
-        </button>
+        </EclipseButton>
       </div>
     );
 
@@ -350,12 +344,12 @@ function Share({ turns }: { turns: Turn[] }) {
         </p>
       )}
       <div className="flex gap-2">
-        <button type="submit" className="btn btn-primary" disabled={state.kind === "sending"}>
+        <EclipseButton type="submit" disabled={state.kind === "sending"}>
           {state.kind === "sending" ? "Sharing…" : "Share"}
-        </button>
-        <button type="button" className="btn" onClick={() => setOpen(false)}>
+        </EclipseButton>
+        <EclipseButton variant="outline" onClick={() => setOpen(false)}>
           Cancel
-        </button>
+        </EclipseButton>
       </div>
     </form>
   );

@@ -8,7 +8,6 @@
 // on narrow screens), and after an answer the way on to the next student waiting.
 
 import { AnimatePresence, motion } from "motion/react";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { initials, SidePanel, useWide } from "@/components/advising/AdvisorDashboard";
@@ -37,6 +36,7 @@ import {
 import SemesterGrid from "@/components/plan/SemesterGrid";
 
 import Concerns from "./Concerns";
+import { EclipseButton, EclipseLink } from "@/components/ui/EclipseButton";
 
 interface Row {
   student: Student<Saved>;
@@ -109,15 +109,9 @@ function DownloadPlan({ row }: { row: Row }) {
     );
   };
   return (
-    <button
-      type="button"
-      className="btn aria-disabled:cursor-not-allowed aria-disabled:opacity-45"
-      aria-disabled={!!reason}
-      title={reason ? `Available once the plan reaches graduation: ${reason}.` : "Download the degree plan (PDF)"}
-      onClick={download}
-    >
+    <EclipseButton variant="outline" aria-disabled={!!reason} title={reason ? `Available once the plan reaches graduation: ${reason}.` : "Download the degree plan (PDF)"} onClick={download}>
       Download plan
-    </button>
+    </EclipseButton>
   );
 }
 
@@ -156,14 +150,9 @@ function ExchangeReview({ row, onApprovals }: { row: Row; onApprovals: (a: Appro
           Exchange courses <span className="font-normal text-mute">· {pending.length ? `${pending.length} to check` : "all approved"}</span>
         </p>
         {pending.length > 1 && (
-          <button
-            type="button"
-            className="btn px-2.5 py-1 text-xs"
-            disabled={busy}
-            onClick={() => void send(pending.map((c) => ({ key: exchangeKey(c), counts: countsAs(c), approved: true })))}
-          >
+          <EclipseButton variant="outline" size="xs" disabled={busy} onClick={() => void send(pending.map((c) => ({ key: exchangeKey(c), counts: countsAs(c), approved: true })))}>
             Approve all
-          </button>
+          </EclipseButton>
         )}
       </div>
       <ul className="mt-2">
@@ -190,24 +179,14 @@ function ExchangeReview({ row, onApprovals }: { row: Row; onApprovals: (a: Appro
                     <span className="rounded-full border border-ok-line bg-ok-soft px-2.5 py-0.5 text-[12px] font-medium text-ok">
                       Approved {new Date(status.at).toLocaleDateString()}
                     </span>
-                    <button
-                      type="button"
-                      className="btn px-2.5 py-1 text-xs"
-                      disabled={busy}
-                      onClick={() => void send([{ ...item, approved: false }])}
-                    >
+                    <EclipseButton variant="outline" size="xs" disabled={busy} onClick={() => void send([{ ...item, approved: false }])}>
                       Undo
-                    </button>
+                    </EclipseButton>
                   </>
                 ) : (
-                  <button
-                    type="button"
-                    className="btn btn-primary px-2.5 py-1 text-xs"
-                    disabled={busy}
-                    onClick={() => void send([{ ...item, approved: true }])}
-                  >
+                  <EclipseButton size="xs" disabled={busy} onClick={() => void send([{ ...item, approved: true }])}>
                     Approve
-                  </button>
+                  </EclipseButton>
                 )}
               </span>
             </li>
@@ -303,12 +282,12 @@ function PlanReviewSection({ row, onReview }: { row: Row; onReview: (r: PlanRevi
         </p>
         {state === "submitted" && !returning && (
           <span className="flex gap-2">
-            <button type="button" className="btn btn-primary px-2.5 py-1 text-xs" disabled={busy} onClick={() => void decide("approve")}>
+            <EclipseButton size="xs" disabled={busy} onClick={() => void decide("approve")}>
               Approve plan
-            </button>
-            <button type="button" className="btn px-2.5 py-1 text-xs" disabled={busy} onClick={() => setReturning(true)}>
+            </EclipseButton>
+            <EclipseButton variant="outline" size="xs" disabled={busy} onClick={() => setReturning(true)}>
               Send back
-            </button>
+            </EclipseButton>
           </span>
         )}
       </div>
@@ -349,12 +328,12 @@ function PlanReviewSection({ row, onReview }: { row: Row; onReview: (r: PlanRevi
           </label>
           <MeetingFields value={call} onChange={setCall} />
           <span className="flex gap-2">
-            <button type="submit" className="btn btn-primary px-2.5 py-1 text-xs" disabled={busy || !comment.trim() || !meetingReady(call)}>
+            <EclipseButton size="xs" type="submit" disabled={busy || !comment.trim() || !meetingReady(call)}>
               Send back and call a meeting
-            </button>
-            <button type="button" className="btn px-2.5 py-1 text-xs" disabled={busy} onClick={() => setReturning(false)}>
+            </EclipseButton>
+            <EclipseButton variant="outline" size="xs" disabled={busy} onClick={() => setReturning(false)}>
               Cancel
-            </button>
+            </EclipseButton>
           </span>
         </form>
       )}
@@ -416,14 +395,15 @@ function StudentLine({ row, selected, onOpen }: { row: Row; selected: boolean; o
         </div>
       </div>
       {plan && (
-        <button
-          type="button"
-          className={`btn shrink-0 px-2.5 py-1 text-xs ${groupOf(row) === "review" && !selected ? "btn-primary" : ""}`}
+        <EclipseButton
+          variant={groupOf(row) === "review" && !selected ? "primary" : "outline"}
+          size="xs"
+          className="shrink-0"
           aria-expanded={selected}
           onClick={onOpen}
         >
           View plan
-        </button>
+        </EclipseButton>
       )}
     </div>
   );
@@ -465,9 +445,9 @@ function StudentDetail({
           </p>
         </div>
         {onClose && (
-          <button type="button" className="btn px-2.5 py-1 text-xs" onClick={onClose}>
+          <EclipseButton variant="outline" size="xs" onClick={onClose}>
             Close
-          </button>
+          </EclipseButton>
         )}
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
@@ -498,9 +478,9 @@ function StudentDetail({
             className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-ctl)] border border-ok-line bg-ok-soft px-4 py-3 text-sm text-ok"
           >
             <span>Answer saved. Next waiting: {next.student.name}.</span>
-            <button type="button" className="btn btn-primary px-3 py-1.5 text-xs" onClick={onNext}>
+            <EclipseButton size="sm" onClick={onNext}>
               Next student
-            </button>
+            </EclipseButton>
           </motion.div>
         )}
       </AnimatePresence>
@@ -603,9 +583,9 @@ export default function MentorDashboard() {
             <p className="max-w-xl text-base leading-relaxed text-mute">
               This dashboard is for peer mentors. To share your plan with your mentor, choose them on your profile.
             </p>
-            <Link href="/profile" className="btn btn-primary">
+            <EclipseLink href="/profile">
               Choose your mentor
-            </Link>
+            </EclipseLink>
           </div>
         )}
       </main>
@@ -680,9 +660,9 @@ export default function MentorDashboard() {
                         {toReview.length ? `${toReview.length} ${toReview.length === 1 ? "has" : "have"} something for you to review.` : "Nothing waiting for you."}
                       </p>
                       {toReview[0]?.plan && (
-                        <button type="button" className="btn btn-primary mt-5" onClick={() => setOpenId(toReview[0].student.id)}>
+                        <EclipseButton className="mt-5" onClick={() => setOpenId(toReview[0].student.id)}>
                           Start with {toReview[0].student.name}
-                        </button>
+                        </EclipseButton>
                       )}
                     </div>
                   </div>

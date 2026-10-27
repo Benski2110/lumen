@@ -6,6 +6,7 @@ import { termLabel } from "@/lib/plan";
 import { GRADES } from "@/lib/transcript/parse";
 import { scanToParsed, termProblems, type ScanField, type ScanResult, type ScanRow } from "@/lib/transcript/scan";
 import type { ParsedTranscript } from "@/lib/transcript/parse";
+import { EclipseButton } from "@/components/ui/EclipseButton";
 
 interface Props {
   scan: ScanResult;
@@ -157,20 +158,15 @@ export default function ScanReview({ scan, onDone, onCancel }: Props) {
             against the transcript
           </label>
           <div className="flex gap-2">
-            <button type="button" className="btn" onClick={() => dialogRef.current?.close()}>
+            <EclipseButton variant="outline" onClick={() => dialogRef.current?.close()}>
               Cancel
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={!checked}
-              onClick={() => {
+            </EclipseButton>
+            <EclipseButton disabled={!checked} onClick={() => {
                 dialogRef.current?.close();
                 onDone(scanToParsed(rows, scan.careerEarned));
-              }}
-            >
+              }}>
               Continue
-            </button>
+            </EclipseButton>
           </div>
         </footer>
       </div>

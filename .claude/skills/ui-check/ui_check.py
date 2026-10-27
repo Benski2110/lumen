@@ -137,7 +137,7 @@ with sync_playwright() as p:
     code = "ARB1201"  # a course the flow above never plans
     pg.fill("input[aria-label='Completed course']", code)
     pg.select_option("select[aria-label='Grade']", "B")
-    pg.click("form button:text-is('Add')")
+    pg.locator("form").get_by_role("button", name="Add", exact=True).click()
     pg.locator(f"select[aria-label='Grade for {code}']").wait_for(timeout=5000)
     pg.wait_for_timeout(1500)
     assert listed(code) == 0, f"{code} passed but is still listed"

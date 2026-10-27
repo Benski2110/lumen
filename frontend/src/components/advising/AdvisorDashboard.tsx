@@ -7,7 +7,6 @@
 // open student's form and plan on the right (a side panel on narrow screens), and after an answer
 // the way on to the next student waiting.
 
-import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -25,6 +24,7 @@ import { draftForm, formDetails, signedForm } from "@/lib/prereg";
 import { listAdvisees, removeAdvisee, setClearance, type Advisee, type Clearance, type ClearanceAnswer, type Meeting } from "@/lib/users";
 
 import ClearanceForm from "./ClearanceForm";
+import { EclipseButton, EclipseLink } from "@/components/ui/EclipseButton";
 
 export interface Row {
   student: Advisee<Saved>;
@@ -171,15 +171,16 @@ function StudentLine({ row, selected, onOpen }: { row: Row; selected: boolean; o
           <StatusChip row={row} />
         </div>
       </div>
-      <button
-        type="button"
-        className={`btn shrink-0 px-2.5 py-1 text-xs ${primary && !selected ? "btn-primary" : ""}`}
+      <EclipseButton
+        variant={primary && !selected ? "primary" : "outline"}
+        size="xs"
+        className="shrink-0"
         aria-expanded={selected}
         onClick={onOpen}
         disabled={!row.student.plan?.data?.plan}
       >
         {actionLabel(row)}
-      </button>
+      </EclipseButton>
     </div>
   );
 }
@@ -285,9 +286,9 @@ function StudentDetail({
           </p>
         </div>
         {onClose && (
-          <button type="button" className="btn px-2.5 py-1 text-xs" onClick={onClose}>
+          <EclipseButton variant="outline" size="xs" onClick={onClose}>
             Close
-          </button>
+          </EclipseButton>
         )}
       </div>
       {error && (
@@ -326,9 +327,9 @@ function StudentDetail({
             className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-ctl)] border border-ok-line bg-ok-soft px-4 py-3 text-sm text-ok"
           >
             <span>Answer saved. Next waiting: {next.student.name}.</span>
-            <button type="button" className="btn btn-primary px-3 py-1.5 text-xs" onClick={onNext}>
+            <EclipseButton size="sm" onClick={onNext}>
               Next student
-            </button>
+            </EclipseButton>
           </motion.div>
         )}
       </AnimatePresence>
@@ -503,9 +504,9 @@ export default function AdvisorDashboard() {
         ) : (
           <div className="mt-8 flex flex-col items-start gap-5">
             <p className="max-w-xl text-base leading-relaxed text-mute">This dashboard is for AUI advisors. Choose your advisor on your profile.</p>
-            <Link href="/profile" className="btn btn-primary">
+            <EclipseLink href="/profile">
               Open your profile
-            </Link>
+            </EclipseLink>
           </div>
         )}
       </main>
@@ -599,9 +600,9 @@ export default function AdvisorDashboard() {
                         {ready.length ? `${ready.length} ${ready.length === 1 ? "is" : "are"} ready for you to clear.` : "Nobody is waiting for you."}
                       </p>
                       {ready[0] && (
-                        <button type="button" className="btn btn-primary mt-5" onClick={() => setOpenId(ready[0].student.id)}>
+                        <EclipseButton className="mt-5" onClick={() => setOpenId(ready[0].student.id)}>
                           Start with {ready[0].student.name}
-                        </button>
+                        </EclipseButton>
                       )}
                     </div>
                   </div>

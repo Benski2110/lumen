@@ -8,6 +8,7 @@ import { useState } from "react";
 import type { Course, Plan } from "@/lib/audit";
 import { cumulative, EXPECTED_GRADES, formatGpa, gpaOf, neededGpa, projected, tally } from "@/lib/gpa";
 import { termKey, termLabel } from "@/lib/plan";
+import { EclipseButton } from "@/components/ui/EclipseButton";
 
 interface Props {
   plan: Plan;
@@ -137,9 +138,9 @@ export default function GpaPanel({ plan, catalog }: Props) {
       </div>
 
       {Object.keys(expected).length > 0 && (
-        <button type="button" className="btn mt-5 px-3 py-1.5 text-xs" onClick={() => setExpected({})}>
+        <EclipseButton variant="outline" size="sm" className="mt-5" onClick={() => setExpected({})}>
           Clear expected grades
-        </button>
+        </EclipseButton>
       )}
     </section>
   );

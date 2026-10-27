@@ -3,10 +3,10 @@
 // An advisor's Profile card: how many of their students are ready to clear, not ready yet and
 // cleared, with the way to the dashboard (in place of a student's saved-plan card).
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { loadRows, standing, type Row } from "./AdvisorDashboard";
+import { EclipseLink } from "@/components/ui/EclipseButton";
 
 export default function AdvisorStudentsCard({ token }: { token: string }) {
   const [rows, setRows] = useState<Row[] | null>(null);
@@ -49,9 +49,9 @@ export default function AdvisorStudentsCard({ token }: { token: string }) {
         </dl>
       )}
       <div className="mt-auto pt-8">
-        <Link href="/advising" className="btn btn-primary">
+        <EclipseLink href="/advising">
           Open advisor dashboard
-        </Link>
+        </EclipseLink>
       </div>
     </section>
   );

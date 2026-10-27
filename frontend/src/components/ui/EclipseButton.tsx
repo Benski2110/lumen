@@ -22,7 +22,7 @@ import * as React from "react";
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from "motion/react";
 
 type Variant = "primary" | "outline" | "ghost" | "soft" | "destructive" | "gold" | "panel";
-type Size = "default" | "sm" | "lg" | "icon" | "nav";
+type Size = "default" | "sm" | "xs" | "lg" | "icon" | "nav";
 
 interface Look {
   /** The label. `children` works too. */
@@ -42,7 +42,7 @@ type Taken = "onDrag" | "onDragStart" | "onDragEnd" | "onAnimationStart" | "styl
 // `base` is the resting look; `overlay` is what shows inside the circle (the colours swap).
 const VARIANTS: Record<Variant, { base: string; overlay: string; ring: string }> = {
   primary: { base: "bg-ink text-paper border-ink", overlay: "bg-paper text-ink", ring: "focus-visible:ring-ink" },
-  outline: { base: "bg-transparent text-ink border-line", overlay: "bg-ink text-paper", ring: "focus-visible:ring-ink" },
+  outline: { base: "bg-card text-ink border-line", overlay: "bg-ink text-paper", ring: "focus-visible:ring-ink" },
   ghost: { base: "bg-transparent text-mute border-transparent", overlay: "bg-tint text-ink", ring: "focus-visible:ring-ink" },
   soft: { base: "bg-tint text-ink border-transparent", overlay: "bg-ink text-paper", ring: "focus-visible:ring-ink" },
   destructive: { base: "bg-danger text-paper border-danger", overlay: "bg-card text-danger", ring: "focus-visible:ring-danger" },
@@ -53,6 +53,7 @@ const VARIANTS: Record<Variant, { base: string; overlay: string; ring: string }>
 const SIZES: Record<Size, string> = {
   default: "h-10 px-5 text-sm font-semibold",
   sm: "h-8 px-3.5 text-xs font-semibold",
+  xs: "h-7 px-3 text-xs font-semibold", // dense rows and lists
   lg: "h-12 px-7 text-base font-semibold",
   icon: "h-10 w-10 p-0 text-sm font-semibold",
   nav: "h-8 px-3.5 text-[13px] font-medium", // the top bar's links

@@ -25,6 +25,7 @@ import { parseTranscript, type ParsedTranscript, type TranscriptCourse } from "@
 import { readPdfPieces, ScannedPdfError, TranscriptFileError } from "@/lib/transcript/read";
 import { readScan, type ScanResult } from "@/lib/transcript/scan";
 import ScanReview from "./ScanReview";
+import { EclipseButton } from "@/components/ui/EclipseButton";
 
 interface Props {
   plan: Plan;
@@ -228,9 +229,9 @@ export default function TranscriptImport({ plan, catalog, onImport, allowSummer 
           aria-label="Transcript PDF"
           onChange={(e) => void choose(e.target.files?.[0])}
         />
-        <button type="button" className="btn px-2.5 py-1" disabled={busy} onClick={() => fileRef.current?.click()}>
+        <EclipseButton variant="outline" size="xs" disabled={busy} onClick={() => fileRef.current?.click()}>
           {busy ? (progress ?? "Reading…") : "Import transcript"}
-        </button>
+        </EclipseButton>
         <span className="text-[11px] text-mute">AUI transcript (PDF, or a scan of the official copy), read in your browser</span>
       </div>
       {error && (
@@ -501,12 +502,12 @@ export default function TranscriptImport({ plan, catalog, onImport, allowSummer 
             </div>
 
             <footer className="flex items-center justify-end gap-3 border-t border-line px-6 py-4">
-              <button type="button" className="btn" onClick={close} disabled={planning}>
+              <EclipseButton variant="outline" onClick={close} disabled={planning}>
                 Cancel
-              </button>
-              <button type="button" className="btn btn-primary" onClick={() => void apply()} disabled={planning}>
+              </EclipseButton>
+              <EclipseButton onClick={() => void apply()} disabled={planning}>
                 {planning ? "Planning…" : "Add to plan"}
-              </button>
+              </EclipseButton>
             </footer>
           </div>
         )}

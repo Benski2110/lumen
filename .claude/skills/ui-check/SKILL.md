@@ -153,7 +153,13 @@ only); they are still real selects, so `select_option` works.
 users services, web app on :3000). `components/ui/EclipseButton.tsx` (adapted from 21st.dev, see
 docs/THIRD_PARTY.md; `EclipseButton` is a button, `EclipseLink` a real Next.js link) is the planner
 header's Add semester, Fix problems and Download plan, the send-to-mentor button, the sign-in/create-account
-button, Home's two hero buttons and the top bar's Planner and Ask Lumen links. A mouse over it opens an inverted circle
+button, Home's two hero buttons, the top bar's Planner and Ask Lumen links, and every other `.btn` button
+and button-styled link in the app (user's request, 2026-10-27; sizes `xs`/`sm`/default/`lg`/`icon`, variants
+`primary`, `outline` (the old white `.btn`), `panel` on the green panel, `gold`). A test (`eclipse-usage.test.ts`)
+keeps the plain `.btn` class to Home's demo buttons and Profile's baccalaureate choices. Left plain on
+purpose: tabs, category chips and the sign-in/create switch, text-style links and ✕ / + icon buttons in
+lists (dozens per screen), the account avatar and its menu rows, the top bar's Menu toggle (its label is
+animated by GSAP) and cards that act as buttons. A mouse over it opens an inverted circle
 that follows the pointer and leans the button; the check reads the computed clip-path and transform.
 The label is drawn twice (the copy is `aria-hidden`), so find these by role and name
 (`get_by_role("button"|"link", name=...)`), not by exact text; `aria-disabled` ones stay inactive. Home also

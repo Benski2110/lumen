@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -26,6 +25,7 @@ import { Enter, Stagger, Words } from "@/components/motion/Enter";
 import { ROLE_LABEL } from "@/components/shell/AccountMenu";
 
 import ExchangeCourses from "./ExchangeCourses";
+import { EclipseButton, EclipseLink } from "@/components/ui/EclipseButton";
 
 interface PlanFacts {
   program: string | null;
@@ -349,9 +349,9 @@ export default function Profile() {
         {user.role === "mentor" && (
           <section className="flex flex-wrap items-center justify-between gap-4 card p-6 md:col-span-2 md:p-8">
             <p className="text-sm text-mute">Students who choose you as their mentor appear on your dashboard.</p>
-            <Link href="/mentor" className="btn btn-primary">
+            <EclipseLink href="/mentor">
               Open mentor dashboard
-            </Link>
+            </EclipseLink>
           </section>
         )}
         <section aria-labelledby="account-h" className="card p-6 md:p-8">
@@ -396,22 +396,18 @@ export default function Profile() {
               </p>
             )}
             <div className="flex items-center gap-4">
-              <button type="submit" className="btn btn-primary" disabled={unchanged || !name.trim() || !idValid || saved === "saving"}>
+              <EclipseButton type="submit" disabled={unchanged || !name.trim() || !idValid || saved === "saving"}>
                 Save
-              </button>
+              </EclipseButton>
               {saved === "done" && <span role="status" className="text-xs text-mute">Saved</span>}
             </div>
           </form>
-          <button
-            type="button"
-            className="btn mt-8"
-            onClick={() => {
+          <EclipseButton variant="outline" className="mt-8" onClick={() => {
               logout();
               router.replace("/login");
-            }}
-          >
+            }}>
             Sign out
-          </button>
+          </EclipseButton>
         </section>
 
         {advisor ? (
@@ -443,9 +439,9 @@ export default function Profile() {
               </dl>
             )}
             <div className="mt-auto pt-8">
-              <Link href="/planner" className="btn">
+              <EclipseLink variant="outline" href="/planner">
                 Open planner
-              </Link>
+              </EclipseLink>
             </div>
           </section>
         )}

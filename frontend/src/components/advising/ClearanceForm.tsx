@@ -11,6 +11,7 @@ import MeetingFields, { MeetingLine } from "@/components/meetings/MeetingFields"
 import { EMPTY_MEETING, meetingReady, meetingWhen } from "@/lib/meetings";
 import { formCredits, type FormRow, type PreregForm } from "@/lib/prereg";
 import type { Meeting, MeetingIn } from "@/lib/users";
+import { EclipseButton } from "@/components/ui/EclipseButton";
 
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString() : "");
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
@@ -111,22 +112,22 @@ export default function ClearanceForm({ form, state, comment, meeting, blocker, 
           <div className="flex flex-wrap items-center gap-3">
             <span className="rounded-full border border-ok-line bg-ok-soft px-2.5 py-0.5 text-[12px] font-medium text-ok">Approved</span>
             {onDownload && (
-              <button type="button" className="btn btn-primary px-3 py-1.5 text-xs" onClick={onDownload}>
+              <EclipseButton size="sm" onClick={onDownload}>
                 Download form
-              </button>
+              </EclipseButton>
             )}
-            <button type="button" className="btn px-3 py-1.5 text-xs" disabled={busy} onClick={onUndo}>
+            <EclipseButton variant="outline" size="sm" disabled={busy} onClick={onUndo}>
               Withdraw approval
-            </button>
+            </EclipseButton>
           </div>
         ) : state === "denied" ? (
           <div className="flex flex-col gap-2.5">
             <div className="flex flex-wrap items-center gap-3">
               <span className="rounded-full border border-line bg-paper px-2.5 py-0.5 text-[12px] font-medium text-mute">Denied</span>
               <span className="text-sm text-mute">“{comment}” · waiting for the student to change the semester</span>
-              <button type="button" className="btn px-3 py-1.5 text-xs" disabled={busy} onClick={onUndo}>
+              <EclipseButton variant="outline" size="sm" disabled={busy} onClick={onUndo}>
                 Undo
-              </button>
+              </EclipseButton>
             </div>
             {meeting?.about === "form" && (
               <MeetingLine starts={meetingWhen(meeting.starts_at)} place={meeting.place} confirmed={meeting.status === "confirmed"} />
@@ -146,29 +147,23 @@ export default function ClearanceForm({ form, state, comment, meeting, blocker, 
             </label>
             <MeetingFields value={call} onChange={setCall} />
             <span className="flex gap-2">
-              <button type="submit" className="btn btn-primary px-3 py-1.5 text-xs" disabled={busy || !ready}>
+              <EclipseButton size="sm" type="submit" disabled={busy || !ready}>
                 Deny and call a meeting
-              </button>
-              <button type="button" className="btn px-3 py-1.5 text-xs" onClick={() => setDenying(false)}>
+              </EclipseButton>
+              <EclipseButton variant="outline" size="sm" onClick={() => setDenying(false)}>
                 Cancel
-              </button>
+              </EclipseButton>
             </span>
           </form>
         ) : (
           <div className="flex flex-wrap items-center gap-3">
             {state === "changed" && <span className="text-sm text-warn">The semester has changed since you last answered.</span>}
-            <button
-              type="button"
-              className="btn btn-primary px-3 py-1.5 text-xs aria-disabled:cursor-not-allowed aria-disabled:opacity-45"
-              aria-disabled={!!blocker || busy}
-              title={blocker ?? "Approve the form and clear the student to register"}
-              onClick={() => !blocker && !busy && onApprove()}
-            >
+            <EclipseButton size="sm" aria-disabled={!!blocker || busy} title={blocker ?? "Approve the form and clear the student to register"} onClick={() => !blocker && !busy && onApprove()}>
               Approve form
-            </button>
-            <button type="button" className="btn px-3 py-1.5 text-xs" disabled={busy} onClick={() => setDenying(true)}>
+            </EclipseButton>
+            <EclipseButton variant="outline" size="sm" disabled={busy} onClick={() => setDenying(true)}>
               Deny…
-            </button>
+            </EclipseButton>
             {blocker && <span className="text-sm text-mute">{blocker}</span>}
           </div>
         )}

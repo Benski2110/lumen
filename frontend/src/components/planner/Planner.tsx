@@ -68,6 +68,7 @@ import RetakeNotice from "./RetakeNotice";
 import TakenColumn from "./TakenColumn";
 import TermColumn from "./TermColumn";
 import WhatIfPanel from "./WhatIfPanel";
+import { EclipseButton } from "@/components/ui/EclipseButton";
 
 gsap.registerPlugin(Flip);
 
@@ -621,9 +622,9 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
                     Choose a specialization and placements, record any completed courses, then add
                     the next semester and fill it from <strong className="text-ink">Still needed</strong>.
                   </p>
-                  <button type="button" className="btn btn-primary mt-6 self-start" onClick={addSemester}>
+                  <EclipseButton className="mt-6 self-start" onClick={addSemester}>
                     Add {termLabel(start)}
-                  </button>
+                  </EclipseButton>
                 </div>
               </YearRow>
             )}

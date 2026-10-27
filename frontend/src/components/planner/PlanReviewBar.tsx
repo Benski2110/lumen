@@ -5,10 +5,9 @@
 // Once approved, it shows the advisor's clearance for the next semester (A61). A meeting the mentor
 // or advisor called (sending the plan back, denying the form) shows below, to confirm (A65).
 
-import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { EclipseButton } from "@/components/ui/EclipseButton";
+import { EclipseButton, EclipseLink } from "@/components/ui/EclipseButton";
 import type { Course, Plan } from "@/lib/audit";
 import { useAuth } from "@/lib/auth";
 import { clearanceState, nextSemester } from "@/lib/clearance";
@@ -37,8 +36,6 @@ interface Props {
 }
 
 const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
-
-const ACTION = "btn border-on-panel/30 bg-transparent px-2.5 py-1 text-xs text-on-panel hover:border-on-panel aria-disabled:cursor-not-allowed aria-disabled:opacity-45";
 
 export default function PlanReviewBar({ state, plan, earnedCredits, readyReason, catalog }: Props) {
   const { token, user } = useAuth();
@@ -81,9 +78,9 @@ export default function PlanReviewBar({ state, plan, earnedCredits, readyReason,
   if (!mentor.data && status === "none") {
     text = "Freshmen and sophomores send their plan to a peer mentor for approval.";
     action = (
-      <Link href="/profile" className={ACTION}>
+      <EclipseLink href="/profile" variant="panel" size="sm">
         Choose a mentor
-      </Link>
+      </EclipseLink>
     );
   } else if (status === "none") {
     text = readyReason ? `Send your plan to ${who} once it reaches graduation.` : `Your plan is ready for ${who} to approve.`;
@@ -91,9 +88,9 @@ export default function PlanReviewBar({ state, plan, earnedCredits, readyReason,
   } else if (status === "submitted") {
     text = `Sent to ${who} on ${day(review.data!.submitted_at)} · waiting for approval`;
     action = (
-      <button type="button" className={ACTION} disabled={busy} onClick={() => withdraw.mutate()}>
+      <EclipseButton variant="panel" size="sm" disabled={busy} onClick={() => withdraw.mutate()}>
         Withdraw
-      </button>
+      </EclipseButton>
     );
   } else if (status === "approved") {
     text = `✓ Approved by ${who} on ${day(review.data!.reviewed_at ?? review.data!.submitted_at)}`;
@@ -121,9 +118,9 @@ export default function PlanReviewBar({ state, plan, earnedCredits, readyReason,
       const signed = answer.status === "cleared" ? answer.clearance : null;
       if (signed?.payload && signed.signature) {
         action = (
-          <button
-            type="button"
-            className={ACTION}
+          <EclipseButton
+            variant="panel"
+            size="sm"
             onClick={async () => {
               const [{ downloadPreregForm }, { signedForm }] = await Promise.all([
                 import("@/lib/export/preregPdf"),
@@ -137,7 +134,7 @@ export default function PlanReviewBar({ state, plan, earnedCredits, readyReason,
             }}
           >
             Download form
-          </button>
+          </EclipseButton>
         );
       }
     }
@@ -186,9 +183,9 @@ export default function PlanReviewBar({ state, plan, earnedCredits, readyReason,
           {m.status === "confirmed" ? (
             <span className="text-on-panel">✓ You confirmed</span>
           ) : (
-            <button type="button" className={ACTION} disabled={confirm.isPending} onClick={() => confirm.mutate(m.id)}>
+            <EclipseButton variant="panel" size="sm" disabled={confirm.isPending} onClick={() => confirm.mutate(m.id)}>
               {confirm.isPending ? "Confirming…" : "Confirm I’ll come"}
-            </button>
+            </EclipseButton>
           )}
         </div>
       ))}

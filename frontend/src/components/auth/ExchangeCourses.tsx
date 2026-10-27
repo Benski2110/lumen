@@ -28,6 +28,7 @@ import {
   type Approval,
   type SavedPlanRecord,
 } from "@/lib/users";
+import { EclipseButton } from "@/components/ui/EclipseButton";
 
 interface Loaded {
   record: SavedPlanRecord<Saved> | null;
@@ -206,26 +207,16 @@ export default function ExchangeCourses({ token }: { token: string }) {
                       Pending mentor check
                     </span>
                   )}
-                  <button
-                    type="button"
-                    className="btn px-2.5 py-1 text-xs"
-                    disabled={saving}
-                    onClick={() => {
+                  <EclipseButton variant="outline" size="xs" disabled={saving} onClick={() => {
                       setError(null);
                       setEditing(key);
                       setDraft(fromEntry(c));
-                    }}
-                  >
+                    }}>
                     Change
-                  </button>
-                  <button
-                    type="button"
-                    className="btn px-2.5 py-1 text-xs"
-                    disabled={saving}
-                    onClick={() => plan && void save(removeExchange(plan, key))}
-                  >
+                  </EclipseButton>
+                  <EclipseButton variant="outline" size="xs" disabled={saving} onClick={() => plan && void save(removeExchange(plan, key))}>
                     Remove
-                  </button>
+                  </EclipseButton>
                 </div>
               </li>
             );
@@ -237,17 +228,13 @@ export default function ExchangeCourses({ token }: { token: string }) {
       )}
 
       {plan && !draft && (
-        <button
-          type="button"
-          className="btn mt-5"
-          onClick={() => {
+        <EclipseButton variant="outline" className="mt-5" onClick={() => {
             setError(null);
             setEditing(null);
             setDraft(blank(entries.at(-1)?.exchange.school));
-          }}
-        >
+          }}>
           Add an exchange course
-        </button>
+        </EclipseButton>
       )}
 
       {plan && draft && (
@@ -304,21 +291,16 @@ export default function ExchangeCourses({ token }: { token: string }) {
             </label>
           )}
           <div className="flex items-end gap-3 sm:col-span-2 lg:col-span-4">
-            <button type="submit" className="btn btn-primary" disabled={saving}>
+            <EclipseButton type="submit" disabled={saving}>
               {editing ? "Save changes" : "Add course"}
-            </button>
-            <button
-              type="button"
-              className="btn"
-              disabled={saving}
-              onClick={() => {
+            </EclipseButton>
+            <EclipseButton variant="outline" disabled={saving} onClick={() => {
                 setDraft(null);
                 setEditing(null);
                 setError(null);
-              }}
-            >
+              }}>
               Cancel
-            </button>
+            </EclipseButton>
             {editing && (
               <span className="text-xs text-mute">Changing what it counts as sends it back to your mentor.</span>
             )}

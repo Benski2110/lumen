@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { whatIf, type Course, type Plan, type PlanChange, type WhatIfChange } from "@/lib/audit";
 import { applyChanges, termKey, termLabel } from "@/lib/plan";
+import { EclipseButton } from "@/components/ui/EclipseButton";
 
 type Kind = WhatIfChange["type"];
 
@@ -157,9 +158,9 @@ export default function WhatIfPanel({ plan, catalog, specializations, allowSumme
         )}
 
         {error && <p className="text-xs text-danger">{error}</p>}
-        <button type="submit" className="btn">
+        <EclipseButton variant="outline" type="submit">
           Add change
-        </button>
+        </EclipseButton>
       </form>
 
       {changes.length > 0 && (
@@ -179,14 +180,9 @@ export default function WhatIfPanel({ plan, catalog, specializations, allowSumme
               </li>
             ))}
           </ul>
-          <button
-            type="button"
-            className="btn btn-primary mt-4 w-full"
-            disabled={run.isPending}
-            onClick={() => run.mutate({ plan, changes })}
-          >
+          <EclipseButton className="mt-4 w-full" disabled={run.isPending} onClick={() => run.mutate({ plan, changes })}>
             {run.isPending ? "Re-planning…" : "Run scenario"}
-          </button>
+          </EclipseButton>
         </>
       )}
 
@@ -224,14 +220,9 @@ export default function WhatIfPanel({ plan, catalog, specializations, allowSumme
                 </tbody>
               </table>
               <ChangeList changes={scenario.changes} asked={asked} />
-              <button
-                type="button"
-                className="btn btn-primary mt-4 w-full"
-                disabled={stale}
-                onClick={apply}
-              >
+              <EclipseButton className="mt-4 w-full" disabled={stale} onClick={apply}>
                 Apply to my plan
-              </button>
+              </EclipseButton>
               <p className="mt-2 text-[11px] leading-relaxed text-mute">
                 Applies the removals and moves, and courses you added. Courses marked “to
                 plan” are left for you; they will show in Still needed.

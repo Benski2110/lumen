@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { Enter, Words } from "@/components/motion/Enter";
 import { readFormKeywords } from "@/lib/prereg";
 import { getForm, verifyForm, type FormPayload, type FormRecord, UsersError } from "@/lib/users";
+import { EclipseButton } from "@/components/ui/EclipseButton";
 
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString() : "—");
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
@@ -143,9 +144,9 @@ export default function VerifyForm({ code: initial }: { code?: string }) {
             <span className="eyebrow">Verification code</span>
             <input className="field uppercase" placeholder="e.g. 7KQ2M-9XD4R" value={code} onChange={(e) => setCode(e.target.value)} />
           </label>
-          <button type="submit" className="btn btn-primary" disabled={!code.trim() || lookup === "loading"}>
+          <EclipseButton type="submit" disabled={!code.trim() || lookup === "loading"}>
             {lookup === "loading" ? "Checking…" : "Check code"}
-          </button>
+          </EclipseButton>
         </form>
         {lookup === "missing" &&
           banner("danger", "No approved form has this code.", "The code is wrong, or the approval was withdrawn or replaced by a newer form.")}
