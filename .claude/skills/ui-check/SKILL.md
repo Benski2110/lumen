@@ -136,6 +136,27 @@ already taken are always open (user's request, 2026-10-27, no Show/Hide): a "Com
 above the card and a "Taken" line per year above its semesters. A check that changes setup on a plan
 with semesters clicks "Edit" first; read the choices from the summary line.
 
+## Plan settings (three cards, auto-scroll)
+
+`uv run --with playwright python .claude/skills/ui-check/settings_check.py <scratch-dir>` (audit and
+users services, web app on :3000). Plan settings is three cards (Degree, Schedule, Placements), each
+with a tick once filled in (`lib/setup.ts`): Degree when its dropdowns are chosen (specialization and
+minor when the program has them), Schedule from the start (valid first semester and year), Placements
+once something is ticked or "None of these apply" is. When the third tick appears the page glides on
+to the semesters, once; the check covers both orders, reload, edits and clearing the year. The
+dropdowns are Apple-style menus in Chrome/Edge/Safari 27 (customizable select, desktop pointers
+only); they are still real selects, so `select_option` works.
+
+## Eclipse buttons
+
+`uv run --with playwright python .claude/skills/ui-check/eclipse_check.py <scratch-dir>` (audit and
+users services, web app on :3000). `components/ui/EclipseButton.tsx` (adapted from 21st.dev, see
+docs/THIRD_PARTY.md) is the planner header's Add semester, Fix problems and Download plan, the
+send-to-mentor button and the sign-in/create-account button. A mouse over it opens an inverted circle
+that follows the pointer and leans the button; the check reads the computed clip-path and transform.
+The label is drawn twice (the copy is `aria-hidden`), so find these buttons by role and name
+(`get_by_role("button", name=...)`), not by exact text; `aria-disabled` ones stay inactive.
+
 ## GPA (header, taken semesters, GPA tab)
 
 `uv run --with playwright python .claude/skills/ui-check/gpa_check.py <scratch-dir>`. A student with

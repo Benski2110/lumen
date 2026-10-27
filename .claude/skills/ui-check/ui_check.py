@@ -75,7 +75,7 @@ with sync_playwright() as p:
     pg.screenshot(path=f"{out}/suggested.png", full_page=True)
     step(f"Suggest courses -> {suggested} suggestions, Add all -> valid")
 
-    pg.click("button:text-is('Add semester')")
+    pg.get_by_role("button", name="Add semester").click()
     spring = semester(pg, "Spring 2027")
     spring.wait_for(timeout=5000)
     # Drag a course whose prerequisite is not planned yet: a realistic manual mistake.

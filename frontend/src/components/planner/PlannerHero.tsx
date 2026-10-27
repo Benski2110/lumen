@@ -3,7 +3,7 @@ import { Enter, Stagger, Words } from "@/components/motion/Enter";
 import type { Plan, ValidationResult } from "@/lib/audit";
 import { areaTag, byAreaOrder } from "@/lib/areas";
 import { termLabel } from "@/lib/plan";
-
+import { EclipseButton } from "@/components/ui/EclipseButton";
 
 interface Props {
   plan: Plan;
@@ -82,32 +82,22 @@ export default function PlannerHero(props: Props) {
             {props.review}
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
-            <button
-              type="button"
-              className="btn border-gold bg-gold text-on-gold hover:opacity-85"
-              onClick={props.onAddSemester}
-            >
-              Add semester
-            </button>
-            <button
-              type="button"
-              className="btn border-on-panel/30 bg-transparent text-on-panel hover:border-on-panel"
+            <EclipseButton variant="gold" text="Add semester" onClick={props.onAddSemester} />
+            <EclipseButton
+              variant="panel"
+              text={props.fixing ? "Fixing…" : "Fix problems"}
               disabled={props.busy || plan.terms.length === 0}
               onClick={props.onFix}
               title="Fix prerequisite and load problems, moving as little as possible"
-            >
-              {props.fixing ? "Fixing…" : "Fix problems"}
-            </button>
-            <button
-              type="button"
-              className="btn border-on-panel/30 bg-transparent text-on-panel hover:border-on-panel aria-disabled:cursor-not-allowed aria-disabled:opacity-45"
+            />
+            <EclipseButton
+              variant="panel"
+              text="Download plan"
               // aria-disabled rather than disabled, so the reason in the title still shows on hover.
               aria-disabled={!!props.exportReason}
               onClick={() => !props.exportReason && props.onExport()}
               title={props.exportReason ? `Available once the plan reaches graduation: ${props.exportReason}.` : "Download the degree plan (PDF)"}
-            >
-              Download plan
-            </button>
+            />
           </div>
         </div>
 

@@ -13,6 +13,7 @@ import { EASE } from "@/components/motion/Enter";
 import { useAuth } from "@/lib/auth";
 import { nextPath } from "@/lib/redirect";
 import type { Role } from "@/lib/users";
+import { EclipseButton } from "@/components/ui/EclipseButton";
 
 export type Mode = "signin" | "create";
 
@@ -232,9 +233,13 @@ export default function AuthForm({ onMode }: { onMode?: (mode: Mode) => void }) 
             </motion.p>
           )}
 
-          <button type="submit" className="btn btn-primary mt-1 w-full justify-center py-3" disabled={busy}>
-            {busy ? "One moment…" : create ? "Create account" : "Sign in"}
-          </button>
+          <EclipseButton
+            type="submit"
+            size="lg"
+            className="mt-1 w-full"
+            isLoading={busy}
+            text={busy ? "One moment…" : create ? "Create account" : "Sign in"}
+          />
         </form>
       </div>
     </MotionConfig>

@@ -8,6 +8,7 @@
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { EclipseButton } from "@/components/ui/EclipseButton";
 import type { Course, Plan } from "@/lib/audit";
 import { useAuth } from "@/lib/auth";
 import { clearanceState, nextSemester } from "@/lib/clearance";
@@ -65,15 +66,14 @@ export default function PlanReviewBar({ state, plan, earnedCredits, readyReason,
   const status = reviewState(review.data, plan);
   const busy = send.isPending || withdraw.isPending;
   const sendButton = (label: string) => (
-    <button
-      type="button"
-      className={ACTION}
+    <EclipseButton
+      variant="panel"
+      size="sm"
+      text={send.isPending ? "Sending…" : label}
       aria-disabled={!!readyReason || busy}
       title={readyReason ? `Available once the plan reaches graduation: ${readyReason}.` : `Send the plan to ${who} for approval`}
       onClick={() => !readyReason && !busy && send.mutate()}
-    >
-      {send.isPending ? "Sending…" : label}
-    </button>
+    />
   );
 
   let text: React.ReactNode;
