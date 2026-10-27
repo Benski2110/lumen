@@ -9,10 +9,12 @@ Each answer is grounded in what the service can vouch for, given to the model as
 - the student's plan as the audit service checks it (program, credits, problems, unmet
   requirements, last semester);
 - the passages nearest to the question: course descriptions and program rules from the
-  student's edition, the academic regulations of the catalog in force, the calendar (A64).
+  student's edition, the academic regulations of the catalog in force, the calendar (A64), the
+  Student Handbook (fees, housing, services, student life, conduct and attendance; A66).
 
 The model is told to answer only from them and to say when a question needs a rule Lumen does
-not have (fees, for example), pointing the student to their mentor instead of guessing.
+not have (a scholarship decision, for example), pointing the student to their mentor instead of
+guessing.
 
 The reply is plain text and untrusted: a course code it names that is not in the catalog
 gets a visible note. Without the model, the reply says so and offers the plan facts.
@@ -36,9 +38,11 @@ log = logging.getLogger("recommendations.chat")
 COURSE_CODE = re.compile(r"\b([A-Z]{3})\s?(\d{4})\b")
 HISTORY = 8  # most recent messages sent to the model; older ones are dropped
 NAMED = 3  # courses named by the student that get KEY FACTS
-PASSAGES = 6  # passages given as context, besides the named courses
-PER_KIND = {"course": 4, "program": 2, "rule": 3, "calendar": 1}  # candidates searched per kind
-EXCERPT = {"course": 400, "program": 900, "rule": 1100}  # characters; calendars go in whole
+PASSAGES = 8  # passages given as context, besides the named courses
+# candidates searched per kind
+PER_KIND = {"course": 4, "program": 2, "rule": 3, "calendar": 1, "handbook": 5}
+# characters; calendars go in whole
+EXCERPT = {"course": 400, "program": 900, "rule": 1100, "handbook": 1100}
 TERMS = ("spring", "summer", "fall")
 AHEAD = 30  # days of upcoming calendar dates listed with today
 
@@ -46,15 +50,19 @@ SYSTEM = (
     "You are Lumen's academic advisor for Al Akhawayn University (AUI) students, working "
     "alongside their peer mentor. Be warm, calm and brief: at most about 150 words, plain "
     "sentences, no headings. Answer ONLY from the key facts, the student's plan and the "
-    "excerpts below (course descriptions, program rules, AUI's academic regulations and the "
-    "academic calendar). Name courses by their code. When you use a regulation, say where it "
-    "is from, e.g. (catalog p. 105); when you use a date, say it is from the academic "
-    "calendar. Never invent a course, a rule, a grade policy, a date or a fee. KEY FACTS are "
-    "checked by Lumen: prefer them to your own reading of the excerpts. If the question needs "
-    "something that is not below (for example fees), say that Lumen does not have it and "
-    "suggest asking their peer mentor or an official AUI advisor. If the student sounds "
-    "worried, acknowledge it in one short sentence first. You may suggest the planner's "
-    "What-If tab to see how a failed or dropped course changes the plan."
+    "excerpts below (course descriptions, program rules, AUI's academic regulations, the "
+    "academic calendar and the Student Handbook). Name courses by their code. When you use a "
+    "regulation, say where it is from, e.g. (catalog p. 105), or the handbook, e.g. (student "
+    "handbook p. 61); when you use a date, say it is from the academic calendar. Degree "
+    "requirements and academic rules come from the catalog and KEY FACTS; the handbook covers "
+    "fees, housing, services, student life, conduct and attendance. If the two disagree, say "
+    "so and suggest confirming with their peer mentor. Never invent a course, a rule, a grade "
+    "policy, a date or a fee. KEY FACTS are checked by Lumen: prefer them to your own reading "
+    "of the excerpts. If the question needs something that is not below (for example a "
+    "scholarship decision), say that Lumen does not have it and suggest asking their peer "
+    "mentor or an official AUI advisor. If the student sounds worried, acknowledge it in one "
+    "short sentence first. You may suggest the planner's What-If tab to see how a failed or "
+    "dropped course changes the plan."
 )
 
 NO_MODEL = (
@@ -252,7 +260,7 @@ def _excerpt(c: Chunk) -> str:
         body = body[:limit].rsplit(" ", 1)[0] + "…"
     if c.kind == "course":
         return f"{c.code} {c.title} ({c.credits} SCH, {c.source}, p. {c.page}): {body}"
-    if c.kind == "rule":
+    if c.kind in ("rule", "handbook"):
         return f"[{c.source}, p. {c.page}] {body}"
     return f"[{c.source}] {body}"
 
@@ -269,6 +277,7 @@ def _context(facts: str | None, key: list[str], when: str | None, hits: list[Hit
         "program": "PROGRAM RULES (the student's catalog edition)",
         "rule": "AUI ACADEMIC REGULATIONS (the catalog in force)",
         "calendar": "ACADEMIC CALENDAR",
+        "handbook": "AUI STUDENT HANDBOOK (fees, housing, services, student life, conduct)",
     }
     for kind, title in titles.items():
         found = [_excerpt(h.chunk) for h in hits if h.chunk.kind == kind]
@@ -302,7 +311,7 @@ def retrieve(
         where = {"edition": library.newest} if kind == "rule" else {"edition": edition}
         if kind == "program" and program:
             where["codes"] = {program}
-        if kind == "calendar":
+        if kind in ("calendar", "handbook"):
             where = {}
         found += store.search(vector, k, kind=kind, **where)
     seen = {h.chunk.id for h in hits}
@@ -332,12 +341,15 @@ def _sources(hits: list[Hit], reply: str, named: list[str]) -> list[ChatSource]:
     codes = set(_codes(reply)) | set(named)
     pages = {int(p) for p in re.findall(r"\bp(?:age|\.)\s?(\d{1,3})\b", reply)}
     text = reply.lower()
+    # "student handbook p. 61" must not also cite the catalog's page 61.
+    from_catalog = "handbook" not in text or "catalog" in text
     out, seen = [], set()
     for h in hits:
         c = h.chunk
         keep = (
             (c.kind == "course" and c.code in codes)
-            or (c.kind == "rule" and c.page in pages)
+            or (c.kind == "rule" and c.page in pages and from_catalog)
+            or (c.kind == "handbook" and c.page in pages and "handbook" in text)
             or (c.kind == "calendar" and "calendar" in text)
             or (c.kind == "program" and c.code.lower() in text)
         )

@@ -56,6 +56,16 @@ def test_rules_and_calendar_are_in_the_corpus(corpus):
     assert "October 30, 2026: Last day to drop a course with a W" in fall.text
 
 
+def test_the_student_handbook_is_in_the_corpus(corpus):
+    handbook = [c for c in corpus if c.kind == "handbook"]
+    assert handbook and {c.edition for c in handbook} == {"2026-2027"}
+    assert {c.source for c in handbook} == {"AUI Student Handbook 2026-2027"}
+    absences = [c for c in handbook if "maximum number of 10 absences" in c.text]
+    assert absences and absences[0].page == 100
+    # Tuition tables keep their rows: a short row such as this one is not a heading.
+    assert any("Moroccan students 2,226" in c.text for c in handbook)
+
+
 def test_search_only_considers_the_allowed_courses(corpus):
     store, emb = MemoryStore(), HashEmbedder()
     store.sync(courses(corpus), emb)

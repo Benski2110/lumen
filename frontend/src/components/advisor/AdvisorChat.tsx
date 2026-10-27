@@ -505,6 +505,7 @@ export default function AdvisorChat() {
                 ["Courses and programs", summary ? `${summary.edition} catalog, yours` : "AUI Academic Catalog"],
                 ["AUI’s academic rules", "Academic Catalog 2026"],
                 ["Academic calendar", "2026-2027"],
+                ["Student handbook", "fees, housing, services, conduct"],
               ].map(([what, from]) => (
                 <li key={what} className="flex gap-2">
                   <span className="text-ok">

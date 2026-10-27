@@ -321,3 +321,21 @@ def test_the_program_overview_comes_with_its_rules(parts):
     programs = {h.chunk.code for h in hits if h.chunk.kind == "program"}
     overviews = {h.chunk.code for h in hits if h.chunk.id.endswith(":overview")}
     assert programs and programs == overviews
+
+
+def test_the_handbook_is_searched_whatever_the_edition_and_cited_by_its_own_pages(parts):
+    store, embedder, library = parts
+    question = "how many absences before I am withdrawn from a class"
+    hits = retrieve(store, embedder.embed_query(question), [], "2023-2025", library, None, TODAY)
+    handbook = [h.chunk for h in hits if h.chunk.kind == "handbook"]
+    assert handbook and {c.edition for c in handbook} == {"2026-2027"}
+
+    page = handbook[0].page
+    llm = FakeLLM(f"Here is what applies (student handbook p. {page}).")
+    res = ask(parts, llm, FakeAudit([]), ("student", question))
+    system, _ = llm.chats[0]
+    assert "AUI STUDENT HANDBOOK" in system and "AUI Student Handbook 2026-2027, p. " in system
+    cited = [s for s in res.sources if s.document == "AUI Student Handbook 2026-2027"]
+    assert cited and all(s.page == page for s in cited)
+    # A page the reply gives as the handbook's is not also cited as the catalog's.
+    assert not [s for s in res.sources if s.document == "AUI Academic Catalog 2026"]

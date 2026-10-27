@@ -1,13 +1,15 @@
 """The advisor's source texts, each passage tied to where it comes from.
 
-Four kinds of passage, all searched the same way (pgvector):
+Five kinds of passage, all searched the same way (pgvector):
 
 - course: a course's title and catalog description, per catalog edition, with its page;
 - program: a degree program's rules (one passage for the program, one per requirement group),
   per edition, written from the same programs/*.yaml the audit engine checks;
 - rule: the academic regulations (registration, course load, repeats, withdrawal, grading,
   probation...) from the catalog in force, data/catalog/<edition>/regulations.yaml;
-- calendar: one academic-calendar semester, data/calendar/*.yaml.
+- calendar: one academic-calendar semester, data/calendar/*.yaml;
+- handbook: the AUI Student Handbook (fees, housing, services, student life, conduct, attendance),
+  data/handbook/<year>.yaml, cut by scripts/build_handbook.py; the newest year only.
 
 A student's own edition decides their degree requirements, "but not operating regulations,
 procedures, and fees" (catalog 2026 p. 105), so rules come from the newest edition for everyone
@@ -38,7 +40,7 @@ class Chunk:
     credits: int
     page: int | None  # catalog page, when the passage has one
     text: str  # what is embedded and quoted back as the citation
-    kind: str = "course"  # course | program | rule | calendar
+    kind: str = "course"  # course | program | rule | calendar | handbook
     edition: str = ""  # catalog edition; the academic year for the calendar
     source: str = ""  # the document, e.g. "AUI Academic Catalog 2026"
     key: str = ""  # unique id in the store
@@ -242,6 +244,29 @@ def _program_chunk(code: str, title: str, edition: str, source: str, gid: str, t
     )
 
 
+def handbook_chunks(data_dir: Path) -> list[Chunk]:
+    """The newest Student Handbook; its year stands in for an edition, as the calendar's does."""
+    years = sorted((data_dir / "handbook").glob("*.yaml"))
+    if not years:
+        return []
+    data = yaml.safe_load(years[-1].read_text())
+    year = str(data["year"])
+    return [
+        Chunk(
+            code="",
+            title=p["heading"] or "Student handbook",
+            credits=0,
+            page=p["page"],
+            text=f"{p['heading']}: {p['text']}" if p["heading"] else p["text"],
+            kind="handbook",
+            edition=year,
+            source=data["source"],
+            key=f"handbook:{year}:{i}",
+        )
+        for i, p in enumerate(data["passages"])
+    ]
+
+
 def rule_chunks(data_dir: Path, edition: str) -> list[Chunk]:
     path = data_dir / "catalog" / edition / "regulations.yaml"
     if not path.exists():
@@ -311,12 +336,17 @@ def calendar_chunks(data_dir: Path) -> list[Chunk]:
 
 def load_corpus(data_dir: Path) -> list[Chunk]:
     """Everything the advisor searches: every edition's courses and programs, the newest
-    edition's regulations, and the academic calendar."""
+    edition's regulations, the academic calendar and the newest Student Handbook."""
     editions = _editions(data_dir)
     chunks: list[Chunk] = []
     for edition in editions:
         chunks += course_chunks(data_dir, edition) + program_chunks(data_dir, edition)
-    return chunks + rule_chunks(data_dir, editions[-1]) + calendar_chunks(data_dir)
+    return (
+        chunks
+        + rule_chunks(data_dir, editions[-1])
+        + calendar_chunks(data_dir)
+        + handbook_chunks(data_dir)
+    )
 
 
 def course_titles(data_dir: Path, edition: str) -> dict[str, str]:

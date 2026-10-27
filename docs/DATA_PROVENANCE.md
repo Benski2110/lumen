@@ -21,6 +21,7 @@ Required by proposal §4.3 before any data is collected.
 | BBA 2025-2026 and 2023-2025 | AUI Academic Catalog 2026 pp. 123-132 and 2024-2025 V2 pp. 140-148 (same URLs), cross-checked with the SBA's BBA program sheet (catalog 2025-2026, version Jul 2026) supplied by the user | Program rules transcribed by hand; missing courses added in overrides.yaml (A57, A58) | 2026-10-21 | No | data/catalog/{2025-2026,2023-2025}/programs/bba.yaml |
 | Academic regulations (Ask Lumen) | AUI Academic Catalog 2026 pp. 86-121 (registration, academic policies, undergraduate regulations, probation, bachelor's degree information), same URL as the 2025-2026 row | Text cut into passages by scripts/build_regulations.py | 2026-10-22 | No | data/catalog/2025-2026/regulations.yaml |
 | Academic calendar 2026-2027 (Ask Lumen) | AUI Academic Calendar 2026-2027 V9, https://aui.ma/hubfs/Academic%20Calendar%20-2026-2027-V9.pdf | Transcribed by hand | 2026-10-22 | No | data/calendar/2026-2027.yaml |
+| Student Handbook 2026-2027 (Ask Lumen) | AUI Student Handbook 2026-2027 (126 pp.), https://aui.ma/hubfs/2026-2027_Student_Handbook_Updated.pdf, pp. 9-124 | Public PDF from aui.ma; text cut into passages by scripts/build_handbook.py (A66) | 2026-10-27 | Staff names, work phone extensions and e-mail addresses, as printed in the public handbook; no student data | data/handbook/2026-2027.yaml |
 | Engine test catalog | Written by hand, simplified, not AUI data | — | 2026-10-08 | No | services/audit/tests/fixtures/sample.yaml |
 
 ## Rules
