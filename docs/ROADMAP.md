@@ -24,7 +24,7 @@ Stretch (only if on schedule): real-time student/mentor plan sync.
 - [x] Redis cache for validation results (done 2026-10-11: `/validate` only, 1 h TTL, falls back to the validator if Redis is down)
 - [x] `/plan/needed`, fix-only repair, A+/W grades (done 2026-10-11)
 - [x] Next.js planner, manual by design: Still needed list, per-semester suggestions, drag-and-drop, live validation, Completed column, What-If (done 2026-10-11, ahead of weeks 4–5)
-- [x] Frontend redesign after the user's draft: Home (animated hero, scroll-driven degree animation), staggered menu, dark mode, planner dashboard; GSAP + Lenis + React Bits (done 2026-10-11; UI design wrapped up for now)
+- [x] Frontend redesign after the user's draft: Home (animated hero, scroll-driven degree animation), staggered menu, dark mode (removed 2026-10-27 at the user's request), planner dashboard; GSAP + Lenis + React Bits (done 2026-10-11; UI design wrapped up for now)
 - [x] Users service (accounts, student/mentor roles with invite code, JWT, saved plans) and frontend login, Profile and plan saving (done 2026-10-13, ahead of weeks 4–5)
 - [x] Recommendations service (pgvector, RAG with catalog-page citations, audit-filtered, Ollama with retrieval fallback) and Advisor tab in the planner (done 2026-10-13, ahead of weeks 6–7)
 - [x] Transcript import (PDF read in the browser; completed, in-progress and outside-catalog courses; done 2026-10-13, so current students can use the planner, not only new ones)

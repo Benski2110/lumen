@@ -1,5 +1,5 @@
 /* Lumen intro splash (see Intro.tsx). The user's design; colours and fonts follow the
-   site's tokens, so it is AUI green on paper, inverted in dark mode, with a gold star (always the bright AUI gold).
+   site's tokens, so it is AUI green on paper, with a gold star (always the bright AUI gold).
    Hidden unless <html data-intro="play">; animations only run while it is shown. */
 .lumen-intro { display: none; }
 html[data-intro="play"] { overflow: hidden; }

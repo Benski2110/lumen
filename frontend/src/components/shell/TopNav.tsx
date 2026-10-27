@@ -14,7 +14,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { useAuth } from "@/lib/auth";
 import { prefersReducedMotion } from "@/lib/motion";
 import AccountMenu from "./AccountMenu";
-import ThemeToggle from "./ThemeToggle";
 
 type Item = { href?: string; label: string; note?: string };
 
@@ -207,9 +206,6 @@ export default function TopNav() {
             })}
           </nav>
           <div className="ml-auto flex items-center gap-3 md:ml-0">
-          <ThemeToggle
-            className={`!rounded-full !border-transparent transition-opacity hover:!bg-tint ${open ? "pointer-events-none opacity-0" : ""}`}
-          />
           <AccountMenu hidden={open} />
           <button
             ref={toggleRef}
@@ -219,7 +215,7 @@ export default function TopNav() {
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setMenu(!open)}
             // Always rounded: only the colours change, so the shape never flashes square while the
-            // dark fill fades out.
+            // fill fades out.
             className={`flex items-center gap-2.5 rounded-full px-4 py-2 text-[13px] font-medium transition-colors duration-300 ${
               open ? "bg-transparent text-on-panel" : "bg-ink !text-paper"
             }`}

@@ -2,7 +2,8 @@
 
 /* Lumen design system: AUI green and white, square, quiet. Syne is kept for the Lumen wordmark only;
    everything else is Instrument Sans in sentence case. Colour is reserved for meaning
-   (grades and plan states), in the soft green / blue / amber / red of the grade badges. */
+   (grades and plan states), in the soft green / blue / amber / red of the grade badges.
+   Lumen is light only (user's decision, 2026-10-27): there is no dark mode, whatever the system says. */
 :root {
   color-scheme: light;
   /* AUI palette (2026-10-14): the logo's green (#1a4524) for inverse blocks, a green-black for
@@ -12,7 +13,7 @@
   --card: #ffffff;
   --mute: #5f6f64;
   --line: #dde4de;
-  --panel: #1a4524; /* inverse block: AUI green here, pale green in dark mode */
+  --panel: #1a4524; /* inverse block: AUI green */
   --on-panel: #ffffff; /* text and lines on --panel */
   --tint: #edf2ee; /* neutral fill: header bars, chips, inputs */
   --gold: #f5b335; /* AUI gold: highlights only */
@@ -35,65 +36,6 @@
   --danger: #8f1f1f;
   --danger-soft: #f8e4e0;
   --danger-line: #e8b4aa;
-}
-
-/* Dark theme: follows the system unless the visitor picked a theme (data-theme on
-   <html>, set by components/shell/ThemeToggle.tsx). Everything inverts, panels included. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --ink: #eaf1ec;
-    --paper: #0a100c;
-    --card: #111a14;
-    --mute: #93a399;
-    --line: #24312a;
-    --panel: #d3e6d8;
-    --on-panel: #10261a;
-    --tint: #17231b;
-    --gold: #9a6708;
-    --on-gold: #ffffff;
-    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 30px -14px rgb(0 0 0 / 0.7);
-
-    --ok: #7fd8b1;
-    --ok-soft: #0f2a20;
-    --ok-line: #1f4d3a;
-    --info: #93c1f2;
-    --info-soft: #10202f;
-    --info-line: #24476d;
-    --warn: #f2c579;
-    --warn-soft: #2c2110;
-    --warn-line: #5c4520;
-    --danger: #f3a196;
-    --danger-soft: #2f1513;
-    --danger-line: #61281f;
-  }
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --ink: #eaf1ec;
-  --paper: #0a100c;
-  --card: #111a14;
-  --mute: #93a399;
-  --line: #24312a;
-  --panel: #d3e6d8;
-  --on-panel: #10261a;
-  --tint: #17231b;
-  --gold: #9a6708;
-  --on-gold: #ffffff;
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 30px -14px rgb(0 0 0 / 0.7);
-
-  --ok: #7fd8b1;
-  --ok-soft: #0f2a20;
-  --ok-line: #1f4d3a;
-  --info: #93c1f2;
-  --info-soft: #10202f;
-  --info-line: #24476d;
-  --warn: #f2c579;
-  --warn-soft: #2c2110;
-  --warn-line: #5c4520;
-  --danger: #f3a196;
-  --danger-soft: #2f1513;
-  --danger-line: #61281f;
 }
 
 @theme inline {

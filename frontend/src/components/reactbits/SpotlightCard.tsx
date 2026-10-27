@@ -2,7 +2,7 @@
 
 // React Bits' SpotlightCard (https://reactbits.dev, TypeScript + Tailwind version; MIT + Commons
 // Clause, see ./LICENSE.md). Adapted: padding and radius come from
-// `className`, and surface, border and shadow from Lumen's tokens (light and dark); refs are updated after render.
+// `className`, and surface, border and shadow from Lumen's tokens; refs are updated after render.
 
 
 import React, { useEffect, useLayoutEffect, useRef } from 'react';

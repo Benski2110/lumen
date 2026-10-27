@@ -4,7 +4,7 @@
 //
 // The markup is static and rendered by React (hidden by default), so hydration always matches.
 // INTRO_SCRIPT, right after it, decides before the first paint whether to play: it sets
-// data-intro="play" on <html> (like data-theme, which React leaves alone), and removes it when
+// data-intro="play" on <html> (an attribute React leaves alone), and removes it when
 // the splash ends. Automated browsers (navigator.webdriver: the ui-check scripts) skip it
 // unless the URL has ?intro=1, which always plays it. Styles: intro.css.
 
