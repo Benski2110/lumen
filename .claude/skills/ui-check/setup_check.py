@@ -109,6 +109,28 @@ with sync_playwright() as p:
     pg.wait_for_url("**/planner")
     step("a finished account opening /setup goes to the planner")
 
+    # Profile > Academic information: change the major afterwards.
+    pg.goto(f"{WEB}/profile?intro=0")
+    program = pg.locator("select[aria-label='Program']")
+    program.wait_for()
+    save = pg.get_by_role("button", name="Save academic information")
+    assert save.is_disabled(), "nothing changed yet"
+    before = data["plan"]["program"]
+    assert before == "BSCSC", before
+    program.select_option("BSEMS")  # a major with a "Thematic area" instead of a specialization
+    pg.locator("select[aria-label='Thematic area']").select_option(index=1)
+    minor = pg.locator("select[aria-label='Minor']")
+    if minor.count():
+        minor.select_option(index=1)
+    assert not save.is_disabled(), "all three cards are filled"
+    pg.screenshot(path=f"{out}/profile_academic.png", full_page=True)
+    save.click()
+    pg.wait_for_selector("text=Saved. The planner now uses it.")
+    data = call(f"/plans/{plans[0]['id']}", token=token)["data"]
+    assert data["plan"]["program"] != before and len(data["plan"]["completed"]) == 4, data["plan"]
+    assert data["start"] == {"term": "fall", "year": 2025}, data["start"]
+    step(f"Profile: major changed {before} -> {data['plan']['program']} and saved; completed courses kept")
+
     # 2. "I am a new student": the first semester's courses instead of a transcript.
     token = new_student(pg, "first")
     pg.goto(f"{WEB}/setup?intro=0")

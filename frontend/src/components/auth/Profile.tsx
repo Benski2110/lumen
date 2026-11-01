@@ -23,7 +23,7 @@ import AdvisorStudentsCard from "@/components/advising/AdvisorStudentsCard";
 import { Enter, Stagger, Words } from "@/components/motion/Enter";
 import { ROLE_LABEL } from "@/components/shell/AccountMenu";
 
-import BacPicker from "./BacPicker";
+import AcademicInfo from "./AcademicInfo";
 import ExchangeCourses from "./ExchangeCourses";
 import { EclipseButton, EclipseLink } from "@/components/ui/EclipseButton";
 
@@ -204,6 +204,7 @@ export default function Profile() {
   const [saved, setSaved] = useState<"idle" | "saving" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
   const [facts, setFacts] = useState<PlanFacts | null | undefined>(undefined);
+  const [factsVersion, setFactsVersion] = useState(0); // bumped when the academic information is saved
 
   // Signing out goes to the sign-in page (the button does it); a visitor who was never signed
   // in is sent there too, to come back here afterwards.
@@ -227,7 +228,7 @@ export default function Profile() {
     return () => {
       live = false;
     };
-  }, [token, advisor]);
+  }, [token, advisor, factsVersion]);
 
   if (!user || !token) return <p className="px-8 py-12 text-sm text-mute">Loading…</p>;
   const name = draft ?? user.name;
@@ -271,7 +272,7 @@ export default function Profile() {
       </Enter>
 
       <Stagger from="scale" step={4} className="mt-12 grid gap-6 md:grid-cols-2">
-        {user.role === "student" && <BacPicker />}
+        {user.role !== "advisor" && <AcademicInfo token={token} onSaved={() => setFactsVersion((v) => v + 1)} />}
         {user.role === "student" && <MentorPicker token={token} />}
         {user.role === "student" && <AdvisorPicker token={token} />}
         {user.role === "student" && <ExchangeCourses token={token} />}

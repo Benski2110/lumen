@@ -12,13 +12,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import BacPicker from "@/components/auth/BacPicker";
 import { Enter, Words } from "@/components/motion/Enter";
-import SetupBar from "@/components/planner/SetupBar";
+import PlanSettings from "./PlanSettings";
 import TranscriptImport from "@/components/planner/TranscriptImport";
 import { EclipseButton } from "@/components/ui/EclipseButton";
 import { getCatalogs, getCourses, type Plan, type TermRef } from "@/lib/audit";
 import { useAuth } from "@/lib/auth";
 import { languageInsteadOfFrench, withLanguagePlacement } from "@/lib/bac";
-import { academicYearStart, editionForEntry, planEdition } from "@/lib/catalog";
+import { planEdition } from "@/lib/catalog";
 import { addCourse, compareTerms, ensureTerm, termKey } from "@/lib/plan";
 import { clearSaved, loadSaved, SAVED_DEFAULTS, type Saved } from "@/lib/storage";
 import { createPlan, getPlan, listPlans, replacePlan, updateMe } from "@/lib/users";
@@ -83,9 +83,6 @@ function SetupForm({ initial }: { initial: Saved }) {
 
   const catalogs = useQuery({ queryKey: ["catalogs"], queryFn: getCatalogs });
   const catalogYear = planEdition(plan, start, catalogs.data);
-  const entry = catalogs.data ? editionForEntry(catalogs.data, academicYearStart(start)) : null;
-  const edition = catalogs.data?.find((c) => c.year === catalogYear);
-  const degree = edition?.degrees.find((d) => d.code === plan.program);
   const courses = useQuery({
     queryKey: ["courses", catalogYear],
     queryFn: () => getCourses(catalogYear),
@@ -95,19 +92,6 @@ function SetupForm({ initial }: { initial: Saved }) {
   const onFilled = useCallback((done: boolean) => setSettingsDone(done), []);
 
   if (!user || !token) return <Loading />;
-
-  // As in the planner: a different edition may not have the program (or specialization) chosen.
-  const changeCatalog = (year: string) =>
-    setPlan((p) => {
-      const programs = catalogs.data?.find((c) => c.year === year)?.degrees ?? [];
-      const keep = programs.some((d) => d.code === p.program);
-      return {
-        ...p,
-        catalog_year: year,
-        program: keep ? p.program : (programs[0]?.code ?? p.program),
-        specialization: keep ? p.specialization : null,
-      };
-    });
 
   const idValid = ID_PATTERN.test(studentId.trim());
   const transcriptDone = imported !== null || (newStudent && firstCourses.length > 0);
@@ -199,26 +183,13 @@ function SetupForm({ initial }: { initial: Saved }) {
           <BacPicker className="" />
         </section>
 
-        <SetupBar
+        <PlanSettings
           plan={plan}
-          catalogs={catalogs.data ?? []}
-          catalogYear={catalogYear}
-          programs={edition?.degrees ?? []}
-          specializationLabel={degree?.specialization_label ?? "Specialization"}
-          entryNote={
-            plan.catalog_year == null && entry && !entry.exact
-              ? `Entry year ${academicYearStart(start)} has no catalog of its own; the ${entry.year} catalog is used.`
-              : null
-          }
-          onCatalogChange={changeCatalog}
-          onProgramChange={(code) => setPlan((p) => ({ ...p, program: code, specialization: null, minor: null }))}
-          specializations={degree?.specializations ?? []}
-          degree={degree}
           start={start}
           allowSummer={allowSummer}
-          onPlanChange={setPlan}
-          onStartChange={setStart}
-          onAllowSummerChange={setAllowSummer}
+          onPlan={(update) => setPlan(update)}
+          onStart={setStart}
+          onAllowSummer={setAllowSummer}
           onFilled={onFilled}
         />
 

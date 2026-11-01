@@ -145,7 +145,8 @@ service; accounts made before 2026-11-01 and advisors count as done) is sent to 
 (`SetupGate`; `RequireAuth` renders nothing meanwhile) until they fill in, on one page: student ID,
 baccalaureate, the three Plan settings cards and the transcript (or "I am a new student", which asks for the courses taken in the first semester and
 puts them in the plan's first semester).
-Other checks skip it: `session.skip_setup(token)` after an API sign-up, `session.finish_setup_ui(pg)`
+`setup_check.py` also changes the major on Profile > Academic information (BSCSC to BSEMS) and checks the
+saved plan. Other checks skip it: `session.skip_setup(token)` after an API sign-up, `session.finish_setup_ui(pg)`
 after a sign-up through the page.
 
 ## Plan settings (testing only)
