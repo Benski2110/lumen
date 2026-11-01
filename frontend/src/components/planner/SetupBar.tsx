@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { Catalog, Degree, Plan, Term, TermRef } from "@/lib/audit";
 import { describeEdition } from "@/lib/catalog";
@@ -31,7 +31,6 @@ interface Props {
   onStartChange: (start: TermRef) => void;
   onAllowSummerChange: (allow: boolean) => void;
   onClear?: () => void; // without it (the setup page) there is no footer
-  onComplete: () => void; // the third card was just filled in (see lib/setup.ts)
   onFilled?: (done: boolean) => void; // whether all three cards are filled in, whenever that changes
 }
 
@@ -75,10 +74,10 @@ function Card({ title, hint, filled, children }: { title: string; hint?: string;
 }
 
 // The student's setup in three cards: the degree, the schedule, the placements. Each shows a tick once
-// it is filled in (lib/setup.ts); when the third one gets its tick (and not when the page loads, or
-// when something already complete is changed) the page scrolls on to the semesters (`onComplete`).
+// it is filled in (lib/setup.ts); `onFilled` reports when all three are. Used by the setup page, and by
+// the planner when it is opened with ?testing=1.
 export default function SetupBar(props: Props) {
-  const { plan, start, onComplete, onFilled } = props;
+  const { plan, start, onFilled } = props;
   const placements = plan.placements ?? [];
   // Placements are optional, so they count once dealt with: something ticked, or "None of these apply".
   // A plan that already has courses has been through this before.
@@ -94,11 +93,6 @@ export default function SetupBar(props: Props) {
     placements: placementsFilled(plan, saidNone),
   };
   const done = allFilled(sections);
-  const wasDone = useRef(done);
-  useEffect(() => {
-    if (done && !wasDone.current) onComplete();
-    wasDone.current = done;
-  }, [done, onComplete]);
   useEffect(() => onFilled?.(done), [done, onFilled]);
   const noneApply = saidNone && placements.length === 0;
   const setNone = (on: boolean) => {

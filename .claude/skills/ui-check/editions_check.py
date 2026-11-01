@@ -16,7 +16,7 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errors.append(str(e)))
 
     sign_in_fresh(pg)
-    pg.goto("http://localhost:3000/planner")
+    pg.goto("http://localhost:3000/planner?testing=1")  # shows Plan settings
     catalog = pg.get_by_label("Catalog", exact=True)
     catalog.wait_for()
     options = catalog.locator("option").all_inner_texts()

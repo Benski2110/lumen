@@ -4,8 +4,7 @@
 // planner's three Plan settings cards, and the transcript (or, for a new student, the courses taken
 // in the first semester).
 // Everything is required (SetupGate keeps the rest of the site closed until it is done). The answers
-// go where they live afterwards, the account and the saved plan, so Profile and Plan settings change
-// them later.
+// go where they live afterwards, the account and the saved plan.
 
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
@@ -171,8 +170,8 @@ function SetupForm({ initial }: { initial: Saved }) {
         className="mt-3 font-display text-[clamp(2.2rem,5vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.025em]"
       />
       <Enter as="p" step={3} className="mt-4 max-w-2xl text-mute">
-        Lumen needs these to check your plan against the right rules. You can change any of them later, in your
-        profile or in the planner&apos;s Plan settings.
+        Lumen needs these to check your plan against the right rules. Your student ID and baccalaureate can be
+        changed later, in your profile.
       </Enter>
 
       <div className="mt-12 flex flex-col gap-6">
@@ -220,7 +219,6 @@ function SetupForm({ initial }: { initial: Saved }) {
           onPlanChange={setPlan}
           onStartChange={setStart}
           onAllowSummerChange={setAllowSummer}
-          onComplete={() => {}}
           onFilled={onFilled}
         />
 

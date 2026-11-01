@@ -1,6 +1,6 @@
 import type { Degree, Plan, TermRef } from "./audit";
 
-// Plan settings is three cards; the page moves on to the semesters once all three are filled in.
+// Plan settings is three cards, each ticked once filled in (the setup page needs all three).
 
 // Degree: a catalog and a program, a specialization when the program has any, a minor when it offers
 // any (the dropdowns that start empty).

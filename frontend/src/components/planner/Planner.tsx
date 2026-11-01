@@ -16,8 +16,7 @@ import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { gsap } from "gsap";
 import { Flip } from "gsap/Flip";
 import { useSearchParams } from "next/navigation";
-import { useLenis } from "lenis/react";
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import {
   getCatalogs,
@@ -116,18 +115,9 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
   const [suggestions, setSuggestions] = useState<{ key: string; codes: string[] } | null>(null);
   const [dragging, setDragging] = useState<DragData | null>(null);
   const [focus, setFocus] = useState<string | null>(null); // category picked in the category bar
-  // When the last empty dropdown of Plan settings is filled in, glide on to the semesters below it.
-  const lenis = useLenis();
-  const afterSettings = useRef<HTMLDivElement>(null);
-  const [announce, setAnnounce] = useState("");
-  const settingsComplete = useCallback(() => {
-    const el = afterSettings.current;
-    if (!el) return;
-    if (lenis && !prefersReducedMotion()) lenis.scrollTo(el, { offset: -84, duration: 1.1 });
-    else el.scrollIntoView({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" });
-    setAnnounce("Settings complete. Showing your semesters.");
-    setTimeout(() => setAnnounce(""), 4000);
-  }, [lenis]);
+  // The setup page asks for the degree, schedule and placements, so Plan settings is not shown here.
+  // `?testing=1` brings it back, which makes it quicker to set up a plan when testing.
+  const [testing] = useState(() => new URLSearchParams(window.location.search).get("testing") === "1");
   const [tool, setTool] = useState<Tool>(
     () => TOOLS.find((t) => t.id === new URLSearchParams(window.location.search).get("tool"))?.id ?? "needed",
   );
@@ -383,7 +373,6 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
       }}
       onAllowSummerChange={setAllowSummer}
       onClear={clearPlan}
-      onComplete={settingsComplete}
     />
   );
 
@@ -520,7 +509,6 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
         error={validation.error}
         busy={busy}
         fixing={repair.isPending}
-        onAddSemester={addSemester}
         exportReason={exportReason}
         onExport={exportPlan}
         gpa={cgpa === null ? null : roundGpa(cgpa)}
@@ -540,29 +528,30 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
       />
 
       <div className="mx-auto max-w-[1500px] px-5 pb-16 md:px-8">
-      <div className="border-b border-line py-6">
-        {/* Set once and rarely changed, so folded into one line (user's pick, 2026-10-21). */}
-        <Fold
-          label="Plan settings"
-          note={<SaveNote status={saveStatus} />}
-          summary={[
-            degree?.title ?? plan.program,
-            specTitle ?? `no ${(degree?.specialization_label ?? "specialization").toLowerCase()} yet`,
-            plan.minor ? `minor ${plan.minor}` : null,
-            `${catalogYear ?? "?"} catalog`,
-            `starts ${termLabel(start)}`,
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-          defaultOpen={plan.terms.length === 0 && !plan.completed?.length}
-        >
-          {setupBar}
-        </Fold>
-      </div>
-      <div ref={afterSettings} className="scroll-mt-24" aria-hidden />
-      <p className="sr-only" aria-live="polite">
-        {announce}
-      </p>
+      {testing ? (
+        <div className="border-b border-line py-6">
+          <Fold
+            label="Plan settings"
+            note={<SaveNote status={saveStatus} />}
+            summary={[
+              degree?.title ?? plan.program,
+              specTitle ?? `no ${(degree?.specialization_label ?? "specialization").toLowerCase()} yet`,
+              plan.minor ? `minor ${plan.minor}` : null,
+              `${catalogYear ?? "?"} catalog`,
+              `starts ${termLabel(start)}`,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+            defaultOpen={plan.terms.length === 0 && !plan.completed?.length}
+          >
+            {setupBar}
+          </Fold>
+        </div>
+      ) : (
+        <div className="flex justify-end border-b border-line py-3">
+          <SaveNote status={saveStatus} />
+        </div>
+      )}
 
       {general.length > 0 && (
         <div className="flex flex-wrap gap-x-6 gap-y-1 pt-4 text-xs">
@@ -619,8 +608,7 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
                 <div className="flex flex-col justify-center rounded-[var(--radius-card)] border border-dashed border-ink/30 p-8">
                   <p className="eyebrow">Start here</p>
                   <p className="mt-3 text-sm leading-relaxed text-mute">
-                    Choose a specialization and placements, record any completed courses, then add
-                    the next semester and fill it from <strong className="text-ink">Still needed</strong>.
+                    Record any completed courses, then add the next semester and fill it from <strong className="text-ink">Still needed</strong>.
                   </p>
                   <EclipseButton className="mt-6 self-start" onClick={addSemester}>
                     Add {termLabel(start)}
@@ -667,6 +655,11 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
                 </YearRow>
               );
             })}
+            {(plan.terms.length > 0 || taken.length > 0) && (
+              <div className="mt-8 flex justify-center">
+                <EclipseButton variant="gold" text="Add semester" onClick={addSemester} />
+              </div>
+            )}
             <datalist id="lumen-courses">
               {(courses.data ?? []).map((c) => (
                 <option key={c.code} value={c.code}>

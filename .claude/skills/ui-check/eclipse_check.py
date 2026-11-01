@@ -7,6 +7,7 @@ Needs the audit and users services and the web app on :3000. Leaves a check*@exa
 see SKILL.md.
 """
 
+import re
 import sys
 from pathlib import Path
 
@@ -44,8 +45,11 @@ with sync_playwright() as p:
     pg.goto(f"{WEB}/planner?intro=0")
     pg.wait_for_selector("text=Saved to your account")
     pg.wait_for_timeout(1500)
-
+    # Add semester sits after the last semester: add the first one from "Start here", then scroll to it.
+    pg.get_by_role("button", name=re.compile("^Add (Fall|Spring|Summer)")).click()
     add = pg.get_by_role("button", name="Add semester")
+    add.scroll_into_view_if_needed()
+    pg.wait_for_timeout(800)
     assert add.count() == 1, "the overlay copy of the label must not be a second button"
     step("Add semester has one accessible name (the overlay copy is aria-hidden)")
 
@@ -92,6 +96,8 @@ with sync_playwright() as p:
     step("keyboard focus shows a ring")
 
     # The top bar's links: real links with one accessible name, the effect, and navigation.
+    pg.evaluate("window.scrollTo(0, 0)")  # Add semester sits far down the page
+    pg.wait_for_timeout(800)
     quick = pg.locator("nav[aria-label='Quick links']")
     here = quick.get_by_role("link", name="Planner")
     other = quick.get_by_role("link", name="Ask Lumen")
@@ -117,7 +123,10 @@ with sync_playwright() as p:
     pg.goto(f"{WEB}/planner?intro=0")
     pg.wait_for_selector("text=Saved to your account")
     pg.wait_for_timeout(1500)
+    pg.get_by_role("button", name=re.compile("^Add (Fall|Spring|Summer)")).click()
     add = pg.get_by_role("button", name="Add semester")
+    add.scroll_into_view_if_needed()
+    pg.wait_for_timeout(800)
     box = add.bounding_box()
     pg.mouse.move(box["x"] + 6, box["y"] + box["height"] / 2)
     pg.mouse.move(box["x"] + box["width"] * 0.7, box["y"] + 4, steps=6)

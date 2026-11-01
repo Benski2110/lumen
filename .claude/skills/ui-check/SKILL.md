@@ -148,23 +148,23 @@ puts them in the plan's first semester).
 Other checks skip it: `session.skip_setup(token)` after an API sign-up, `session.finish_setup_ui(pg)`
 after a sign-up through the page.
 
-## Plan settings (three cards, auto-scroll)
+## Plan settings (testing only)
 
-`uv run --with playwright python .claude/skills/ui-check/settings_check.py <scratch-dir>` (audit and
-users services, web app on :3000). Plan settings is three cards (Degree, Schedule, Placements), each
-with a tick once filled in (`lib/setup.ts`): Degree when its dropdowns are chosen (specialization and
-minor when the program has them), Schedule from the start (valid first semester and year), Placements
-once something is ticked or "None of these apply" is. When the third tick appears the page glides on
-to the semesters, once; the check covers both orders, reload, edits and clearing the year. The
-dropdowns are Apple-style menus in Chrome/Edge/Safari 27 (customizable select, desktop pointers
-only); they are still real selects, so `select_option` works.
+The planner no longer shows Plan settings (the setup page asks for it, 2026-11-01); open
+`/planner?testing=1` to get the folded Plan settings row back (Catalog, Program, specialization, minor,
+first semester, placements, Clear the whole plan), which is quicker than the setup page when a check
+needs a certain plan. `ui_check.py`, `transcript_check.py` and `editions_check.py` use it. The three
+cards tick when filled (`lib/setup.ts`); the old glide to the semesters after the third tick was removed
+(it made the scrolling crooked). The dropdowns are Apple-style menus in Chrome/Edge/Safari 27 (customizable
+select, desktop pointers only); they are still real selects, so `select_option` works. "Add semester" is a
+gold button after the last semester, not in the green header.
 
 ## Eclipse buttons
 
 `uv run --with playwright python .claude/skills/ui-check/eclipse_check.py <scratch-dir>` (audit and
 users services, web app on :3000). `components/ui/EclipseButton.tsx` (adapted from 21st.dev, see
 docs/THIRD_PARTY.md; `EclipseButton` is a button, `EclipseLink` a real Next.js link) is the planner
-header's Add semester, Fix problems and Download plan, the send-to-mentor button, the sign-in/create-account
+header's Fix problems and Download plan, the Add semester button after the last semester, the send-to-mentor button, the sign-in/create-account
 button, Home's two hero buttons, the top bar's Planner and Ask Lumen links, and every other `.btn` button
 and button-styled link in the app (user's request, 2026-10-27; sizes `xs`/`sm`/default/`lg`/`icon`, variants
 `primary`, `outline` (the old white `.btn`), `panel` on the green panel, `gold`). A test (`eclipse-usage.test.ts`)

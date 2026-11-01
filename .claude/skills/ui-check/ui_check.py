@@ -9,7 +9,7 @@ import sys
 from playwright.sync_api import sync_playwright
 from session import reload_when_saved, sign_in_fresh
 
-URL = "http://localhost:3000/planner"
+URL = "http://localhost:3000/planner?testing=1"  # ?testing=1 shows Plan settings
 out = sys.argv[1] if len(sys.argv) > 1 else "."
 
 

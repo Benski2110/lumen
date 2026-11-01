@@ -22,7 +22,7 @@ with sync_playwright() as p:
     pg.on("request", lambda r: requests.append((r.method, r.url)))
 
     sign_in_fresh(pg)
-    pg.goto("http://localhost:3000/planner")
+    pg.goto("http://localhost:3000/planner?testing=1")  # shows Plan settings
     pg.get_by_label("Transcript PDF").set_input_files(pdf)
     dialog = pg.locator("dialog[open]")
     dialog.wait_for(timeout=30000)

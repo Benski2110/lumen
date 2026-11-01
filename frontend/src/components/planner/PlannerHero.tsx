@@ -14,7 +14,6 @@ interface Props {
   error: Error | null;
   busy: boolean;
   fixing: boolean;
-  onAddSemester: () => void;
   exportReason: string | null; // why the degree plan cannot be downloaded yet; null when it can
   onExport: () => void;
   onFix: () => void;
@@ -82,7 +81,6 @@ export default function PlannerHero(props: Props) {
             {props.review}
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
-            <EclipseButton variant="gold" text="Add semester" onClick={props.onAddSemester} />
             <EclipseButton
               variant="panel"
               text={props.fixing ? "Fixing…" : "Fix problems"}
