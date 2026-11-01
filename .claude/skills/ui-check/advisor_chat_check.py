@@ -14,6 +14,7 @@ import urllib.request
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+from session import skip_setup  # noqa: E402
 
 out = sys.argv[1]
 ROOT = Path(__file__).resolve().parents[3]
@@ -46,6 +47,8 @@ def api(path, body=None, token=None, method=None):
 mentor = api("/auth/register", {"email": mentor_email, "password": PASSWORD, "name": "Check Mentor",
                                 "role": "mentor", "invite_code": code})
 student = api("/auth/register", {"email": student_email, "password": PASSWORD, "name": "Check Student"})
+skip_setup(mentor["access_token"])
+skip_setup(student["access_token"])
 seeds = json.loads((ROOT / "loadtests/results/seed_plans.json").read_text())
 plan = next(p for p in seeds if p["program"] == "BSCSC" and p.get("specialization") == "CSYS")
 plan = {**plan, "terms": plan["terms"][:4]}

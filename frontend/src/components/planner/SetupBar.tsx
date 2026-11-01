@@ -30,8 +30,9 @@ interface Props {
   onPlanChange: (plan: Plan) => void;
   onStartChange: (start: TermRef) => void;
   onAllowSummerChange: (allow: boolean) => void;
-  onClear: () => void;
+  onClear?: () => void; // without it (the setup page) there is no footer
   onComplete: () => void; // the third card was just filled in (see lib/setup.ts)
+  onFilled?: (done: boolean) => void; // whether all three cards are filled in, whenever that changes
 }
 
 function Label({ text, children }: { text: string; children: React.ReactNode }) {
@@ -77,7 +78,7 @@ function Card({ title, hint, filled, children }: { title: string; hint?: string;
 // it is filled in (lib/setup.ts); when the third one gets its tick (and not when the page loads, or
 // when something already complete is changed) the page scrolls on to the semesters (`onComplete`).
 export default function SetupBar(props: Props) {
-  const { plan, start, onComplete } = props;
+  const { plan, start, onComplete, onFilled } = props;
   const placements = plan.placements ?? [];
   // Placements are optional, so they count once dealt with: something ticked, or "None of these apply".
   // A plan that already has courses has been through this before.
@@ -98,6 +99,7 @@ export default function SetupBar(props: Props) {
     if (done && !wasDone.current) onComplete();
     wasDone.current = done;
   }, [done, onComplete]);
+  useEffect(() => onFilled?.(done), [done, onFilled]);
   const noneApply = saidNone && placements.length === 0;
   const setNone = (on: boolean) => {
     setSaidNone(on);
@@ -210,12 +212,14 @@ export default function SetupBar(props: Props) {
         </Card>
       </div>
 
-      <div className="mt-7 flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-mute">Changes are saved as you make them.</p>
-        <EclipseButton variant="outline" className="self-start whitespace-nowrap sm:self-auto" onClick={props.onClear}>
-          Clear the whole plan
-        </EclipseButton>
-      </div>
+      {props.onClear && (
+        <div className="mt-7 flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-mute">Changes are saved as you make them.</p>
+          <EclipseButton variant="outline" className="self-start whitespace-nowrap sm:self-auto" onClick={props.onClear}>
+            Clear the whole plan
+          </EclipseButton>
+        </div>
+      )}
     </div>
   );
 }

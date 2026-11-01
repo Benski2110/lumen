@@ -124,6 +124,7 @@ def _user_out(account: Account) -> UserOut:
         role=account.role,
         bac=account.bac,
         student_id=account.student_id,
+        setup_done=account.setup_done,
     )
 
 
@@ -153,6 +154,8 @@ def register(body: RegisterIn, db: DB) -> TokenOut:
         name=body.name.strip(),
         password_hash=security.hash_password(body.password),
         role=body.role,
+        # Students and mentors (who plan their own degree) fill in the setup page first.
+        setup_done=body.role == "advisor",
     )
     db.add(account)
     try:
@@ -184,6 +187,8 @@ def update_me(body: UserPatch, account: Me, db: DB) -> UserOut:
         account.bac = body.bac
     if "student_id" in body.model_fields_set:
         account.student_id = body.student_id
+    if body.setup_done:
+        account.setup_done = True
     db.commit()
     return _user_out(account)
 

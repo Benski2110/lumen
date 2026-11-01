@@ -17,6 +17,7 @@ import time
 import urllib.request
 
 from playwright.sync_api import sync_playwright
+from session import skip_setup  # noqa: E402
 from pypdf import PdfReader, PdfWriter
 
 out = sys.argv[1]
@@ -60,7 +61,9 @@ def call(url, body=None, token=None, method=None):
 
 def register(email, name, role, code=None):
     body = {"email": email, "password": PASSWORD, "name": name, "role": role}
-    return call(f"{USERS}/auth/register", {**body, "invite_code": code} if code else body)
+    account = call(f"{USERS}/auth/register", {**body, "invite_code": code} if code else body)
+    skip_setup(account["access_token"])  # setup_check.py covers the setup page
+    return account
 
 
 mentor = register(f"check-mentor{stamp}@example.com", "Check Mentor", "mentor", mentor_code)

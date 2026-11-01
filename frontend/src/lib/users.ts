@@ -14,6 +14,7 @@ export interface User {
   role: Role;
   bac?: Bac | null;
   student_id?: string | null; // AUI student ID, entered by the student
+  setup_done?: boolean; // false until a new student or mentor finishes the setup page
 }
 
 export interface Session {
@@ -235,8 +236,13 @@ export const login = (email: string, password: string) =>
 
 export const getMe = (token: string) => request<User>("/me", {}, token);
 
-// `bac` and `student_id` are left as they are when omitted; null clears them.
-export const updateMe = (token: string, name: string, extra: { bac?: Bac | null; student_id?: string | null } = {}) =>
+// `bac` and `student_id` are left as they are when omitted; null clears them. `setup_done: true`
+// marks the setup page as finished.
+export const updateMe = (
+  token: string,
+  name: string,
+  extra: { bac?: Bac | null; student_id?: string | null; setup_done?: true } = {},
+) =>
   request<User>("/me", { method: "PATCH", body: json({ name, ...extra }) }, token);
 
 export const listPlans = (token: string) => request<PlanSummary[]>("/plans", {}, token);

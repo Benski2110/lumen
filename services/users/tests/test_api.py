@@ -149,6 +149,22 @@ def test_plans_need_login(client):
     assert client.post("/plans", json=PLAN).status_code == 401
 
 
+def test_setup_page(client):
+    # New students and mentors fill in the setup page first; advisors have no plan to set up.
+    student = auth(token_of(client))
+    mentor = auth(token_of(client, "m@example.com", role="mentor", invite_code="let-me-mentor"))
+    advisor = auth(token_of(client, "a@example.com", role="advisor", invite_code="let-me-advise"))
+    assert client.get("/me", headers=student).json()["setup_done"] is False
+    assert client.get("/me", headers=mentor).json()["setup_done"] is False
+    assert client.get("/me", headers=advisor).json()["setup_done"] is True
+    # A rename leaves it alone; finishing the page sets it, and it cannot be set back.
+    assert client.patch("/me", json={"name": "S"}, headers=student).json()["setup_done"] is False
+    body = {"name": "S", "student_id": "112233", "setup_done": True}
+    assert client.patch("/me", json=body, headers=student).json()["setup_done"] is True
+    undo = {"name": "S", "setup_done": False}
+    assert client.patch("/me", json=undo, headers=student).status_code == 422
+
+
 def test_student_id(client):
     h = auth(token_of(client))
     assert client.get("/me", headers=h).json()["student_id"] is None

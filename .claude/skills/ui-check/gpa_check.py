@@ -14,6 +14,7 @@ import time
 import urllib.request
 
 from playwright.sync_api import sync_playwright
+from session import skip_setup  # noqa: E402
 
 out = sys.argv[1]
 USERS, AUDIT, WEB = "http://localhost:8002", "http://localhost:8001", "http://localhost:3000"
@@ -40,6 +41,7 @@ def cut(g):
 
 email = f"check-gpa{int(time.time())}@example.com"
 token = call(f"{USERS}/auth/register", {"email": email, "password": "longenough1", "name": "Check Student", "role": "student"})["access_token"]
+skip_setup(token)
 start = {"term": "fall", "year": 2026}
 plan = {"program": "BSCSC", "catalog_year": "2025-2026", "specialization": "AI", "placements": ["FRN3210_ELIGIBLE"]}
 plan = call(f"{AUDIT}/plan/generate", {"plan": plan, "options": {"start": start}})["plan"]

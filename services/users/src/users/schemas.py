@@ -32,6 +32,7 @@ class UserOut(BaseModel):
     role: Role
     bac: Bac | None = None
     student_id: str | None = None
+    setup_done: bool = True
 
 
 # An AUI student ID: digits only (entered by the student; never read from a transcript).
@@ -42,6 +43,7 @@ class UserPatch(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     bac: Bac | None = None  # left as it is when omitted
     student_id: StudentId | None = None  # left as it is when omitted
+    setup_done: Literal[True] | None = None  # the setup page was finished; it cannot be undone
 
 
 class MentorOut(BaseModel):

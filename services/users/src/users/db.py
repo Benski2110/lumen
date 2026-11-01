@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 
 from sqlalchemy import (
     JSON,
+    Boolean,
     DateTime,
     ForeignKey,
     MetaData,
@@ -40,6 +41,9 @@ class Account(Base):
     # Baccalaureate: "moroccan" | "french" | "international"; None until the student says.
     bac: Mapped[str | None] = mapped_column(String(16), nullable=True)
     student_id: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    # The first-time setup page (student ID, degree, transcript) has been filled in. New students
+    # and mentors start without it; accounts made before the page existed count as set up.
+    setup_done: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
@@ -234,6 +238,12 @@ def create_tables(engine: Engine) -> None:
             conn.execute(
                 text(
                     f"ALTER TABLE {SCHEMA}.account ADD COLUMN IF NOT EXISTS student_id VARCHAR(10)"
+                )
+            )
+            conn.execute(
+                text(
+                    f"ALTER TABLE {SCHEMA}.account"
+                    " ADD COLUMN IF NOT EXISTS setup_done BOOLEAN NOT NULL DEFAULT true"
                 )
             )
             # Pre-registration forms (A63) on clearances made before they existed.

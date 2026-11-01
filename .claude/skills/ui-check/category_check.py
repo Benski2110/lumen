@@ -14,6 +14,7 @@ import urllib.request
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+from session import skip_setup  # noqa: E402
 
 out = sys.argv[1]
 ROOT = Path(__file__).resolve().parents[3]
@@ -35,6 +36,7 @@ for i, c in enumerate(plan["completed"]):  # dated, so they show as taken semest
     c["term"], c["year"] = ("fall", 2025) if i < 7 else ("spring", 2026)
 token = api("/auth/register", {"email": f"check-category{time.time_ns()}@example.com",
                                "password": "longenough1", "name": "Check Category"})["access_token"]
+skip_setup(token)
 api("/plans", {"name": "My plan", "data": {"plan": plan, "start": {"term": "fall", "year": 2026},
                                            "allowSummer": True}}, token)
 

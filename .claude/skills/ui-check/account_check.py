@@ -1,5 +1,6 @@
 import sys, time
 from playwright.sync_api import sync_playwright
+from session import finish_setup_ui
 
 out = sys.argv[1]
 email = f"check{int(time.time())}@example.com"
@@ -24,14 +25,14 @@ with sync_playwright() as p:
     pg.get_by_label("Email").fill(email)
     pg.get_by_label("Password", exact=True).fill("longenough1")
     pg.get_by_role("button", name="Create account").last.click()
-    pg.wait_for_url("**/planner")
+    finish_setup_ui(pg)
     pg.wait_for_selector("text=Saved to your account")
     print("ok  registered, back on the planner, note says saved to account")
-    pg.get_by_role("button", name="Add Fall").first.click()
+    pg.get_by_role("button", name="Add semester").first.click()
     n_before = pg.locator("[data-flip-id]").count()
 
-    # Edit: choose a specialization, wait for the save, reload.
-    pg.get_by_label("Specialization").first.select_option("CSYS")
+    # The specialization came from the setup page; the semester just added is the edit. Wait for the
+    # save, reload.
     # The planner saves 800 ms after the last change; wait past that so the reload does not
     # come first ("Saving…" can be gone before we look; what matters is that it ends saved).
     pg.wait_for_timeout(1500)

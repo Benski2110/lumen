@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Instrument_Sans, Syne } from "next/font/google";
 import SmoothScroll from "@/components/motion/SmoothScroll";
 import Intro, { INTRO_SCRIPT } from "@/components/intro/Intro";
+import SetupGate from "@/components/setup/SetupGate";
 import TopNav from "@/components/shell/TopNav";
 import Providers from "./providers";
 import "lenis/dist/lenis.css";
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Providers>
           <SmoothScroll>
             <TopNav />
+            <SetupGate />
             {children}
           </SmoothScroll>
         </Providers>

@@ -15,6 +15,7 @@ import time
 import urllib.request
 
 from playwright.sync_api import sync_playwright
+from session import skip_setup  # noqa: E402
 
 out = sys.argv[1]
 code = os.environ["MENTOR_INVITE_CODE"]
@@ -60,7 +61,9 @@ def register(email, name, role):
     body = {"email": email, "password": PASSWORD, "name": name, "role": role}
     if role == "mentor":
         body["invite_code"] = code
-    return call(f"{USERS}/auth/register", body)
+    account = call(f"{USERS}/auth/register", body)
+    skip_setup(account["access_token"])  # setup_check.py covers the setup page
+    return account
 
 
 mentor = register(mentor_email, mentor_name, "mentor")

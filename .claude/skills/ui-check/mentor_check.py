@@ -12,6 +12,7 @@ import time
 import urllib.request
 
 from playwright.sync_api import sync_playwright
+from session import finish_setup_ui, skip_setup  # noqa: E402
 
 out = sys.argv[1]
 code = os.environ["MENTOR_INVITE_CODE"]
@@ -33,7 +34,7 @@ body = json.dumps(
 req = urllib.request.Request(
     "http://localhost:8002/auth/register", body, {"Content-Type": "application/json"}
 )
-urllib.request.urlopen(req)
+skip_setup(json.load(urllib.request.urlopen(req))["access_token"])
 step(f"mentor account {mentor_name}")
 
 with sync_playwright() as p:
@@ -50,9 +51,8 @@ with sync_playwright() as p:
     st.get_by_label("Email").fill(student_email)
     st.get_by_label("Password", exact=True).fill(PASSWORD)
     st.get_by_role("button", name="Create account").last.click()
-    st.wait_for_url("**/planner")
-    st.get_by_label("Specialization").first.select_option("CSYS")
-    st.get_by_role("button", name="Add Fall").first.click()
+    finish_setup_ui(st)
+    st.get_by_role("button", name="Add semester").first.click()
     st.wait_for_timeout(1500)
     st.wait_for_selector("text=Saved to your account")
     step("student registered and saved a plan")

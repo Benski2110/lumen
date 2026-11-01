@@ -136,6 +136,18 @@ already taken are always open (user's request, 2026-10-27, no Show/Hide): a "Com
 above the card and a "Taken" line per year above its semesters. A check that changes setup on a plan
 with semesters clicks "Edit" first; read the choices from the summary line.
 
+## Setup page (new students and mentors)
+
+`uv run --with playwright python .claude/skills/ui-check/setup_check.py <scratch-dir> <invented.pdf>`
+(audit and users services, web app on :3000; make the PDF with `make_transcript.py` from
+`buildTranscript` pieces, invented data only). A new student or mentor (`setup_done` false in the users
+service; accounts made before 2026-11-01 and advisors count as done) is sent to `/setup` from every page
+(`SetupGate`; `RequireAuth` renders nothing meanwhile) until they fill in, on one page: student ID,
+baccalaureate, the three Plan settings cards and the transcript (or "I am a new student", which asks for the courses taken in the first semester and
+puts them in the plan's first semester).
+Other checks skip it: `session.skip_setup(token)` after an API sign-up, `session.finish_setup_ui(pg)`
+after a sign-up through the page.
+
 ## Plan settings (three cards, auto-scroll)
 
 `uv run --with playwright python .claude/skills/ui-check/settings_check.py <scratch-dir>` (audit and
@@ -156,7 +168,7 @@ header's Add semester, Fix problems and Download plan, the send-to-mentor button
 button, Home's two hero buttons, the top bar's Planner and Ask Lumen links, and every other `.btn` button
 and button-styled link in the app (user's request, 2026-10-27; sizes `xs`/`sm`/default/`lg`/`icon`, variants
 `primary`, `outline` (the old white `.btn`), `panel` on the green panel, `gold`). A test (`eclipse-usage.test.ts`)
-keeps the plain `.btn` class to Home's demo buttons and Profile's baccalaureate choices. Left plain on
+keeps the plain `.btn` class to Home's demo buttons and the baccalaureate choices (`auth/BacPicker.tsx`). Left plain on
 purpose: tabs, category chips and the sign-in/create switch, text-style links and ✕ / + icon buttons in
 lists (dozens per screen), the account avatar and its menu rows, the top bar's Menu toggle (its label is
 animated by GSAP) and cards that act as buttons. A mouse over it opens an inverted circle

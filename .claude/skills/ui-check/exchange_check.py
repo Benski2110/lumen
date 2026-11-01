@@ -13,6 +13,7 @@ import time
 import urllib.request
 
 from playwright.sync_api import expect, sync_playwright
+from session import skip_setup  # noqa: E402
 
 out = sys.argv[1]
 code = os.environ["MENTOR_INVITE_CODE"]
@@ -34,9 +35,11 @@ def api(path, body=None, token=None, method=None):
     return json.load(urllib.request.urlopen(req))
 
 
-api("/auth/register", {"email": mentor_email, "password": PASSWORD, "name": mentor_name, "role": "mentor", "invite_code": code})
+mentor = api("/auth/register", {"email": mentor_email, "password": PASSWORD, "name": mentor_name, "role": "mentor", "invite_code": code})
+skip_setup(mentor["access_token"])
 student = api("/auth/register", {"email": f"check-student{stamp}@example.com", "password": PASSWORD, "name": "Check Student"})
 token = student["access_token"]
+skip_setup(token)
 mentor_id = [m for m in api("/mentors", token=token) if m["name"] == mentor_name][0]["id"]
 api("/me/mentor", {"mentor_id": mentor_id}, token, "PUT")
 saved = {

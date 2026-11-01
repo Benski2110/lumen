@@ -4,9 +4,9 @@ import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
 // Every button in Lumen is an Eclipse button (user's request, 2026-10-27). The plain `.btn` class is left
-// only on Home's demo buttons (the user's exception) and on Profile's baccalaureate choices, which are
+// only on Home's demo buttons (the user's exception) and on the baccalaureate choices (Profile, setup), which are
 // radio selections rather than actions.
-const ALLOWED = new Set(["components/home/SemesterSample.tsx", "components/auth/Profile.tsx"]);
+const ALLOWED = new Set(["components/home/SemesterSample.tsx", "components/auth/BacPicker.tsx"]);
 
 function tsxFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
