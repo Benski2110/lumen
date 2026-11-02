@@ -132,6 +132,7 @@ def _degrees_out(catalog: Catalog) -> list[DegreeOut]:
             ],
             specialization_label=d.specialization_label,
             minors=list(d.minors),
+            minor_required=d.minor_required,
             internship=d.internship,
             capstone=d.capstone,
         )

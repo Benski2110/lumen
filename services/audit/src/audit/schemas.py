@@ -203,6 +203,7 @@ class DegreeOut(BaseModel):
     internship: str | None = None  # internship course, e.g. EGR4300 (A44)
     capstone: str | None = None  # the capstone it may be combined with, e.g. EGR4402
     minors: list[str] = Field(default_factory=list)  # minors open to the program, by name
+    minor_required: bool = True  # false: setup does not wait for a minor to be chosen
 
 
 class CatalogOut(BaseModel):

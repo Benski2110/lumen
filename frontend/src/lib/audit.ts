@@ -43,7 +43,8 @@ export interface Plan {
   // means the oldest edition, for plans saved before editions existed.
   catalog_year?: string | null;
   specialization?: string | null;
-  // The minor the student takes, by name (one of the program's minors); recorded, not audited yet.
+  // The minor the student takes, by name (one of the program's minors). A minor with course rules in
+  // the catalog is audited by them; the others only as 15 open credits (A69).
   minor?: string | null;
   placements?: string[];
   // Internship and capstone apart (internship in a summer, its course the fall after) or
@@ -165,6 +166,7 @@ export interface Degree {
   internship?: string | null; // internship course, e.g. EGR4300 (A44)
   capstone?: string | null; // the capstone it may be combined with, e.g. EGR4402
   minors: string[]; // minors open to the program, by name
+  minor_required: boolean; // false: setup does not wait for a minor to be chosen
 }
 
 const AUDIT_URL = process.env.NEXT_PUBLIC_AUDIT_URL ?? "http://localhost:8001";

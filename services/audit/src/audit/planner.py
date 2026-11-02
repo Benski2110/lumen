@@ -31,7 +31,7 @@ from dataclasses import dataclass, field
 
 from ortools.sat.python import cp_model
 
-from audit.catalog import TERMS, Catalog, Course, Degree, Group
+from audit.catalog import TERMS, Catalog, Course, Degree, Group, degree_groups
 from audit.requirements import (
     PASSING_GRADE,
     AllOf,
@@ -143,7 +143,7 @@ class _Planner:
         if degree is None:
             raise PlannerError(f"Program {plan.program} is not in the catalog.")
         self.degree = degree
-        groups = list(degree.groups)
+        groups = degree_groups(catalog, degree, plan.minor)
         if plan.specialization:
             spec = degree.specializations.get(plan.specialization)
             if spec is None:

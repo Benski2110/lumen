@@ -6,7 +6,7 @@ that would satisfy it, each marked ready or not for a chosen semester.
 
 from __future__ import annotations
 
-from audit.catalog import TERMS, Catalog, Course, Group
+from audit.catalog import TERMS, Catalog, Course, Group, degree_groups
 from audit.requirements import PASSING_GRADE, StudentContext, earns_credit, meets_grade, unmet
 from audit.schemas import NeededCourse, NeededGroup, NeededResult, Plan, TermRef
 from audit.validator import validate_plan
@@ -34,7 +34,7 @@ def needed_courses(catalog: Catalog, plan: Plan, term: TermRef | None = None) ->
     degree = catalog.degrees.get(plan.program)
     if degree is None:
         raise ValueError(f"Program {plan.program} is not in the catalog.")
-    groups: dict[str, Group] = {g.id: g for g in degree.groups}
+    groups: dict[str, Group] = {g.id: g for g in degree_groups(catalog, degree, plan.minor)}
     spec = degree.specializations.get(plan.specialization or "")
     if spec:
         groups.update({g.id: g for g in spec.groups})

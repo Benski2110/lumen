@@ -24,6 +24,7 @@ const degree: Degree = {
   internship: "EGR4300",
   capstone: "EGR4402",
   minors: ["Communication Studies"],
+  minor_required: true,
 };
 const group = (area: string, courses: string[], satisfied = true) => ({
   id: area,

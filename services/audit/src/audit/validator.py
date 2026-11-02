@@ -8,7 +8,7 @@ Info notes are preferences only (fewer than three core courses in a semester).
 
 from __future__ import annotations
 
-from audit.catalog import TERMS, Catalog, Degree, Group
+from audit.catalog import TERMS, Catalog, Degree, Group, degree_groups
 from audit.requirements import (
     PASSING_GRADE,
     StudentContext,
@@ -86,7 +86,7 @@ def validate_plan(catalog: Catalog, plan: Plan) -> ValidationResult:
         flag("UNKNOWN_PROGRAM", "error", f"Program {plan.program} is not in the catalog.")
         return result()
 
-    groups = list(degree.groups)
+    groups = degree_groups(catalog, degree, plan.minor)
     if plan.specialization:
         spec = degree.specializations.get(plan.specialization)
         if spec is None:
@@ -419,8 +419,13 @@ def allocate(
     return [statuses[g.id] for g in groups]
 
 
-def degree_total(degree: Degree, specialization: str | None) -> int:
-    groups = list(degree.groups)
+def degree_total(
+    degree: Degree,
+    specialization: str | None,
+    catalog: Catalog | None = None,
+    minor: str | None = None,
+) -> int:
+    groups = degree_groups(catalog, degree, minor) if catalog else list(degree.groups)
     if specialization and specialization in degree.specializations:
         groups += degree.specializations[specialization].groups
     return sum(g.credits for g in groups)

@@ -1,0 +1,46 @@
+# Small fixed catalog for the minor tests: one program whose minor is open credit, one whose minor
+# has course rules. Not real AUI data.
+
+catalog_year: "MINORS"
+
+courses:
+  GEN1101: {title: General, credits: 3}
+  MIN1101: {title: Minor A one, credits: 3}
+  MIN1102: {title: Minor A two, credits: 3}
+  MIN1201: {title: Minor B core, credits: 3}
+  MIN1202: {title: Minor B option one, credits: 3}
+  MIN1203: {title: Minor B option two, credits: 3}
+  OTH1101: {title: Something else, credits: 3}
+
+degrees:
+  MAJ:
+    title: Major with minors
+    min_credits: 12
+    minor_required: false
+    minors: [Alpha, Beta, Free-form]
+    groups:
+      - {id: core, name: Core, all: [GEN1101]}
+      - {id: minor, area: Minor, name: Minor, open: {credits: 6}}
+      - {id: free, area: Free Electives, name: Electives, open: {credits: 3}}
+  OTHER:
+    title: Other major
+    min_credits: 12
+    minors: [Beta]
+    groups:
+      - {id: core, name: Core, all: [GEN1101]}
+      - {id: minor, area: Minor, name: Minor, open: {credits: 6}}
+
+minors:
+  Alpha:
+    groups:
+      - {id: minor-required, area: Minor, name: Alpha, all: [MIN1101, MIN1102]}
+  Beta:
+    groups:
+      - {id: minor-required, area: Minor, name: Beta (required), all: [MIN1201]}
+      - id: minor-optional
+        area: Minor
+        name: Beta (optional)
+        choose: {credits: 3, from: [MIN1202, MIN1203]}
+    by_program:
+      OTHER:
+        - {id: minor-required, area: Minor, name: Beta for the other major, all: [MIN1202, MIN1203]}

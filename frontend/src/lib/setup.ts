@@ -3,11 +3,12 @@ import type { Degree, Plan, TermRef } from "./audit";
 // Plan settings is three cards, each ticked once filled in (the setup page needs all three).
 
 // Degree: a catalog and a program, a specialization when the program has any, a minor when it offers
-// any (the dropdowns that start empty).
+// any and requires one now (the dropdowns that start empty). The SSAH majors and BBA may leave the minor
+// for later (`minor_required` false).
 export function degreeFilled(plan: Plan, catalogYear: string | undefined, degree: Degree | undefined): boolean {
   if (!catalogYear || !degree) return false;
   if (degree.specializations.length > 0 && !plan.specialization) return false;
-  if (degree.minors.length > 0 && !plan.minor) return false;
+  if (degree.minors.length > 0 && degree.minor_required !== false && !plan.minor) return false;
   return true;
 }
 

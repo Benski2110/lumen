@@ -90,8 +90,28 @@ class Degree:
     # The internship course and the capstone it may be combined with (A44).
     internship: str | None = None
     capstone: str | None = None
-    # Minors a student of this program may take (names); recorded on a plan, not audited yet.
+    # Minors a student of this program may take (names). A minor that has course rules in the
+    # edition's minors.yaml is audited by them; the others only by the open 15-credit group.
     minors: tuple[str, ...] = ()
+    # False when the student may leave the minor unchosen for now (setup does not wait for it).
+    minor_required: bool = True
+
+
+MINOR_GROUP = "minor"  # the open group of every program that a minor's own rules replace
+
+
+@dataclass(frozen=True)
+class Minor:
+    """The course rules of one minor (minors.yaml). `groups` hold for every program that may take
+    it; `by_program` gives the groups for the programs where they differ (the Business
+    Administration minor has its own for HRD majors)."""
+
+    name: str
+    groups: tuple[Group, ...]
+    by_program: dict[str, tuple[Group, ...]] = field(default_factory=dict)
+
+    def groups_for(self, program: str) -> tuple[Group, ...]:
+        return self.by_program.get(program, self.groups)
 
 
 @dataclass(frozen=True)
@@ -103,6 +123,7 @@ class Catalog:
     courses: dict[str, Course]
     degrees: dict[str, Degree]
     entry_years: tuple[int, ...] = ()
+    minors: dict[str, Minor] = field(default_factory=dict)
 
 
 class UnknownCatalog(CatalogError):
@@ -158,6 +179,8 @@ def load_catalog(path: str | Path) -> Catalog:
                     raise CatalogError(f"{path.name}: degree {code} is defined twice")
                 degrees[code] = data
         raw["degrees"] = degrees
+        if (path / "minors.yaml").exists():
+            raw["minors"] = _read(path / "minors.yaml").get("minors") or {}
     else:
         raw = _read(path)
     return _check(parse_catalog(raw))
@@ -236,10 +259,26 @@ def parse_catalog(raw: dict) -> Catalog:
             specializations=specializations,
             specialization_label=str(data.get("specialization_label", "Specialization")),
             minors=tuple(str(m) for m in data.get("minors") or ()),
+            minor_required=bool(data.get("minor_required", True)),
             major_prefixes=tuple(str(p) for p in data.get("major_prefixes") or ()),
             core_per_term=int(data.get("core_per_term", 3)),
             internship=internship.get("course"),
             capstone=internship.get("capstone"),
+        )
+
+    minors: dict[str, Minor] = {}
+    for name, data in (raw.get("minors") or {}).items():
+        where = f"minor {name}"
+        by_program = {
+            program: tuple(_parse_group(g, courses, f"{where}/{program}") for g in groups)
+            for program, groups in (data.get("by_program") or {}).items()
+        }
+        if bad := set(by_program) - set(degrees):
+            raise CatalogError(f"{where}: unknown programs {sorted(bad)}")
+        minors[name] = Minor(
+            name=name,
+            groups=tuple(_parse_group(g, courses, where) for g in data.get("groups") or ()),
+            by_program=by_program,
         )
 
     return Catalog(
@@ -247,7 +286,22 @@ def parse_catalog(raw: dict) -> Catalog:
         courses=courses,
         degrees=degrees,
         entry_years=tuple(int(y) for y in raw.get("entry_years") or ()),
+        minors=minors,
     )
+
+
+def degree_groups(catalog: Catalog, degree: Degree, minor: str | None) -> list[Group]:
+    """The program's requirement groups for a student with this minor: when the minor has course
+    rules for the program, they stand in the place of the open 15-credit minor group."""
+    rules = catalog.minors.get(minor) if minor and minor in degree.minors else None
+    own = rules.groups_for(degree.code) if rules else ()
+    groups: list[Group] = []
+    for g in degree.groups:
+        if g.id == MINOR_GROUP and own:
+            groups.extend(own)
+        else:
+            groups.append(g)
+    return groups
 
 
 def _parse_group(raw: dict, courses: dict[str, Course], where: str) -> Group:

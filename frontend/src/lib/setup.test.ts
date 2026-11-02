@@ -16,6 +16,14 @@ describe("degreeFilled", () => {
     expect(degreeFilled(plan({ specialization: "AI", minor: "Business Administration" }), "2023-2025", d)).toBe(true);
   });
 
+  it("lets a program whose minor is optional wait for it", () => {
+    const optional = { ...degree(["AI"], ["Psychology"]), minor_required: false } as Degree;
+    expect(degreeFilled(plan({ specialization: "AI" }), "2025-2026", optional)).toBe(true);
+    expect(degreeFilled(plan(), "2025-2026", optional)).toBe(false); // the specialization is still asked
+    const required = { ...optional, minor_required: true } as Degree;
+    expect(degreeFilled(plan({ specialization: "AI" }), "2025-2026", required)).toBe(false);
+  });
+
   it("asks only for what the program has", () => {
     expect(degreeFilled(plan(), "2023-2025", degree([], []))).toBe(true);
     expect(degreeFilled(plan(), "2023-2025", degree(["AI"], []))).toBe(false);
