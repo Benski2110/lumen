@@ -1,13 +1,13 @@
 import sys, time
 from playwright.sync_api import sync_playwright
-from session import finish_setup_ui
+from session import launch, finish_setup_ui
 
 out = sys.argv[1]
 email = f"check{int(time.time())}@example.com"
 errors = []
 
 with sync_playwright() as p:
-    b = p.chromium.launch(channel="chrome")
+    b = launch(p)
     ctx = b.new_context(viewport={"width": 1440, "height": 900})
     pg = ctx.new_page()
     pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)

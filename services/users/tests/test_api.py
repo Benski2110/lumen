@@ -165,6 +165,13 @@ def test_setup_page(client):
     assert client.patch("/me", json=undo, headers=student).status_code == 422
 
 
+def test_mentor_student_id(client):
+    # Mentors are students too: the setup page asks them for an ID, and they can change it later.
+    h = auth(token_of(client, "m@example.com", role="mentor", invite_code="let-me-mentor"))
+    body = {"name": "Mo", "student_id": "445566"}
+    assert client.patch("/me", json=body, headers=h).json()["student_id"] == "445566"
+
+
 def test_student_id(client):
     h = auth(token_of(client))
     assert client.get("/me", headers=h).json()["student_id"] is None

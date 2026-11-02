@@ -18,7 +18,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).parent))
-from session import USERS, WEB  # noqa: E402
+from session import launch, USERS, WEB  # noqa: E402
 
 out, pdf = sys.argv[1], sys.argv[2]
 errors = []
@@ -59,7 +59,7 @@ def fill_settings(pg):
 
 
 with sync_playwright() as p:
-    b = p.chromium.launch(channel="chrome")
+    b = launch(p)
     pg = b.new_page(viewport={"width": 1400, "height": 1000})
     pg.on("pageerror", lambda e: errors.append(str(e)))
     start = pg.get_by_role("button", name="Start planning")

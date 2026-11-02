@@ -7,7 +7,7 @@ break and fix the plan, run a What-If, and check the plan persists.
 import sys
 
 from playwright.sync_api import sync_playwright
-from session import reload_when_saved, sign_in_fresh
+from session import launch, reload_when_saved, sign_in_fresh
 
 URL = "http://localhost:3000/planner?testing=1"  # ?testing=1 shows Plan settings
 out = sys.argv[1] if len(sys.argv) > 1 else "."
@@ -39,10 +39,7 @@ def drag(pg, src, dst):
 
 
 with sync_playwright() as p:
-    try:
-        browser = p.chromium.launch(channel="chrome")
-    except Exception:
-        browser = p.chromium.launch()  # needs `playwright install chromium`
+    browser = launch(p)
     pg = browser.new_page(viewport={"width": 1500, "height": 1000})
     console = []
     pg.on("console", lambda m: console.append(f"{m.type}: {m.text}"))

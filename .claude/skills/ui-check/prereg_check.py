@@ -17,7 +17,7 @@ import time
 import urllib.request
 
 from playwright.sync_api import sync_playwright
-from session import skip_setup  # noqa: E402
+from session import launch, skip_setup  # noqa: E402
 from pypdf import PdfReader, PdfWriter
 
 out = sys.argv[1]
@@ -113,7 +113,7 @@ def form_row(ad):
 
 
 with sync_playwright() as p:
-    b = p.chromium.launch(channel="chrome")
+    b = launch(p)
 
     st = sign_in(b, student_email)
     box = st.get_by_label(f"Alternate courses, {label}")

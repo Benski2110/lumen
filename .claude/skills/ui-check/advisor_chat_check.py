@@ -14,7 +14,7 @@ import urllib.request
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
-from session import skip_setup  # noqa: E402
+from session import launch, skip_setup  # noqa: E402
 
 out = sys.argv[1]
 ROOT = Path(__file__).resolve().parents[3]
@@ -67,7 +67,7 @@ def sign_in(pg, email):
 
 
 with sync_playwright() as p:
-    b = p.chromium.launch(channel="chrome")
+    b = launch(p)
     st = b.new_context(viewport={"width": 1440, "height": 900}).new_page()
     st.on("pageerror", lambda e: errors.append(str(e)))
     sign_in(st, student_email)

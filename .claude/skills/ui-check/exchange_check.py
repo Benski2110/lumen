@@ -13,7 +13,7 @@ import time
 import urllib.request
 
 from playwright.sync_api import expect, sync_playwright
-from session import skip_setup  # noqa: E402
+from session import launch, skip_setup  # noqa: E402
 
 out = sys.argv[1]
 code = os.environ["MENTOR_INVITE_CODE"]
@@ -51,7 +51,7 @@ api("/plans", {"name": "My plan", "data": saved}, token)
 step("student with a plan and a mentor (API)")
 
 with sync_playwright() as p:
-    b = p.chromium.launch(channel="chrome")
+    b = launch(p)
     st = b.new_context(viewport={"width": 1440, "height": 900}).new_page()
     st.on("pageerror", lambda e: errors.append(str(e)))
     st.goto(f"{WEB}/")

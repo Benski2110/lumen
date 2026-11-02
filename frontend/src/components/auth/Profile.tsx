@@ -240,7 +240,7 @@ export default function Profile() {
     setError(null);
     setSaved("saving");
     try {
-      const extra = user.role === "student" ? { student_id: studentId.trim() || null } : {};
+      const extra = user.role !== "advisor" ? { student_id: studentId.trim() || null } : {};
       setUser(await updateMe(token, name.trim(), extra));
       setDraft(null);
       setIdDraft(null);
@@ -300,7 +300,7 @@ export default function Profile() {
                 }}
               />
             </label>
-            {user.role === "student" && (
+            {user.role !== "advisor" && (
               <label className="flex flex-col gap-1.5">
                 <span className="eyebrow">Student ID</span>
                 <input

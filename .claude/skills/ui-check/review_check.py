@@ -15,7 +15,7 @@ import time
 import urllib.request
 
 from playwright.sync_api import sync_playwright
-from session import skip_setup  # noqa: E402
+from session import launch, skip_setup  # noqa: E402
 
 out = sys.argv[1]
 code = os.environ["MENTOR_INVITE_CODE"]
@@ -96,7 +96,7 @@ def mentor_row(pg):
 
 
 with sync_playwright() as p:
-    b = p.chromium.launch(channel="chrome")
+    b = launch(p)
 
     st = sign_in(b, student_email)
     bar = st.get_by_label("Mentor approval")

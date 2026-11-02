@@ -4,13 +4,13 @@
 import sys
 
 from playwright.sync_api import sync_playwright
-from session import reload_when_saved, sign_in_fresh
+from session import launch, reload_when_saved, sign_in_fresh
 
 out = sys.argv[1]
 errors = []
 
 with sync_playwright() as p:
-    b = p.chromium.launch(channel="chrome")
+    b = launch(p)
     pg = b.new_page(viewport={"width": 1500, "height": 1000})
     pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     pg.on("pageerror", lambda e: errors.append(str(e)))

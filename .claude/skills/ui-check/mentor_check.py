@@ -12,7 +12,7 @@ import time
 import urllib.request
 
 from playwright.sync_api import sync_playwright
-from session import finish_setup_ui, skip_setup  # noqa: E402
+from session import launch, finish_setup_ui, skip_setup  # noqa: E402
 
 out = sys.argv[1]
 code = os.environ["MENTOR_INVITE_CODE"]
@@ -38,7 +38,7 @@ skip_setup(json.load(urllib.request.urlopen(req))["access_token"])
 step(f"mentor account {mentor_name}")
 
 with sync_playwright() as p:
-    b = p.chromium.launch(channel="chrome")
+    b = launch(p)
 
     # Student: register, build a small plan (autosaved to the account), pick the mentor.
     st = b.new_context(viewport={"width": 1440, "height": 900}).new_page()

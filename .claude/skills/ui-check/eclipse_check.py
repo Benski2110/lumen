@@ -14,7 +14,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).parent))
-from session import WEB, sign_in_fresh  # noqa: E402
+from session import launch, WEB, sign_in_fresh  # noqa: E402
 
 out = sys.argv[1]
 errors = []
@@ -36,7 +36,7 @@ def radius(c):
 
 
 with sync_playwright() as p:
-    browser = p.chromium.launch(channel="chrome")
+    browser = launch(p)
     ctx = browser.new_context(viewport={"width": 1440, "height": 900})
     pg = ctx.new_page()
     pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)

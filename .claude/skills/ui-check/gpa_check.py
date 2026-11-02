@@ -14,7 +14,7 @@ import time
 import urllib.request
 
 from playwright.sync_api import sync_playwright
-from session import skip_setup  # noqa: E402
+from session import launch, skip_setup  # noqa: E402
 
 out = sys.argv[1]
 USERS, AUDIT, WEB = "http://localhost:8002", "http://localhost:8001", "http://localhost:3000"
@@ -71,7 +71,7 @@ first = gpa([r for r in plan["completed"] if (r["term"], r["year"]) == (done[0][
 step(f"student with {len(plan['completed'])} graded courses: CGPA {cut(cgpa)}, {done[0]['term']} {done[0]['year']} GPA {cut(first)}")
 
 with sync_playwright() as p:
-    b = p.chromium.launch(channel="chrome")
+    b = launch(p)
     pg = b.new_context(viewport={"width": 1440, "height": 900}).new_page()
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.goto(f"{WEB}/login?next=%2Fplanner")

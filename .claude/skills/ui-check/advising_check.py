@@ -14,7 +14,7 @@ import time
 import urllib.request
 
 from playwright.sync_api import sync_playwright
-from session import skip_setup  # noqa: E402
+from session import launch, skip_setup  # noqa: E402
 
 out = sys.argv[1]
 mentor_code, advisor_code = os.environ["MENTOR_INVITE_CODE"], os.environ["ADVISOR_INVITE_CODE"]
@@ -81,7 +81,7 @@ def sign_in(b, email):
 
 
 with sync_playwright() as p:
-    b = p.chromium.launch(channel="chrome")
+    b = launch(p)
 
     # The advisor signs up through the form, with the advisor code.
     ad = page(b)

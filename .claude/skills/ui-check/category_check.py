@@ -14,7 +14,7 @@ import urllib.request
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
-from session import skip_setup  # noqa: E402
+from session import launch, skip_setup  # noqa: E402
 
 out = sys.argv[1]
 ROOT = Path(__file__).resolve().parents[3]
@@ -41,7 +41,7 @@ api("/plans", {"name": "My plan", "data": {"plan": plan, "start": {"term": "fall
                                            "allowSummer": True}}, token)
 
 with sync_playwright() as p:
-    browser = p.chromium.launch(channel="chrome")
+    browser = launch(p)
     pg = browser.new_page(viewport={"width": 1440, "height": 1000})
     pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     pg.on("pageerror", lambda e: errors.append(str(e)))

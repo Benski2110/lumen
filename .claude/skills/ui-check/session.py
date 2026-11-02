@@ -2,11 +2,21 @@
 throwaway student (check*@example.com, see SKILL.md for the cleanup) with an empty plan."""
 
 import json
+import os
 import time
 import urllib.request
 
 WEB = "http://localhost:3000"
 USERS = "http://localhost:8002"
+
+
+def launch(p):
+    """The browser the checks run in: Playwright's own Firefox (`playwright install firefox`; the user's
+    choice, 2026-11-02: Chrome is gone from this Mac and Arc is not wanted). LUMEN_BROWSER=chrome uses
+    an installed Chrome instead."""
+    if os.environ.get("LUMEN_BROWSER") == "chrome":
+        return p.chromium.launch(channel="chrome")
+    return p.firefox.launch()
 
 
 def skip_setup(token):
