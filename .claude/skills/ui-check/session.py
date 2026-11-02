@@ -11,12 +11,11 @@ USERS = "http://localhost:8002"
 
 
 def launch(p):
-    """The browser the checks run in: Playwright's own Firefox (`playwright install firefox`; the user's
-    choice, 2026-11-02: Chrome is gone from this Mac and Arc is not wanted). LUMEN_BROWSER=chrome uses
-    an installed Chrome instead."""
-    if os.environ.get("LUMEN_BROWSER") == "chrome":
-        return p.chromium.launch(channel="chrome")
-    return p.firefox.launch()
+    """The browser the checks run in: Google Chrome. (Playwright's own Firefox would not start on
+    macOS 27.2, "Couldn't load XPCOM", 2026-11-02; Arc is not wanted.) LUMEN_BROWSER=firefox tries it."""
+    if os.environ.get("LUMEN_BROWSER") == "firefox":
+        return p.firefox.launch()
+    return p.chromium.launch(channel="chrome")
 
 
 def skip_setup(token):
