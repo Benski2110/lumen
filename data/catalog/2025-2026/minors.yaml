@@ -1,0 +1,159 @@
+# Minors with course rules, catalog edition 2025-2026: AUI Academic Catalog 2026, the minors of the
+# School of Business Administration (pp. 133-134) and of the School of Social Sciences, Arts and
+# Humanities (pp. 154-163). Which minors a program may take is in programs/<code>.yaml (`minors:`).
+# A minor named there but not here (the six SSE minors, the self-designed I-minor) is checked only as
+# 15 open credits, like the open minor group (A69). Each group stands in the place of the program's
+# open `minor` group while the student has that minor chosen.
+#
+# "Take two of these" is written as credits, because every listed course is 3 SCH or more: two
+# courses are always at least 6 SCH and one never is.
+minors:
+  Business Administration:
+    # For all SSAH programs except BSHRD (15 SCH), p. 133-134.
+    groups:
+      - {id: minor-required, area: Minor, name: Business Administration (required),
+         all: [ACC2301, ECO2301, ECO2302]}
+      - id: minor-optional
+        area: Minor
+        name: Business Administration (two of)
+        choose: {credits: 6, from: [FIN3301, GBU3302, MIS3301, MGT3301, MKT3301]}
+    by_program:
+      # Human Resources Development majors (15 SCH), p. 134.
+      BSHRD:
+        - {id: minor-required, area: Minor, name: Business Administration (required),
+           all: [ACC2301, MGT3301]}
+        - id: minor-optional
+          area: Minor
+          name: Business Administration (three of)
+          choose: {credits: 9, from: [FIN3301, MGT3302, MGT4303, MGT4307, MIS3301, MKT3301]}
+
+  African Studies:  # 15 SCH, p. 154-155
+    groups:
+      - {id: minor-required, area: Minor, name: African Studies (required),
+         all: [HIS2371, HUM2371, PSC2371]}
+      - id: minor-optional
+        area: Minor
+        name: African Studies (two of)
+        # PSC 2371 is also on the catalog's optional list but is already required: not repeated.
+        choose: {credits: 6, from: [HIS3311, LIT3371, INS3371, INS3372, INS3373, INS3374, SSC2371,
+                                    SSC3371, SSC3372]}
+
+  Communication Studies:  # 16-18 SCH, p. 155-156; not for BACS majors
+    groups:
+      - {id: minor-required, area: Minor, name: Communication Studies (required),
+         all: [COM1304, COM2427]}
+      - {id: minor-required-one, area: Minor, name: Communication Studies (one of),
+         choose: {credits: 3, from: [COM3330, COM3313]}}
+      - id: minor-optional
+        area: Minor
+        name: Communication Studies (two of)
+        choose: {credits: 6, from: [COM2403, COM2404, COM3301, COM3304, COM3311, COM3315, COM3321,
+                                    COM3328, COM3330, COM3398, COM3399, COM3402, COM4401]}
+
+  English:  # 15 SCH, p. 156-157
+    groups:
+      - {id: minor-writing, area: Minor, name: English, writing (two of),
+         choose: {credits: 6, from: [ENG2311, ENG2312, ENG2313, ENG2320]}}
+      - id: minor-literature
+        area: Minor
+        name: English, literature (three of)
+        choose: {credits: 9, from: [LIT3310, LIT3370, LIT3371, LIT3373, LIT3374, LIT3375]}
+
+  Environmental Studies and Sustainability:  # 15-16 SCH, p. 157-159
+    groups:
+      - {id: minor-required, area: Minor, name: Environmental Studies (required),
+         all: [GEO1301, GEO2305]}
+      - id: minor-optional
+        area: Minor
+        name: Environmental Studies (three of)
+        choose:
+          credits: 9
+          from: [ECO2315, GEO2303, GEO2304, GEO2306, HUM2315, PSC3315, SSC3405, BIO3315, ECO3315,
+                 ECO4315, ENV3301, ENV3302, ENV3304, ENV3305, ENV3399, GEO3302, GEO3303, GEO4303,
+                 GEO4304, HUM2313, INS2315, INS3311, PLN3301, PLN3305, SSC2340]
+
+  Gender Studies:  # 15 SCH, p. 159
+    groups:
+      - {id: minor-required, area: Minor, name: Gender Studies (required),
+         all: [COM3315, SSC2315, SSC3311, SSC3316]}
+      - id: minor-optional
+        area: Minor
+        name: Gender Studies (one of)
+        choose: {credits: 3, from: [PSY3306, SSC3398]}
+        note: If neither is offered, another SSAH course with an emphasis on gender or difference may count (p. 159); ask the advisor.
+
+  Human Resources Development:  # 16 SCH, p. 160; not for BSHRD majors
+    # The catalog lists "HRD 4302 Needs Assessment and Organizational Effectiveness"; that is the title of
+    # HRD 3306 (also on the Organizational Studies list, p. 163), so it is read as HRD 3306 (A69).
+    groups:
+      - {id: minor-required, area: Minor, name: Human Resources Development (required),
+         all: [HRD2300, HRD2301, HRD3401]}
+      - id: minor-optional
+        area: Minor
+        name: Human Resources Development (two of)
+        choose: {credits: 6, from: [HRD3303, HRD3399, HRD3306, HRD4300, HRD4303, HRD4304, HRD4306,
+                                    HRD4307, HRD4308]}
+    by_program:
+      # BBA majors take HRD 3302 instead of HRD 2301 (p. 160, note 1).
+      BBA:
+        - {id: minor-required, area: Minor, name: Human Resources Development (required),
+           all: [HRD2300, HRD3302, HRD3401]}
+        - id: minor-optional
+          area: Minor
+          name: Human Resources Development (two of)
+          choose: {credits: 6, from: [HRD3303, HRD3399, HRD3306, HRD4300, HRD4303, HRD4304, HRD4306,
+                                      HRD4307, HRD4308]}
+
+  International Studies:  # 15 SCH, p. 160-161; not for BAIS majors
+    groups:
+      - {id: minor-required, area: Minor, name: International Studies (required),
+         all: [INS2301, PSC2301]}
+      - {id: minor-optional, area: Minor, name: International Studies (two of),
+         choose: {credits: 6, from: [ECO2310, GEO1301, HIS3301, INS3303]}}
+      - id: minor-concentration
+        area: Minor
+        name: International Studies (one concentration course)
+        # "One optional course from the International Studies concentration": the BAIS optional
+        # courses are read as that list (A69).
+        choose:
+          credits: 3
+          from: [GEO3302, GEO2301, HIS2302, INS2302, INS2320, SSC2310, SSC2342, SSC3341, HIS3310,
+                 HIS3320, HUM3412, INS3304, INS3306, INS3307, INS3308, INS3310, PSC3311, SSC3311,
+                 SSC3321, SSC3345, SSC3372, SSC3399, SSC3405, HIS4301]
+
+  North Africa and Middle Eastern Studies:  # 15-16 SCH, p. 161-162
+    groups:
+      - {id: minor-required, area: Minor, name: NAMES (required),
+         all: [PSC3310, SSC3347, SSC3321, HIS2302]}
+      - id: minor-optional
+        area: Minor
+        name: NAMES (one of)
+        choose: {credits: 3, from: [PSC3312, HUM1310, HIS3310, HIS3311, LIT3375, HUM3412, SSC3373,
+                                    INS3310]}
+        note: A special topics course on the region (SSC 3399, HUM 3399, LIT 3399, PHI 3399) may also count (p. 162); ask the advisor.
+
+  Organizational Studies:  # 15-17 SCH, p. 162-163; not for BSHRD or BACS majors
+    groups:
+      - id: minor-required
+        area: Minor
+        name: Organizational Studies (required)
+        all: [COM1304, HRD2300, PSY3304]
+        note: A student who has taken MGT 3305 cannot take PSY 3304 and takes one more course from the list instead (p. 162).
+      - id: minor-optional
+        area: Minor
+        name: Organizational Studies (two of)
+        choose: {credits: 6, from: [COM2427, COM3311, COM3330, COM4401, HRD3303, HRD3306, HRD3399,
+                                    HRD3401, HRD4300, HRD4303, HRD4304, HRD4306, HRD4307]}
+
+  Psychology:  # p. 163-164
+    groups:
+      - id: minor-required
+        area: Minor
+        name: Psychology (required)
+        all: [PSY1303, PSY2302]
+        note: PSY 1301 is the prerequisite of every course in the minor but does not count toward it (p. 163).
+      - id: minor-optional
+        area: Minor
+        name: Psychology (three of)
+        choose: {credits: 9, from: [PSY2303, PSY3302, PSY3304, PSY3305, PSY3306, PSY3391, PSY3392,
+                                    PSY3393, PSY3395, PSY3397]}

@@ -1136,6 +1136,11 @@ courses:
     title: Islamic Humanities
     credits: 3
     prereq: {all: [{course: FAS1220}, {classification: sophomore}]}
+  HUM2313:
+    title: Religion and the Natural World
+    credits: 3
+    prereq: {classification: sophomore}
+    note: On the Environmental Studies and Sustainability minor list (p. 159) but without a description page in the catalog. Credits and prerequisite as the minor's table gives them (A69).
   HUM2315:
     title: Environmental Ethics
     credits: 3

@@ -5,13 +5,14 @@ degrees:
   BBA:
     title: Bachelor of Business Administration
     min_credits: 129  # 129-130 SCH; 130 with a 16-SCH minor (p. 132), which the open group allows
+    # The minor (or second concentration) is required, optional until the student has chosen one (A69).
+    minor_required: false
     specialization_label: Concentration
     core_per_term: 0  # no three-core-courses preference: the first year is mostly General Education (A57)
     # Minors open to BBA students (p. 132 and the program sheet). A second business concentration may
     # replace the minor; its courses are then checked by credits only, as a minor's are (A57).
     minors:
       - Second business concentration
-      - Leadership
       - Computer Science
       - Data Analytics
       - General Engineering

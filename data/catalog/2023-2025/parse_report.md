@@ -1,6 +1,6 @@
 # Parse report, catalog 2023-2025
 
-482 courses. Generated; review before relying on it.
+485 courses. Generated; review before relying on it.
 
 ## Ambiguous wording (a reading was chosen)
 

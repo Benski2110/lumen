@@ -5,6 +5,28 @@ degrees:
   BAIS:
     title: Bachelor of Arts in International Studies
     min_credits: 121
+    # Required minor, optional until the student has chosen one (user's choice 2026-11-02). The 2026
+    # catalog lets an SSAH major take a minor of SSAH, SBA or SSE (pp. 142-154); left out here:
+    # its own subject (p. 160). The SSE minors and the I-minor are checked as 15 open credits (A69).
+    minor_required: false
+    minors:
+      - African Studies
+      - Communication Studies
+      - English
+      - Environmental Studies and Sustainability
+      - Gender Studies
+      - Human Resources Development
+      - North Africa and Middle Eastern Studies
+      - Organizational Studies
+      - Psychology
+      - Business Administration
+      - Computer Science
+      - Data Analytics
+      - General Engineering
+      - Mathematics
+      - Mechatronics
+      - Biotechnology
+      - Self-designed minor (I-minor)
     core_per_term: 0  # no three-core-courses preference: the first year is General Education (A51)
     # Normal load 12-17 SCH; up to 20 with CGPA >= 3.00 (p. 104); summer as for the other programs (A33).
     term_credits:

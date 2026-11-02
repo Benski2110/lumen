@@ -17,7 +17,8 @@ there (next free A-number) and tag the YAML line `# A<n>`.
    "CSC 1401 Computer Programming (4 SCH)", and where graduate courses start).
 2. Write `data/catalog/<edition>/overrides.yaml` (copy `2025-2026/overrides.yaml`): `entry_years`,
    `macros` (phrases like "completion of all FAS courses"), per-course fixes, `extra_courses`
-   (placeholders MINOR/FREE/SPEC, courses with no description page).
+   (placeholders MINOR/FREE/SPEC, courses with no description page). The minors the program may take
+   go in its `minors:` list; their course rules in the edition's `minors.yaml` (A69).
 3. `uv run --project services/audit python scripts/build_catalog.py catalog.pdf <edition> <first> <last>`.
    It writes courses.yaml, descriptions.yaml and parse_report.md and refuses a catalog with an
    unknown reference or a prerequisite cycle.

@@ -4,6 +4,25 @@ degrees:
   BSPSY:
     title: Bachelor of Science in Psychology
     min_credits: 116
+    # Required minor, optional until the student has chosen one (user's choice 2026-11-02). The minors the
+    # 2024-2025 catalog lists for this major, p. 169: no Psychology (its own subject), International Studies or National HRD, as printed. Minors without course rules
+    # (Computer Science, Data Analytics, General Engineering, Mathematics, Leadership, the I-minor)
+    # are checked as 15 open credits (A69).
+    minor_required: false
+    minors:
+      - Human Resources Development
+      - Communication Studies
+      - Organizational Studies
+      - African Studies
+      - English
+      - Gender Studies
+      - Leadership
+      - Mathematics
+      - Computer Science
+      - General Engineering
+      - Data Analytics
+      - Business Administration
+      - Self-designed minor (I-minor)
     core_per_term: 0  # no three-core-courses preference: the first year is General Education (A51)
     # Normal load 12-17 SCH; up to 20 with CGPA >= 3.00; summer max 7 (p. 116).
     term_credits:

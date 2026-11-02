@@ -7,7 +7,8 @@ description: Add or change a degree rule in a Lumen catalog edition (any program
 
 `data/catalog/<edition>/courses.yaml` (courses, shared by every program of the edition) and
 `data/catalog/<edition>/programs/<code>.yaml` (one degree) are the source of truth. Rules come from the AUI Academic
-Catalog 2024-2025.
+Catalog 2024-2025. The course rules of a **minor** are in `data/catalog/<edition>/minors.yaml` (A69); a program lists
+the minors it may take in its own `minors:` list, and a minor named there without rules is checked as 15 open credits.
 
 1. **Find the source.** Note the catalog page for the rule. If the user gives no page,
    ask for it, or say clearly that the rule is uncited.

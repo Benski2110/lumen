@@ -134,6 +134,13 @@ courses:
     note: Catalog "one of the following, GBU 3311, SSC 2301, or EGR 3393" means any one; SSC 2301 is read
       as STA 2301 (SSC 2301 is not described) (A57).
 extra_courses:
+  HUM2313:
+    title: Religion and the Natural World
+    credits: 3
+    prereq:
+      classification: sophomore
+    note: On the Environmental Studies and Sustainability minor list (p. 159) but without a description
+      page in the catalog. Credits and prerequisite as the minor's table gives them (A69).
   MTH2303:
     title: Linear Algebra and Matrix Theory
     credits: 3

@@ -1024,6 +1024,10 @@ courses:
     title: Principles of Human Resource Development
     credits: 3
     prereq: {course: HRD2300}
+  HRD3306:
+    title: Program and Project Management
+    credits: 3
+    note: On the Organizational Studies minor list (p. 183) but without a description page in the catalog. Credits as the list gives them, no prerequisite known (A69).
   HRD3399:
     title: Special Topics in HRD
     credits: 3
@@ -1647,6 +1651,10 @@ courses:
   PSY3395:
     title: '- Educational Psychology'
     credits: 3
+  PSY3397:
+    title: Language Acquisition
+    credits: 3
+    note: On the Psychology minor list (p. 187) but without a description page in the catalog. Credits as the list gives them, no prerequisite known (A69).
   PSY3398:
     title: Special Topics in Clinical & Cognitive Psychology
     credits: 3
@@ -1862,6 +1870,10 @@ courses:
     title: The Political Economy of Development in Africa
     credits: 3
     prereq: {all: [{course: PSC2301}, {course: ECO2310}]}
+  SSC3373:
+    title: North African Cities
+    credits: 3
+    note: On the African Studies minor list (p. 179) but without a description page in the catalog. Credits as the list gives them, no prerequisite known (A69).
   SSC3379:
     title: Special Topics in African Studies
     credits: 3

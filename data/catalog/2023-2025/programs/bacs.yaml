@@ -4,6 +4,27 @@ degrees:
   BACS:
     title: Bachelor of Arts in Communication Studies
     min_credits: 124
+    # Required minor, optional until the student has chosen one (user's choice 2026-11-02). The minors the
+    # 2024-2025 catalog lists for this major, p. 164: no Communication Studies minor (its own subject). Minors without course rules
+    # (Computer Science, Data Analytics, General Engineering, Mathematics, Leadership, the I-minor)
+    # are checked as 15 open credits (A69).
+    minor_required: false
+    minors:
+      - Human Resources Development
+      - National Human Resource Development
+      - International Studies
+      - Organizational Studies
+      - African Studies
+      - Gender Studies
+      - Psychology
+      - Leadership
+      - English
+      - Computer Science
+      - Mathematics
+      - General Engineering
+      - Data Analytics
+      - Business Administration
+      - Self-designed minor (I-minor)
     core_per_term: 0  # no three-core-courses preference: the first year is General Education (A51)
     # Normal load 12-17 SCH; up to 20 with CGPA >= 3.00; summer max 7 (p. 116).
     term_credits:
