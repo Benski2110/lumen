@@ -136,6 +136,15 @@ already taken are always open (user's request, 2026-10-27, no Show/Hide): a "Com
 above the card and a "Taken" line per year above its semesters. A check that changes setup on a plan
 with semesters clicks "Edit" first; read the choices from the summary line.
 
+## Email verification
+
+`EMAIL_VERIFICATION=on docker compose up -d users`, then `uv run --with playwright python
+.claude/skills/ui-check/verify_email_check.py <scratch-dir>` (web app on :3000, Mailpit on :8025; the code
+is read from the test inbox), then `docker compose up -d users` to switch it off again and delete the
+`check%@aui.ma` accounts (`delete from users.account where email like 'check%@aui.ma'`). A new `@aui.ma`
+account lands on `/confirm-email` from every page; a wrong code says how many tries are left; a new code
+cannot be asked for within a minute; the right code goes on to `/setup`. The other checks run with it off.
+
 ## Setup page (new students and mentors)
 
 `uv run --with playwright python .claude/skills/ui-check/setup_check.py <scratch-dir> <invented.pdf>`

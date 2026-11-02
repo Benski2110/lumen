@@ -10,6 +10,7 @@ from sqlalchemy import (
     Boolean,
     DateTime,
     ForeignKey,
+    Integer,
     MetaData,
     String,
     Uuid,
@@ -44,7 +45,23 @@ class Account(Base):
     # The first-time setup page (student ID, degree, transcript) has been filled in. New students
     # and mentors start without it; accounts made before the page existed count as set up.
     setup_done: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
+    # The emailed code was entered (A68). Accounts made before it existed count as verified.
+    email_verified: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class EmailCode(Base):
+    """The code last emailed to an account, kept as a keyed hash (A68)."""
+
+    __tablename__ = "email_code"
+
+    account_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(f"{SCHEMA}.account.id", ondelete="CASCADE"), primary_key=True
+    )
+    code_hash: Mapped[str] = mapped_column(String(64))
+    sent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
 
 
 class SavedPlan(Base):
@@ -244,6 +261,12 @@ def create_tables(engine: Engine) -> None:
                 text(
                     f"ALTER TABLE {SCHEMA}.account"
                     " ADD COLUMN IF NOT EXISTS setup_done BOOLEAN NOT NULL DEFAULT true"
+                )
+            )
+            conn.execute(
+                text(
+                    f"ALTER TABLE {SCHEMA}.account"
+                    " ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT true"
                 )
             )
             # Pre-registration forms (A63) on clearances made before they existed.

@@ -46,6 +46,10 @@ services:
       MAIL_STARTTLS: ${MAIL_STARTTLS:-}
       MAIL_FROM: ${MAIL_FROM:-Lumen <no-reply@lumen.local>}
       WEB_URL: ${WEB_URL:-http://localhost:3000}
+      # Email verification (A68): a new account must type the code mailed to it, and only these
+      # domains may register. Off by default; switch on once real email works (see .env.example).
+      EMAIL_VERIFICATION: ${EMAIL_VERIFICATION:-off}
+      EMAIL_ALLOWED_DOMAINS: ${EMAIL_ALLOWED_DOMAINS:-aui.ma}
     ports: ["8002:8000"]
     depends_on:
       postgres: {condition: service_healthy}

@@ -38,6 +38,19 @@ def form_signing_key() -> bytes:
     return hmac.new(jwt_secret().encode(), b"lumen pre-registration forms", hashlib.sha256).digest()
 
 
+def email_verification() -> bool:
+    """Whether new accounts must prove their email with a code and use an allowed address (A68).
+    Off unless EMAIL_VERIFICATION is on/1/true/yes, so nobody is locked out before real email
+    works."""
+    return os.environ.get("EMAIL_VERIFICATION", "").lower() in ("on", "1", "true", "yes")
+
+
+def email_domains() -> list[str]:
+    """Email domains that may register while verification is on (EMAIL_ALLOWED_DOMAINS, a list)."""
+    raw = os.environ.get("EMAIL_ALLOWED_DOMAINS", "aui.ma")
+    return [d.strip().lower().lstrip("@") for d in raw.split(",") if d.strip()]
+
+
 def web_url() -> str:
     """Where Lumen's pages are, for the links in emails."""
     return os.environ.get("WEB_URL", "http://localhost:3000").rstrip("/")

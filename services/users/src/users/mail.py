@@ -76,6 +76,16 @@ def _meeting_lines(starts_at: str, place: str, note: str) -> str:
 FOOTER = "\n\nLumen, the degree planner of AUI's Center for Learning Excellence."
 
 
+def email_code(to: str, name: str, code: str, minutes: int) -> Mail:
+    return Mail(
+        to,
+        f"Your Lumen verification code is {code}",
+        f"Hello {_first(name)},\n\nYour Lumen verification code is {code}\n\nType it on the page "
+        f"Lumen shows you ({config.web_url()}/confirm-email). It works for {minutes} minutes.\n\n"
+        "If you did not create a Lumen account, you can ignore this email." + FOOTER,
+    )
+
+
 def plan_approved(to: str, student: str, mentor: str) -> Mail:
     return Mail(
         to,

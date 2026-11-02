@@ -18,7 +18,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from users import config, forms, mail, security
+from users import config, forms, mail, security, verification
 from users.db import (
     Account,
     Advising,
@@ -43,6 +43,7 @@ from users.schemas import (
     ConcernIn,
     ConcernOut,
     ConcernPatch,
+    EmailCodeIn,
     FormCheckIn,
     FormCheckOut,
     FormOut,
@@ -58,6 +59,7 @@ from users.schemas import (
     PlanSubmitIn,
     PlanSummary,
     RegisterIn,
+    ResendOut,
     StudentOut,
     TokenOut,
     UserOut,
@@ -99,7 +101,7 @@ def get_session() -> Iterator[Session]:
 DB = Annotated[Session, Depends(get_session)]
 
 
-def current_account(
+def _signed_in(
     db: DB, credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]
 ) -> Account:
     claims = security.decode_token(credentials.credentials) if credentials else None
@@ -113,7 +115,15 @@ def current_account(
     return account
 
 
+def current_account(account: Annotated[Account, Depends(_signed_in)]) -> Account:
+    # Until the emailed code is entered, only /me and the verification routes answer (A68).
+    if not account.email_verified:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Verify your email address first")
+    return account
+
+
 Me = Annotated[Account, Depends(current_account)]
+AnyMe = Annotated[Account, Depends(_signed_in)]  # signed in, verified or not
 
 
 def _user_out(account: Account) -> UserOut:
@@ -125,6 +135,7 @@ def _user_out(account: Account) -> UserOut:
         bac=account.bac,
         student_id=account.student_id,
         setup_done=account.setup_done,
+        email_verified=account.email_verified,
     )
 
 
@@ -140,7 +151,14 @@ def health() -> dict:
 
 
 @app.post("/auth/register", response_model=TokenOut, status_code=status.HTTP_201_CREATED)
-def register(body: RegisterIn, db: DB) -> TokenOut:
+def register(body: RegisterIn, db: DB, tasks: BackgroundTasks) -> TokenOut:
+    verifying = config.email_verification()
+    domains = config.email_domains()
+    if verifying and body.email.rsplit("@", 1)[-1].lower() not in domains:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            f"Use your AUI email address ({' or '.join('@' + d for d in domains)}).",
+        )
     if body.role in ("mentor", "advisor"):
         expected = (
             config.mentor_invite_code() if body.role == "mentor" else config.advisor_invite_code()
@@ -156,6 +174,7 @@ def register(body: RegisterIn, db: DB) -> TokenOut:
         role=body.role,
         # Students and mentors (who plan their own degree) fill in the setup page first.
         setup_done=body.role == "advisor",
+        email_verified=not verifying,
     )
     db.add(account)
     try:
@@ -163,6 +182,8 @@ def register(body: RegisterIn, db: DB) -> TokenOut:
     except IntegrityError:
         db.rollback()
         raise HTTPException(status.HTTP_409_CONFLICT, "That email is already registered") from None
+    if verifying:
+        _send_code(db, account, tasks)
     return _token_out(account)
 
 
@@ -175,9 +196,30 @@ def login(body: LoginIn, db: DB) -> TokenOut:
     return _token_out(account)
 
 
+def _send_code(db: Session, account: Account, tasks: BackgroundTasks) -> None:
+    code = verification.issue(db, account)
+    message = mail.email_code(account.email, account.name, code, verification.CODE_MINUTES)
+    tasks.add_task(app.state.mailer.send, message)
+
+
 @app.get("/me", response_model=UserOut)
-def me(account: Me) -> UserOut:
+def me(account: AnyMe) -> UserOut:
     return _user_out(account)
+
+
+@app.post("/me/email/verify", response_model=UserOut)
+def verify_email(body: EmailCodeIn, account: AnyMe, db: DB) -> UserOut:
+    if not account.email_verified:
+        verification.check(db, account, body.code)
+    return _user_out(account)
+
+
+@app.post("/me/email/resend", response_model=ResendOut)
+def resend_email_code(account: AnyMe, db: DB, tasks: BackgroundTasks) -> ResendOut:
+    if account.email_verified:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Your email address is already verified")
+    _send_code(db, account, tasks)
+    return ResendOut(resend_after_seconds=verification.RESEND_SECONDS)
 
 
 @app.patch("/me", response_model=UserOut)

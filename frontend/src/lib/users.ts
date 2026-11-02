@@ -15,6 +15,7 @@ export interface User {
   bac?: Bac | null;
   student_id?: string | null; // AUI student ID, entered by the student
   setup_done?: boolean; // false until a new student or mentor finishes the setup page
+  email_verified?: boolean; // false until the emailed code is entered (only when verification is on)
 }
 
 export interface Session {
@@ -244,6 +245,13 @@ export const updateMe = (
   extra: { bac?: Bac | null; student_id?: string | null; setup_done?: true } = {},
 ) =>
   request<User>("/me", { method: "PATCH", body: json({ name, ...extra }) }, token);
+
+// Email verification (A68): the code mailed at sign-up, and a new one (not within a minute of the last).
+export const verifyEmail = (token: string, code: string) =>
+  request<User>("/me/email/verify", { method: "POST", body: json({ code }) }, token);
+
+export const resendEmailCode = (token: string) =>
+  request<{ resend_after_seconds: number }>("/me/email/resend", { method: "POST" }, token);
 
 export const listPlans = (token: string) => request<PlanSummary[]>("/plans", {}, token);
 

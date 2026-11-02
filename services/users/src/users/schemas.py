@@ -33,10 +33,19 @@ class UserOut(BaseModel):
     bac: Bac | None = None
     student_id: str | None = None
     setup_done: bool = True
+    email_verified: bool = True  # false until the emailed code is entered (A68)
 
 
 # An AUI student ID: digits only (entered by the student; never read from a transcript).
 StudentId = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^\d{4,10}$")]
+
+
+class EmailCodeIn(BaseModel):
+    code: Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^\d{6}$")]
+
+
+class ResendOut(BaseModel):
+    resend_after_seconds: int
 
 
 class UserPatch(BaseModel):
