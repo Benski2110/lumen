@@ -121,9 +121,10 @@ def test_2023_2025_minors_each_major_lists_as_the_2024_2025_catalog_prints_them(
         assert ed.degrees[code].minor_required is False, code
 
 
+# BSCSC, an SSE major, takes the same set as BBA (A70).
 def test_communication_studies_minor_differs_for_bba_in_2023_2025():
     ed = CATALOGS.get("2023-2025")
     comm = ed.minors["Communication Studies"]
     assert comm.groups_for("BAIS")[0].courses == ("COM1304", "COM2427")
     assert comm.groups_for("BBA")[0].courses == ("COM1304", "COM2301", "COM2427")
-    assert comm.groups_for("BSCSC")[0].courses == ("COM1304", "COM2301", "COM2427")  # SSE majors too (A70)
+    assert comm.groups_for("BSCSC")[0].courses == ("COM1304", "COM2301", "COM2427")
