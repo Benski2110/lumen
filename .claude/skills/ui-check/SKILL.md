@@ -61,7 +61,7 @@ docker compose up -d users   # closes mentor sign-up again
 ```
 
 It makes a mentor through the API, registers a student who saves a plan and picks that mentor
-on Profile, then signs in as the mentor and opens the dashboard from the menu. Delete the
+on Profile, then signs in as the mentor and opens the dashboard from the top bar. Delete the
 `check%@example.com` accounts afterwards (same command as above; their mentor links go with them).
 
 ## Plan approval (planner header and mentor dashboard)
@@ -78,7 +78,7 @@ Start `users` with both throwaway codes (`MENTOR_INVITE_CODE=check-code
 ADVISOR_INVITE_CODE=check-advise docker compose up -d users`), run
 `MENTOR_INVITE_CODE=check-code ADVISOR_INVITE_CODE=check-advise uv run --with playwright python .claude/skills/ui-check/advising_check.py <scratch-dir>`,
 then restart `users` without them. The advisor signs up through the form ("AUI advisor") and lands on
-`/advising` without the student tools in the bar or menu (no "Add a student" box); a student with
+`/advising` without the student tools in the bar (no "Add a student" box); a student with
 a mentor-approved plan chooses that advisor on Profile ("Choose your advisor") and appears under
 "Ready to clear", also on Home (`/` is the advisor home: "1 student is ready for you to clear"
 with its Clear button; the advisor's Profile shows "Your students", no "Saved plan"); the advisor opens View plan, and clears the next semester (the
@@ -118,7 +118,7 @@ A student with a real four-semester plan asks about failing CSC2302 on `/advisor
 With the recommendations service up as well (`docker compose up -d audit recommendations`,
 port 8003; the first start downloads the embedding model), run
 `uv run --with playwright python .claude/skills/ui-check/advisor_check.py <scratch-dir>`.
-It opens `?tool=advisor`, asks for suggestions, adds one and checks the menu link. Without
+It opens `?tool=advisor`, asks for suggestions, adds one and checks the top bar link. Without
 `LLM_API_KEY` the cards are ranked by similarity and show an info note; that is expected.
 
 ## Transcript import with an invented student
@@ -177,7 +177,7 @@ gold button after the last semester, not in the green header.
 press scales to 0.97. The label is drawn once (find buttons with `get_by_role(..., name=...)`). A test
 (`button-usage.test.ts`) keeps the plain `.btn` class to Home's demo buttons and the baccalaureate choices
 (`auth/BacPicker.tsx`). Left plain on purpose: tabs, category chips, text-style links, ✕ / + icon buttons, the
-account avatar and its menu rows, the top bar's Menu toggle and cards that act as buttons.
+account avatar and its menu rows and cards that act as buttons.
 
 ## GPA (header, taken semesters, GPA tab)
 

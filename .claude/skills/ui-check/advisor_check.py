@@ -41,8 +41,7 @@ with sync_playwright() as p:
     print("ok  suggestions survive switching tabs")
 
     # The menu's Ask Lumen item opens the Ask Lumen page (the conversation), not this tab.
-    pg.get_by_label("Open menu").click()
-    pg.locator("#site-menu").get_by_role("link", name="Ask Lumen", exact=True).click()
+    pg.get_by_role("navigation", name="Quick links").get_by_role("link", name="Ask Lumen").click()
     pg.wait_for_url("**/advisor")
     pg.get_by_role("heading", name="Talk about your plan").wait_for()
     print("ok  menu link opens the Advisor page")

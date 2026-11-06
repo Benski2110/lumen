@@ -16,7 +16,7 @@ function initials(name: string) {
   return ((words[0]?.[0] ?? "") + (words.length > 1 ? words[words.length - 1][0] : "")).toUpperCase() || "?";
 }
 
-export default function AccountMenu({ hidden }: { hidden: boolean }) {
+export default function AccountMenu() {
   const { status, user, logout } = useAuth();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -42,7 +42,7 @@ export default function AccountMenu({ hidden }: { hidden: boolean }) {
 
   if (status !== "signed-in" || !user) return null;
   return (
-    <div ref={box} className={`relative transition-opacity ${hidden ? "pointer-events-none opacity-0" : ""}`}>
+    <div ref={box} className="relative">
       <button
         ref={button}
         type="button"

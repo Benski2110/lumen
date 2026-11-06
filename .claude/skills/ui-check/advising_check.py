@@ -97,10 +97,7 @@ with sync_playwright() as p:
     quick = ad.get_by_label("Quick links")
     assert quick.get_by_role("link", name="Advisor dashboard").count() == 1
     assert quick.get_by_role("link", name="Planner").count() == 0
-    ad.get_by_label("Open menu").click()
-    menu = ad.locator("#site-menu")
-    assert menu.get_by_role("link", name="Degree planner").count() == 0
-    ad.get_by_label("Close menu").click()
+    assert ad.get_by_label("Open menu").count() == 0  # the slide-in menu is gone (2026-11-06)
     step("advisor signs up with the advisor code and lands on their Home, without the student tools")
 
     ad.goto(f"{WEB}/advising")

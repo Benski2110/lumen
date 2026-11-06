@@ -71,8 +71,7 @@ with sync_playwright() as p:
     st = b.new_context(viewport={"width": 1440, "height": 900}).new_page()
     st.on("pageerror", lambda e: errors.append(str(e)))
     sign_in(st, student_email)
-    st.get_by_label("Open menu").click()
-    st.locator("#site-menu").get_by_role("link", name="Ask Lumen", exact=True).click()
+    st.get_by_role("navigation", name="Quick links").get_by_role("link", name="Ask Lumen").click()
     st.wait_for_url("**/advisor")
     st.get_by_text("Specialization: Computer Systems").wait_for(timeout=20000)  # the plan card
     step("menu opens the Advisor page, which uses the student's plan")
