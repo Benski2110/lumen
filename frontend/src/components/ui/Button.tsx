@@ -21,15 +21,16 @@ interface Look {
   rightIcon?: React.ReactNode;
 }
 
-// `base` is the resting look; `slide` is the colour that fills in on hover; `hover` is the label colour then.
-const VARIANTS: Record<Variant, { base: string; slide: string; hover: string; ring: string }> = {
-  primary: { base: "bg-ink text-paper border-ink", slide: "bg-panel", hover: "group-hover/btn:text-paper", ring: "focus-visible:ring-ink" },
-  outline: { base: "bg-card text-ink border-line", slide: "bg-ink", hover: "group-hover/btn:text-paper", ring: "focus-visible:ring-ink" },
-  ghost: { base: "bg-transparent text-mute border-transparent", slide: "bg-tint", hover: "group-hover/btn:text-ink", ring: "focus-visible:ring-ink" },
-  soft: { base: "bg-tint text-ink border-transparent", slide: "bg-ink", hover: "group-hover/btn:text-paper", ring: "focus-visible:ring-ink" },
-  destructive: { base: "bg-danger text-paper border-danger", slide: "bg-ink", hover: "group-hover/btn:text-paper", ring: "focus-visible:ring-danger" },
-  gold: { base: "bg-gold text-on-gold border-gold", slide: "bg-on-gold", hover: "group-hover/btn:text-gold", ring: "focus-visible:ring-gold" },
-  panel: { base: "bg-transparent text-on-panel border-on-panel/30", slide: "bg-on-panel", hover: "group-hover/btn:text-panel", ring: "focus-visible:ring-on-panel" },
+// `base` is the resting look; `slide` is the colour that fills in on hover. The label colour never changes,
+// so every slide colour is one the resting label stays readable on (no mid-slide flash of unreadable text).
+const VARIANTS: Record<Variant, { base: string; slide: string; ring: string }> = {
+  primary: { base: "bg-ink text-paper border-ink", slide: "bg-panel", ring: "focus-visible:ring-ink" },
+  outline: { base: "bg-card text-ink border-line", slide: "bg-tint", ring: "focus-visible:ring-ink" },
+  ghost: { base: "bg-transparent text-mute border-transparent", slide: "bg-tint", ring: "focus-visible:ring-ink" },
+  soft: { base: "bg-tint text-ink border-transparent", slide: "bg-line", ring: "focus-visible:ring-ink" },
+  destructive: { base: "bg-danger text-paper border-danger", slide: "bg-ink", ring: "focus-visible:ring-danger" },
+  gold: { base: "bg-gold text-on-gold border-gold", slide: "bg-paper/40", ring: "focus-visible:ring-gold" },
+  panel: { base: "bg-transparent text-on-panel border-on-panel/30", slide: "bg-on-panel/15", ring: "focus-visible:ring-on-panel" },
 };
 
 const SIZES: Record<Size, string> = {
@@ -53,10 +54,9 @@ function classes(variant: Variant, size: Size, inactive: boolean, extra?: string
   const v = VARIANTS[variant];
   return [
     "group/btn relative isolate inline-flex items-center justify-center overflow-hidden rounded-lg border",
-    "transition-[color,transform] duration-300 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100",
+    "transition-transform duration-300 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-paper",
     v.base,
-    !inactive && v.hover,
     v.ring,
     SIZES[size],
     inactive ? "cursor-not-allowed opacity-45 active:scale-100" : "cursor-pointer",
