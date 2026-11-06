@@ -512,6 +512,7 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
         error={validation.error}
         busy={busy}
         fixing={repair.isPending}
+        onClear={clearPlan}
         importButton={<TranscriptImport variant="hero" plan={plan} catalog={catalog} onImport={importedPlan} allowSummer={allowSummer} />}
         exportReason={exportReason}
         onExport={exportPlan}

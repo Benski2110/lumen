@@ -18,6 +18,7 @@ interface Props {
   exportReason: string | null; // why the degree plan cannot be downloaded yet; null when it can
   onExport: () => void;
   onFix: () => void;
+  onClear: () => void; // "Clear plan": starts over after a confirmation (for the time being, user's request 2026-11-06)
   review?: React.ReactNode; // the mentor-approval line, for freshmen and sophomores
   gpa?: number | null; // cumulative GPA so far, already rounded to two decimals; null with no grades
 }
@@ -83,6 +84,7 @@ export default function PlannerHero(props: Props) {
           </div>
           <div className="flex shrink-0 flex-wrap items-start gap-2">
             {props.importButton}
+            <Button variant="panel" text="Clear plan" onClick={props.onClear} title="Start over: clears the semesters, completed courses and specialization" />
             <Button
               variant="panel"
               text={props.fixing ? "Fixing…" : "Fix problems"}
