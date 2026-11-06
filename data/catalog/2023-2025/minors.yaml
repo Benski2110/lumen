@@ -48,8 +48,8 @@ minors:
                                     COM3328, COM3330, COM3398, COM3399, COM3402, COM4304, COM4401,
                                     COM4405]}
     by_program:
-      # The minor for SBA and SSE majors (10 SCH).
-      BBA:
+      # The minor for SBA and SSE majors (10 SCH): COM 2301 Professional Communication is required (A70).
+      BBA: &sba-sse-communication
         - {id: minor-required, area: Minor, name: Communication Studies (required),
            all: [COM1304, COM2301, COM2427]}
         - id: minor-optional
@@ -58,6 +58,7 @@ minors:
           choose: {credits: 6, from: [COM2403, COM2404, COM3301, COM3304, COM3311, COM3315, COM3321,
                                       COM3328, COM3330, COM3398, COM3399, COM3402, COM4304, COM4401,
                                       COM4405]}
+      BSCSC: *sba-sse-communication
 
   English:  # 15 SCH, pp. 176-177
     groups:
