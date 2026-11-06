@@ -36,7 +36,7 @@ import {
 import SemesterGrid from "@/components/plan/SemesterGrid";
 
 import Concerns from "./Concerns";
-import { EclipseButton, EclipseLink } from "@/components/ui/EclipseButton";
+import { Button, ButtonLink } from "@/components/ui/Button";
 
 interface Row {
   student: Student<Saved>;
@@ -109,9 +109,9 @@ function DownloadPlan({ row }: { row: Row }) {
     );
   };
   return (
-    <EclipseButton variant="outline" aria-disabled={!!reason} title={reason ? `Available once the plan reaches graduation: ${reason}.` : "Download the degree plan (PDF)"} onClick={download}>
+    <Button variant="outline" aria-disabled={!!reason} title={reason ? `Available once the plan reaches graduation: ${reason}.` : "Download the degree plan (PDF)"} onClick={download}>
       Download plan
-    </EclipseButton>
+    </Button>
   );
 }
 
@@ -150,9 +150,9 @@ function ExchangeReview({ row, onApprovals }: { row: Row; onApprovals: (a: Appro
           Exchange courses <span className="font-normal text-mute">· {pending.length ? `${pending.length} to check` : "all approved"}</span>
         </p>
         {pending.length > 1 && (
-          <EclipseButton variant="outline" size="xs" disabled={busy} onClick={() => void send(pending.map((c) => ({ key: exchangeKey(c), counts: countsAs(c), approved: true })))}>
+          <Button variant="outline" size="xs" disabled={busy} onClick={() => void send(pending.map((c) => ({ key: exchangeKey(c), counts: countsAs(c), approved: true })))}>
             Approve all
-          </EclipseButton>
+          </Button>
         )}
       </div>
       <ul className="mt-2">
@@ -179,14 +179,14 @@ function ExchangeReview({ row, onApprovals }: { row: Row; onApprovals: (a: Appro
                     <span className="rounded-full border border-ok-line bg-ok-soft px-2.5 py-0.5 text-[12px] font-medium text-ok">
                       Approved {new Date(status.at).toLocaleDateString()}
                     </span>
-                    <EclipseButton variant="outline" size="xs" disabled={busy} onClick={() => void send([{ ...item, approved: false }])}>
+                    <Button variant="outline" size="xs" disabled={busy} onClick={() => void send([{ ...item, approved: false }])}>
                       Undo
-                    </EclipseButton>
+                    </Button>
                   </>
                 ) : (
-                  <EclipseButton size="xs" disabled={busy} onClick={() => void send([{ ...item, approved: true }])}>
+                  <Button size="xs" disabled={busy} onClick={() => void send([{ ...item, approved: true }])}>
                     Approve
-                  </EclipseButton>
+                  </Button>
                 )}
               </span>
             </li>
@@ -282,12 +282,12 @@ function PlanReviewSection({ row, onReview }: { row: Row; onReview: (r: PlanRevi
         </p>
         {state === "submitted" && !returning && (
           <span className="flex gap-2">
-            <EclipseButton size="xs" disabled={busy} onClick={() => void decide("approve")}>
+            <Button size="xs" disabled={busy} onClick={() => void decide("approve")}>
               Approve plan
-            </EclipseButton>
-            <EclipseButton variant="outline" size="xs" disabled={busy} onClick={() => setReturning(true)}>
+            </Button>
+            <Button variant="outline" size="xs" disabled={busy} onClick={() => setReturning(true)}>
               Send back
-            </EclipseButton>
+            </Button>
           </span>
         )}
       </div>
@@ -328,12 +328,12 @@ function PlanReviewSection({ row, onReview }: { row: Row; onReview: (r: PlanRevi
           </label>
           <MeetingFields value={call} onChange={setCall} />
           <span className="flex gap-2">
-            <EclipseButton size="xs" type="submit" disabled={busy || !comment.trim() || !meetingReady(call)}>
+            <Button size="xs" type="submit" disabled={busy || !comment.trim() || !meetingReady(call)}>
               Send back and call a meeting
-            </EclipseButton>
-            <EclipseButton variant="outline" size="xs" disabled={busy} onClick={() => setReturning(false)}>
+            </Button>
+            <Button variant="outline" size="xs" disabled={busy} onClick={() => setReturning(false)}>
               Cancel
-            </EclipseButton>
+            </Button>
           </span>
         </form>
       )}
@@ -395,7 +395,7 @@ function StudentLine({ row, selected, onOpen }: { row: Row; selected: boolean; o
         </div>
       </div>
       {plan && (
-        <EclipseButton
+        <Button
           variant={groupOf(row) === "review" && !selected ? "primary" : "outline"}
           size="xs"
           className="shrink-0"
@@ -403,7 +403,7 @@ function StudentLine({ row, selected, onOpen }: { row: Row; selected: boolean; o
           onClick={onOpen}
         >
           View plan
-        </EclipseButton>
+        </Button>
       )}
     </div>
   );
@@ -445,9 +445,9 @@ function StudentDetail({
           </p>
         </div>
         {onClose && (
-          <EclipseButton variant="outline" size="xs" onClick={onClose}>
+          <Button variant="outline" size="xs" onClick={onClose}>
             Close
-          </EclipseButton>
+          </Button>
         )}
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
@@ -478,9 +478,9 @@ function StudentDetail({
             className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-ctl)] border border-ok-line bg-ok-soft px-4 py-3 text-sm text-ok"
           >
             <span>Answer saved. Next waiting: {next.student.name}.</span>
-            <EclipseButton size="sm" onClick={onNext}>
+            <Button size="sm" onClick={onNext}>
               Next student
-            </EclipseButton>
+            </Button>
           </motion.div>
         )}
       </AnimatePresence>
@@ -583,9 +583,9 @@ export default function MentorDashboard() {
             <p className="max-w-xl text-base leading-relaxed text-mute">
               This dashboard is for peer mentors. To share your plan with your mentor, choose them on your profile.
             </p>
-            <EclipseLink href="/profile">
+            <ButtonLink href="/profile">
               Choose your mentor
-            </EclipseLink>
+            </ButtonLink>
           </div>
         )}
       </main>
@@ -660,9 +660,9 @@ export default function MentorDashboard() {
                         {toReview.length ? `${toReview.length} ${toReview.length === 1 ? "has" : "have"} something for you to review.` : "Nothing waiting for you."}
                       </p>
                       {toReview[0]?.plan && (
-                        <EclipseButton className="mt-5" onClick={() => setOpenId(toReview[0].student.id)}>
+                        <Button className="mt-5" onClick={() => setOpenId(toReview[0].student.id)}>
                           Start with {toReview[0].student.name}
-                        </EclipseButton>
+                        </Button>
                       )}
                     </div>
                   </div>

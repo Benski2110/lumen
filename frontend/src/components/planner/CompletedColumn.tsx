@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { Course, Issue, Plan } from "@/lib/audit";
 import TranscriptImport from "./TranscriptImport";
 import { earnsCredit, needsRetake, retakeNote } from "@/lib/grades";
-import { EclipseButton } from "@/components/ui/EclipseButton";
+import { Button } from "@/components/ui/Button";
 
 // AUI grades, highest first (services/audit requirements.GRADE_SCALE plus pass/fail).
 const GRADES = ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "F", "P", "TR", "NRP", "W", "WF", "WP"];
@@ -140,9 +140,9 @@ export default function CompletedColumn({ plan, catalog, issues, onChange, onImp
               <option key={g}>{g}</option>
             ))}
           </select>
-          <EclipseButton variant="outline" size="xs" type="submit">
+          <Button variant="outline" size="xs" type="submit">
             Add
-          </EclipseButton>
+          </Button>
         </div>
         {error && <p className="mt-1 text-xs text-danger">{error}</p>}
       </form>

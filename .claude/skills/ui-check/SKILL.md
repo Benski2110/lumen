@@ -169,23 +169,15 @@ cards tick when filled (`lib/setup.ts`); the old glide to the semesters after th
 select, desktop pointers only); they are still real selects, so `select_option` works. "Add semester" is a
 gold button after the last semester, not in the green header.
 
-## Eclipse buttons
+## Buttons
 
-`uv run --with playwright python .claude/skills/ui-check/eclipse_check.py <scratch-dir>` (audit and
-users services, web app on :3000). `components/ui/EclipseButton.tsx` (adapted from 21st.dev, see
-docs/THIRD_PARTY.md; `EclipseButton` is a button, `EclipseLink` a real Next.js link) is the planner
-header's Fix problems and Download plan, the Add semester button after the last semester, the send-to-mentor button, the sign-in/create-account
-button, Home's two hero buttons, the top bar's Planner and Ask Lumen links, and every other `.btn` button
-and button-styled link in the app (user's request, 2026-10-27; sizes `xs`/`sm`/default/`lg`/`icon`, variants
-`primary`, `outline` (the old white `.btn`), `panel` on the green panel, `gold`). A test (`eclipse-usage.test.ts`)
-keeps the plain `.btn` class to Home's demo buttons and the baccalaureate choices (`auth/BacPicker.tsx`). Left plain on
-purpose: tabs, category chips and the sign-in/create switch, text-style links and ✕ / + icon buttons in
-lists (dozens per screen), the account avatar and its menu rows, the top bar's Menu toggle (its label is
-animated by GSAP) and cards that act as buttons. A mouse over it opens an inverted circle
-that follows the pointer and leans the button; the check reads the computed clip-path and transform.
-The label is drawn twice (the copy is `aria-hidden`), so find these by role and name
-(`get_by_role("button"|"link", name=...)`), not by exact text; `aria-disabled` ones stay inactive. Home also
-has text links of the same names in "One plan, three people": the hero's is the first.
+`components/ui/Button.tsx` (`Button` is a button, `ButtonLink` a real Next.js link; own code, CSS only) is every
+`.btn` button and button-styled link in the app (sizes `xs`/`sm`/default/`lg`/`icon`, variants `primary`, `outline`,
+`panel` on the green panel, `gold`, ...). Formal look: 8 px corners, on hover the colour slides in from the left,
+press scales to 0.97. The label is drawn once (find buttons with `get_by_role(..., name=...)`). A test
+(`button-usage.test.ts`) keeps the plain `.btn` class to Home's demo buttons and the baccalaureate choices
+(`auth/BacPicker.tsx`). Left plain on purpose: tabs, category chips, text-style links, ✕ / + icon buttons, the
+account avatar and its menu rows, the top bar's Menu toggle and cards that act as buttons.
 
 ## GPA (header, taken semesters, GPA tab)
 

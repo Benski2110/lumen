@@ -4,7 +4,7 @@
 // Completed courses and semesters already taken are always shown (user's request, 2026-10-27).
 
 import { useState } from "react";
-import { EclipseButton } from "@/components/ui/EclipseButton";
+import { Button } from "@/components/ui/Button";
 
 interface Props {
   label: string; // what the section is, e.g. "Plan settings"
@@ -25,9 +25,9 @@ export default function Fold({ label, summary, note, defaultOpen = false, childr
           <span> · {summary}</span>
         </p>
         {note && <div className="min-w-0 max-w-sm text-right sm:ml-0">{note}</div>}
-        <EclipseButton variant="outline" size="sm" className="ml-auto sm:ml-0" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Button variant="outline" size="sm" className="ml-auto sm:ml-0" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? "Hide" : label === "Plan settings" ? "Edit" : "Show"}
-        </EclipseButton>
+        </Button>
       </div>
       {open && <div className="mt-4">{children}</div>}
     </div>

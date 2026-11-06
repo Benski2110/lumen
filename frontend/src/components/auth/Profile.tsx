@@ -25,7 +25,7 @@ import { ROLE_LABEL } from "@/components/shell/AccountMenu";
 
 import AcademicInfo from "./AcademicInfo";
 import ExchangeCourses from "./ExchangeCourses";
-import { EclipseButton, EclipseLink } from "@/components/ui/EclipseButton";
+import { Button, ButtonLink } from "@/components/ui/Button";
 
 interface PlanFacts {
   program: string | null;
@@ -279,9 +279,9 @@ export default function Profile() {
         {user.role === "mentor" && (
           <section className="flex flex-wrap items-center justify-between gap-4 card p-6 md:col-span-2 md:p-8">
             <p className="text-sm text-mute">Students who choose you as their mentor appear on your dashboard.</p>
-            <EclipseLink href="/mentor">
+            <ButtonLink href="/mentor">
               Open mentor dashboard
-            </EclipseLink>
+            </ButtonLink>
           </section>
         )}
         <section aria-labelledby="account-h" className="card p-6 md:p-8">
@@ -326,18 +326,18 @@ export default function Profile() {
               </p>
             )}
             <div className="flex items-center gap-4">
-              <EclipseButton type="submit" disabled={unchanged || !name.trim() || !idValid || saved === "saving"}>
+              <Button type="submit" disabled={unchanged || !name.trim() || !idValid || saved === "saving"}>
                 Save
-              </EclipseButton>
+              </Button>
               {saved === "done" && <span role="status" className="text-xs text-mute">Saved</span>}
             </div>
           </form>
-          <EclipseButton variant="outline" className="mt-8" onClick={() => {
+          <Button variant="outline" className="mt-8" onClick={() => {
               logout();
               router.replace("/login");
             }}>
             Sign out
-          </EclipseButton>
+          </Button>
         </section>
 
         {advisor ? (
@@ -369,9 +369,9 @@ export default function Profile() {
               </dl>
             )}
             <div className="mt-auto pt-8">
-              <EclipseLink variant="outline" href="/planner">
+              <ButtonLink variant="outline" href="/planner">
                 Open planner
-              </EclipseLink>
+              </ButtonLink>
             </div>
           </section>
         )}

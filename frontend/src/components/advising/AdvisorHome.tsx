@@ -15,7 +15,7 @@ import { useAuth } from "@/lib/auth";
 import { termLabel } from "@/lib/plan";
 
 import { initials, loadRows, standing, type Row } from "./AdvisorDashboard";
-import { EclipseLink } from "@/components/ui/EclipseButton";
+import { ButtonLink } from "@/components/ui/Button";
 
 const LINK = "text-sm font-bold underline decoration-on-panel/40 underline-offset-[6px] hover:decoration-on-panel";
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
@@ -73,12 +73,12 @@ export default function AdvisorHome() {
         text={`${summary} Review a student's pre-registration form once their peer mentor has approved the plan.`}
         actions={
           <>
-            <EclipseLink href="/advising">
+            <ButtonLink href="/advising">
               Open your dashboard
-            </EclipseLink>
-            <EclipseLink variant="outline" href="/profile">
+            </ButtonLink>
+            <ButtonLink variant="outline" href="/profile">
               Profile
-            </EclipseLink>
+            </ButtonLink>
           </>
         }
         aside={
@@ -111,9 +111,9 @@ export default function AdvisorHome() {
                           </p>
                           <p className="truncate text-[13px] text-mute">{details(row)}</p>
                         </div>
-                        <EclipseLink size="sm" className="shrink-0" href={`/advising?review=${row.student.id}`}>
+                        <ButtonLink size="sm" className="shrink-0" href={`/advising?review=${row.student.id}`}>
                           Review form
-                        </EclipseLink>
+                        </ButtonLink>
                       </li>
                     ))}
                   </Stagger>

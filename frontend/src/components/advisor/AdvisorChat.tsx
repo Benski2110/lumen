@@ -22,7 +22,7 @@ import { useAuth } from "@/lib/auth";
 import { chat, type ChatMessage, type ChatResult } from "@/lib/recommendations";
 import { useStudentPlan } from "@/lib/useStudentPlan";
 import { shareConcern, UsersError } from "@/lib/users";
-import { EclipseButton } from "@/components/ui/EclipseButton";
+import { Button } from "@/components/ui/Button";
 
 type Turn = ChatMessage & { result?: ChatResult };
 
@@ -263,7 +263,7 @@ function Composer({
         }}
         aria-describedby={hint ? "advisor-hint" : undefined}
       />
-      <EclipseButton type="submit" size="icon" aria-label="Send" className="shrink-0" disabled={busy || !draft.trim()} leftIcon={<ArrowUp />} />
+      <Button type="submit" size="icon" aria-label="Send" className="shrink-0" disabled={busy || !draft.trim()} leftIcon={<ArrowUp />} />
     </form>
   );
 }
@@ -298,9 +298,9 @@ function Share({ turns }: { turns: Turn[] }) {
           <p className="text-sm font-semibold">Want your mentor to see this?</p>
           <p className="mt-0.5 text-[13px] text-mute">They can follow up in your next session.</p>
         </div>
-        <EclipseButton variant="outline" onClick={() => setOpen(true)}>
+        <Button variant="outline" onClick={() => setOpen(true)}>
           Share with my mentor
-        </EclipseButton>
+        </Button>
       </div>
     );
 
@@ -344,12 +344,12 @@ function Share({ turns }: { turns: Turn[] }) {
         </p>
       )}
       <div className="flex gap-2">
-        <EclipseButton type="submit" disabled={state.kind === "sending"}>
+        <Button type="submit" disabled={state.kind === "sending"}>
           {state.kind === "sending" ? "Sharing…" : "Share"}
-        </EclipseButton>
-        <EclipseButton variant="outline" onClick={() => setOpen(false)}>
+        </Button>
+        <Button variant="outline" onClick={() => setOpen(false)}>
           Cancel
-        </EclipseButton>
+        </Button>
       </div>
     </form>
   );

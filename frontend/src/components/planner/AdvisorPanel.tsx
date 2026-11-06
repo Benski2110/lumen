@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { Plan, PlannedTerm } from "@/lib/audit";
 import { termKey, termLabel } from "@/lib/plan";
 import { advise, type AdviseResult, type Recommendation } from "@/lib/recommendations";
-import { EclipseButton } from "@/components/ui/EclipseButton";
+import { Button } from "@/components/ui/Button";
 
 interface Props {
   plan: Plan;
@@ -61,9 +61,9 @@ export default function AdvisorPanel({ plan, semesters, targetKey, onTargetChang
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
         />
-        <EclipseButton type="submit" disabled={!target || ask.isPending}>
+        <Button type="submit" disabled={!target || ask.isPending}>
           {ask.isPending ? "Thinking…" : "Get suggestions"}
-        </EclipseButton>
+        </Button>
       </form>
 
       <div className="min-h-0 flex-1 overflow-y-auto p-5" data-lenis-prevent>
@@ -159,9 +159,9 @@ function Card({
         </summary>
         <p className="mt-2 leading-relaxed">“{r.source.excerpt}”</p>
       </details>
-      <EclipseButton variant="outline" className="mt-4" disabled={added} aria-label={`Add ${r.code} to ${target}`} onClick={() => onAdd([r.code, ...r.take_with])}>
+      <Button variant="outline" className="mt-4" disabled={added} aria-label={`Add ${r.code} to ${target}`} onClick={() => onAdd([r.code, ...r.take_with])}>
         {added ? "In plan" : `Add to ${target}`}
-      </EclipseButton>
+      </Button>
     </li>
   );
 }

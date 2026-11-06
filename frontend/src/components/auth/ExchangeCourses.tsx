@@ -28,7 +28,7 @@ import {
   type Approval,
   type SavedPlanRecord,
 } from "@/lib/users";
-import { EclipseButton } from "@/components/ui/EclipseButton";
+import { Button } from "@/components/ui/Button";
 
 interface Loaded {
   record: SavedPlanRecord<Saved> | null;
@@ -207,16 +207,16 @@ export default function ExchangeCourses({ token }: { token: string }) {
                       Pending mentor check
                     </span>
                   )}
-                  <EclipseButton variant="outline" size="xs" disabled={saving} onClick={() => {
+                  <Button variant="outline" size="xs" disabled={saving} onClick={() => {
                       setError(null);
                       setEditing(key);
                       setDraft(fromEntry(c));
                     }}>
                     Change
-                  </EclipseButton>
-                  <EclipseButton variant="outline" size="xs" disabled={saving} onClick={() => plan && void save(removeExchange(plan, key))}>
+                  </Button>
+                  <Button variant="outline" size="xs" disabled={saving} onClick={() => plan && void save(removeExchange(plan, key))}>
                     Remove
-                  </EclipseButton>
+                  </Button>
                 </div>
               </li>
             );
@@ -228,13 +228,13 @@ export default function ExchangeCourses({ token }: { token: string }) {
       )}
 
       {plan && !draft && (
-        <EclipseButton variant="outline" className="mt-5" onClick={() => {
+        <Button variant="outline" className="mt-5" onClick={() => {
             setError(null);
             setEditing(null);
             setDraft(blank(entries.at(-1)?.exchange.school));
           }}>
           Add an exchange course
-        </EclipseButton>
+        </Button>
       )}
 
       {plan && draft && (
@@ -291,16 +291,16 @@ export default function ExchangeCourses({ token }: { token: string }) {
             </label>
           )}
           <div className="flex items-end gap-3 sm:col-span-2 lg:col-span-4">
-            <EclipseButton type="submit" disabled={saving}>
+            <Button type="submit" disabled={saving}>
               {editing ? "Save changes" : "Add course"}
-            </EclipseButton>
-            <EclipseButton variant="outline" disabled={saving} onClick={() => {
+            </Button>
+            <Button variant="outline" disabled={saving} onClick={() => {
                 setDraft(null);
                 setEditing(null);
                 setError(null);
               }}>
               Cancel
-            </EclipseButton>
+            </Button>
             {editing && (
               <span className="text-xs text-mute">Changing what it counts as sends it back to your mentor.</span>
             )}

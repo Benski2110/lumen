@@ -13,7 +13,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 
 import { useAuth } from "@/lib/auth";
 import { prefersReducedMotion } from "@/lib/motion";
-import { EclipseLink } from "@/components/ui/EclipseButton";
+import { ButtonLink } from "@/components/ui/Button";
 import AccountMenu from "./AccountMenu";
 
 type Item = { href?: string; label: string; note?: string };
@@ -193,7 +193,7 @@ export default function TopNav() {
             {quick.map((q) => {
               const here = path.startsWith(q.href);
               return (
-                <EclipseLink
+                <ButtonLink
                   key={q.href}
                   href={q.href}
                   aria-current={here ? "page" : undefined}

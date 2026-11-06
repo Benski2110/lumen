@@ -6,7 +6,7 @@
 import { useEffect, useState } from "react";
 
 import { loadRows, standing, type Row } from "./AdvisorDashboard";
-import { EclipseLink } from "@/components/ui/EclipseButton";
+import { ButtonLink } from "@/components/ui/Button";
 
 export default function AdvisorStudentsCard({ token }: { token: string }) {
   const [rows, setRows] = useState<Row[] | null>(null);
@@ -49,9 +49,9 @@ export default function AdvisorStudentsCard({ token }: { token: string }) {
         </dl>
       )}
       <div className="mt-auto pt-8">
-        <EclipseLink href="/advising">
+        <ButtonLink href="/advising">
           Open advisor dashboard
-        </EclipseLink>
+        </ButtonLink>
       </div>
     </section>
   );

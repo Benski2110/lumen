@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import type { Catalog, Degree, Plan, Term, TermRef } from "@/lib/audit";
 import { describeEdition } from "@/lib/catalog";
 import { allFilled, degreeFilled, placementsFilled, scheduleFilled } from "@/lib/setup";
-import { EclipseButton } from "@/components/ui/EclipseButton";
+import { Button } from "@/components/ui/Button";
 
 // Placement keys used by the prerequisites in data/catalog/<edition>/courses.yaml.
 const PLACEMENTS = [
@@ -209,9 +209,9 @@ export default function SetupBar(props: Props) {
       {props.onClear && (
         <div className="mt-7 flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-mute">Changes are saved as you make them.</p>
-          <EclipseButton variant="outline" className="self-start whitespace-nowrap sm:self-auto" onClick={props.onClear}>
+          <Button variant="outline" className="self-start whitespace-nowrap sm:self-auto" onClick={props.onClear}>
             Clear the whole plan
-          </EclipseButton>
+          </Button>
         </div>
       )}
     </div>

@@ -14,7 +14,7 @@ import BacPicker from "@/components/auth/BacPicker";
 import { Enter, Words } from "@/components/motion/Enter";
 import PlanSettings from "./PlanSettings";
 import TranscriptImport from "@/components/planner/TranscriptImport";
-import { EclipseButton } from "@/components/ui/EclipseButton";
+import { Button } from "@/components/ui/Button";
 import { getCatalogs, getCourses, type Plan, type TermRef } from "@/lib/audit";
 import { useAuth } from "@/lib/auth";
 import { languageInsteadOfFrench, withLanguagePlacement } from "@/lib/bac";
@@ -243,9 +243,9 @@ function SetupForm({ initial }: { initial: Saved }) {
                     setCourseError(null);
                   }}
                 />
-                <EclipseButton type="submit" variant="outline">
+                <Button type="submit" variant="outline">
                   Add
-                </EclipseButton>
+                </Button>
               </form>
               {courseError && <p className="mt-1.5 text-xs text-danger">{courseError}</p>}
               <datalist id="setup-courses">
@@ -284,9 +284,9 @@ function SetupForm({ initial }: { initial: Saved }) {
         <p className="text-sm text-mute" role="status">
           {missing.length ? `Still needed: ${missing.join(", ")}.` : "All set."}
         </p>
-        <EclipseButton size="lg" disabled={missing.length > 0 || busy} onClick={() => void finish()}>
+        <Button size="lg" disabled={missing.length > 0 || busy} onClick={() => void finish()}>
           {busy ? "Saving…" : "Start planning"}
-        </EclipseButton>
+        </Button>
       </div>
       {error && (
         <p role="alert" className="mt-4 border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">

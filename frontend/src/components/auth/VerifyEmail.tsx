@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { Enter, Words } from "@/components/motion/Enter";
-import { EclipseButton } from "@/components/ui/EclipseButton";
+import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/lib/auth";
 import { resendEmailCode, verifyEmail } from "@/lib/users";
 
@@ -101,14 +101,14 @@ export default function VerifyEmail() {
                 A new code is on its way. The earlier one no longer works.
               </p>
             )}
-            <EclipseButton type="submit" size="lg" disabled={code.length !== 6 || busy}>
+            <Button type="submit" size="lg" disabled={code.length !== 6 || busy}>
               {busy ? "Checking…" : "Verify"}
-            </EclipseButton>
+            </Button>
           </form>
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm">
-            <EclipseButton variant="outline" size="sm" disabled={wait > 0} onClick={() => void again()}>
+            <Button variant="outline" size="sm" disabled={wait > 0} onClick={() => void again()}>
               {wait > 0 ? `Send a new code in ${wait} s` : "Send a new code"}
-            </EclipseButton>
+            </Button>
             <button type="button" className="text-mute underline underline-offset-4 hover:text-ink" onClick={logout}>
               Wrong address? Sign out
             </button>

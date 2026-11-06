@@ -6,7 +6,7 @@
 import { useEffect, useState } from "react";
 
 import { listMentorConcerns, setConcernResolved, type Concern } from "@/lib/users";
-import { EclipseButton } from "@/components/ui/EclipseButton";
+import { Button } from "@/components/ui/Button";
 
 function ConcernCard({ concern, token, onChange }: { concern: Concern; token: string; onChange: (c: Concern) => void }) {
   const [open, setOpen] = useState(false);
@@ -38,12 +38,12 @@ function ConcernCard({ concern, token, onChange }: { concern: Concern; token: st
           <p className="mt-2 text-sm leading-relaxed text-mute">Started with: {first}</p>
         </div>
         <div className="flex shrink-0 gap-2">
-          <EclipseButton variant="outline" aria-expanded={open} aria-controls={`concern-${concern.id}`} onClick={() => setOpen(!open)}>
+          <Button variant="outline" aria-expanded={open} aria-controls={`concern-${concern.id}`} onClick={() => setOpen(!open)}>
             {open ? "Hide conversation" : "Read conversation"}
-          </EclipseButton>
-          <EclipseButton variant={resolved ? "outline" : "primary"} disabled={busy} onClick={toggle}>
+          </Button>
+          <Button variant={resolved ? "outline" : "primary"} disabled={busy} onClick={toggle}>
             {resolved ? "Reopen" : "Mark resolved"}
-          </EclipseButton>
+          </Button>
         </div>
       </div>
       {open && (

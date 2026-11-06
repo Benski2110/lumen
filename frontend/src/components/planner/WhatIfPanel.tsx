@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { whatIf, type Course, type Plan, type PlanChange, type WhatIfChange } from "@/lib/audit";
 import { applyChanges, termKey, termLabel } from "@/lib/plan";
-import { EclipseButton } from "@/components/ui/EclipseButton";
+import { Button } from "@/components/ui/Button";
 
 type Kind = WhatIfChange["type"];
 
@@ -158,9 +158,9 @@ export default function WhatIfPanel({ plan, catalog, specializations, allowSumme
         )}
 
         {error && <p className="text-xs text-danger">{error}</p>}
-        <EclipseButton variant="outline" type="submit">
+        <Button variant="outline" type="submit">
           Add change
-        </EclipseButton>
+        </Button>
       </form>
 
       {changes.length > 0 && (
@@ -180,9 +180,9 @@ export default function WhatIfPanel({ plan, catalog, specializations, allowSumme
               </li>
             ))}
           </ul>
-          <EclipseButton className="mt-4 w-full" disabled={run.isPending} onClick={() => run.mutate({ plan, changes })}>
+          <Button className="mt-4 w-full" disabled={run.isPending} onClick={() => run.mutate({ plan, changes })}>
             {run.isPending ? "Re-planning…" : "Run scenario"}
-          </EclipseButton>
+          </Button>
         </>
       )}
 
@@ -220,9 +220,9 @@ export default function WhatIfPanel({ plan, catalog, specializations, allowSumme
                 </tbody>
               </table>
               <ChangeList changes={scenario.changes} asked={asked} />
-              <EclipseButton className="mt-4 w-full" disabled={stale} onClick={apply}>
+              <Button className="mt-4 w-full" disabled={stale} onClick={apply}>
                 Apply to my plan
-              </EclipseButton>
+              </Button>
               <p className="mt-2 text-[11px] leading-relaxed text-mute">
                 Applies the removals and moves, and courses you added. Courses marked “to
                 plan” are left for you; they will show in Still needed.

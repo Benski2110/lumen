@@ -3,7 +3,7 @@ import { Enter, Stagger, Words } from "@/components/motion/Enter";
 import type { Plan, ValidationResult } from "@/lib/audit";
 import { areaTag, byAreaOrder } from "@/lib/areas";
 import { termLabel } from "@/lib/plan";
-import { EclipseButton } from "@/components/ui/EclipseButton";
+import { Button } from "@/components/ui/Button";
 
 interface Props {
   plan: Plan;
@@ -81,14 +81,14 @@ export default function PlannerHero(props: Props) {
             {props.review}
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
-            <EclipseButton
+            <Button
               variant="panel"
               text={props.fixing ? "Fixing…" : "Fix problems"}
               disabled={props.busy || plan.terms.length === 0}
               onClick={props.onFix}
               title="Fix prerequisite and load problems, moving as little as possible"
             />
-            <EclipseButton
+            <Button
               variant="panel"
               text="Download plan"
               // aria-disabled rather than disabled, so the reason in the title still shows on hover.

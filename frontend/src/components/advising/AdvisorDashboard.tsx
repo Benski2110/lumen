@@ -24,7 +24,7 @@ import { draftForm, formDetails, signedForm } from "@/lib/prereg";
 import { listAdvisees, removeAdvisee, setClearance, type Advisee, type Clearance, type ClearanceAnswer, type Meeting } from "@/lib/users";
 
 import ClearanceForm from "./ClearanceForm";
-import { EclipseButton, EclipseLink } from "@/components/ui/EclipseButton";
+import { Button, ButtonLink } from "@/components/ui/Button";
 
 export interface Row {
   student: Advisee<Saved>;
@@ -171,7 +171,7 @@ function StudentLine({ row, selected, onOpen }: { row: Row; selected: boolean; o
           <StatusChip row={row} />
         </div>
       </div>
-      <EclipseButton
+      <Button
         variant={primary && !selected ? "primary" : "outline"}
         size="xs"
         className="shrink-0"
@@ -180,7 +180,7 @@ function StudentLine({ row, selected, onOpen }: { row: Row; selected: boolean; o
         disabled={!row.student.plan?.data?.plan}
       >
         {actionLabel(row)}
-      </EclipseButton>
+      </Button>
     </div>
   );
 }
@@ -286,9 +286,9 @@ function StudentDetail({
           </p>
         </div>
         {onClose && (
-          <EclipseButton variant="outline" size="xs" onClick={onClose}>
+          <Button variant="outline" size="xs" onClick={onClose}>
             Close
-          </EclipseButton>
+          </Button>
         )}
       </div>
       {error && (
@@ -327,9 +327,9 @@ function StudentDetail({
             className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-ctl)] border border-ok-line bg-ok-soft px-4 py-3 text-sm text-ok"
           >
             <span>Answer saved. Next waiting: {next.student.name}.</span>
-            <EclipseButton size="sm" onClick={onNext}>
+            <Button size="sm" onClick={onNext}>
               Next student
-            </EclipseButton>
+            </Button>
           </motion.div>
         )}
       </AnimatePresence>
@@ -504,9 +504,9 @@ export default function AdvisorDashboard() {
         ) : (
           <div className="mt-8 flex flex-col items-start gap-5">
             <p className="max-w-xl text-base leading-relaxed text-mute">This dashboard is for AUI advisors. Choose your advisor on your profile.</p>
-            <EclipseLink href="/profile">
+            <ButtonLink href="/profile">
               Open your profile
-            </EclipseLink>
+            </ButtonLink>
           </div>
         )}
       </main>
@@ -600,9 +600,9 @@ export default function AdvisorDashboard() {
                         {ready.length ? `${ready.length} ${ready.length === 1 ? "is" : "are"} ready for you to clear.` : "Nobody is waiting for you."}
                       </p>
                       {ready[0] && (
-                        <EclipseButton className="mt-5" onClick={() => setOpenId(ready[0].student.id)}>
+                        <Button className="mt-5" onClick={() => setOpenId(ready[0].student.id)}>
                           Start with {ready[0].student.name}
-                        </EclipseButton>
+                        </Button>
                       )}
                     </div>
                   </div>

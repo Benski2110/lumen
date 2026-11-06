@@ -7,7 +7,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { EclipseButton, EclipseLink } from "@/components/ui/EclipseButton";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import type { Course, Plan } from "@/lib/audit";
 import { useAuth } from "@/lib/auth";
 import { clearanceState, nextSemester } from "@/lib/clearance";
@@ -63,7 +63,7 @@ export default function PlanReviewBar({ state, plan, earnedCredits, readyReason,
   const status = reviewState(review.data, plan);
   const busy = send.isPending || withdraw.isPending;
   const sendButton = (label: string) => (
-    <EclipseButton
+    <Button
       variant="panel"
       size="sm"
       text={send.isPending ? "Sending…" : label}
@@ -78,9 +78,9 @@ export default function PlanReviewBar({ state, plan, earnedCredits, readyReason,
   if (!mentor.data && status === "none") {
     text = "Freshmen and sophomores send their plan to a peer mentor for approval.";
     action = (
-      <EclipseLink href="/profile" variant="panel" size="sm">
+      <ButtonLink href="/profile" variant="panel" size="sm">
         Choose a mentor
-      </EclipseLink>
+      </ButtonLink>
     );
   } else if (status === "none") {
     text = readyReason ? `Send your plan to ${who} once it reaches graduation.` : `Your plan is ready for ${who} to approve.`;
@@ -88,9 +88,9 @@ export default function PlanReviewBar({ state, plan, earnedCredits, readyReason,
   } else if (status === "submitted") {
     text = `Sent to ${who} on ${day(review.data!.submitted_at)} · waiting for approval`;
     action = (
-      <EclipseButton variant="panel" size="sm" disabled={busy} onClick={() => withdraw.mutate()}>
+      <Button variant="panel" size="sm" disabled={busy} onClick={() => withdraw.mutate()}>
         Withdraw
-      </EclipseButton>
+      </Button>
     );
   } else if (status === "approved") {
     text = `✓ Approved by ${who} on ${day(review.data!.reviewed_at ?? review.data!.submitted_at)}`;
@@ -118,7 +118,7 @@ export default function PlanReviewBar({ state, plan, earnedCredits, readyReason,
       const signed = answer.status === "cleared" ? answer.clearance : null;
       if (signed?.payload && signed.signature) {
         action = (
-          <EclipseButton
+          <Button
             variant="panel"
             size="sm"
             onClick={async () => {
@@ -134,7 +134,7 @@ export default function PlanReviewBar({ state, plan, earnedCredits, readyReason,
             }}
           >
             Download form
-          </EclipseButton>
+          </Button>
         );
       }
     }
@@ -183,9 +183,9 @@ export default function PlanReviewBar({ state, plan, earnedCredits, readyReason,
           {m.status === "confirmed" ? (
             <span className="text-on-panel">✓ You confirmed</span>
           ) : (
-            <EclipseButton variant="panel" size="sm" disabled={confirm.isPending} onClick={() => confirm.mutate(m.id)}>
+            <Button variant="panel" size="sm" disabled={confirm.isPending} onClick={() => confirm.mutate(m.id)}>
               {confirm.isPending ? "Confirming…" : "Confirm I’ll come"}
-            </EclipseButton>
+            </Button>
           )}
         </div>
       ))}

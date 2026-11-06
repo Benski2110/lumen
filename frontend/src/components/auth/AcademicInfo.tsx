@@ -9,7 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
 import PlanSettings from "@/components/setup/PlanSettings";
-import { EclipseButton } from "@/components/ui/EclipseButton";
+import { Button } from "@/components/ui/Button";
 import { getCatalogs, type Plan, type TermRef } from "@/lib/audit";
 import { useAuth } from "@/lib/auth";
 import { languageInsteadOfFrench, withLanguagePlacement } from "@/lib/bac";
@@ -135,9 +135,9 @@ function Form({ token, loaded, onSaved }: { token: string; loaded: Loaded; onSav
         </p>
       )}
       <div className="flex flex-wrap items-center gap-4">
-        <EclipseButton disabled={!dirty || !filled || state === "saving"} onClick={() => void save()}>
+        <Button disabled={!dirty || !filled || state === "saving"} onClick={() => void save()}>
           {state === "saving" ? "Saving…" : "Save academic information"}
-        </EclipseButton>
+        </Button>
         <span role="status" className="text-sm text-mute">
           {state === "saved"
             ? "Saved. The planner now uses it."

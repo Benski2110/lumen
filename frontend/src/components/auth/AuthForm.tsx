@@ -13,7 +13,7 @@ import { EASE } from "@/components/motion/Enter";
 import { useAuth } from "@/lib/auth";
 import { nextPath } from "@/lib/redirect";
 import type { Role } from "@/lib/users";
-import { EclipseButton } from "@/components/ui/EclipseButton";
+import { Button } from "@/components/ui/Button";
 
 export type Mode = "signin" | "create";
 
@@ -233,7 +233,7 @@ export default function AuthForm({ onMode }: { onMode?: (mode: Mode) => void }) 
             </motion.p>
           )}
 
-          <EclipseButton
+          <Button
             type="submit"
             size="lg"
             className="mt-1 w-full"

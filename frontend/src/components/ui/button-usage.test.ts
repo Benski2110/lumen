@@ -3,7 +3,7 @@ import { join, relative } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-// Every button in Lumen is an Eclipse button (user's request, 2026-10-27). The plain `.btn` class is left
+// Every button in Lumen is a Button (components/ui/Button.tsx) (user's request, 2026-10-27). The plain `.btn` class is left
 // only on Home's demo buttons (the user's exception) and on the baccalaureate choices (Profile, setup), which are
 // radio selections rather than actions.
 const ALLOWED = new Set(["components/home/SemesterSample.tsx", "components/auth/BacPicker.tsx"]);
@@ -18,7 +18,7 @@ describe("button styles", () => {
   it("keeps the plain .btn class only where it is allowed", () => {
     const src = join(process.cwd(), "src");
     const offenders = tsxFiles(src)
-      .filter((f) => !f.endsWith("ui/EclipseButton.tsx"))
+      .filter((f) => !f.endsWith("ui/Button.tsx"))
       .filter((f) => /\bbtn\b/.test(readFileSync(f, "utf8")))
       .map((f) => relative(src, f))
       .filter((f) => !ALLOWED.has(f));
