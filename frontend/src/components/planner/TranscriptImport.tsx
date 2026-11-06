@@ -32,6 +32,8 @@ interface Props {
   catalog: Map<string, Course>;
   onImport: (plan: Plan, message: string) => void;
   allowSummer: boolean; // whether the plan that is built may use summer sessions
+  /** "hero": just the button, for the planner's header; the Completed column shows the long form. */
+  variant?: "inline" | "hero";
 }
 
 const gradeClass = (g: string) => (g ? `grade grade-${g[0].toLowerCase()}` : "grade");
@@ -39,7 +41,8 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 // Import completed courses from the AUI unofficial transcript (PDF). The file is read in
 // the browser; only course codes and grades reach the plan.
-export default function TranscriptImport({ plan, catalog, onImport, allowSummer }: Props) {
+export default function TranscriptImport({ plan, catalog, onImport, allowSummer, variant = "inline" }: Props) {
+  const hero = variant === "hero";
   const bac = useAuth().user?.bac;
   const fileRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -219,25 +222,53 @@ export default function TranscriptImport({ plan, catalog, onImport, allowSummer 
 
   return (
     <>
-      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-        <input
-          ref={fileRef}
-          type="file"
-          accept="application/pdf,.pdf"
-          className="sr-only"
-          id="transcript-file"
-          aria-label="Transcript PDF"
-          onChange={(e) => void choose(e.target.files?.[0])}
-        />
-        <Button variant="outline" size="xs" disabled={busy} onClick={() => fileRef.current?.click()}>
-          {busy ? (progress ?? "Reading…") : "Import transcript"}
-        </Button>
-        <span className="text-[11px] text-mute">AUI transcript (PDF, or a scan of the official copy), read in your browser</span>
-      </div>
-      {error && (
-        <p role="alert" className="mt-1 text-xs text-danger">
-          {error}
-        </p>
+      {hero ? (
+        <div>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/pdf,.pdf"
+            className="sr-only"
+            aria-label="Updated transcript PDF"
+            onChange={(e) => void choose(e.target.files?.[0])}
+          />
+          <Button
+            variant="panel"
+            disabled={busy}
+            onClick={() => fileRef.current?.click()}
+            title="Upload your latest AUI transcript (PDF, or a scan of the official copy) to bring the plan up to date. It is read in your browser."
+          >
+            {busy ? (progress ?? "Reading…") : "Update transcript"}
+          </Button>
+          {error && (
+            <p role="alert" className="mt-2 max-w-xs text-xs text-on-panel">
+              {error}
+            </p>
+          )}
+        </div>
+      ) : (
+        <>
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <input
+              ref={fileRef}
+              type="file"
+              accept="application/pdf,.pdf"
+              className="sr-only"
+              id="transcript-file"
+              aria-label="Transcript PDF"
+              onChange={(e) => void choose(e.target.files?.[0])}
+            />
+            <Button variant="outline" size="xs" disabled={busy} onClick={() => fileRef.current?.click()}>
+              {busy ? (progress ?? "Reading…") : "Import transcript"}
+            </Button>
+            <span className="text-[11px] text-mute">AUI transcript (PDF, or a scan of the official copy), read in your browser</span>
+          </div>
+          {error && (
+            <p role="alert" className="mt-1 text-xs text-danger">
+              {error}
+            </p>
+          )}
+        </>
       )}
 
       {scan && (

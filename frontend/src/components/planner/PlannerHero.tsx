@@ -14,6 +14,7 @@ interface Props {
   error: Error | null;
   busy: boolean;
   fixing: boolean;
+  importButton?: React.ReactNode; // "Update transcript", next to the other header buttons
   exportReason: string | null; // why the degree plan cannot be downloaded yet; null when it can
   onExport: () => void;
   onFix: () => void;
@@ -80,7 +81,8 @@ export default function PlannerHero(props: Props) {
             </Enter>
             {props.review}
           </div>
-          <div className="flex shrink-0 flex-wrap gap-2">
+          <div className="flex shrink-0 flex-wrap items-start gap-2">
+            {props.importButton}
             <Button
               variant="panel"
               text={props.fixing ? "Fixing…" : "Fix problems"}

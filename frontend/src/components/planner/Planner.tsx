@@ -42,6 +42,7 @@ import {
 } from "@/lib/plan";
 import { Enter } from "@/components/motion/Enter";
 import CompletedColumn from "./CompletedColumn";
+import TranscriptImport from "./TranscriptImport";
 import AlternatesBox from "./AlternatesBox";
 import Fold from "./Fold";
 import GpaPanel from "./GpaPanel";
@@ -376,6 +377,11 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
     />
   );
 
+  const importedPlan = (next: Plan, text: string) => {
+    withFlip(() => setPlan(next));
+    setNotice({ kind: "ok", text });
+  };
+
   const completedColumn = (
     <CompletedColumn
       plan={plan}
@@ -383,10 +389,7 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
       issues={result?.issues ?? []}
       onChange={(completed) => withFlip(() => setPlan((p) => ({ ...p, completed })))}
       allowSummer={allowSummer}
-      onImport={(next, text) => {
-        withFlip(() => setPlan(next));
-        setNotice({ kind: "ok", text });
-      }}
+      onImport={importedPlan}
     />
   );
   const completedCredits = (plan.completed ?? [])
@@ -509,6 +512,7 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
         error={validation.error}
         busy={busy}
         fixing={repair.isPending}
+        importButton={<TranscriptImport variant="hero" plan={plan} catalog={catalog} onImport={importedPlan} allowSummer={allowSummer} />}
         exportReason={exportReason}
         onExport={exportPlan}
         gpa={cgpa === null ? null : roundGpa(cgpa)}
