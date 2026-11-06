@@ -9,6 +9,10 @@ degrees:
     minor_required: false
     specialization_label: Concentration
     core_per_term: 0  # no three-core-courses preference: the first year is mostly General Education (A57)
+    # INT 4301 Internship follows the SSE rule (A44, A73): the internship itself is done in a summer and
+    # the course is registered after it, preferably in the fall, never in a summer. No combined option
+    # (MGT 4301 needs INT 4301 first), so the program names no capstone here.
+    internship: {course: INT4301}
     # Minors open to BBA students (the program sheet, p. 8). A second business concentration may replace
     # the minor; its courses are then checked by credits only, as a minor's are (A57).
     minors:

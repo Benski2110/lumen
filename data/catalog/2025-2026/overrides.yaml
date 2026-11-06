@@ -31,6 +31,8 @@ macros:
       - course: LANG1
 # Courses that can stand in for another: every prerequisite naming the key also accepts them.
 equivalents:
+  FRN1308: [FRN1208]  # A72: the 2-SCH versions of the French sequence
+  FRN2310: [FRN2210]  # A72
   MTH2320: [MTH2303]  # A59
 courses:
   FAS0210:
@@ -145,7 +147,7 @@ extra_courses:
   LDR1201:
     title: Leadership Development Institute, first-year program I
     credits: 2
-    note: Leadership minor (BBA program sheet, Oct 2025, p. 8): LDR 1201 and LDR 1202 are 4 SCH together, read
+    note: Leadership minor (BBA program sheet, Oct 2025, p. 8), LDR 1201 and LDR 1202 are 4 SCH together, read
       as 2 SCH each. Acceptance into the institute and the CIP are not modelled (A71).
   LDR1202:
     title: Leadership Development Institute, first-year program II
@@ -350,6 +352,20 @@ extra_courses:
       any:
         - placement: FRN3210_ELIGIBLE
         - course: FRN2310
+        - course: FRN2210
+  FRN1308:
+    prereq:
+      any:
+        - placement: FRN1308_ELIGIBLE
+        - course: FRN1305
+    note: A student placed at FRN 1308 by the French placement test skips FRN 1305 (A72).
+  FRN2310:
+    prereq:
+      any:
+        - placement: FRN2310_ELIGIBLE
+        - course: FRN1308
+        - course: FRN1208
+    note: A student placed at FRN 2310 by the French placement test skips FRN 1305 and FRN 1308 (A72).
   CSC4399:
     title: Special Topics in Computer Science
     credits: 3
@@ -389,3 +405,18 @@ extra_courses:
     title: Specialization course 4
     credits: 3
     placeholder: true
+  FRN1208:
+    title: French for Academic Purposes I
+    credits: 2
+    record_only: true
+    note: The 2-SCH course of the French sequence, on a transcript (Fall 2026); not in the catalog's course list. Stands in for FRN 1308 (A72).
+  FRN2210:
+    title: French for Academic Purposes II
+    credits: 2
+    prereq:
+      any:
+        - placement: FRN2310_ELIGIBLE
+        - course: FRN1308
+        - course: FRN1208
+    record_only: true
+    note: The 2-SCH course of the French sequence (the catalog names it as an alternative to FRN 2310, A47). Stands in for FRN 2310 (A72).

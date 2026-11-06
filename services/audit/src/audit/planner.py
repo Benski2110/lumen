@@ -308,7 +308,14 @@ class _Planner:
             course = catalog.courses[code]
             refs = [r.code for r in course_refs(course.prereq)] if course.prereq else []
             stack += [r for r in [*refs, *course.coreqs] if r not in forbid and r not in seen]
-        self.candidates = sorted(c for c in seen if c not in self.passed)
+        # A record-only course is never planned by the planner itself (a stand-in the student took,
+        # like FRN 1208 for FRN 1308, A72): it is a candidate only where the plan already has it.
+        keep = {*self.prev, *self.opt.require, *self.opt.pin}
+        self.candidates = sorted(
+            c
+            for c in seen
+            if c not in self.passed and not (catalog.courses[c].record_only and c not in keep)
+        )
 
     # ---------- model ----------
 

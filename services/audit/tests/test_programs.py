@@ -57,15 +57,19 @@ def test_a_complete_plan_can_be_generated_and_is_clean(year, code, spec):
     # A separate internship course is taken in fall, after the summer internship (A44); only the
     # SSE programs declare that internship (SSAH's INT 4011-4012-4302 are plain prerequisites).
     intern = catalog.degrees[code].internship
-    if intern:
+    if intern and catalog.degrees[code].capstone:
         assert [t.term for t in result.plan.terms if intern in t.courses] == ["fall"]
+    elif intern:
+        # BBA's INT 4301 (A73): the same rule, but finishing a semester sooner outweighs the fall
+        # preference (it has no capstone to follow it), so it is only kept out of the summer.
+        assert [t.term for t in result.plan.terms if intern in t.courses][0] != "summer"
 
 
 PROGRAMS = [
     (year, code)
     for year, cat in CATALOGS.editions.items()
     for code, degree in cat.degrees.items()
-    if degree.internship
+    if degree.internship and degree.capstone  # a combined semester needs both courses
 ]
 
 

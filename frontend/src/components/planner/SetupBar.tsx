@@ -8,9 +8,17 @@ import { Button } from "@/components/ui/Button";
 // Placement keys used by the prerequisites in data/catalog/<edition>/courses.yaml.
 const PLACEMENTS = [
   { key: "FAS0210_WAIVED", label: "FAS 0210 waived" },
-  { key: "FRN3210_ELIGIBLE", label: "Placed into FRN 3210" },
-  { key: "FRN_EXEMPT", label: "French exempt" },
 ];
+
+// What the French placement test (TEF) asked the student to take, as the number of French courses
+// that lead to FRN 3210. At most one applies; none ticked means no placement yet (all four courses).
+const FRENCH = [
+  { key: "FRN1308_ELIGIBLE", label: "3 courses: FRN 1308, FRN 2310, FRN 3210" },
+  { key: "FRN2310_ELIGIBLE", label: "2 courses: FRN 2310, FRN 3210" },
+  { key: "FRN3210_ELIGIBLE", label: "1 course: FRN 3210" },
+  { key: "FRN_EXEMPT", label: "None: French exempt" },
+];
+const FRENCH_KEYS = FRENCH.map((f) => f.key);
 
 const TERMS: Term[] = ["spring", "summer", "fall"];
 
@@ -85,6 +93,13 @@ export default function SetupBar(props: Props) {
   const togglePlacement = (key: string, on: boolean) => {
     if (on) setSaidNone(false); // ticking something replaces "None of these apply"
     props.onPlanChange({ ...plan, placements: on ? [...placements, key] : placements.filter((p) => p !== key) });
+  };
+
+  // The French placement is one choice: picking one replaces the one before.
+  const french = placements.find((p) => FRENCH_KEYS.includes(p)) ?? "";
+  const setFrench = (key: string) => {
+    if (key) setSaidNone(false);
+    props.onPlanChange({ ...plan, placements: [...placements.filter((p) => !FRENCH_KEYS.includes(p)), ...(key ? [key] : [])] });
   };
 
   const sections = {
@@ -200,8 +215,19 @@ export default function SetupBar(props: Props) {
           {box(props.allowSummer, "Allow summer semesters", props.onAllowSummerChange)}
         </Card>
 
-        <Card title="Placements" hint="Tick what applies, or say none do." filled={sections.placements}>
+        <Card title="Placements" hint="Tick what applies, choose your French placement, or say none do." filled={sections.placements}>
           {PLACEMENTS.map((p) => box(placements.includes(p.key), p.label, (on) => togglePlacement(p.key, on)))}
+          <Label text="French placement">
+            <select aria-label="French placement" className="field w-full" value={french} onChange={(e) => setFrench(e.target.value)}>
+              <option value="">Not placed yet: 4 courses, FRN 1305 to FRN 3210</option>
+              {FRENCH.map((f) => (
+                <option key={f.key} value={f.key}>
+                  {f.label}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1.5 text-[11px] text-mute">How many French courses the placement test asked you to take.</p>
+          </Label>
           {box(noneApply, "None of these apply", setNone)}
         </Card>
       </div>

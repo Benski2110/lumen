@@ -840,25 +840,36 @@ courses:
     title: Free elective 3
     credits: 3
     placeholder: True
+  FRN1208:
+    title: French for Academic Purposes I
+    credits: 2
+    record_only: true
+    note: The 2-SCH course of the French sequence on the transcript; it stands in for FRN 1308 (A72).
   FRN1305:
     title: Consolidating French
     credits: 3
   FRN1308:
     title: French for Academic Purposes I
     credits: 3
-    prereq: {course: FRN1305}
+    prereq: {any: [{placement: FRN1308_ELIGIBLE}, {course: FRN1305}]}
+  FRN2210:
+    title: French for Academic Purposes II
+    credits: 2
+    prereq: {any: [{placement: FRN2310_ELIGIBLE}, {course: FRN1308}, {course: FRN1208}]}
+    record_only: true
+    note: The 2-SCH course of the French sequence; it stands in for FRN 2310 (A72).
   FRN2310:
     title: French for Academic Purposes II
     credits: 3
-    prereq: {course: FRN1308}
+    prereq: {any: [{placement: FRN2310_ELIGIBLE}, {course: FRN1308}, {course: FRN1208}]}
   FRN3210:
     title: Advanced French Writing and Speaking Skills
     credits: 2
-    prereq: {any: [{placement: FRN3210_ELIGIBLE}, {course: FRN2310}]}
+    prereq: {any: [{placement: FRN3210_ELIGIBLE}, {course: FRN2310}, {course: FRN2210}]}
   FRN3310:
     title: Advanced French Writing and Speaking Skills
     credits: 3
-    prereq: {course: FRN2310}
+    prereq: {any: [{course: FRN2310}, {course: FRN2210}]}
   FYE1101:
     title: First Year Experience Seminar I
     credits: 1
