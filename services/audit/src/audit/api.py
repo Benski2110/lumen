@@ -195,6 +195,7 @@ def _options(opts: PlanOptionsIn) -> PlanOptions:
         overload=opts.overload,
         time_limit=opts.time_limit,
         complete=opts.complete,
+        freeze=frozenset((t.year, t.term) for t in opts.freeze),
     )
 
 

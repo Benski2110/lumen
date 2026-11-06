@@ -1,7 +1,7 @@
 # Minors with course rules, catalog edition 2025-2026: AUI Academic Catalog 2026, the minors of the
 # School of Business Administration (pp. 133-134) and of the School of Social Sciences, Arts and
 # Humanities (pp. 154-163). Which minors a program may take is in programs/<code>.yaml (`minors:`).
-# A minor named there but not here (the six SSE minors, the self-designed I-minor) is checked only as
+# A minor named there but not here (the SSE minors, the self-designed I-minor) is checked only as
 # 15 open credits, like the open minor group (A69). Each group stands in the place of the program's
 # open `minor` group while the student has that minor chosen.
 #
@@ -49,6 +49,16 @@ minors:
         name: Communication Studies (two of)
         choose: {credits: 6, from: [COM2403, COM2404, COM3301, COM3304, COM3311, COM3315, COM3321,
                                     COM3328, COM3330, COM3398, COM3399, COM3402, COM4401]}
+    by_program:
+      # The minor for BBA students (BBA program sheet, Oct 2025, p. 11; 16 SCH): COM 2301 is required (A71).
+      BBA:
+        - {id: minor-required, area: Minor, name: Communication Studies (required),
+           all: [COM1304, COM2301, COM2427]}
+        - id: minor-optional
+          area: Minor
+          name: Communication Studies (two of)
+          choose: {credits: 6, from: [COM2403, COM2404, COM3301, COM3304, COM3311, COM3315, COM3321,
+                                      COM3328, COM3330, COM3398, COM3399, COM3402, COM4401]}
 
   English:  # 15 SCH, p. 156-157
     groups:
@@ -132,6 +142,17 @@ minors:
                                     INS3310]}
         note: A special topics course on the region (SSC 3399, HUM 3399, LIT 3399, PHI 3399) may also count (p. 162); ask the advisor.
 
+  Leadership:  # 16 SCH, BBA program sheet (Oct 2025) p. 8-9; open to all majors
+    groups:
+      - {id: minor-required, area: Minor, name: Leadership (required),
+         all: [LDR1201, LDR1202, LDR2301, HRD4303, LDR4301]}
+      - id: minor-optional
+        area: Minor
+        name: Leadership (one of)
+        choose: {credits: 3, from: [COM3306, GBU3302, HRD2301, HRD3302, HRD4306, MGT3305, MGT3306,
+                                    MGT4308, MGT4312, MGT4314, PSC3311, SSC3316]}
+        note: The sheet also lists PSY 1301 or SOC 1301 (they do not count toward the minor), PSY 2304 and a proposed PSY 33XX; ask the advisor about those.
+
   Organizational Studies:  # 15-17 SCH, p. 162-163; not for BSHRD or BACS majors
     groups:
       - id: minor-required
@@ -144,6 +165,21 @@ minors:
         name: Organizational Studies (two of)
         choose: {credits: 6, from: [COM2427, COM3311, COM3330, COM4401, HRD3303, HRD3306, HRD3399,
                                     HRD3401, HRD4300, HRD4303, HRD4304, HRD4306, HRD4307]}
+    by_program:
+      # BBA students take COM 2301 or COM 1304 (BBA program sheet, Oct 2025, p. 10) (A71).
+      BBA:
+        - {id: minor-required-one, area: Minor, name: Organizational Studies (one of),
+           choose: {credits: 3, from: [COM2301, COM1304]}}
+        - id: minor-required
+          area: Minor
+          name: Organizational Studies (required)
+          all: [HRD2300, PSY3304]
+          note: A student who has taken MGT 3305 cannot take PSY 3304 and takes one more course from the list instead (p. 162).
+        - id: minor-optional
+          area: Minor
+          name: Organizational Studies (two of)
+          choose: {credits: 6, from: [COM2427, COM3311, COM3330, COM4401, HRD3303, HRD3306, HRD3399,
+                                      HRD3401, HRD4300, HRD4303, HRD4304, HRD4306, HRD4307]}
 
   Psychology:  # p. 163-164
     groups:

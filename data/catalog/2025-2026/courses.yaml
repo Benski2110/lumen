@@ -236,6 +236,10 @@ courses:
     title: Alternative Media
     credits: 3
     prereq: {all: [{course: COM1304}, {classification: junior}]}
+  COM3306:
+    title: Global Communication and Media Policy
+    credits: 3
+    note: One of the Leadership minor's choices (BBA program sheet p. 8); no description page (A71).
   COM3311:
     title: Marketing Communications
     credits: 3
@@ -1260,7 +1264,8 @@ courses:
   INT4301:
     title: Internship (For SBA students)
     credits: 3
-    prereq: {course: INT4001}
+    prereq: {all: [{course: GBU3203}, {course: ACC3201}, {classification: senior}]}
+    note: BBA program sheet (Oct 2025) p. 3, replacing the catalog's INT 4001; INT 4001 is no longer part of the BBA degree (A71).
   # Catalog: "INT 4012, completion of all French language requirements"; the SSAH program sheets add Senior classification (A50).
   INT4302:
     title: Internship (for SSAH students)
@@ -1276,6 +1281,24 @@ courses:
     placeholder: True
     note: Any language course in place of French for an international student (A45).
     prereq: {placement: INTL_STUDENT}
+  LDR1201:
+    title: Leadership Development Institute, first-year program I
+    credits: 2
+    note: Leadership minor (BBA program sheet, Oct 2025, p. 8) LDR 1201 and LDR 1202 are 4 SCH together, read as 2 SCH each. Acceptance into the institute and the CIP are not modelled (A71).
+  LDR1202:
+    title: Leadership Development Institute, first-year program II
+    credits: 2
+    prereq: {course: LDR1201}
+    note: The two semesters are taken in sequence, in the fall and then the spring (A71).
+  LDR2301:
+    title: Personal Development for Leadership
+    credits: 3
+    note: Leadership minor (BBA program sheet, Oct 2025, p. 8); no description page (A71).
+  LDR4301:
+    title: Leadership Practicum
+    credits: 3
+    prereq: {course: LDR1202}
+    note: The institute's first-year sequence must be done before LDR 4301 (BBA program sheet p. 8, A71).
   LIT2301:
     title: World Literature
     credits: 3

@@ -96,6 +96,7 @@ export interface PlanOptions {
   overload?: boolean; // allow loads up to the overload ceiling (CGPA >= 3.00)
   time_limit?: number; // seconds, up to 30, default 10
   complete?: boolean; // repair: false fixes errors only, without filling requirements
+  freeze?: TermRef[]; // terms under way: kept as they are, nothing is added to them
 }
 
 export interface PlanChange {

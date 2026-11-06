@@ -233,7 +233,7 @@ def test_repair_drops_a_course_already_passed(catalog):
 
 
 def test_planned_terms_outside_the_horizon_are_rejected(catalog):
-    plan = make_plan([("fall", 2026, ["CSC1401"])])
+    plan = make_plan([("fall", 2026, ["CSC1401", "CSC1401L"])])
     with pytest.raises(PlannerError, match="outside the planning horizon"):
         solve_plan(catalog, plan, PlanOptions(start=(2027, "spring")))
 
@@ -272,3 +272,18 @@ def test_repair_starts_at_an_empty_first_semester(catalog):
     result = solve_plan(catalog, empty)
     assert result.validation.valid
     assert min((t.year, t.term) for t in result.plan.terms if t.courses) == (2026, "fall")
+
+
+def test_a_frozen_term_keeps_its_courses_and_takes_nothing_new(catalog):
+    # A semester read from a transcript is under way: only what the student is taking is in it.
+    plan = make_plan([("fall", 2026, ["CSC1401", "CSC1401L"])])
+    free = generate(catalog, plan)
+    frozen = generate(catalog, plan, freeze=frozenset({FALL_2026}))
+    fall = next(t for t in frozen.plan.terms if t.label == "Fall 2026")
+    assert sorted(fall.courses) == ["CSC1401", "CSC1401L"]
+    assert placed(frozen)["CSC1401"] == "Fall 2026"
+    assert [
+        c for t in frozen.plan.terms for c in t.courses if c != "CSC1401"
+    ]  # the rest is planned later
+    # Without the freeze the solver fills Fall 2026 with more courses.
+    assert len(next(t for t in free.plan.terms if t.label == "Fall 2026").courses) > 1

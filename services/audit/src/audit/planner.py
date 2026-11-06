@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from ortools.sat.python import cp_model
 
@@ -95,6 +95,9 @@ class PlanOptions:
     # False: only fix errors in the planned terms (moves, missing prerequisites) and
     # leave unmet degree requirements for the student to plan.
     complete: bool = True
+    # Terms that are under way: they keep exactly the courses the plan has in them (each pinned
+    # where it is) and the solver adds nothing to them, e.g. a semester read from a transcript.
+    freeze: frozenset[Slot] = frozenset()
 
 
 def label(slot: Slot) -> str:
@@ -138,6 +141,15 @@ def solve_plan(catalog: Catalog, plan: Plan, options: PlanOptions | None = None)
 class _Planner:
     def __init__(self, catalog: Catalog, plan: Plan, options: PlanOptions) -> None:
         self.catalog, self.plan, self.opt = catalog, plan, options
+        if options.freeze:
+            pins = dict(options.pin)
+            for t in plan.terms:
+                slot = (t.year, t.term)
+                for code in t.courses if slot in options.freeze else ():
+                    course = catalog.courses.get(code)
+                    if course is not None and t.term in course.offered:
+                        pins.setdefault(code, slot)
+            self.opt = options = replace(options, pin=pins)
 
         degree = catalog.degrees.get(plan.program)
         if degree is None:
@@ -347,6 +359,8 @@ class _Planner:
             for t, (year, term) in enumerate(self.slots):
                 if term not in course.offered or (pin is not None and t != pin):
                     continue
+                if (year, term) in self.opt.freeze and self.opt.pin.get(code) != (year, term):
+                    continue  # a term under way takes nothing new
                 if code == self.degree.capstone and term == "summer":
                     continue  # the capstone needs a full semester (A14)
                 if after and (year, TERMS.index(term)) <= (after[0], TERMS.index(after[1])):

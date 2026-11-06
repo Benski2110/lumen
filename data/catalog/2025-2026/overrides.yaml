@@ -115,6 +115,14 @@ courses:
       - classification: senior
     note: Catalog GBU 3203, ENG 2302, ACC 3201 and the French requirement; the BBA program sheet (Jul 2026)
       adds Senior standing. Done in the summer before the graduation semester, which is not modelled (A57).
+  INT4301:
+    prereq:
+      all:
+      - course: GBU3203
+      - course: ACC3201
+      - classification: senior
+    note: BBA program sheet (Oct 2025) p. 3, replacing the catalog's INT 4001; INT 4001 is no longer part of
+      the BBA degree (A71).
   MGT4301:
     prereq:
       all:
@@ -134,6 +142,31 @@ courses:
     note: Catalog "one of the following, GBU 3311, SSC 2301, or EGR 3393" means any one; SSC 2301 is read
       as STA 2301 (SSC 2301 is not described) (A57).
 extra_courses:
+  LDR1201:
+    title: Leadership Development Institute, first-year program I
+    credits: 2
+    note: Leadership minor (BBA program sheet, Oct 2025, p. 8): LDR 1201 and LDR 1202 are 4 SCH together, read
+      as 2 SCH each. Acceptance into the institute and the CIP are not modelled (A71).
+  LDR1202:
+    title: Leadership Development Institute, first-year program II
+    credits: 2
+    prereq:
+      course: LDR1201
+    note: The two semesters are taken in sequence, in the fall and then the spring (A71).
+  LDR2301:
+    title: Personal Development for Leadership
+    credits: 3
+    note: Leadership minor (BBA program sheet, Oct 2025, p. 8); no description page (A71).
+  LDR4301:
+    title: Leadership Practicum
+    credits: 3
+    prereq:
+      course: LDR1202
+    note: The institute's first-year sequence must be done before LDR 4301 (BBA program sheet p. 8, A71).
+  COM3306:
+    title: Global Communication and Media Policy
+    credits: 3
+    note: One of the Leadership minor's choices (BBA program sheet p. 8); no description page (A71).
   HUM2313:
     title: Religion and the Natural World
     credits: 3

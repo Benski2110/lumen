@@ -215,6 +215,15 @@ export function applyTranscript(
     next = addCourse(next, termKey(c.term), c.code);
   }
 
+  // A semester under way holds what the transcript shows and nothing else: courses an earlier
+  // import or the planner put there are not being taken.
+  const underway = new Map<string, string[]>();
+  for (const c of r.progressKnown) underway.set(termKey(c.term), [...(underway.get(termKey(c.term)) ?? []), c.code]);
+  next = {
+    ...next,
+    terms: next.terms.map((t) => (underway.has(termKey(t)) ? { ...t, courses: underway.get(termKey(t))! } : t)),
+  };
+
   // A passed service-learning component meets civic engagement and earns its credit (A27).
   const sl = parsed.serviceLearning.find(passed);
   if (sl && catalog.has(SL_COURSE)) {

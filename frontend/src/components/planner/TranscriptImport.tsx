@@ -200,7 +200,10 @@ export default function TranscriptImport({ plan, catalog, onImport, allowSummer,
           : compareTerms(after, currentTerm()) < 0
             ? currentTerm()
             : after;
-        const result = await repairPlan(next, { allow_summer: allowSummer, start });
+        // The semesters under way keep what the transcript shows; the solver adds nothing to them.
+        const underway = parsed.inProgress.map((c) => ({ term: c.term.term, year: c.term.year }));
+        const freeze = underway.filter((t, i) => underway.findIndex((u) => u.term === t.term && u.year === t.year) === i);
+        const result = await repairPlan(next, { allow_summer: allowSummer, start, freeze });
         if (result.plan) {
           const added = result.plan.terms.length - next.terms.length;
           next = result.plan;

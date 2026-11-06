@@ -64,7 +64,9 @@ def test_2025_2026_minors_the_catalog_and_the_user_keep_out_of_each_major():
         assert "Business Administration" in ed.degrees[code].minors
         assert "Self-designed minor (I-minor)" in ed.degrees[code].minors
     assert "Business Administration" not in ed.degrees["BBA"].minors
-    assert "Leadership" not in ed.degrees["BBA"].minors  # no rules in the catalog yet
+    # The BBA program sheet (Oct 2025) lists Leadership, with rules, and no science minors (A71).
+    assert "Leadership" in ed.degrees["BBA"].minors
+    assert "Mechatronics" not in ed.degrees["BBA"].minors
 
 
 def test_business_administration_differs_for_hrd_majors_and_the_hrd_minor_for_bba():
@@ -128,3 +130,28 @@ def test_communication_studies_minor_differs_for_bba_in_2023_2025():
     assert comm.groups_for("BAIS")[0].courses == ("COM1304", "COM2427")
     assert comm.groups_for("BBA")[0].courses == ("COM1304", "COM2301", "COM2427")
     assert comm.groups_for("BSCSC")[0].courses == ("COM1304", "COM2301", "COM2427")
+
+
+def test_bba_2025_2026_follows_the_oct_2025_program_sheet():
+    ed = CATALOGS.get("2025-2026")
+    bba = ed.degrees["BBA"]
+    core = next(g for g in bba.groups if g.id == "business-core")
+    assert "INT4001" not in core.courses and "INT4301" in core.courses
+    assert sum(ed.courses[c].credits for c in core.courses) == 50
+    humanities = next(g for g in bba.groups if g.id == "humanities")
+    assert set(humanities.courses) == {"LIT2301", "HUM2306", "PHI2301", "PHI2302"}
+    # INT 4301 no longer waits for INT 4001.
+    assert "INT4001" not in repr(ed.courses["INT4301"].prereq)
+
+
+def test_com_2301_and_leadership_in_the_bba_minors_2025_2026():
+    ed = CATALOGS.get("2025-2026")
+    comm = ed.minors["Communication Studies"]
+    assert comm.groups_for("BAIS")[0].courses == ("COM1304", "COM2427")
+    assert comm.groups_for("BBA")[0].courses == ("COM1304", "COM2301", "COM2427")
+    orgs = ed.minors["Organizational Studies"]
+    assert orgs.groups_for("BBA")[0].courses == ("COM2301", "COM1304")
+    leadership = ed.minors["Leadership"]
+    required = leadership.groups_for("BBA")[0].courses
+    assert required == ("LDR1201", "LDR1202", "LDR2301", "HRD4303", "LDR4301")
+    assert sum(ed.courses[c].credits for c in required) == 13  # plus one of the list: 16 SCH

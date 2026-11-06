@@ -1,6 +1,6 @@
-# BBA degree rules, catalog edition 2025-2026 (pp. 123-132), with the SBA's BBA program sheet (catalog
-# 2025-2026, version Jul 2026) as a cross-check. Courses are in ../courses.yaml. Where the two lists of a
-# concentration differ, a course either one names counts (A57).
+# BBA degree rules, catalog edition 2025-2026, from the SBA's BBA program sheet (catalog 2025-2026, version
+# Oct 2025, supplied by the user 2026-11-06), which is the only source for the lists below (A57, revised
+# in A71). Courses are in ../courses.yaml.
 degrees:
   BBA:
     title: Bachelor of Business Administration
@@ -9,26 +9,21 @@ degrees:
     minor_required: false
     specialization_label: Concentration
     core_per_term: 0  # no three-core-courses preference: the first year is mostly General Education (A57)
-    # Minors open to BBA students (p. 132 and the program sheet). A second business concentration may
-    # replace the minor; its courses are then checked by credits only, as a minor's are (A57).
+    # Minors open to BBA students (the program sheet, p. 8). A second business concentration may replace
+    # the minor; its courses are then checked by credits only, as a minor's are (A57).
     minors:
       - Second business concentration
+      - Leadership
       - Computer Science
-      - Data Analytics
-      - General Engineering
       - Mathematics
-      - Mechatronics
-      - Biotechnology
-      - African Studies
-      - Communication Studies
-      - English
-      - Environmental Studies and Sustainability
-      - Gender Studies
-      - Human Resources Development
       - International Studies
-      - North Africa and Middle Eastern Studies
+      - Human Resources Development
       - Organizational Studies
+      - Communication Studies
+      - Gender Studies
+      - African Studies
       - Psychology
+      - English
     # Normal load 12-17 SCH; up to 20 with CGPA >= 3.00 (p. 104); summer as for the other programs (A33).
     term_credits:
       fall: {min: 12, max: 17, overload_max: 20}
@@ -36,7 +31,7 @@ degrees:
       summer: {min: 0, max: 7, overload_max: 10}
 
     groups:
-      # General Education for the SBA (40 SCH), pp. 124-126
+      # General Education (40 SCH), program sheet p. 2
       - {id: fye, area: General Education, name: First Year Experience, all: [FYE1101, FYE1102]}
       - id: fas-skills
         area: General Education
@@ -64,7 +59,6 @@ degrees:
         area: General Education
         name: Computer Science
         choose: {credits: 3, from: [CSC1300, CSC1401]}
-        note: SBA students take CSC 1300; students switching from an SSE major may count CSC 1401 (p. 125).
       - id: history
         area: General Education
         name: History or Political Science
@@ -72,35 +66,34 @@ degrees:
       - id: humanities
         area: General Education
         name: Humanities
-        choose: {credits: 3, from: [LIT2301, HUM2305, HUM2306, HUM2307, PHI2301, PHI2302]}
+        choose: {credits: 3, from: [LIT2301, HUM2306, PHI2301, PHI2302]}
       - id: art
         area: General Education
         name: Art Appreciation & Creation
         choose:
           credits: 3
-          from: [HUM2301, ART1301, ART1302, ART1303, ART1304, ART1305, ART1399, ART3399, COM2427, ENG2320, LIT3370]
+          from: [HUM2301, ART1301, ART1302, ART1303, ART1304, ART1305, ART1399, COM2427, ENG2320, LIT3370]
+        note: The sheet names COM 2327 Art and Design Production, which has no course page in this edition; COM 2427 stands in for it, as in the minors (A71).
       - id: math
         area: General Education
         name: Mathematics
-        choose: {credits: 3, from: [MTH1305, MTH1311]}
-        note: SBA students take MTH 1305; students switching from an SSE major may count MTH 1311, but MTH 1388 does not count (p. 125).
+        choose: {credits: 3, from: [MTH1305]}
       - id: physical-sciences
         area: General Education
         name: Physical Sciences
-        choose: {credits: 4, from: [BIO1400, BIO1401, CHE1400, CHE1401, PHY1400, PHY1401]}
+        choose: {credits: 4, from: [BIO1400, BIO1401, CHE1400, PHY1400]}
       - id: social-sciences
         area: General Education
         name: Social Sciences
         choose: {credits: 3, from: [GEO1301, PSY1301, SOC1301, SSC1310]}
-        note: ECO 1300 is not open to Business Administration majors (p. 125).
       - id: civic
         area: General Education
         name: Civic Engagement
         choose: {credits: 1, from: [CIP2100, SL1]}  # SL1: an SL component on the transcript, A27
         waived_by: CIVIC_ENGAGEMENT_MET
-        note: Met by CIP 2100 or by a service-learning (SL) component linked to a course (p. 125).
+        note: Met by CIP 2100 (recommended) or by a service-learning (SL) component linked to a course.
 
-      # Business Major Common Core (50 SCH), p. 126. INT 4001 carries 0 SCH.
+      # Business Major Common Core (50 SCH), program sheet p. 3
       - id: business-core
         area: Business Core
         name: Business Major Common Core
@@ -116,7 +109,6 @@ degrees:
           - GBU3203
           - GBU3311
           - GBU4101
-          - INT4001
           - INT4301
           - MGT3301
           - MGT3302
@@ -124,7 +116,7 @@ degrees:
           - MGT4303
           - MIS3301
           - MKT3301
-        note: INT 4001 is the summer internship before the graduation semester; GBU 4101 and MGT 4301 are taken in the last semester, and GBU 3302, GBU 3203, GBU 4101 and MGT 4301 not on exchange (p. 126).
+        note: GBU 4101 and MGT 4301 are taken in the last semester, and GBU 3302, GBU 3203, GBU 4101 and MGT 4301 not on exchange (not modelled).
 
       # Second concentration or minor (15 SCH), checked by credits only (A57)
       - id: minor
@@ -133,14 +125,14 @@ degrees:
         open: {credits: 15}
         note: A second business concentration or a minor (15-16 SCH); its own course rules are not checked yet.
 
-      # Electives (9 SCH), p. 132
+      # Electives (9 SCH)
       - id: free-electives
         area: Free Electives
         name: Electives
         open: {credits: 9}
-        note: Any AUI course except ECO 1300, ECO 2310, SSC 2301, MTH 1388 and Arabic or French language courses (p. 132).
+        note: Any AUI course except ECO 1300, ECO 2310, SSC/STA 2401, MTH 1388 and Arabic or French language courses (program sheet p. 13).
 
-    # Concentrations (15 SCH), pp. 127-131. "Select five courses" is counted by credits (A57).
+    # Concentrations (15 SCH), program sheet pp. 3-7. "Select five courses" is counted by credits (A57).
     specializations:
       FIN:
         title: Finance
@@ -150,7 +142,7 @@ degrees:
             name: Finance
             choose:
               credits: 15
-              from: [FIN3302, FIN3303, FIN3305, FIN3306, FIN3307, FIN3399, FIN4304, FIN4305, FIN4306, FIN4307, FIN4308, FIT3301]
+              from: [FIN3302, FIN3303, FIN3305, FIN3306, FIN3307, FIN3399, FIN4304, FIN4305, FIN4306, FIN4307, FIN4308]
       MGT:
         title: Management
         groups:
@@ -159,8 +151,8 @@ degrees:
             name: Management
             choose:
               credits: 15
-              from: [HRD3401, HRD4303, MGT3305, MGT3306, MGT3399, MGT4305, MGT4306, MGT4307, MGT4308, MGT4310, MGT4311, MGT4312, MGT4314, MKT4307]
-            note: With a minor in HRD, HRD 3401 counts toward either the concentration or the minor (p. 128).
+              from: [HRD3401, HRD4303, MGT3305, MGT3306, MGT3399, MGT4305, MGT4306, MGT4307, MGT4308, MGT4310, MGT4311, MGT4312, MGT4314]
+            note: With a minor in HRD, HRD 3401 counts toward either the concentration or the minor (sheet p. 5).
       MKT:
         title: Marketing
         groups:
@@ -178,15 +170,15 @@ degrees:
             name: International Business
             choose:
               credits: 15
-              from: [ACC4305, ECO3301, FIN4304, GBU4308, GBU3399, MGT4306, MGT4314, MIS3302, MKT4306, SCM3301]
+              from: [ACC4305, ECO3301, FIN4304, GBU4308, GBU3399, MGT4306, MGT4314, MIS3302, MKT4306]
       LSCM:
         title: Logistics and Supply Chain Management
         groups:
           - id: concentration-required
             area: Concentration
             name: Logistics and SCM (required)
-            choose: {credits: 3, from: [SCM3301, BAI3302, EGR3392]}
-            note: SCM 3301 (also listed as BAI 3302); students from SSE take EGR 3392 instead (p. 129).
+            choose: {credits: 3, from: [SCM3301, BAI3302]}
+            note: SCM 3301, which the sheet also lists as BAI 3302 (same title and prerequisite, A57).
           - id: concentration
             area: Concentration
             name: Logistics and SCM (four courses)
@@ -208,7 +200,7 @@ degrees:
             area: Concentration
             name: Analytics and AI (two electives)
             choose: {credits: 6, from: [BAI3399, BAI3304, BAI3305, CSC3308, CSC4307]}
-            note: CSC 3308 and CSC 4307 are the SSE options (p. 130).
+            note: CSC 3308 is the sheet's "CSC 2309 Data Analysis (with Python)" (A48).
       TIM:
         title: Technology and Innovation Management
         groups:
@@ -223,7 +215,7 @@ degrees:
               credits: 6
               from: [MGT4312, CSC3308, FIN3399, COM5311, TIM3399]
               pattern: "^BAI\\d{4}$"
-            note: Any BAI course also counts (p. 130).
+            note: Any BAI course also counts.
       SDE:
         title: Sustainable Development and Social Enterprise
         groups:
@@ -238,7 +230,7 @@ degrees:
               credits: 6
               from: [MGT4312, EGR3281, SDE3399]
               pattern: "^ENV\\d{4}$"
-            note: Any SSAH environmental science (ENV) course also counts; EGR 3281 is 2 SCH (p. 131).
+            note: Any SSAH environmental science (ENV) course also counts; EGR 3281 is 2 SCH.
       FIT:
         title: FinTech
         groups:

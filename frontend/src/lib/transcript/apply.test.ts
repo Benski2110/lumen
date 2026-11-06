@@ -59,6 +59,22 @@ describe("a course dropped in a semester still going", () => {
   });
 });
 
+describe("a semester under way", () => {
+  const now: TermRef = { term: "fall", year: 2026 };
+
+  it("holds only what the transcript shows, not courses an earlier plan put there", () => {
+    const before: Plan = { ...empty, terms: [{ term: "fall", year: 2026, courses: ["CSC3328", "CSC2302", "ENG1301"] }] };
+    const { plan } = applyTranscript(before, parsed({ inProgress: [course("CSC3328", "", now)] }), CATALOG, {});
+    expect(plan.terms.find((t) => t.year === 2026)?.courses).toEqual(["CSC3328"]);
+  });
+
+  it("leaves later semesters alone", () => {
+    const before: Plan = { ...empty, terms: [{ term: "spring", year: 2027, courses: ["CSC2302"] }] };
+    const { plan } = applyTranscript(before, parsed({ inProgress: [course("CSC3328", "", now)] }), CATALOG, {});
+    expect(plan.terms.find((t) => t.year === 2027)?.courses).toEqual(["CSC2302"]);
+  });
+});
+
 describe("review", () => {
   it("splits courses by whether the catalog has them", () => {
     const r = review(

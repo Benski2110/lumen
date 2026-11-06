@@ -130,6 +130,7 @@ class PlanOptionsIn(BaseModel):
     overload: bool = False  # allow loads up to the overload ceiling (CGPA >= 3.00)
     time_limit: float = Field(10, gt=0, le=30)
     complete: bool = True  # repair: false fixes errors only, without filling requirements
+    freeze: list[TermRef] = []  # terms under way: kept as they are, nothing is added to them
 
 
 class PlanRequest(BaseModel):
