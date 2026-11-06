@@ -65,6 +65,14 @@ export function suggestSpecialization(
   return scored.length > 1 && scored[1].score === scored[0].score ? null : scored[0].code;
 }
 
+// A course dropped (W) in a semester that is still going: the semester is not over, and the drop
+// earns nothing and counts in no GPA, so it is not recorded as taken. Once the semester ends and no
+// row is in progress, the next import records it like any other grade.
+function droppedWhileUnderway(parsed: ParsedTranscript): (c: { grade: string; term: TermRef }) => boolean {
+  const underway = new Set(parsed.inProgress.map((c) => termKey(c.term)));
+  return (c) => c.grade === "W" && underway.has(termKey(c.term));
+}
+
 export interface Review {
   exchange: TranscriptCourse[]; // completed on exchange (partner codes), placed by the student
   known: TranscriptCourse[]; // completed, in the catalog
@@ -81,7 +89,8 @@ export interface Review {
 export function review(parsed: ParsedTranscript, catalog: ReadonlySet<string>, international = false): Review {
   const exchange = parsed.completed.filter((c) => c.exchange !== undefined);
   const creditedFrench = international ? parsed.completed.filter((c) => c.code.startsWith("FRN") && c.credited) : [];
-  const completed = parsed.completed.filter((c) => !creditedFrench.includes(c) && !exchange.includes(c));
+  const dropped = droppedWhileUnderway(parsed);
+  const completed = parsed.completed.filter((c) => !creditedFrench.includes(c) && !exchange.includes(c) && !dropped(c));
   const asLanguage = (c: TranscriptCourse) => international && c.code.startsWith("FRN") && c.code !== "FRN3210";
   const done = {
     yes: completed.filter((c) => catalog.has(c.code) && !asLanguage(c)),
@@ -134,8 +143,13 @@ export function applyTranscript(
   const notFrench = new Set([...r.creditedFrench, ...r.unknown].map((c) => c.code));
   // Exchange courses on this transcript are recorded afresh below, as now chosen.
   const again = new Set(r.exchange.map((c) => exchangeKey({ exchange: c, term: c.term.term, year: c.term.year })));
+  // A drop in a semester still going, recorded by an earlier import, is taken out again.
+  const dropped = droppedWhileUnderway(parsed);
   let completed = (plan.completed ?? []).filter(
-    (c) => !notFrench.has(c.course) && !(isExchange(c) && again.has(exchangeKey(c))),
+    (c) =>
+      !notFrench.has(c.course) &&
+      !(isExchange(c) && again.has(exchangeKey(c))) &&
+      !(c.term && c.year && dropped({ grade: c.grade, term: { term: c.term, year: c.year } })),
   );
   // The semester is kept so the planner can lay history out by semester.
   const setGrade = (course: string, grade: string, from: TranscriptCourse, title?: string) => {

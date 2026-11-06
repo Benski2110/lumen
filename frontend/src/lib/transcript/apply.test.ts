@@ -28,6 +28,37 @@ const parsed = (p: Partial<ParsedTranscript>): ParsedTranscript => ({
 const CATALOG = new Set(["CSC1401", "CSC2302", "ENG1301", "CSC3328", "MINOR1"]);
 const empty: Plan = { program: "BSCSC", specialization: "CSYS", terms: [] };
 
+describe("a course dropped in a semester still going", () => {
+  const now: TermRef = { term: "fall", year: 2026 };
+  const p = parsed({
+    completed: [course("CSC1401", "A"), course("CSC2302", "W", now)],
+    inProgress: [course("CSC3328", "", now)],
+  });
+
+  it("is not recorded as taken, so the semester is not over", () => {
+    const { plan } = applyTranscript(empty, p, CATALOG, {});
+    expect((plan.completed ?? []).map((c) => c.course)).toEqual(["CSC1401"]);
+    expect(plan.terms.map((t) => t.courses)).toEqual([["CSC3328"]]);
+  });
+
+  it("is taken out of a plan an earlier import put it in", () => {
+    const before: Plan = { ...empty, completed: [{ course: "CSC2302", grade: "W", term: "fall", year: 2026 }] };
+    const { plan } = applyTranscript(before, p, CATALOG, {});
+    expect((plan.completed ?? []).map((c) => c.course)).toEqual(["CSC1401"]);
+  });
+
+  it("is recorded once the semester has no course in progress", () => {
+    const over = parsed({ completed: [course("CSC2302", "W", now)] });
+    const { plan } = applyTranscript(empty, over, CATALOG, {});
+    expect((plan.completed ?? []).map((c) => c.course)).toEqual(["CSC2302"]);
+  });
+
+  it("keeps a drop from an earlier semester", () => {
+    const earlier = parsed({ completed: [course("CSC2302", "W")], inProgress: [course("CSC3328", "", now)] });
+    expect(review(earlier, CATALOG).known.map((c) => c.code)).toEqual(["CSC2302"]);
+  });
+});
+
 describe("review", () => {
   it("splits courses by whether the catalog has them", () => {
     const r = review(
