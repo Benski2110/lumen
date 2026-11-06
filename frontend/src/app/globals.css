@@ -218,7 +218,7 @@
    below (a new turn should not pop in), and only fades when motion is reduced. */
 @layer components {
   .advisor-starter {
-    transition: border-color 150ms ease, transform 160ms ease-out;
+    transition: border-color 150ms ease, background-color 150ms ease, transform 160ms ease-out;
   }
   @media (hover: hover) and (pointer: fine) {
     .advisor-starter:hover {
@@ -256,7 +256,7 @@
    reverses it mid-way. With reduced motion it only fades. */
 @layer components {
   .account-button {
-    transition: border-color 150ms ease, transform 160ms ease-out;
+    transition: border-color 150ms ease, background-color 150ms ease, transform 160ms ease-out;
   }
   .account-button:active {
     transform: scale(0.97);

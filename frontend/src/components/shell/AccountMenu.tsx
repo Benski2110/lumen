@@ -50,7 +50,7 @@ export default function AccountMenu() {
         aria-expanded={open}
         aria-controls="account-menu"
         onClick={() => setOpen(!open)}
-        className="account-button grid size-9 place-items-center rounded-full border border-line bg-tint text-[12px] font-semibold text-ink hover:border-ink"
+        className="account-button grid size-9 place-items-center rounded-full border border-panel bg-panel text-[12px] font-semibold text-on-panel hover:border-ink hover:bg-ink"
       >
         {initials(user.name)}
       </button>
