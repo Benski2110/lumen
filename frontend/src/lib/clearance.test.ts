@@ -29,13 +29,24 @@ const cleared = (courses: string[], status: Clearance["status"] = "cleared"): Cl
 
 describe("nextSemester", () => {
   it("is the earliest planned semester with courses", () => {
-    expect(nextSemester(plan)).toEqual({ term: "fall", year: 2026, courses: ["CSC1401", "MTH1304"] });
+    const before = new Date("2026-05-01"); // Spring 2026: Fall 2026 has not started
+    expect(nextSemester(plan, before)).toEqual({ term: "fall", year: 2026, courses: ["CSC1401", "MTH1304"] });
     expect(nextSemester({ program: "BSCSC", terms: [] })).toBeNull();
+  });
+
+  it("skips the semester under way when a later one is planned", () => {
+    const underway = new Date("2026-11-10"); // Fall 2026 is current
+    expect(nextSemester(plan, underway)).toEqual({ term: "spring", year: 2027, courses: ["CSC2302"] });
+  });
+
+  it("keeps the earliest semester when nothing later is planned", () => {
+    const only: Plan = { program: "BSCSC", terms: [{ term: "fall", year: 2026, courses: ["CSC1401"] }] };
+    expect(nextSemester(only, new Date("2026-11-10"))?.term).toBe("fall");
   });
 });
 
 describe("clearanceState", () => {
-  const fall = nextSemester(plan)!;
+  const fall = nextSemester(plan, new Date("2026-05-01"))!;
   it("is none, cleared, or changed once the courses differ", () => {
     expect(clearanceState([], fall).status).toBe("none");
     expect(clearanceState([cleared(["MTH1304", "CSC1401"])], fall).status).toBe("cleared");
