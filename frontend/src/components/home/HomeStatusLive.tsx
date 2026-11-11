@@ -95,8 +95,11 @@ function Status({ plan }: { plan: Plan }) {
         <div>
           <dt className="text-[13px] font-medium text-on-panel/70">Credits</dt>
           <dd className="mt-1 font-display text-2xl font-bold tracking-tight tabular-nums">
-            {result ? <CountUp to={result.total_credits} /> : "–"}
-            <span className="ml-1 text-sm font-semibold text-on-panel/70">of {degree?.min_credits ?? "–"}</span>
+            {result ? <CountUp to={result.earned_credits} /> : "–"}
+            <span className="ml-1 text-sm font-semibold text-on-panel/70">
+              of {degree?.min_credits ?? "–"}
+              {result && result.earned_credits !== result.total_credits ? ` · ${result.total_credits} attempted` : ""}
+            </span>
           </dd>
         </div>
         <div>

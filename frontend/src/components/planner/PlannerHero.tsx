@@ -45,10 +45,10 @@ export default function PlannerHero(props: Props) {
   const stats: [string, number | undefined, string, string?, number?][] = [
     [
       "Credits",
-      result?.total_credits,
-      // The total includes the planned semesters; what is already earned is said apart.
+      result?.earned_credits,
+      // Earned is the big number; what is attempted (taken, under way and planned) is said apart.
       result && result.earned_credits !== result.total_credits
-        ? `/ ${minCredits} · ${result.earned_credits} earned`
+        ? `/ ${minCredits} · ${result.total_credits} attempted`
         : `/ ${minCredits}`,
     ],
     ["Requirements", result ? met : undefined, `/ ${result?.requirements.length ?? "—"}`],
