@@ -15,6 +15,20 @@ const Planner = dynamic(() => import("./Planner"), {
 });
 
 const PLAN_NAME = "My plan";
+
+// A string that is the same for equal plans whatever the order of their keys (the database stores JSON with
+// its own key order), to tell whether the saved plan differs from the one the planner holds.
+function canon(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canon).join(",")}]`;
+  if (value && typeof value === "object") {
+    const o = value as Record<string, unknown>;
+    return `{${Object.keys(o).filter((k) => o[k] !== undefined).sort().map((k) => `${JSON.stringify(k)}:${canon(o[k])}`).join(",")}}`;
+  }
+  return JSON.stringify(value) ?? "null";
+}
+const same = (a: Saved, b: Saved) =>
+  canon({ plan: a.plan, start: a.start, allowSummer: a.allowSummer, alternates: a.alternates }) ===
+  canon({ plan: b.plan, start: b.start, allowSummer: b.allowSummer, alternates: b.alternates });
 const SAVE_DELAY_MS = 800;
 
 function Loading({ text = "Loading planner…" }: { text?: string }) {
@@ -27,8 +41,9 @@ export default function PlannerApp() {
   const { status, token, user } = useAuth();
   // The signed-in plan, tagged with the token it was loaded for (a different account
   // signing in must not see the previous one's plan).
-  const [loaded, setLoaded] = useState<{ token: string; saved?: Saved; error?: string } | null>(null);
+  const [loaded, setLoaded] = useState<{ token: string; saved?: Saved; error?: string; version?: number } | null>(null);
   const planId = useRef<string | null>(null);
+  const heldRef = useRef<Saved | null>(null); // what the planner holds now (its last report), to compare with the account's
   const local = useMemo(() => (status === "anonymous" ? loadSaved() : null), [status]);
 
   useEffect(() => {
@@ -48,7 +63,18 @@ export default function PlannerApp() {
       clearSaved();
       return mine;
     })()
-      .then((saved) => live && setLoaded({ token, saved }))
+      .then(
+        (saved) =>
+          live &&
+          // This page is kept alive when the student goes elsewhere (cache components), and this effect runs
+          // again when they come back. If the saved plan changed meanwhile (Profile > Academic information), a
+          // new `version` makes the planner start over from it; an unchanged plan keeps the planner as it is.
+          setLoaded((prev) =>
+            prev?.saved && prev.token === token && same(heldRef.current ?? prev.saved, saved)
+              ? prev
+              : { token, saved, version: (prev?.version ?? 0) + 1 },
+          ),
+      )
       .catch((e: Error) => live && setLoaded({ token, error: e.message }));
     return () => {
       live = false;
@@ -69,7 +95,7 @@ export default function PlannerApp() {
     );
   }
   if (!initial || (token && !user)) return <Loading />;
-  return <Saving key={token ?? "anonymous"} initial={initial} signedIn={!!token} planId={planId} token={token} />;
+  return <Saving key={`${token ?? "anonymous"}-${mine?.version ?? 0}`} initial={initial} signedIn={!!token} planId={planId} token={token} heldRef={heldRef} />;
 }
 
 function Saving({
@@ -77,11 +103,13 @@ function Saving({
   signedIn,
   planId,
   token,
+  heldRef,
 }: {
   initial: Saved;
   signedIn: boolean;
   planId: React.RefObject<string | null>;
   token: string | null;
+  heldRef: React.RefObject<Saved | null>;
 }) {
   const [saveStatus, setSaveStatus] = useState<SaveStatus>(signedIn ? "saved" : "local");
   const pending = useRef<Saved | null>(null);
@@ -105,6 +133,7 @@ function Saving({
 
   const onChange = useCallback(
     (state: Saved) => {
+      heldRef.current = state;
       if (!signedIn) {
         save(state);
         return;
@@ -116,7 +145,7 @@ function Saving({
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(flush, SAVE_DELAY_MS);
     },
-    [signedIn, flush],
+    [signedIn, flush, heldRef],
   );
 
   // Leaving the page (menu link, tab close) sends any edit still waiting.
