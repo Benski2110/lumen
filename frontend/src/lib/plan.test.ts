@@ -38,3 +38,18 @@ describe("currentTerm", () => {
     expect(currentTerm(new Date(2026, 7, 1))).toEqual({ term: "fall", year: 2026 });
   });
 });
+
+describe("nonDegreeEarned", () => {
+  it("adds the passed courses the degree does not count", async () => {
+    const { nonDegreeEarned } = await import("./plan");
+    const catalog = new Map([
+      ["FAS0210", { credits: 2, degree_credit: false }],
+      ["CSC1401", { credits: 3, degree_credit: true }],
+    ]);
+    const plan = { program: "X", terms: [], completed: [
+      { course: "FAS0210", grade: "P", term: "fall", year: 2024 },
+      { course: "CSC1401", grade: "A", term: "fall", year: 2024 },
+    ] } as never;
+    expect(nonDegreeEarned(plan, catalog)).toBe(2);
+  });
+});

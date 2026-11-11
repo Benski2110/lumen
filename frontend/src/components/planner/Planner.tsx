@@ -34,6 +34,7 @@ import {
   compareTerms,
   takenSemesters,
   moveCourse,
+  nonDegreeEarned,
   removeCourse,
   removeTerm,
   termCredits,
@@ -508,6 +509,7 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
         result={result}
         minCredits={degree?.min_credits}
         specialization={specTitle}
+        nonDegree={nonDegreeEarned(plan, catalog)}
         checking={validation.isFetching}
         error={validation.error}
         busy={busy}

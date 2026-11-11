@@ -20,6 +20,7 @@ interface Props {
   onFix: () => void;
   onClear: () => void; // "Clear plan": starts over after a confirmation (for the time being, user's request 2026-11-06)
   review?: React.ReactNode; // the mentor-approval line, for freshmen and sophomores
+  nonDegree?: number; // earned credits the degree does not count (FAS 0210): the transcript's earned is Lumen's plus this
   gpa?: number | null; // cumulative GPA so far, already rounded to two decimals; null with no grades
 }
 
@@ -47,8 +48,14 @@ export default function PlannerHero(props: Props) {
       "Credits",
       result?.earned_credits,
       // Earned is the big number; what is attempted (taken, under way and planned) is said apart.
-      result && result.earned_credits !== result.total_credits
-        ? `/ ${minCredits} · ${result.total_credits} attempted`
+      result
+        ? [
+            `/ ${minCredits}`,
+            result.earned_credits !== result.total_credits ? `${result.total_credits} attempted` : "",
+            props.nonDegree ? `${result.earned_credits + props.nonDegree} on transcript` : "",
+          ]
+            .filter(Boolean)
+            .join(" · ")
         : `/ ${minCredits}`,
     ],
     ["Requirements", result ? met : undefined, `/ ${result?.requirements.length ?? "—"}`],

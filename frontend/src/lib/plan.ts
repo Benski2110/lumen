@@ -1,5 +1,6 @@
 // Pure helpers for editing a Plan in the planner UI. Every function returns a new Plan.
 
+import { earnsCredit } from "./grades";
 import type { CompletedEntry, EarlierAttempt, Plan, PlanChange, PlannedTerm, Term, TermRef } from "./audit";
 
 const ORDER: Term[] = ["spring", "summer", "fall"]; // within a calendar year
@@ -127,4 +128,13 @@ export function applyChanges(plan: Plan, changes: PlanChange[], keepAdded: Set<s
     }
   }
   return next;
+}
+
+// Credits the transcript counts as earned that the degree does not (FAS 0210, A6): passed courses the
+// catalog marks as non-degree. Earned credits in Lumen plus these are the transcript's "earned".
+export function nonDegreeEarned(plan: Plan, catalog: ReadonlyMap<string, { credits: number; degree_credit: boolean }>): number {
+  return (plan.completed ?? []).reduce((n, c) => {
+    const course = catalog.get(c.course);
+    return course && course.degree_credit === false && earnsCredit(c.grade) ? n + course.credits : n;
+  }, 0);
 }

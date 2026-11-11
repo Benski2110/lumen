@@ -4,8 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
 import CountUp from "@/components/motion/CountUp";
-import { getDegrees, validatePlan, type Plan } from "@/lib/audit";
-import { termLabel } from "@/lib/plan";
+import { getCourses, getDegrees, validatePlan, type Plan } from "@/lib/audit";
+import { nonDegreeEarned, termLabel } from "@/lib/plan";
 import { useAuth } from "@/lib/auth";
 import { useStudentPlan } from "@/lib/useStudentPlan";
 
@@ -49,6 +49,12 @@ function Status({ plan }: { plan: Plan }) {
     queryKey: ["degrees", plan.catalog_year],
     queryFn: () => getDegrees(plan.catalog_year),
   });
+  const courses = useQuery({
+    queryKey: ["courses", plan.catalog_year],
+    queryFn: () => getCourses(plan.catalog_year),
+    enabled: !!plan.catalog_year,
+  });
+  const nonDegree = courses.data ? nonDegreeEarned(plan, new Map(courses.data.map((c) => [c.code, c]))) : 0;
   const validation = useQuery({ queryKey: ["validate", plan], queryFn: () => validatePlan(plan) });
   const degree = degrees.data?.find((d) => d.code === plan.program);
   const result = validation.data;
@@ -99,6 +105,7 @@ function Status({ plan }: { plan: Plan }) {
             <span className="ml-1 text-sm font-semibold text-on-panel/70">
               of {degree?.min_credits ?? "–"}
               {result && result.earned_credits !== result.total_credits ? ` · ${result.total_credits} attempted` : ""}
+              {result && nonDegree ? ` · ${result.earned_credits + nonDegree} on transcript` : ""}
             </span>
           </dd>
         </div>
