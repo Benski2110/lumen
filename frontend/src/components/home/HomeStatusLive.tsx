@@ -104,7 +104,6 @@ function Status({ plan }: { plan: Plan }) {
             {result ? <CountUp to={result.earned_credits} /> : "–"}
             <span className="ml-1 text-sm font-semibold text-on-panel/70">
               of {degree?.min_credits ?? "–"}
-              {result && result.earned_credits !== result.total_credits ? ` · ${result.total_credits} attempted` : ""}
               {result && nonDegree ? ` · ${result.earned_credits + nonDegree} on transcript` : ""}
             </span>
           </dd>

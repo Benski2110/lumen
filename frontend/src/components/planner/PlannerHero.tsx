@@ -47,11 +47,10 @@ export default function PlannerHero(props: Props) {
     [
       "Credits",
       result?.earned_credits,
-      // Earned is the big number; what is attempted (taken, under way and planned) is said apart.
+      // Earned is the big number; the transcript's own earned figure (with FAS 0210) is said apart.
       result
         ? [
             `/ ${minCredits}`,
-            result.earned_credits !== result.total_credits ? `${result.total_credits} attempted` : "",
             props.nonDegree ? `${result.earned_credits + props.nonDegree} on transcript` : "",
           ]
             .filter(Boolean)
