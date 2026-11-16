@@ -60,12 +60,17 @@ with sync_playwright() as p:
     semesters = "section[aria-label='Planned semesters'] article h3"
     pg.locator("p", has_text="Plan settings").locator("..").get_by_role("button", name="Edit").click()
     clear = pg.get_by_role("button", name="Clear the whole plan")
-    pg.once("dialog", lambda d: d.dismiss())
+    # The confirmation is Lumen's own dialog (components/ui/ConfirmDialog.tsx), not the browser's.
     clear.click()
+    sure = pg.get_by_role("dialog", name="Clear the whole plan?")
+    sure.wait_for()
+    sure.get_by_role("button", name="Cancel").click()
+    sure.wait_for(state="hidden")
     assert pg.locator(semesters).count() > 1
     print("ok  Clear, declined: nothing changed")
-    pg.once("dialog", lambda d: d.accept())
     clear.click()
+    sure.wait_for()
+    sure.get_by_role("button", name="Clear plan").click()
     pg.wait_for_timeout(600)
     headings = pg.locator(semesters).all_inner_texts()
     assert all(h == "Completed" for h in headings), headings

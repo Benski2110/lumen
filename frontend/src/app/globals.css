@@ -214,6 +214,39 @@
   }
 }
 
+/* The confirmation pop-up (components/ui/ConfirmDialog.tsx): it eases in from just below while the
+   page behind it dims; no motion when motion is reduced. */
+@keyframes confirm-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes confirm-dim {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.confirm-dialog[open] {
+  animation: confirm-in 0.2s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.confirm-dialog[open]::backdrop {
+  animation: confirm-dim 0.2s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .confirm-dialog[open],
+  .confirm-dialog[open]::backdrop {
+    animation: none;
+  }
+}
+
 /* Advisor page. Starter questions are pressable cards; each new message eases in from just
    below (a new turn should not pop in), and only fades when motion is reduced. */
 @layer components {

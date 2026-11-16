@@ -70,6 +70,7 @@ import TakenColumn from "./TakenColumn";
 import TermColumn from "./TermColumn";
 import WhatIfPanel from "./WhatIfPanel";
 import { Button } from "@/components/ui/Button";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 gsap.registerPlugin(Flip);
 
@@ -108,6 +109,7 @@ interface PlannerProps {
 }
 
 export default function Planner({ initial, onChange, saveStatus }: PlannerProps) {
+  const ask = useConfirm();
   const [stored, setPlan] = useState<Plan>(initial.plan);
   const [start, setStart] = useState<TermRef>(initial.start);
   const [allowSummer, setAllowSummer] = useState(initial.allowSummer);
@@ -332,10 +334,16 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
         specialization: keep ? p.specialization : null,
       };
     });
-  const clearPlan = () => {
+  const clearPlan = async () => {
     // Start over: planned semesters, completed courses (an imported transcript too),
     // specialization and placements all go. The catalog, program and setup choices stay.
-    if (!window.confirm("Clear the whole plan, including completed courses? This cannot be undone.")) return;
+    const sure = await ask({
+      title: "Clear the whole plan?",
+      message: "This removes the planned semesters and the completed courses, an imported transcript included. It cannot be undone.",
+      confirmLabel: "Clear plan",
+      destructive: true,
+    });
+    if (!sure) return;
     setSuggestions(null);
     setChosenTarget(null);
     setNotice(null);

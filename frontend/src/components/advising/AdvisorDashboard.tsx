@@ -26,6 +26,7 @@ import ClearanceForm from "./ClearanceForm";
 import StandingCard from "./StandingCard";
 import WholePlan from "./WholePlan";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 export interface Row {
   student: Advisee<Saved>;
@@ -203,6 +204,7 @@ function StudentDetail({
   onClose?: () => void;
 }) {
   const { token, user } = useAuth();
+  const ask = useConfirm();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [answeredNow, setAnsweredNow] = useState(false);
@@ -347,7 +349,15 @@ function StudentDetail({
         type="button"
         className="mt-4 text-[13px] text-mute underline-offset-2 hover:text-ink hover:underline"
         title="For a student who chose you by mistake; they can choose their advisor again on Profile"
-        onClick={() => window.confirm(`${student.name} is not your advisee? They will be removed from your list.`) && onRemove()}
+        onClick={async () => {
+          const sure = await ask({
+            title: `Remove ${student.name} from your list?`,
+            message: "Use this if they chose you by mistake. They can choose their advisor again on Profile.",
+            confirmLabel: "Remove",
+            destructive: true,
+          });
+          if (sure) onRemove();
+        }}
       >
         Not my student
       </button>
