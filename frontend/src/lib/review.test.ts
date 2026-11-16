@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Plan } from "./audit";
-import { needsReview, planChanges, reviewState } from "./review";
+import { approvalBlocker, needsReview, planChanges, reviewState } from "./review";
 import type { PlanReview } from "./users";
 
 const plan: Plan = {
@@ -72,5 +72,28 @@ describe("reviewState", () => {
     expect(reviewState(review("approved"), edited)).toBe("changed");
     expect(reviewState(review("submitted"), edited)).toBe("changed");
     expect(reviewState(review("returned"), edited)).toBe("returned");
+  });
+});
+
+describe("approvalBlocker", () => {
+  const issue = (severity: string) => ({ severity, code: "X", message: "m", term: null, course: null });
+  const check = (...severities: string[]) => ({ issues: severities.map(issue) }) as Parameters<typeof approvalBlocker>[0];
+
+  it("lets the mentor approve a plan with no errors", () => {
+    expect(approvalBlocker(check())).toBeNull();
+  });
+
+  it("lets warnings and notes through", () => {
+    expect(approvalBlocker(check("warning", "info", "warning"))).toBeNull();
+  });
+
+  it("blocks on errors and counts them", () => {
+    expect(approvalBlocker(check("error", "warning"))).toBe("1 problem to fix before you can approve it. Send it back with what to change.");
+    expect(approvalBlocker(check("error", "error", "info"))).toMatch(/^2 problems to fix/);
+  });
+
+  it("does not approve a plan the audit could not check", () => {
+    expect(approvalBlocker(null)).toMatch(/could not be checked/);
+    expect(approvalBlocker(undefined)).toMatch(/could not be checked/);
   });
 });

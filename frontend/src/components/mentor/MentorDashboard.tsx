@@ -20,7 +20,7 @@ import { countsAs, describeCountsAs, exchangeEntries, exchangeKey, statusOf } fr
 import { buildSheet, exportBlocker } from "@/lib/export/degreePlan";
 import { EMPTY_MEETING, meetingReady, meetingWhen } from "@/lib/meetings";
 import { compareTerms, termLabel } from "@/lib/plan";
-import { planChanges, reviewState } from "@/lib/review";
+import { approvalBlocker, planChanges, reviewState } from "@/lib/review";
 import type { Saved } from "@/lib/storage";
 import {
   decidePlanReview,
@@ -228,6 +228,7 @@ function PlanReviewSection({ row, onReview }: { row: Row; onReview: (r: PlanRevi
   const plan = savedPlan(row);
   if (!review || !plan || !token) return null;
   const state = reviewState(review, plan);
+  const blocker = approvalBlocker(row.check);
   const changes = planChanges(review.snapshot.plan, plan);
   const day = (iso: string) => new Date(iso).toLocaleDateString();
 
@@ -282,7 +283,7 @@ function PlanReviewSection({ row, onReview }: { row: Row; onReview: (r: PlanRevi
         </p>
         {state === "submitted" && !returning && (
           <span className="flex gap-2">
-            <Button size="xs" disabled={busy} onClick={() => void decide("approve")}>
+            <Button size="xs" disabled={busy || !!blocker} title={blocker ?? undefined} onClick={() => void decide("approve")}>
               Approve plan
             </Button>
             <Button variant="outline" size="xs" disabled={busy} onClick={() => setReturning(true)}>
@@ -291,6 +292,11 @@ function PlanReviewSection({ row, onReview }: { row: Row; onReview: (r: PlanRevi
           </span>
         )}
       </div>
+      {state === "submitted" && !returning && blocker && (
+        <p className="mt-2 text-sm text-danger" role="status">
+          {blocker}
+        </p>
+      )}
       {state === "returned" && row.student.meeting?.about === "plan" && (
         <div className="mt-2">
           <MeetingLine

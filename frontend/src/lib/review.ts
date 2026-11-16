@@ -1,6 +1,6 @@
 // Degree plans sent to the mentor: who sends one, and what changed since it was sent.
 
-import type { Plan } from "./audit";
+import type { Plan, ValidationResult } from "./audit";
 import { termKey, termLabel } from "./plan";
 import type { PlanReview } from "./users";
 
@@ -53,4 +53,14 @@ export function reviewState(review: PlanReview | null | undefined, current: Plan
   if (!review) return "none";
   if (review.status === "returned") return "returned";
   return planChanges(review.snapshot.plan, current).length ? "changed" : review.status;
+}
+
+// The mentor passes a plan on to the advisor only when the degree check finds no errors (user's rule,
+// 2026-11-16): with errors the plan goes back to the student. Null means the mentor may approve; a plan the
+// audit could not check is not approved blind. Warnings and notes do not block.
+export function approvalBlocker(check: Pick<ValidationResult, "issues"> | null | undefined): string | null {
+  if (!check) return "The plan could not be checked right now, so it cannot be approved yet.";
+  const errors = check.issues.filter((i) => i.severity === "error").length;
+  if (errors === 0) return null;
+  return `${errors} ${errors === 1 ? "problem" : "problems"} to fix before you can approve it. Send it back with what to change.`;
 }
