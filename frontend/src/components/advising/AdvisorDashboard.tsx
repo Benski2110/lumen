@@ -16,7 +16,6 @@ import { getCatalogs, getCourses, getDegrees, validatePlan, type Degree, type Pl
 import { useAuth } from "@/lib/auth";
 import { withEdition } from "@/lib/catalog";
 import { clearanceState, nextSemester } from "@/lib/clearance";
-import SemesterGrid from "@/components/plan/SemesterGrid";
 import { termKey } from "@/lib/plan";
 import { needsReview, reviewState } from "@/lib/review";
 import type { Saved } from "@/lib/storage";
@@ -25,6 +24,7 @@ import { listAdvisees, removeAdvisee, setClearance, type Advisee, type Clearance
 
 import ClearanceForm from "./ClearanceForm";
 import StandingCard from "./StandingCard";
+import WholePlan from "./WholePlan";
 import { Button, ButtonLink } from "@/components/ui/Button";
 
 export interface Row {
@@ -342,7 +342,7 @@ function StudentDetail({
         {result ? ` · ${result.total_credits} of ${degree?.min_credits ?? "?"} credits, ${result.earned_credits} earned` : ""}
         {` · mentor ${student.mentor_name ?? "none chosen"}`}
       </p>
-      <SemesterGrid terms={saved.terms} highlight={semester ? termKey(semester) : undefined} />
+      <WholePlan plan={row.plan ?? saved} catalog={catalog} highlight={semester ? termKey(semester) : undefined} />
       <button
         type="button"
         className="mt-4 text-[13px] text-mute underline-offset-2 hover:text-ink hover:underline"
