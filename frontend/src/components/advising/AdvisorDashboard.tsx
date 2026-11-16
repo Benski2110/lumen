@@ -24,6 +24,7 @@ import { draftForm, formDetails, signedForm } from "@/lib/prereg";
 import { listAdvisees, removeAdvisee, setClearance, type Advisee, type Clearance, type ClearanceAnswer, type Meeting } from "@/lib/users";
 
 import ClearanceForm from "./ClearanceForm";
+import StandingCard from "./StandingCard";
 import { Button, ButtonLink } from "@/components/ui/Button";
 
 export interface Row {
@@ -297,6 +298,7 @@ function StudentDetail({
         </p>
       )}
       <div className="mt-5">
+        {row.plan && <StandingCard plan={row.plan} catalog={catalog} semester={semester} earned={result?.earned_credits ?? null} />}
         {form && (
           <ClearanceForm
             // A new answer starts the form afresh (the deny box closed): it stays open across answers.

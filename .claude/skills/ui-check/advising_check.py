@@ -54,12 +54,21 @@ call(f"{USERS}/me/mentor", {"mentor_id": mentor["user"]["id"]}, token, "PUT")
 start = {"term": "fall", "year": 2025}
 plan = {"program": "BSCSC", "catalog_year": "2025-2026", "specialization": "CSYS", "placements": ["FRN3210_ELIGIBLE"]}
 plan = call(f"{AUDIT}/plan/generate", {"plan": plan, "options": {"start": start}})["plan"]
+# The first semester is taken, all B-: the advisor sees the GPA and the load it allows (A74).
+ORDER = {"spring": 0, "summer": 1, "fall": 2}
+done = min((t for t in plan["terms"] if t["courses"]), key=lambda t: (t["year"], ORDER[t["term"]]))
+plan["terms"].remove(done)
+plan["completed"] = [{"course": c, "grade": "B-", "term": done["term"], "year": done["year"]} for c in done["courses"]]
 state = {"plan": plan, "start": start, "allowSummer": True}
 saved = call(f"{USERS}/plans", {"name": "My plan", "data": state}, token)
 call(f"{USERS}/me/plan-review", {"snapshot": state}, token, "PUT")
 mid = call(f"{USERS}/mentor/students", token=mentor["access_token"])[0]["id"]
 call(f"{USERS}/mentor/students/{mid}/plan-review", {"decision": "approve"}, mentor["access_token"], "PUT")
-first = sorted((t for t in plan["terms"] if t["courses"]), key=lambda t: (t["year"], {"spring": 0, "summer": 1, "fall": 2}[t["term"]]))[0]
+# The next semester as the app picks it (`nextSemester`): the earliest planned one after the semester under way.
+today = time.localtime()
+now = (today.tm_year, 2 if today.tm_mon >= 8 else 1 if today.tm_mon >= 6 else 0)
+planned = sorted(((t["year"], ORDER[t["term"]]), t) for t in plan["terms"] if t["courses"])
+first = next((t for key, t in planned if key > now), planned[0][1])
 label = f"{first['term'].capitalize()} {first['year']}"
 step(f"student {sid} with a mentor-approved plan; next semester {label}")
 
@@ -146,6 +155,10 @@ with sync_playwright() as p:
     # The form and plan open beside the list (a side panel on narrow screens).
     detail = ad.get_by_role("region", name="Check Student's form and plan")
     detail.get_by_text(f"{label} · next").wait_for()
+    gpa = detail.get_by_role("region", name="GPA and course load")
+    gpa.get_by_text("2.67").first.wait_for()
+    gpa.get_by_text("Good standing").wait_for()
+    gpa.get_by_text(f"{label}: up to 6 courses, 19 credits.").wait_for()
     ad.screenshot(path=f"{out}/advising-plan.png", full_page=True)
     step("Review form opens the pre-registration form and the whole plan, the next semester marked")
 
