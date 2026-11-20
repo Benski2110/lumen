@@ -5,7 +5,9 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-lumen}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lumen}
       POSTGRES_DB: ${POSTGRES_DB:-lumen}
-    ports: ["5432:5432"]
+    # Every published port is bound to this machine only: the database has a default password and
+    # Redis has none, so they must not be reachable from the network.
+    ports: ["127.0.0.1:5432:5432"]
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
@@ -16,7 +18,7 @@ services:
 
   redis:
     image: redis:7-alpine
-    ports: ["6379:6379"]
+    ports: ["127.0.0.1:6379:6379"]
 
   audit:
     build: ./services/audit
@@ -26,14 +28,14 @@ services:
       AUDIT_WORKERS: ${AUDIT_WORKERS:-4}  # processes; see docs/LOADTEST.md
     volumes:
       - ./data:/data:ro
-    ports: ["8001:8000"]
+    ports: ["127.0.0.1:8001:8000"]
     depends_on: [redis]
 
   users:
     build: ./services/users
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-lumen}:${POSTGRES_PASSWORD:-lumen}@postgres:5432/${POSTGRES_DB:-lumen}
-      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me-dev-only-change-me}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (see .env.example)}
       MENTOR_INVITE_CODE: ${MENTOR_INVITE_CODE:-}
       ADVISOR_INVITE_CODE: ${ADVISOR_INVITE_CODE:-}
       FORM_SIGNING_KEY: ${FORM_SIGNING_KEY:-}
@@ -50,13 +52,13 @@ services:
       # domains may register. Off by default; switch on once real email works (see .env.example).
       EMAIL_VERIFICATION: ${EMAIL_VERIFICATION:-off}
       EMAIL_ALLOWED_DOMAINS: ${EMAIL_ALLOWED_DOMAINS:-aui.ma}
-    ports: ["8002:8000"]
+    ports: ["127.0.0.1:8002:8000"]
     depends_on:
       postgres: {condition: service_healthy}
 
   mailpit:
     image: axllent/mailpit:v1.31.4
-    ports: ["8025:8025"]  # the inbox in the browser; SMTP stays inside Docker (port 1025)
+    ports: ["127.0.0.1:8025:8025"]  # the inbox in the browser; SMTP stays inside Docker (port 1025)
     environment:
       MP_MAX_MESSAGES: 500
 
@@ -74,7 +76,7 @@ services:
     volumes:
       - ./data:/data:ro
       - modelcache:/cache
-    ports: ["8003:8000"]
+    ports: ["127.0.0.1:8003:8000"]
     depends_on:
       postgres: {condition: service_healthy}
       audit: {condition: service_started}
