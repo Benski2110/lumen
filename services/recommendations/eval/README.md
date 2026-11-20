@@ -18,14 +18,16 @@ is the honest figure, because nobody has tuned anything against it.
    leads to a fix aimed at the held-out question itself.
 4. A check is never loosened to raise a score.
 5. No question may also appear in `cases.yaml` (a test compares them).
-6. A full run uses most of the model's free daily allowance (200,000 tokens in a rolling 24 hours):
-   run it when nothing else needs it. Aim for 20 to 30 questions.
+6. Aim for about 100 questions: 5 from each of about 20 peer mentors. Each question costs about
+   5,000 tokens and the model's free allowance is 200,000 tokens in a rolling 24 hours, so about 40
+   questions a day: a full run takes about three days with `--resume` (it asks only the questions still
+   unanswered). Run it when nothing else needs the allowance.
 
 ## Forms for the mentors
 
 Two PDF forms go with this set (made 2026-11-20, kept by the owner, not in the repository):
 
-- **Question form**, one block per question: the question as a student would ask it; what a correct
+- **Question form**, 5 blocks (one page) for each mentor, one block per question: the question as a student would ask it; what a correct
   answer must say; what it must not say; the catalog or handbook page; optionally the program and year
   of the student asking.
 - **Evaluation form** for the mentor session: for each Ask Lumen reply, was it correct, was it useful,
