@@ -6,6 +6,8 @@ the audit engine and the catalog). Rerun with `make eval-ask`.
 
 **53 of 55 answers right (96%)**.
 
+*Follow-up, 2026-11-20 (not part of this run):* the two misses (`cal-leave-university`, `prog-finance`) were fixed in `chat.py` (code after `49466fd`) and asked again alone, twice: both right both times. The other 53 questions were not asked again after the fix, so the full-set score of this run stays 53 of 55 until a complete rerun.
+
 | Group | Right |
 |---|---|
 | Failing or dropping a course | 6 of 6 |
