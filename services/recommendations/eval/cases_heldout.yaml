@@ -1,0 +1,15 @@
+# Ask Lumen's held-out questions: written by peer mentors, never by the developer or an AI, and never
+# read while changing prompts, retrieval or data (see README.md). Same format as cases.yaml:
+#
+# - id: ho-001                     # short, unique; ho-<number>
+#   group: AUI rules               # one of the groups in cases.yaml (or a new one)
+#   plan: bba_freshman             # a plan in plans.json, or leave the line out for a question without a plan
+#   ask: "The question as a student would type it"
+#   expect:
+#     all: ["words the answer must contain", ["either this", "or this"]]   # what a right answer must say
+#     none: ["words it must not contain"]                                    # optional
+#     defer: true                                                            # optional: must send the student to a mentor or advisor
+#   why: "The catalog or handbook page that makes the expected answer right"
+#
+# Run with: uv run python eval/run.py --set heldout
+# Questions are added only when the mentors' forms come back. This file has none yet.

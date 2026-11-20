@@ -36,3 +36,28 @@ def test_every_case_names_a_plan_that_exists():
     for c in cases:
         assert c.get("plan") is None or c["plan"] in plans, c["id"]
         assert c["expect"] and c["why"] and c["group"], c["id"]
+
+
+def _questions(path):
+    import re
+
+    cases = yaml.safe_load(path.read_text()) or []
+    return cases, {re.sub(r"[^a-z0-9 ]", "", c["ask"].lower()).strip() for c in cases}
+
+
+def test_no_held_out_question_is_also_in_the_main_set():
+    here = Path(__file__).resolve().parents[1] / "eval"
+    main, main_asks = _questions(here / "cases.yaml")
+    held, held_asks = _questions(here / "cases_heldout.yaml")
+    assert not (main_asks & held_asks)
+    assert len({c["id"] for c in held}) == len(held)
+    assert not ({c["id"] for c in held} & {c["id"] for c in main})
+
+
+def test_held_out_cases_are_well_formed():
+    here = Path(__file__).resolve().parents[1] / "eval"
+    plans = set(json.loads((here / "plans.json").read_text()))
+    held, _ = _questions(here / "cases_heldout.yaml")
+    for c in held:
+        assert c.get("plan") is None or c["plan"] in plans, c["id"]
+        assert c["expect"] and c["why"] and c["group"] and c["ask"], c["id"]
