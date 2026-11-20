@@ -58,7 +58,9 @@ SYSTEM = (
     "requirements and academic rules come from the catalog and KEY FACTS; the handbook covers "
     "fees, housing, services, student life, conduct and attendance. If the two disagree, say "
     "so and suggest confirming with their peer mentor. Never invent a course, a rule, a grade "
-    "policy, a date or a fee. KEY FACTS are checked by Lumen: prefer them to your own reading "
+    'policy, a date or a fee. When a program rule says "N SCH from" a list, tell the student '
+    "to choose N credits from that list; the courses in it are not all required. "
+    "KEY FACTS are checked by Lumen: prefer them to your own reading "
     "of the excerpts. If the question needs something that is not below (for example a "
     "scholarship decision), say that Lumen does not have it and suggest asking their peer "
     "mentor or an official AUI advisor. If the student sounds worried, acknowledge it in one "
@@ -263,6 +265,16 @@ def today_facts(library: Library, today: dt.date) -> str:
         line += (
             f"\nComing up in the next {AHEAD} days (academic calendar): " + "; ".join(soon) + "."
         )
+    # The last days to drop or withdraw matter to a worried student well before they come.
+    later = [
+        f"{when(a, b)}: {text.split('.')[0]}"
+        for a, b, text in now.dates
+        if a > horizon
+        and "last day to" in text.lower()
+        and ("drop" in text.lower() or "withdraw" in text.lower())
+    ]
+    if later:
+        line += f"\nLater deadlines in {now.name} (academic calendar): " + "; ".join(later) + "."
     return line
 
 

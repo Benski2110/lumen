@@ -245,7 +245,10 @@ def test_today_names_the_current_or_next_semester(library):
     assert "Fall 2026 is the current semester; then Spring 2027." in now
     assert "Coming up in the next 30 days (academic calendar): October 22, 2026: Common" in now
     assert "November 2-17, 2026: Mandatory pre-registration for Spring 2027" in now
-    assert "December 4" not in now  # more than 30 days ahead
+    coming, later = now.split("Later deadlines")  # December 4 is more than 30 days ahead
+    assert "December 4" not in coming
+    assert "December 4, 2026: Last day to withdraw from the University" in later
+    assert "Last day to drop a course with a W" not in later  # already behind, or within 30 days
     between = today_facts(library, dt.date(2026, 12, 30))
     assert "Spring 2027 is the next semester; then Summer 2027." in between
     assert "does not cover today" in today_facts(library, dt.date(2031, 1, 1))
