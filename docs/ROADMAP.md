@@ -34,8 +34,25 @@ Stretch (only if on schedule): real-time student/mentor plan sync.
 - [x] SSAH bachelor's programs, 2025-2026 edition: Communication Studies, International Studies, Environmental Studies and Sustainability, Human Resources Development, Psychology, Territorial Planning and Management (done 2026-10-19; A50, A51)
 - [x] SSAH programs in the 2023-2025 edition (done 2026-10-19; A52)
 - [x] Bachelor of Business Administration (BBA), both editions: nine concentrations in 2025-2026, six in 2023-2025 (done 2026-10-21; A57, A58)
-- [ ] Business Administration (tables or booklets)
-- [ ] Mentor dashboard
+- [x] Mentor dashboard: an inbox (To review, Waiting for the student, Approved), plan approval, exchange-course approval, concerns (done 2026-10-23)
 - [x] Locust load tests (2026-10-13, docs/LOADTEST.md: p95 15 ms at 50 users)
 - [ ] Course offering terms (not in the catalog; need registrar schedules)
-- [ ] CLE data-use approval (docs/DATA_PROVENANCE.md)
+- [x] CLE data-use approval: not needed (decided 2026-11-20; Lumen uses public catalogs and invented test data, docs/DATA_PROVENANCE.md)
+
+### Since 2026-10-21 (from the git log)
+
+- 2026-10-21: mentor approval of freshmen's and sophomores' plans; AUI advisors with semester clearance; GPA calculator, a GPA per semester; MTH 2303 as an equivalent (A59).
+- 2026-10-22: signed pre-registration form with alternates and a public check; GPA matches the transcript (A62); Ask Lumen moves to a hosted model (Groq) and gets the catalog's regulations and the calendar; its accuracy set (33 questions); new Ask Lumen and sign-in pages; entrance animations on every page.
+- 2026-10-23: advisor dashboard and mentor dashboard as inboxes; meetings and emails on deny or send back (A65); a hook that refuses commits with secrets.
+- 2026-10-27: Ask Lumen reads the Student Handbook 2026-2027 (A66) and has defences against prompt injection (A67); accuracy set of 55 questions; planner category bar, three Plan settings cards, Apple-style dropdowns; production build for demos; dark mode removed.
+- 2026-11-01 to 11-02: required setup page; Profile > Academic information; email verification with a six-digit code (A68); minors with course rules for BBA and the SSAH majors (A69).
+- 2026-11-06: our own buttons replace a third-party one; slide-in menu removed; Update transcript and Clear plan in the planner; a withdrawal in a semester still going no longer ends it; BBA 2025-2026 follows the Oct 2025 program sheet (A71); French placement options (A72); BBA internship follows the SSE rule (A73); COM 2301 in the Communication Studies minor (A70).
+- 2026-11-10 to 11-11: the next semester to register for skips one under way; credits show earned degree credits beside the transcript's total; new favicon; the planner restarts from the saved plan after a Profile change.
+- 2026-11-16 to 11-17: advisor sees GPA, standing and the course load the catalog allows (A74); whole-plan view; Lumen's own confirmation dialog; a mentor cannot approve a plan with errors; new advisor Home.
+- 2026-11-20: full test run and an Ask Lumen accuracy rerun (53 of 55; the two misses fixed in the code and rechecked alone, docs/eval/ask-lumen.md); the default signing secret is refused and Docker ports are bound to this machine.
+
+### What remains of weeks 8 to 10
+
+- Mentor evaluation sessions for Ask Lumen, with a held-out question set written by mentors (the 55-question set was used to tune it, so its score is optimistic).
+- Audit correctness against reference audits (hand-audited plans or the official course-sequence charts).
+- Final load test and documentation: the final report, a refreshed test report.

@@ -1,23 +1,35 @@
 # Lumen
 
-AI-assisted degree planning for Al Akhawayn University peer mentors (CLE).
-Covers the B.Sc. in Computer Science (BSCSC) and all five of its specializations:
-Advanced Computer Science, Artificial Intelligence, Big Data Analytics,
-Computer Systems and Software Engineering. Capstone project, Fall 2026.
+AI-assisted degree planning for Al Akhawayn University (AUI) peer mentors (CLE), their students
+and AUI advisors. Capstone project, Fall 2026.
 
-Lumen checks a student's multi-term plan against the course catalog: prerequisites
-(including OR alternatives, minimum grades and concurrent enrollment), corequisites,
-course-offering patterns, credit loads and degree core requirements. All output is
-advisory and must be confirmed with an official AUI advisor.
+**Programs**, each in two catalog editions (2023-2025 and 2025-2026): the B.Sc. in Computer Science
+(BSCSC, with its specializations: five in 2023-2025, six in 2025-2026), Engineering and Management
+Science (BSEMS), General Engineering (BSGE), Renewable Energy Systems Engineering (BSRESE), the
+School of Humanities, Arts and Social Sciences bachelor's programs (Communication Studies, International
+Studies, Environmental Studies and Sustainability, Human Resources Development, Psychology, Territorial
+Planning and Management) and the Bachelor of Business Administration (BBA, with its concentrations).
+Minors have their own course rules for BBA and the SSAH majors.
+
+**Three roles:** a student plans their degree; a peer mentor checks and approves the plans of freshmen and
+sophomores; an AUI advisor sees each student's GPA, standing and plan, and approves or denies the
+pre-registration form (a signed PDF with a code and QR that anyone can check on the public `/verify` page).
+
+Lumen checks a student's multi-semester plan against the course catalog: prerequisites
+(including OR alternatives, minimum grades and concurrent enrollment), corequisites, credit loads and
+degree requirements. A student can import their AUI unofficial transcript (read in the browser; nothing is
+uploaded). **Ask Lumen** answers questions about the plan, the catalog's regulations, the academic calendar
+and the Student Handbook, using a hosted model that can only explain: every course it suggests is
+re-checked by the audit service. All output is advisory and must be confirmed with an official AUI advisor.
 
 ## Layout
 
 ```
 data/catalog/        Course catalog and degree rules (YAML) — the source of truth
 services/audit/      Knowledge graph + rule validation + plan generation (FastAPI)
-services/users/      Accounts, student/mentor roles, JWT auth (FastAPI)
-services/recommendations/  RAG advisor, filtered through the audit service (FastAPI)
-frontend/            Next.js planner and mentor dashboard
+services/users/      Accounts, roles, JWT auth, saved plans, mentor and advisor workflows, mail (FastAPI)
+services/recommendations/  Ask Lumen: retrieval plus a hosted model, filtered through the audit service (FastAPI)
+frontend/            Next.js: planner, Ask Lumen, mentor dashboard, advisor dashboard (/advising)
 infra/               Database init and other infrastructure
 loadtests/           Locust scenarios
 docs/                Roadmap, assumptions, data provenance, decision records
@@ -31,20 +43,34 @@ docs/                Roadmap, assumptions, data provenance, decision records
 
 ## Running locally
 
+Before the first run, copy `.env.example` to `.env` and give `JWT_SECRET` a value of your own
+(`openssl rand -hex 32`). The users service refuses to start on the published default, because
+anyone who can read the code could then sign in as any account.
+
 ```bash
-make test          # all backend tests
+make test          # every service's tests, then the frontend's
+make lint          # ruff and eslint
+make up            # full stack in Docker: Postgres, Redis, Mailpit and the three services
+make web           # production build of the website on http://localhost:3000 (use this for demos)
+make web-dev       # the same site as a dev server (slower)
 make audit-dev     # audit API on http://localhost:8001  (docs at /docs)
-make web-dev       # frontend on http://localhost:3000
-make up            # full stack in Docker: Postgres, Redis and all services
+make eval-ask      # Ask Lumen's accuracy set (spends the hosted model's free daily allowance)
 ```
 
-Service ports under Docker: audit 8001, users 8002, recommendations 8003,
-Postgres 5432, Redis 6379.
+`.env` (git-ignored) holds `JWT_SECRET`, the mentor and advisor sign-up codes and the model's key; see
+`.env.example`. After changing a service's code, rebuild it with `docker compose up -d --build <service>`.
+
+Service ports under Docker: audit 8001, users 8002, recommendations 8003, Postgres 5432, Redis 6379,
+Mailpit 8025 (the test inbox); the website is on 3000. The Docker ports answer on this machine only
+(`127.0.0.1`), by design.
 
 ## Catalog format
 
-One folder per catalog edition, `data/catalog/<edition>/`: `courses.yaml` (every course; see
-its header for the sources and syntax) and `programs/<code>.yaml` (one degree each). The
-2023-2025 edition has the BSCSC degree (134 SCH) with all five specializations,
-transcribed from the AUI Academic Catalog 2024-2025. Interpretations of unclear rules are in
-[`docs/ASSUMPTIONS.md`](docs/ASSUMPTIONS.md).
+One folder per catalog edition, `data/catalog/<edition>/`: `courses.yaml` (every course, generated from the
+catalog PDF by `scripts/build_catalog.py`), `overrides.yaml` (hand additions and equivalents),
+`descriptions.yaml`, `minors.yaml`, and `programs/<code>.yaml` (one degree each, transcribed by hand).
+The 2025-2026 edition also has `regulations.yaml` (the catalog's academic regulations, for Ask Lumen).
+Beside them, `data/calendar/` holds the academic calendar and `data/handbook/` the Student Handbook,
+both read by Ask Lumen. Interpretations of unclear rules are in
+[`docs/ASSUMPTIONS.md`](docs/ASSUMPTIONS.md); where each dataset comes from is in
+[`docs/DATA_PROVENANCE.md`](docs/DATA_PROVENANCE.md).
