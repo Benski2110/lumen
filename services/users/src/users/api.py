@@ -69,6 +69,7 @@ from users.schemas import (
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    config.check_secret()
     # Tests install their own engine before startup.
     if getattr(app.state, "engine", None) is None:
         app.state.engine = make_engine(config.database_url())

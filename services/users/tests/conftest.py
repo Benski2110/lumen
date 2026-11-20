@@ -1,3 +1,5 @@
+import os
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -5,6 +7,9 @@ from sqlalchemy.pool import StaticPool
 
 from users.api import app
 from users.db import SCHEMA
+
+# The tests run on the development secret; a real run refuses it (config.check_secret).
+os.environ["LUMEN_ALLOW_DEV_SECRET"] = "1"
 
 
 class Outbox:

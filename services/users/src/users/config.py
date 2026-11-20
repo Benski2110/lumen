@@ -16,6 +16,20 @@ def jwt_secret() -> str:
     return os.environ.get("JWT_SECRET", DEV_SECRET)
 
 
+def check_secret() -> None:
+    """Refuse to start on the publicly known default secret (or a short one): anyone who can read
+    the repository could otherwise sign in as any account and forge approved forms. Development and
+    the tests switch the check off with LUMEN_ALLOW_DEV_SECRET=1."""
+    if os.environ.get("LUMEN_ALLOW_DEV_SECRET") == "1":
+        return
+    secret = os.environ.get("JWT_SECRET", "")
+    if len(secret) < 32 or secret == DEV_SECRET:
+        raise RuntimeError(
+            "JWT_SECRET is missing, shorter than 32 characters or the default: "
+            "set your own in .env (make one with: openssl rand -hex 32)."
+        )
+
+
 def mentor_invite_code() -> str | None:
     """Code that lets someone register as a mentor; unset means mentors cannot self-register."""
     return os.environ.get("MENTOR_INVITE_CODE") or None
