@@ -98,7 +98,12 @@ def list_catalogs(request: Request) -> list[CatalogOut]:
     """The catalog editions, oldest first, with the first-year entry years each one covers."""
     catalogs: CatalogSet = request.app.state.catalogs
     return [
-        CatalogOut(year=c.year, entry_years=list(c.entry_years), degrees=_degrees_out(c))
+        CatalogOut(
+            year=c.year,
+            entry_years=list(c.entry_years),
+            provisional=c.provisional,
+            degrees=_degrees_out(c),
+        )
         for c in catalogs.editions.values()
     ]
 

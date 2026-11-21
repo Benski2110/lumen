@@ -1,0 +1,37 @@
+kind: official-sequence
+source:
+  by: AUI official chart, BSCSC Course Sequence (136 SCH), Catalog 2026-2027, last updated October 26, 2026
+  how: >-
+    Courses read from the chart's eight semester columns, one starting in the fall of the first year.
+    Where the chart shows a choice, the first course it lists, except Arabic: ARB 2304, where the chart's notes
+    place Moroccan baccalaureate holders, and French: FRN 3310, the exit level for them (placed in semester 3,
+    where the chart draws it). The three specialization slots are filled with the SE required courses and
+    one elective of the chart's specialization page, ordered by the prerequisites printed there; the computing
+    elective is CSC 3376, a 3000-level CSC course whose prerequisites the sequence meets (CSC 3373 is struck
+    through on the chart, so it is not used). The minor and free-elective slots are Lumen's placeholders.
+    The internship and capstone share the last semester, as the chart draws them (combined, footnote).
+    Limit: the 2026-2027 edition is provisional (A75), built from this chart, so it checks the chart against
+    itself and the 2025-2026 course data it inherits, not against a published catalog.
+  date: 2026-11-21
+plan:
+  program: BSCSC
+  catalog_year: 2026-2027
+  specialization: SE
+  placements: [FRN3210_ELIGIBLE]
+  internship: combined
+  terms:
+    - {term: fall, year: 2026, courses: [MTH1311, CSC1401, FYE1101, FLA1301, ENG1301, ARB2304]}
+    - {term: spring, year: 2027, courses: [MTH1312, PHY1401, MTH1304, CSC2302, FYE1102, COM1301]}
+    - {term: fall, year: 2027, courses: [MTH2301, PHY1402, CSC2306, MINOR1, FRN3310, ENG2303]}
+    - {term: spring, year: 2028, courses: [MTH2320, EGR3393, CSC2305, CSC3326, MINOR2]}
+    - {term: fall, year: 2028, courses: [BIO1401, CSC3323, CSC3324, MINOR3]}
+    - {term: spring, year: 2029, courses: [CSC3351, CSC3315, CSC3357, MINOR4, ART1301]}
+    - {term: fall, year: 2029, courses: [FREE1, CSC3374, CSC3371, CSC4307, MINOR5, EBE3101, HIS1301]}
+    - {term: spring, year: 2030, courses: [FREE2, EGR4300, EGR4402, CSC3376, CSC4309, EBE4101, CIP2100, PSC2301]}
+expected:
+  credits: 136            # the chart's title: 136 SCH
+  graduates: true
+  problems: []            # no problem on the way, apart from the kinds below
+  # The chart prints no credit-load rule, so load problems are not compared (its semester 8 adds up to 21 SCH,
+  # one above the 20 SCH maximum: a property of the chart, reported to the owner, not a Lumen rule).
+  ignore_problems: [CREDIT_OVERLOAD_APPROVAL, CREDIT_OVERLOAD, CREDIT_UNDERLOAD]

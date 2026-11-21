@@ -111,7 +111,9 @@ def test_a_plan_can_be_built_before_the_specialization_is_chosen(year, code):
 
 @pytest.mark.parametrize("year", CATALOGS.years)
 def test_every_edition_lists_its_entry_years(year):
-    assert CATALOGS.get(year).entry_years
+    # A provisional edition (built from a chart, A75) is chosen by hand, so it needs none.
+    edition = CATALOGS.get(year)
+    assert edition.entry_years or edition.provisional
 
 
 def test_editions_do_not_share_entry_years():

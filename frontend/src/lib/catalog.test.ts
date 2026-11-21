@@ -21,6 +21,13 @@ describe("editionForEntry", () => {
   it("has no answer without editions", () => {
     expect(editionForEntry([], 2024)).toBeNull();
   });
+
+  it("never picks a provisional edition from an entry year", () => {
+    const withProvisional = [...CATALOGS, { ...ed("2026-2027", []), provisional: true }];
+    expect(editionForEntry(withProvisional, 2026)).toEqual({ year: "2025-2026", exact: false });
+    expect(editionForEntry(withProvisional, 2030)).toEqual({ year: "2025-2026", exact: false });
+    expect(editionForEntry([{ ...ed("2026-2027", []), provisional: true }], 2026)).toBeNull();
+  });
 });
 
 describe("academicYearStart", () => {
@@ -36,6 +43,7 @@ describe("describeEdition", () => {
     expect(describeEdition(ed("2023-2025", [2023, 2024]))).toBe("2023-2025 · entered 2023–2024");
     expect(describeEdition(ed("2025-2026", [2025]))).toBe("2025-2026 · entered 2025");
     expect(describeEdition(ed("X", []))).toBe("X");
+    expect(describeEdition({ ...ed("2026-2027", []), provisional: true })).toBe("2026-2027 · provisional");
   });
 });
 

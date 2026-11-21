@@ -1,0 +1,184 @@
+# BSCSC degree rules, catalog edition 2026-2027, PROVISIONAL (A75): written from the BSCSC Course Sequence
+# chart 2026-2027 (136 SCH, last updated October 26, 2026), not from the catalog, which is not published yet.
+# Where the chart is silent (credits and prerequisites of new courses, the struck-through CSC 3373), the
+# 2025-2026 reading is kept and listed in A75. Courses are in ../courses.yaml.
+degrees:
+  BSCSC:
+    title: Bachelor of Science in Computer Science
+    min_credits: 136  # the chart: 136 SCH (134 in 2025-2026)
+    # EGR 4300 Internship "may be combined with EGR 4402 for 7 SCH with approval" (the chart, footnote). Taken
+    # apart, the internship is done in a summer and its course registered the fall after. # A44
+    internship: {course: EGR4300, capstone: EGR4402}
+    # Preferred: at least two CSC courses in each fall/spring semester, not a rule. # A43
+    major_prefixes: [CSC]
+    # Minors open to a CS major (outside Computing, so not Computer Science or Data Analytics):
+    # the SBA minors for SSE majors, the SSAH minors and the SSE minors of the 2025-2026 edition (unchecked for 2026-2027).
+    # Recorded on the plan; their course rules are not checked yet.
+    minors:
+      - Business Administration
+      - Logistics and Supply Chain Management
+      - Mathematics
+      - General Engineering
+      - Mechatronics
+      - Biotechnology
+      - English
+      - International Studies
+      - Gender Studies
+      - African Studies
+      - North Africa and Middle Eastern Studies
+      - Environmental Studies and Sustainability
+      - Human Resources Development
+      - Organizational Studies
+      - Communication Studies
+      - Psychology
+    # Normal load 12-17 SCH; up to 20 with CGPA >= 3.00 (2025-2026 rules, unchecked for 2026-2027). The summer base of 7 SCH is carried
+    # over from the 2023-2025 edition; this catalog allows up to 10 with CGPA >= 3.00 (A33).
+    term_credits:
+      fall: {min: 12, max: 17, overload_max: 20}
+      spring: {min: 12, max: 17, overload_max: 20}
+      summer: {min: 0, max: 7, overload_max: 10}
+
+    groups:
+      # General Education (32 SCH), from the chart: FYE 2 + FLA 3 + ENG 1301 3 + ENG 2303 3 + COM 1301 3 + Arabic 3 +
+      # French 3 + Creative Expression and the Arts 3 + Humanities and World Traditions 3 + Perspectives in Social
+      # Sciences 3 + Civic Engagement 1 + EBE 3101 and 4101 (1 each, the part of the 32 SCH the chart does not name). # A75
+      - {id: fye, area: General Education, name: First Year Experience, all: [FYE1101, FYE1102]}
+      - {id: fla, area: General Education, name: Foundations of Liberal Arts, all: [FLA1301]}  # 3 degree credits, replaces FAS 0210 and FAS 1220
+      - {id: eng-comp, area: General Education, name: English Composition, all: [ENG1301]}
+      - {id: eng-writing, area: General Education, name: Technical Writing, all: [ENG2303]}
+      - id: arabic
+        area: General Education
+        name: Arabic
+        choose:
+          credits: 3
+          from: [ARA1311, ARA2311, ARA3311, ARB1303, ARB1304, ARB1310, ARB1320, ARB2304]
+        note: The course depends on the Arabic placement test; Moroccan baccalaureate holders are placed in ARB 2304 (chart notes).
+      - id: french
+        area: General Education
+        name: French
+        choose: {credits: 3, from: [FRN3310, LANG1]}  # LANG1: international students, A45
+        waived_by: FRN_EXEMPT
+        note: FRN 3310 is the exit level for Moroccan baccalaureate holders, to be completed by the end of the junior year; additional French courses may be needed first as non-degree prerequisites (chart notes).
+      - {id: communication, area: General Education, name: Communication, all: [COM1301]}
+      - id: art
+        area: General Education
+        name: Creative Expression and the Arts
+        choose:
+          credits: 3
+          from: [ART1301, ART1302, ART1303, ART1304, ART1305, ART1399, ENG2320, HUM2301, COM2427, LIT3370]
+        note: COM 2427 stands in for COM 2327 as in 2025-2026 (A46); ART 1399 is the chart's Special Topics in Arts.
+      - id: humanities
+        area: General Education
+        name: Humanities and World Traditions
+        choose:
+          credits: 3
+          from: [HIS1301, HIS2301, HUM1310, HUM2302, HUM2305, HUM2306, HUM2307, LIT2301, PHI2301, PHI2302]
+      - id: social-sciences
+        area: General Education
+        name: Perspectives in Social Sciences
+        choose: {credits: 3, from: [PSC2301, SSC1310, ECO1300, GEO1301, PSY1301, SOC1301]}
+      - id: civic
+        area: General Education
+        name: Civic Engagement
+        choose: {credits: 1, from: [CIP2100, SL1]}  # SL1: an SL component on the transcript, A27
+        waived_by: CIVIC_ENGAGEMENT_MET
+        note: CIP 2100, or a service-learning (SLP) component linked to an approved course; SLP 1101 is no longer offered (chart notes).
+      - {id: ebe, area: General Education, name: Essentials of Business and Entrepreneurship, all: [EBE3101, EBE4101]}
+
+      # Area 2: Mathematics, Sciences and Engineering (30 SCH)
+      - id: mse
+        area: Mathematics, Sciences and Engineering
+        name: Mathematics, Sciences and Engineering Requirements
+        all: [MTH1311, MTH1312, MTH1304, MTH2301, EGR3393, PHY1401, PHY1402]
+      - id: linear-algebra
+        area: Mathematics, Sciences and Engineering
+        name: Linear Algebra
+        choose: {credits: 3, from: [MTH2320, MTH2303]}  # MTH 2303 is its equivalent, A59
+      - id: basic-science
+        area: Mathematics, Sciences and Engineering
+        name: Basic Sciences Elective
+        choose: {credits: 4, from: [BIO1401, CHE1401]}
+
+      # Computer Science Major (53 SCH): core 41 + specialization 9 + elective 3, from the chart
+      - id: cs-core
+        area: Computer Science Core
+        name: Computer Science Core
+        all:
+          - CSC1401
+          - CSC2302
+          - CSC2305
+          - CSC2306
+          - CSC3315
+          - CSC3323
+          - CSC3324
+          - CSC3326
+          - CSC3351
+          - CSC3371
+          - CSC3374
+          - EGR4300
+          - EGR4402
+      - id: computing-elective
+        area: Computer Science Core
+        name: Computing Elective
+        choose: {credits: 3, pattern: "^CSC[34]\\d{3}$"}
+        note: Any 3000/4000-level CSC course not used elsewhere (the chart says CSC 33xx or 43xx).
+
+      # Minor (15 SCH), outside Computing; Free Electives (6 SCH), from the chart
+      - id: minor
+        area: Minor
+        name: Minor (outside Computing)
+        open: {credits: 15}
+        note: Content is not checked; confirm the minor's own requirements with the advisor.
+      - id: free-electives
+        area: Free Electives
+        name: Free Electives
+        open: {credits: 6}
+        note: CHE 1400, CSC 1300, GBU 3311, MTH 1305, MTH 1388 and PHY 1400 do not count (2025-2026 catalog, unchecked for 2026-2027).
+
+    # Computing Specializations (9 SCH): 6 SCH required + 3 SCH elective, from the chart's specialization page.
+    # The chart strikes through the code CSC 3373 in Computer Systems (required); it is kept as printed in 2025-2026. # A75
+    specializations:
+      CSYS:
+        title: Computer Systems
+        groups:
+          - {id: spec-required, area: Specialization, name: Computer Systems (required),
+             all: [CSC3373, CSC3328]}
+          - {id: spec-elective, area: Specialization, name: Computer Systems (elective),
+             choose: {credits: 3, from: [CSC3329, CSC3331, CSC3376]}}
+      ACS:
+        title: Advanced Computer Science
+        groups:
+          - {id: spec-required, area: Specialization, name: Advanced CS (required),
+             all: [CSC3309, CSC4308]}
+          - {id: spec-elective, area: Specialization, name: Advanced CS (elective),
+             choose: {credits: 3, from: [CSC3328, CSC4307, CSC4391, CSC4399]}}
+      AI:
+        title: Artificial Intelligence
+        groups:
+          - {id: spec-required, area: Specialization, name: AI (required),
+             all: [CSC3309, CSC3347]}
+          - {id: spec-elective, area: Specialization, name: AI (elective),
+             choose: {credits: 3, from: [CSC3310, CSC3311, CSC3348]}}
+      BDA:
+        title: Big Data Analytics
+        groups:
+          - {id: spec-required, area: Specialization, name: Big Data Analytics (required),
+             all: [CSC3331, CSC4352]}
+          - {id: spec-elective, area: Specialization, name: Big Data Analytics (elective),
+             choose: {credits: 3, from: [CSC3329, CSC3346, CSC3349, CSC4351]}}
+      CSEC:
+        title: Cybersecurity
+        groups:
+          - {id: spec-required, area: Specialization, name: Cybersecurity (required),
+             all: [CSC4308, CSC4310]}
+          # The electives are three 1-SCH courses listed as "CSC 41xx" (p. 181), none of them in the
+          # catalog yet, so they are an open slot (SPEC1) the planner can fill. # A34
+          - {id: spec-elective, area: Specialization, name: Cybersecurity (elective, 3 SCH of CSC 41xx),
+             open: {credits: 3}}
+      SE:
+        title: Software Engineering
+        groups:
+          - {id: spec-required, area: Specialization, name: Software Engineering (required),
+             all: [CSC4307, CSC4309]}
+          - {id: spec-elective, area: Specialization, name: Software Engineering (elective),
+             choose: {credits: 3, from: [CSC3357, CSC3358, CSC3359, CSC4306]}}

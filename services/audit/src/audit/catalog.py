@@ -124,6 +124,9 @@ class Catalog:
     degrees: dict[str, Degree]
     entry_years: tuple[int, ...] = ()
     minors: dict[str, Minor] = field(default_factory=dict)
+    # Not built from a published catalog yet (A75): chosen by hand, never picked from a student's
+    # entry year, and it needs no entry years.
+    provisional: bool = False
 
 
 class UnknownCatalog(CatalogError):
@@ -287,6 +290,7 @@ def parse_catalog(raw: dict) -> Catalog:
         degrees=degrees,
         entry_years=tuple(int(y) for y in raw.get("entry_years") or ()),
         minors=minors,
+        provisional=bool(raw.get("provisional", False)),
     )
 
 

@@ -102,3 +102,8 @@ The sheet has no semester order, so these are not sequence cases. Limit, stated 
 2025-2026 data was itself transcribed from this sheet (A71), so these cases check that the transcription and
 the totals agree with the sheet, not that the sheet was understood correctly. Only 2025-2026 is covered:
 the 2023-2025 BBA edition follows the catalog, and no 2023-2025 program sheet has been supplied.
+
+BSCSC 2026-2027 (chart updated October 26, 2026): four official-sequence cases (ACS, AI, BDA, SE). Computer Systems is not
+written because the chart strikes through CSC 3373, and Cybersecurity because CSC 4310 cannot follow CSC 4308 within eight
+semesters. These cases run against the provisional 2026-2027 edition (A75), so they check the chart against the
+2025-2026 course data it inherits, not against a published catalog.

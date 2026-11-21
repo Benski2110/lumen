@@ -10,6 +10,8 @@ One folder per catalog edition (`<edition>/`, e.g. `2023-2025`, `2025-2026`):
 | `descriptions.yaml` | `scripts/build_catalog.py` | catalog page, prerequisite text and description per course (searched by Recommendations) |
 | `parse_report.md` | `scripts/build_catalog.py` | what a person must review |
 
+A **provisional** edition (`provisional: true` in its `courses.yaml`, A75) is built from a chart because the catalog is not published: it is chosen by hand, never from an entry year, and Ask Lumen does not read it. See `2026-2027/`.
+
 Adding an edition or a program: see the `add-program` skill (`.claude/skills/add-program/`).
 Interpretations are logged in `docs/ASSUMPTIONS.md` and tagged `# A<n>` in the YAML.
 

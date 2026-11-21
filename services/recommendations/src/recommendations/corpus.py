@@ -79,8 +79,9 @@ class Semester:
 class Library:
     """What the advisor knows besides the vector store."""
 
-    editions: list[str]  # oldest first
-    codes: set[str]  # every course code in every edition
+    editions: list[str]  # oldest first; provisional editions are not here
+    codes: set[str]  # every course code in every edition, provisional ones too
+    provisional: list[str] = field(default_factory=list)  # built from a chart, not a catalog (A75)
     degrees: dict[tuple[str, str], Degree] = field(default_factory=dict)  # (edition, code)
     semesters: list[Semester] = field(default_factory=list)  # in date order
     calendar_source: str = ""
@@ -102,12 +103,33 @@ class Library:
         return [code for _, code in sorted(found)]
 
     def edition_of(self, catalog_year: str | None) -> str:
-        """The plan's edition; a plan without one is held to the oldest, as the audit does (A29)."""
+        """The plan's edition; a plan without one is held to the oldest, as the audit does (A29).
+        A plan on a provisional edition is answered from the newest published one: the advisor has
+        no catalog text for it yet (the audit service still checks the plan by its own rules)."""
+        if catalog_year in self.provisional:
+            return self.newest
         return catalog_year if catalog_year in self.editions else self.editions[0]
 
 
+def _folders(data_dir: Path) -> list[Path]:
+    return sorted(p for p in (data_dir / "catalog").iterdir() if (p / "courses.yaml").exists())
+
+
+def _is_provisional(folder: Path) -> bool:
+    """`provisional: true` in the edition's courses.yaml (built from a chart, A75)."""
+    return (
+        re.search(r"^provisional:\s*true\b", (folder / "courses.yaml").read_text(), re.M)
+        is not None
+    )
+
+
 def _editions(data_dir: Path) -> list[str]:
-    return sorted(p.name for p in (data_dir / "catalog").iterdir() if (p / "courses.yaml").exists())
+    """The published editions, oldest first: what the advisor reads."""
+    return [p.name for p in _folders(data_dir) if not _is_provisional(p)]
+
+
+def _provisional(data_dir: Path) -> list[str]:
+    return [p.name for p in _folders(data_dir) if _is_provisional(p)]
 
 
 def _courses(data_dir: Path, edition: str) -> dict:
@@ -116,7 +138,11 @@ def _courses(data_dir: Path, edition: str) -> dict:
 
 def catalog_codes(data_dir: Path) -> set[str]:
     """Every course code in every catalog edition (to spot a course a model made up)."""
-    return {code for e in _editions(data_dir) for code in _courses(data_dir, e)}
+    return {
+        code
+        for e in [*_editions(data_dir), *_provisional(data_dir)]
+        for code in _courses(data_dir, e)
+    }
 
 
 def course_chunks(data_dir: Path, edition: str) -> list[Chunk]:
@@ -364,6 +390,7 @@ def load_library(data_dir: Path) -> Library:
     found, source = semesters(data_dir)
     return Library(
         editions=_editions(data_dir),
+        provisional=_provisional(data_dir),
         codes=catalog_codes(data_dir),
         degrees=degrees(data_dir),
         semesters=found,

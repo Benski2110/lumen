@@ -342,3 +342,14 @@ def test_the_handbook_is_searched_whatever_the_edition_and_cited_by_its_own_page
     assert cited and all(s.page == page for s in cited)
     # A page the reply gives as the handbook's is not also cited as the catalog's.
     assert not [s for s in res.sources if s.document == "AUI Academic Catalog 2026"]
+
+
+def test_a_provisional_edition_is_not_read_but_its_plans_are_answered_from_the_newest(library):
+    # 2026-2027 is built from a chart, not a catalog (A75): no passages, but its codes are known and
+    # a plan on it is answered from the newest published edition, never the oldest.
+    assert "2026-2027" not in library.editions
+    assert library.provisional == ["2026-2027"]
+    assert "FLA1301" in library.codes
+    assert library.edition_of("2026-2027") == library.newest
+    assert library.edition_of("2023-2025") == "2023-2025"
+    assert library.edition_of(None) == library.editions[0]

@@ -156,3 +156,18 @@ def test_planning_works_inside_a_chosen_edition(monkeypatch, root):
     with client_for(monkeypatch, root) as client:
         res = client.post("/plan/generate", json={"plan": plan, "options": options})
     assert res.status_code == 200 and res.json()["validation"]["valid"] is True
+
+
+def test_a_provisional_edition_needs_no_entry_years_and_says_so(monkeypatch, tmp_path):
+    # Built from a chart, not a published catalog (A75): chosen by hand, never from an entry year.
+    write_edition(tmp_path, "2025-2026", [2025])
+    folder = write_edition(tmp_path, "2026-2027", [])
+    courses = yaml.safe_load((folder / "courses.yaml").read_text())
+    courses["provisional"] = True
+    (folder / "courses.yaml").write_text(yaml.safe_dump(courses))
+    catalogs = load_catalogs(tmp_path)
+    assert catalogs.get("2026-2027").provisional and not catalogs.get("2025-2026").provisional
+    with client_for(monkeypatch, tmp_path) as client:
+        listed = {c["year"]: c for c in client.get("/catalogs").json()}
+    assert listed["2026-2027"]["provisional"] is True and listed["2026-2027"]["entry_years"] == []
+    assert listed["2025-2026"]["provisional"] is False

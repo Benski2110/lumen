@@ -190,6 +190,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export interface Catalog {
   year: string;
   entry_years: number[];
+  provisional?: boolean; // built from a chart, not a published catalog: chosen by hand, never from an entry year
   degrees: Degree[];
 }
 

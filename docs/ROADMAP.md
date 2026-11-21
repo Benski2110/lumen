@@ -49,6 +49,7 @@ Stretch (only if on schedule): real-time student/mentor plan sync.
 - 2026-11-06: our own buttons replace a third-party one; slide-in menu removed; Update transcript and Clear plan in the planner; a withdrawal in a semester still going no longer ends it; BBA 2025-2026 follows the Oct 2025 program sheet (A71); French placement options (A72); BBA internship follows the SSE rule (A73); COM 2301 in the Communication Studies minor (A70).
 - 2026-11-10 to 11-11: the next semester to register for skips one under way; credits show earned degree credits beside the transcript's total; new favicon; the planner restarts from the saved plan after a Profile change.
 - 2026-11-16 to 11-17: advisor sees GPA, standing and the course load the catalog allows (A74); whole-plan view; Lumen's own confirmation dialog; a mentor cannot approve a plan with errors; new advisor Home.
+- 2026-11-21: a provisional BSCSC 2026-2027 edition from the SSE's new chart (A75); audit reference cases from the three BSCSC charts and the BBA program sheet (docs/eval/audit.md).
 - 2026-11-20: full test run and an Ask Lumen accuracy rerun (53 of 55; the two misses fixed in the code and rechecked alone, docs/eval/ask-lumen.md); the default signing secret is refused and Docker ports are bound to this machine.
 
 ### What remains of weeks 8 to 10

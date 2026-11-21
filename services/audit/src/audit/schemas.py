@@ -210,6 +210,9 @@ class DegreeOut(BaseModel):
 class CatalogOut(BaseModel):
     year: str
     entry_years: list[int]  # first-year entry years (fall of) whose students follow this edition
+    provisional: bool = (
+        False  # built from a chart, not a published catalog (A75): chosen by hand only
+    )
     degrees: list[DegreeOut]
 
 

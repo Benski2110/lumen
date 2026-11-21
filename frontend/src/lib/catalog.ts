@@ -14,8 +14,10 @@ export const academicYearStart = (t: TermRef) => (t.term === "fall" ? t.year : t
 // The edition for a first-year entry year. Earlier than every edition: the oldest; later
 // than every edition: the newest. `catalogs` are in any order.
 export function editionForEntry(catalogs: Catalog[], entryYear: number): EditionChoice | null {
-  if (catalogs.length === 0) return null;
-  const byAge = [...catalogs].sort((a, b) => a.year.localeCompare(b.year));
+  // A provisional edition (built from a chart, not a published catalog) is chosen by hand, never from an entry year.
+  const settled = catalogs.filter((c) => !c.provisional);
+  if (settled.length === 0) return null;
+  const byAge = [...settled].sort((a, b) => a.year.localeCompare(b.year));
   const exact = byAge.find((c) => c.entry_years.includes(entryYear));
   if (exact) return { year: exact.year, exact: true };
   const first = Math.min(...byAge[0].entry_years);
@@ -23,6 +25,7 @@ export function editionForEntry(catalogs: Catalog[], entryYear: number): Edition
 }
 
 export function describeEdition(c: Catalog): string {
+  if (c.provisional) return `${c.year} · provisional`;
   const years = [...c.entry_years].sort();
   const entered =
     years.length === 0
@@ -42,7 +45,7 @@ export function planEdition(plan: Plan, start: TermRef, catalogs: Catalog[] | un
   if (plan.catalog_year) return plan.catalog_year;
   if (!catalogs || catalogs.length === 0) return undefined;
   if (plan.catalog_year === null) return editionForEntry(catalogs, academicYearStart(start))?.year;
-  return [...catalogs].sort((a, b) => a.year.localeCompare(b.year))[0].year;
+  return [...catalogs].filter((c) => !c.provisional).sort((a, b) => a.year.localeCompare(b.year))[0].year;
 }
 
 // The plan as the audit service should check it: with its edition filled in.
