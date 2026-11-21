@@ -1,0 +1,72 @@
+kind: program-sheet
+source:
+  by: AUI School of Business Administration, BBA Program Sheet, Catalog 2025-2026, ver. Oct 2025
+  how: >-
+    A student who has completed exactly what the sheet lists: the 40 SCH of General Education (the first
+    course the sheet lists where it offers a choice; Arabic ARB 1241 and French FRN 3210 as for Moroccan
+    baccalaureate holders), the 50 SCH Business Major Common Core, 15 SCH of the concentration
+    Technology and Innovation Management (TIM 3301, BAI 3301, TIM 3302 and two electives), a 15 SCH minor and 9 SCH of free electives (Lumen's MINOR and FREE placeholders),
+    all passed, none planned. The sheet prints no semester order, so no sequence is claimed. Limit:
+    Lumen's BBA 2025-2026 data was itself transcribed from this sheet (A71), so this checks that the
+    transcription and the totals agree with the sheet, not that the sheet was understood correctly.
+  date: 2026-11-21
+plan:
+  program: BBA
+  catalog_year: 2025-2026
+  specialization: TIM
+  placements: [FRN3210_ELIGIBLE]
+  completed:
+    - {course: FYE1101, grade: B}
+    - {course: FYE1102, grade: B}
+    - {course: FAS0210, grade: P}
+    - {course: FAS1220, grade: B}
+    - {course: ARB1241, grade: B}
+    - {course: FRN3210, grade: B}
+    - {course: COM1301, grade: B}
+    - {course: CSC1300, grade: B}
+    - {course: ENG1301, grade: B}
+    - {course: ENG2302, grade: B}
+    - {course: HIS1301, grade: B}
+    - {course: LIT2301, grade: B}
+    - {course: ART1301, grade: B}
+    - {course: MTH1305, grade: B}
+    - {course: BIO1401, grade: B}
+    - {course: SOC1301, grade: B}
+    - {course: CIP2100, grade: P}
+    - {course: ACC2301, grade: B}
+    - {course: ACC2302, grade: B}
+    - {course: ACC3201, grade: B}
+    - {course: ECO2301, grade: B}
+    - {course: ECO2302, grade: B}
+    - {course: FIN3301, grade: B}
+    - {course: GBU2301, grade: B}
+    - {course: GBU3302, grade: B}
+    - {course: GBU3203, grade: B}
+    - {course: GBU3311, grade: B}
+    - {course: GBU4101, grade: B}
+    - {course: INT4301, grade: B}
+    - {course: MGT3301, grade: B}
+    - {course: MGT3302, grade: B}
+    - {course: MGT4303, grade: B}
+    - {course: MGT4301, grade: B}
+    - {course: MIS3301, grade: B}
+    - {course: MKT3301, grade: B}
+    - {course: TIM3301, grade: B}
+    - {course: BAI3301, grade: B}
+    - {course: TIM3302, grade: B}
+    - {course: MGT4312, grade: B}
+    - {course: CSC3308, grade: B}
+    - {course: MINOR1, grade: B}
+    - {course: MINOR2, grade: B}
+    - {course: MINOR3, grade: B}
+    - {course: MINOR4, grade: B}
+    - {course: MINOR5, grade: B}
+    - {course: FREE1, grade: B}
+    - {course: FREE2, grade: B}
+    - {course: FREE3, grade: B}
+  terms: []
+expected:
+  credits: 129            # the sheet's total: 129 SCH with a 15 SCH minor (40 + 50 + 15 + 15 + 9)
+  graduates: true
+  unmet_groups: []
+  problems: []

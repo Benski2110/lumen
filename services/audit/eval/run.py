@@ -29,7 +29,11 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 CASES = HERE / "cases"
 DOCS = ROOT / "docs" / "eval"
-KINDS = {"hand-audited": "Hand-audited", "official-sequence": "Official sequence"}
+KINDS = {
+    "hand-audited": "Hand-audited",
+    "official-sequence": "Official sequence",
+    "program-sheet": "Program sheet",
+}
 
 
 @dataclass

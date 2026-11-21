@@ -19,9 +19,10 @@ make eval-audit      # from the repository root; writes docs/eval/audit.md
    data or the case changed, and the reason is logged in docs/ASSUMPTIONS.md.
 3. **No personal data.** A case has an invented ID, no name, no student ID, and nothing copied from a
    real transcript without the CLE's approval. Rebuild a real plan with invented grades if needed.
-4. Cases are labelled by kind so the report separates them: `hand-audited` (a person audited a plan) and
+4. Cases are labelled by kind so the report separates them: `hand-audited` (a person audited a plan),
    `official-sequence` (a student who follows the official course-sequence chart exactly should have
-   no problems and every group met).
+   no problems and every group met) and `program-sheet` (a student who has completed exactly what an
+   official program sheet lists; the sheet prints no semester order, so no sequence is claimed).
 5. The report states how many cases there are and of which kind. With no cases it says so and claims
    nothing.
 
@@ -93,3 +94,11 @@ Not written, because the chart's own prerequisites make an eight-semester path i
 - 2025-2026 Cybersecurity: CSC 4310 needs CSC 4308, which needs CSC 3371 (semester 7), so the two
   cannot both fit before semester 8 ends; its three 1 SCH electives have no course codes.
 Both are findings about the charts, not about Lumen.
+
+BBA 2025-2026, from the School of Business Administration's program sheet (Catalog 2025-2026, ver. Oct 2025):
+one `program-sheet` case per concentration (nine), each a student who has completed the 40 SCH of General
+Education, the 50 SCH Business core, the concentration's 15 SCH, a minor and free electives (placeholders).
+The sheet has no semester order, so these are not sequence cases. Limit, stated in each case: Lumen's BBA
+2025-2026 data was itself transcribed from this sheet (A71), so these cases check that the transcription and
+the totals agree with the sheet, not that the sheet was understood correctly. Only 2025-2026 is covered:
+the 2023-2025 BBA edition follows the catalog, and no 2023-2025 program sheet has been supplied.

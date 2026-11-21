@@ -1,16 +1,26 @@
 # Audit accuracy against reference cases
 
-Run 2026-11-21 16:57, code `aa1f530+changes`. Cases: `services/audit/eval/cases/`, each with the verdict a
+Run 2026-11-21 17:00, code `8288879+changes`. Cases: `services/audit/eval/cases/`, each with the verdict a
 person wrote down and who produced it. Rerun with `make eval-audit`.
 
-**Lumen agrees on 4 of 9 cases.**
+**Lumen agrees on 12 of 18 cases.**
 
 | Kind | Agrees |
 |---|---|
 | Official sequence | 4 of 9 |
+| Program sheet | 8 of 9 |
 
 | Case | Kind | Program | Edition | Source | Result |
 |---|---|---|---|---|---|
+| bba-2025-2026-bai-program-sheet | program-sheet | BBA BAI | 2025-2026 | AUI School of Business Administration, BBA Program Sheet, Catalog 2025-2026, ver. Oct 2025 | agrees |
+| bba-2025-2026-fin-program-sheet | program-sheet | BBA FIN | 2025-2026 | AUI School of Business Administration, BBA Program Sheet, Catalog 2025-2026, ver. Oct 2025 | agrees |
+| bba-2025-2026-fit-program-sheet | program-sheet | BBA FIT | 2025-2026 | AUI School of Business Administration, BBA Program Sheet, Catalog 2025-2026, ver. Oct 2025 | agrees |
+| bba-2025-2026-ib-program-sheet | program-sheet | BBA IB | 2025-2026 | AUI School of Business Administration, BBA Program Sheet, Catalog 2025-2026, ver. Oct 2025 | agrees |
+| bba-2025-2026-lscm-program-sheet | program-sheet | BBA LSCM | 2025-2026 | AUI School of Business Administration, BBA Program Sheet, Catalog 2025-2026, ver. Oct 2025 | agrees |
+| bba-2025-2026-mgt-program-sheet | program-sheet | BBA MGT | 2025-2026 | AUI School of Business Administration, BBA Program Sheet, Catalog 2025-2026, ver. Oct 2025 | agrees |
+| bba-2025-2026-mkt-program-sheet | program-sheet | BBA MKT | 2025-2026 | AUI School of Business Administration, BBA Program Sheet, Catalog 2025-2026, ver. Oct 2025 | agrees |
+| bba-2025-2026-sde-program-sheet | program-sheet | BBA SDE | 2025-2026 | AUI School of Business Administration, BBA Program Sheet, Catalog 2025-2026, ver. Oct 2025 | DISAGREES |
+| bba-2025-2026-tim-program-sheet | program-sheet | BBA TIM | 2025-2026 | AUI School of Business Administration, BBA Program Sheet, Catalog 2025-2026, ver. Oct 2025 | agrees |
 | bscsc-2023-2025-acs | official-sequence | BSCSC ACS | 2023-2025 | AUI official chart, BSCSC Course Sequence (134 SCH), Catalog 2023-2025, last updated December 20, 2023 | agrees |
 | bscsc-2023-2025-ai | official-sequence | BSCSC AI | 2023-2025 | AUI official chart, BSCSC Course Sequence (134 SCH), Catalog 2023-2025, last updated December 20, 2023 | agrees |
 | bscsc-2023-2025-bda | official-sequence | BSCSC BDA | 2023-2025 | AUI official chart, BSCSC Course Sequence (134 SCH), Catalog 2023-2025, last updated December 20, 2023 | agrees |
@@ -25,6 +35,16 @@ person wrote down and who produced it. Rerun with `make eval-audit`.
 
 To take to the Mentor Admins; never settled by editing
 the expected result or the engine in the same sitting.
+
+### bba-2025-2026-sde-program-sheet
+
+- degree credits: expected 129, Lumen counts 128
+- graduates: expected True, Lumen says False
+- unmet requirement groups: expected none, Lumen says ['concentration']
+- problem reported but not expected: CREDITS_SHORT
+- problem reported but not expected: REQUIREMENT_UNMET
+
+Expected result by: AUI School of Business Administration, BBA Program Sheet, Catalog 2025-2026, ver. Oct 2025 (2026-11-21); how: the case file.
 
 ### bscsc-2025-2026-acs
 
