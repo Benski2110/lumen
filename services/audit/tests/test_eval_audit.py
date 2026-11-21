@@ -88,3 +88,22 @@ def test_a_case_that_cannot_run_is_reported_not_fatal(catalog):
 
 def test_no_cases_claims_nothing():
     assert "No reference cases yet" in run.report([], "2026-11-21 00:00", "abc")
+
+
+def test_problem_kinds_the_source_is_silent_about_are_not_compared(catalog):
+    got = result_of(catalog, GOOD_PLAN)  # four CREDIT_UNDERLOAD warnings and NO_SPECIALIZATION
+    expected = {"problems": [{"kind": "NO_SPECIALIZATION"}]}
+    assert run.compare(expected, got)  # the load warnings are unexpected
+    expected["ignore_problems"] = ["CREDIT_UNDERLOAD"]
+    assert run.compare(expected, got) == []
+    text = run.report(
+        [
+            run.Outcome(
+                {"id": "x", "plan": {}, "expected": {"ignore_problems": ["CREDIT_UNDERLOAD"]}},
+                ["credits: expected 1, Lumen counts 2"],
+            )
+        ],
+        "2026-11-21 00:00",
+        "abc",
+    )
+    assert "Not compared (the source says nothing about them): CREDIT_UNDERLOAD." in text

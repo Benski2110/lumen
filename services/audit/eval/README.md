@@ -53,6 +53,11 @@ expected:
     - {kind: PREREQ_UNMET, course: FIN3302}
 ```
 
+`ignore_problems: [CODE, ...]` (under `expected`) lists problem kinds the source says nothing about, which
+are then not compared and are named in the report. Use it only for that: an official chart prints no
+credit-load rule, so its own semesters can trigger load warnings (`CREDIT_OVERLOAD_APPROVAL`,
+`CREDIT_UNDERLOAD`) that say nothing about whether Lumen is right. Never use it to hide a finding.
+
 `kind` values of problems are the audit's issue codes (the same ones the planner shows). Group ids are
 those of the program's YAML. Leave out any field you are not sure about.
 
@@ -71,3 +76,20 @@ Fill in one per plan, on paper or on screen.
 | Problems: course and what is wrong (prerequisite not met, load too heavy, and so on) | |
 | Does this student graduate on this plan? Yes / No | |
 | Your name or initials, the date, and what you checked it against | |
+
+## Cases written so far (2026-11-21)
+
+Official-sequence cases from the BSCSC course-sequence charts supplied by the owner (the AUI charts
+"BSCSC Course Sequence, Catalog 2023-2025", updated December 20, 2023, and "Catalog 2025-2026",
+updated July 17, 2026): one case per specialization whose chart sequence can be followed literally in
+eight semesters. The chart's specialization slots are generic, so each is filled with the
+specialization's required courses and one elective, ordered by the prerequisites printed on the chart's
+specialization page. Choice slots take the first course the chart lists; open slots are Lumen's MINOR
+and FREE placeholders.
+
+Not written, because the chart's own prerequisites make an eight-semester path impossible:
+- 2023-2025 Computer Systems: no specialization course has its prerequisites met in semester 6
+  (CSC 3351 and CSC 3326 are themselves in semester 6).
+- 2025-2026 Cybersecurity: CSC 4310 needs CSC 4308, which needs CSC 3371 (semester 7), so the two
+  cannot both fit before semester 8 ends; its three 1 SCH electives have no course codes.
+Both are findings about the charts, not about Lumen.

@@ -1,0 +1,34 @@
+kind: official-sequence
+source:
+  by: AUI official chart, BSCSC Course Sequence (134 SCH), Catalog 2025-2026, last updated July 17, 2026
+  how: >-
+    Courses read from the chart's eight semester columns, one starting in the fall of the first year.
+    Where the chart shows a choice, the first course it lists (Arabic: ARB 1241, the chart's course for
+    Moroccan baccalaureate holders; French: FRN 3210). The three specialization slots are filled with
+    the AI required courses and one elective of the chart's specialization page, ordered by the
+    prerequisites printed there; the computing elective is a 3000-level CSC course whose prerequisites
+    the chart's sequence meets. The minor and free-elective slots are Lumen's MINOR and FREE placeholders.
+    The internship and capstone share the last semester, as the chart draws them (combined, footnote).
+  date: 2026-11-21
+plan:
+  program: BSCSC
+  catalog_year: 2025-2026
+  specialization: AI
+  placements: [FRN3210_ELIGIBLE]
+  internship: combined
+  terms:
+    - {term: fall, year: 2025, courses: [MTH1311, BIO1401, CSC1401, FYE1101, FAS0210, ENG1301, ARB1241]}
+    - {term: spring, year: 2026, courses: [MTH1312, PHY1401, MTH1304, CSC2302, FYE1102, FAS1220, COM1301]}
+    - {term: fall, year: 2026, courses: [MTH2301, PHY1402, CSC2306, MINOR1, ENG2303]}
+    - {term: spring, year: 2027, courses: [MTH2320, EGR3393, CSC2305, CSC3326, MINOR2, HUM2305]}
+    - {term: fall, year: 2027, courses: [CSC3323, CSC3324, MINOR3, FRN3210]}
+    - {term: spring, year: 2028, courses: [CSC3351, CSC3315, CSC3309, MINOR4, ART1301]}
+    - {term: fall, year: 2028, courses: [FREE1, CSC3374, CSC3371, CSC3347, MINOR5, HIS1301]}
+    - {term: spring, year: 2029, courses: [FREE2, EGR4300, EGR4402, CSC3373, CSC3310, SLP1101, ECO1300]}
+expected:
+  credits: 134            # the chart's title: 134 SCH
+  graduates: true         # a student who follows the sequence meets every requirement
+  problems: []            # and has no problem on the way, apart from the kinds below
+  # The chart prints no credit-load rule, so load warnings are not compared (they come from the
+  # chart's own semesters, not from a rule the chart states).
+  ignore_problems: [CREDIT_OVERLOAD_APPROVAL, CREDIT_UNDERLOAD]

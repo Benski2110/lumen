@@ -43,9 +43,12 @@ class Outcome:
         return self.error is None and not self.disagreements
 
 
-def problems_of(result: ValidationResult) -> Counter:
-    """The problems the engine reports (errors and warnings, not info), by kind and course."""
-    return Counter((i.code, i.course) for i in result.issues if i.severity != "info")
+def problems_of(result: ValidationResult, ignore: tuple = ()) -> Counter:
+    """The problems the engine reports (errors and warnings, not info), by kind and course, leaving
+    out kinds the case's source says nothing about (`ignore_problems`: see README.md)."""
+    return Counter(
+        (i.code, i.course) for i in result.issues if i.severity != "info" and i.code not in ignore
+    )
 
 
 def graduates(result: ValidationResult) -> bool:
@@ -72,7 +75,7 @@ def compare(expected: dict, result: ValidationResult) -> list[str]:
             )
     if "problems" in expected:
         want = Counter((p["kind"], p.get("course")) for p in expected["problems"])
-        got = problems_of(result)
+        got = problems_of(result, tuple(expected.get("ignore_problems", ())))
         for key in sorted((want - got).keys(), key=str):
             out.append(f"problem expected but not reported: {key[0]} {key[1] or ''}".rstrip())
         for key in sorted((got - want).keys(), key=str):
@@ -149,9 +152,15 @@ def report(outcomes: list[Outcome], when: str, rev: str) -> str:
                 lines.append(f"Could not run: {o.error}")
             lines += [f"- {d}" for d in o.disagreements]
             src = o.case.get("source") or {}
+            ignored = (o.case.get("expected") or {}).get("ignore_problems")
+            if ignored:
+                lines += [
+                    "",
+                    f"Not compared (the source says nothing about them): {', '.join(ignored)}.",
+                ]
             lines += [
                 "",
-                f"Expected result by: {src.get('by')} ({src.get('how')}, {src.get('date')})",
+                f"Expected result by: {src.get('by')} ({src.get('date')}); how: the case file.",
                 "",
             ]
     return "\n".join(lines) + "\n"
