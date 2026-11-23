@@ -54,6 +54,8 @@ Stretch (only if on schedule): real-time student/mentor plan sync.
 
 ### What remains of weeks 8 to 10
 
-- Mentor evaluation sessions for Ask Lumen, with a held-out question set written by mentors (the 55-question set was used to tune it, so its score is optimistic).
-- Audit correctness against reference audits (hand-audited plans or the official course-sequence charts).
-- Final load test and documentation: the final report, a refreshed test report.
+Decided 2026-11-23: there will be no mentor questionnaire and no Mentor Admin round; Lumen goes with its recorded assumptions (docs/ASSUMPTIONS.md).
+
+- Not done, by decision: mentor evaluation sessions for Ask Lumen and a held-out question set written by mentors (the tooling exists: `eval/run.py --set heldout`, docs in services/recommendations/eval/README.md). Ask Lumen's accuracy is therefore reported on the developer-written 55-question set only (53 of 55 on the last full run), which was used to tune it and is optimistic.
+- Audit accuracy against reference sources: done as far as official documents allow (docs/eval/audit.md: 22 cases from the BSCSC charts and the BBA program sheet; 12 agree, the disagreements are listed there for whoever can settle them). No hand-audited plans from mentors or the CLE.
+- Final load test and documentation: the final report and a refreshed test report.
