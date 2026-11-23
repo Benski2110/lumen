@@ -42,6 +42,9 @@ export default function TopNav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // The stand-alone Ask Lumen app (/ask) has its own slim header.
+  if (path.startsWith("/ask")) return null;
+
   return (
     <header
       className={`pointer-events-none sticky top-0 z-[65] pb-3 transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${

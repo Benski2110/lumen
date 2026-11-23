@@ -23,6 +23,7 @@ import { chat, type ChatMessage, type ChatResult } from "@/lib/recommendations";
 import { useStudentPlan } from "@/lib/useStudentPlan";
 import { shareConcern, UsersError } from "@/lib/users";
 import { Button } from "@/components/ui/Button";
+import AccountMenu from "@/components/shell/AccountMenu";
 
 type Turn = ChatMessage & { result?: ChatResult };
 
@@ -191,16 +192,18 @@ function usePlanSummary(plan: Plan | null) {
 
 type Summary = ReturnType<typeof usePlanSummary>;
 
-function PlanChip({ summary, loading }: { summary: Summary; loading: boolean }) {
+function PlanChip({ summary, loading, app }: { summary: Summary; loading: boolean; app: boolean }) {
   const tone = "border-line bg-card text-mute";
   if (loading) return <span className={`inline-flex rounded-full border px-3 py-1.5 text-[13px] ${tone}`}>Loading your plan…</span>;
   if (!summary)
     return (
       <span className={`inline-flex flex-wrap items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] ${tone}`}>
         No plan yet, so answers use the catalog only.
-        <Link href="/planner" className="font-semibold text-ink underline underline-offset-4">
-          Build your plan
-        </Link>
+        {!app && (
+          <Link href="/planner" className="font-semibold text-ink underline underline-offset-4">
+            Build your plan
+          </Link>
+        )}
       </span>
     );
   return (
@@ -276,7 +279,7 @@ function Hint() {
   );
 }
 
-function Share({ turns }: { turns: Turn[] }) {
+function Share({ turns, app }: { turns: Turn[]; app: boolean }) {
   const { status, user, token } = useAuth();
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState("");
@@ -336,9 +339,13 @@ function Share({ turns }: { turns: Turn[] }) {
           {state.noMentor && (
             <>
               {" "}
-              <Link href="/profile" className="font-medium underline underline-offset-4">
-                Choose your mentor
-              </Link>
+              {app ? (
+                "Choose your mentor on the Lumen website (Profile)."
+              ) : (
+                <Link href="/profile" className="font-medium underline underline-offset-4">
+                  Choose your mentor
+                </Link>
+              )}
             </>
           )}
         </p>
@@ -357,7 +364,7 @@ function Share({ turns }: { turns: Turn[] }) {
 
 // ---------- the page ----------
 
-export default function AdvisorChat() {
+export default function AdvisorChat({ app = false }: { app?: boolean }) {
   const { user } = useAuth();
   const studentPlan = useStudentPlan();
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -416,12 +423,12 @@ export default function AdvisorChat() {
     <>
       {errorLine}
       <div ref={end} />
-      {answered && !busy && <Share key={turns.length} turns={turns} />}
+      {answered && !busy && <Share key={turns.length} turns={turns} app={app} />}
     </>
   );
   // While talking, the composer stays at the bottom of the window.
   const docked = (
-    <div className="sticky bottom-0 z-10 -mx-2 mt-6 px-2 pb-4 pt-6" style={{ background: "linear-gradient(to top, var(--paper) 75%, transparent)" }}>
+    <div className="sticky bottom-0 z-10 -mx-2 mt-6 px-2 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6" style={{ background: "linear-gradient(to top, var(--paper) 75%, transparent)" }}>
       {composer}
       <div className="mt-2 flex items-center justify-between gap-3">
         <Hint />
@@ -453,9 +460,27 @@ export default function AdvisorChat() {
 
   return (
     <main className="flex flex-1 flex-col">
-      <div className="mx-auto grid w-full max-w-[1120px] flex-1 gap-8 px-5 pt-8 md:grid-cols-[272px_minmax(0,1fr)] md:px-8 md:pt-10">
+      {app && (
+        <header className="sticky top-0 z-20 border-b border-line/70 bg-paper/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+          <div className="mx-auto flex w-full max-w-[760px] items-center justify-between gap-3 px-5 py-2.5">
+            <span className="flex items-center gap-2.5">
+              <Mark />
+              <span className="font-display text-[17px] font-semibold tracking-[-0.01em]">Ask Lumen</span>
+            </span>
+            <AccountMenu />
+          </div>
+        </header>
+      )}
+      <div
+        className={
+          app
+            ? "mx-auto grid w-full max-w-[760px] flex-1 gap-8 px-5 pt-6"
+            : "mx-auto grid w-full max-w-[1120px] flex-1 gap-8 px-5 pt-8 md:grid-cols-[272px_minmax(0,1fr)] md:px-8 md:pt-10"
+        }
+      >
         {/* Beside the chat on wide screens: the plan Lumen reads and what else it knows. On phones
             the plan is a pill above the chat instead. */}
+        {!app && (
         <aside className="hidden md:sticky md:top-24 md:block md:self-start">
           <Enter from="left" duration={0.8} className="rounded-[var(--radius-card)] bg-panel p-5 text-on-panel">
             <p className="text-[12px] font-medium text-on-panel/70">Your plan</p>
@@ -515,11 +540,12 @@ export default function AdvisorChat() {
             <p className="mt-4 text-[12px] leading-relaxed text-mute">{PRIVACY}</p>
           </div>
         </aside>
+        )}
 
         {/* Tall enough that the message box sits at the bottom of the window during a chat. */}
-        <div className={`flex min-w-0 flex-col ${started ? "min-h-[calc(100dvh-7rem)]" : ""}`}>
-          <div className="md:hidden">
-            <PlanChip summary={summary} loading={loadingPlan} />
+        <div className={`flex min-w-0 flex-col ${started ? (app ? "min-h-[calc(100dvh-9rem)]" : "min-h-[calc(100dvh-7rem)]") : ""}`}>
+          <div className={app ? "" : "md:hidden"}>
+            <PlanChip summary={summary} loading={loadingPlan} app={app} />
           </div>
           {!started ? (
             <>
@@ -532,7 +558,7 @@ export default function AdvisorChat() {
                 distance={14}
                 blur={8}
                 delay={110}
-                className="mt-5 font-display text-[clamp(2rem,4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.025em] md:mt-0"
+                className={`font-display text-[clamp(2rem,4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.025em] ${app ? "mt-6" : "mt-5 md:mt-0"}`}
               />
               <p className="mt-2 flex flex-wrap items-baseline gap-x-[0.3em] text-[17px] text-mute">
                 <span>Ask about</span>
@@ -549,7 +575,7 @@ export default function AdvisorChat() {
               <div className="mt-6">{composer}</div>
               <p id="advisor-hint" className="mt-2 text-[12px] leading-relaxed text-mute">
                 Enter to send, Shift+Enter for a new line.
-                <span className="md:hidden"> {PRIVACY}</span>
+                <span className={app ? "" : "md:hidden"}> {PRIVACY}</span>
               </p>
               <Stagger as="ul" from="scale" step={5} className="mt-8 grid gap-3 sm:grid-cols-2">
                 {STARTERS.map((s, i) => (

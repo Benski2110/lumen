@@ -8,6 +8,7 @@ const AdvisorChat = dynamic(() => import("./AdvisorChat"), {
   loading: () => <p className="px-8 py-12 text-sm text-mute">Loading the advisor…</p>,
 });
 
-export default function AdvisorPage() {
-  return <AdvisorChat />;
+// `app`: the stand-alone Ask Lumen app (/ask) has its own slim header and no links into the planner.
+export default function AdvisorPage({ app = false }: { app?: boolean }) {
+  return <AdvisorChat app={app} />;
 }
