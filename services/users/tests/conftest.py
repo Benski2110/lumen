@@ -22,6 +22,16 @@ class Outbox:
         self.sent.append(mail)
 
 
+@pytest.fixture(autouse=True)
+def fresh_limits():
+    """Each test starts with empty sign-in and request counters."""
+    from users import limits
+
+    limits.reset_all()
+    yield
+    limits.reset_all()
+
+
 @pytest.fixture
 def client(monkeypatch):
     monkeypatch.setenv("MENTOR_INVITE_CODE", "let-me-mentor")

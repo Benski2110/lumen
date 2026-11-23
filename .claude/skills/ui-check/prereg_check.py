@@ -78,7 +78,7 @@ import datetime as _dt
 
 start = {"term": "fall", "year": _dt.date.today().year + (0 if _dt.date.today().month < 6 else 1)}
 plan = {"program": "BSCSC", "catalog_year": "2025-2026", "specialization": "CSYS", "placements": ["FRN3210_ELIGIBLE"]}
-plan = call(f"{AUDIT}/plan/generate", {"plan": plan, "options": {"start": start}})["plan"]
+plan = call(f"{AUDIT}/plan/generate", {"plan": plan, "options": {"start": start}}, token)["plan"]
 call(f"{USERS}/plans", {"name": "My plan", "data": {"plan": plan, "start": start, "allowSummer": True}}, token)
 first = sorted((t for t in plan["terms"] if t["courses"]), key=lambda t: (t["year"], {"spring": 0, "summer": 1, "fall": 2}[t["term"]]))[0]
 label = f"{first['term'].capitalize()} {first['year']}"

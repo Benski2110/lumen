@@ -15,8 +15,7 @@ import {
   type Session,
   type User,
 } from "./users";
-
-const TOKEN_KEY = "lumen.token.v1";
+import { TOKEN_KEY } from "./token";
 
 type Status = "loading" | "anonymous" | "signed-in";
 

@@ -7,9 +7,10 @@ import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
+from audit.auth import check_secret, require_account
 from audit.cache import ValidationCache
 from audit.catalog import TERMS, Catalog, CatalogSet, UnknownCatalog, load_catalogs
 from audit.needed import needed_courses
@@ -54,6 +55,7 @@ def _digest(path: Path) -> str:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    check_secret()
     path = catalog_path()
     app.state.catalogs = load_catalogs(path)
     app.state.cache = ValidationCache.from_url(os.environ.get("REDIS_URL"), _digest(path))
@@ -150,7 +152,7 @@ def list_degrees(request: Request, catalog_year: str | None = None) -> list[Degr
     return _degrees_out(_catalog(request, catalog_year))
 
 
-@app.post("/validate", response_model=ValidationResult)
+@app.post("/validate", response_model=ValidationResult, dependencies=[Depends(require_account)])
 def validate(plan: Plan, request: Request, response: Response) -> ValidationResult:
     cache: ValidationCache = request.app.state.cache
     if (cached := cache.get(plan)) is not None:
@@ -162,7 +164,7 @@ def validate(plan: Plan, request: Request, response: Response) -> ValidationResu
     return result
 
 
-@app.post("/plan/needed", response_model=NeededResult)
+@app.post("/plan/needed", response_model=NeededResult, dependencies=[Depends(require_account)])
 def needed(body: NeededRequest, request: Request) -> NeededResult:
     """Unsatisfied requirements with their courses, each marked ready or not for `term`."""
     try:
@@ -171,7 +173,7 @@ def needed(body: NeededRequest, request: Request) -> NeededResult:
         raise HTTPException(422, str(e)) from None
 
 
-@app.post("/plan/generate", response_model=PlanResult)
+@app.post("/plan/generate", response_model=PlanResult, dependencies=[Depends(require_account)])
 def generate_plan(body: PlanRequest, request: Request) -> PlanResult:
     """Build a full plan from scratch; any planned terms in the request are ignored."""
     plan = body.plan.model_copy(update={"terms": []})
@@ -179,14 +181,14 @@ def generate_plan(body: PlanRequest, request: Request) -> PlanResult:
     return _planning(lambda: solve_plan(catalog, plan, _options(body.options)))
 
 
-@app.post("/plan/repair", response_model=PlanResult)
+@app.post("/plan/repair", response_model=PlanResult, dependencies=[Depends(require_account)])
 def repair_plan(body: PlanRequest, request: Request) -> PlanResult:
     """Fix and complete the planned terms while moving as little as possible."""
     catalog = _catalog(request, body.plan.catalog_year)
     return _planning(lambda: solve_plan(catalog, body.plan, _options(body.options)))
 
 
-@app.post("/plan/whatif", response_model=WhatIfResult)
+@app.post("/plan/whatif", response_model=WhatIfResult, dependencies=[Depends(require_account)])
 def whatif(body: WhatIfRequest, request: Request) -> WhatIfResult:
     catalog = _catalog(request, body.plan.catalog_year)
     return _planning(lambda: run_whatif(catalog, body.plan, body.changes, _options(body.options)))

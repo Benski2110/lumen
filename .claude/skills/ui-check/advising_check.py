@@ -53,7 +53,7 @@ call(f"{USERS}/me", {"name": "Check Student", "student_id": sid}, token, "PATCH"
 call(f"{USERS}/me/mentor", {"mentor_id": mentor["user"]["id"]}, token, "PUT")
 start = {"term": "fall", "year": 2025}
 plan = {"program": "BSCSC", "catalog_year": "2025-2026", "specialization": "CSYS", "placements": ["FRN3210_ELIGIBLE"]}
-plan = call(f"{AUDIT}/plan/generate", {"plan": plan, "options": {"start": start}})["plan"]
+plan = call(f"{AUDIT}/plan/generate", {"plan": plan, "options": {"start": start}}, token)["plan"]
 # The first semester is taken, all B-: the advisor sees the GPA and the load it allows (A74).
 ORDER = {"spring": 0, "summer": 1, "fall": 2}
 done = min((t for t in plan["terms"] if t["courses"]), key=lambda t: (t["year"], ORDER[t["term"]]))

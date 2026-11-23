@@ -1,6 +1,7 @@
 // Typed client for the Recommendations service. Mirrors
 // services/recommendations/src/recommendations/schemas.py; keep them in sync.
 
+import { authHeader, SESSION_ENDED } from "./token";
 import type { Plan, TermRef } from "./audit";
 
 export interface Source {
@@ -37,13 +38,15 @@ async function post<T>(path: string, body: unknown): Promise<T> {
   try {
     res = await fetch(`${URL}${path}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...authHeader() },
       body: JSON.stringify(body),
     });
   } catch {
     throw new Error("Can’t reach the Recommendations service. Start it with `make up`.");
   }
+  if (res.status === 401) throw new Error(SESSION_ENDED);
   if (!res.ok) {
+    // 429: "Ask Lumen needs a moment: try again in N seconds." comes with the answer.
     const data = await res.json().catch(() => null);
     const detail = typeof data?.detail === "string" ? data.detail : `Request failed (${res.status}).`;
     throw new Error(detail);

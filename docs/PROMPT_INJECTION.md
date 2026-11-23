@@ -57,9 +57,15 @@ that **a successful injection can do very little**, and several layers make it l
 - **A tripwire is not a guarantee.** A paraphrased attack can slip past layer 5; layers 1, 3, 4, 6, 7
   and the small blast radius are what carry the weight. The accuracy set tests five attacks, not
   every one.
-- **No sign-in on the recommendations (and audit) service.** Anyone who can reach port 8003 can ask
-  Ask Lumen questions and spend the free Groq quota. This is not injection, but it is abuse; it is
-  on the tidy-up list (authenticate audit and recommendations).
+- **Sign-in on the audit and recommendations services (done 2026-11-23).** Both now check the
+  users service's token (HS256, `sub` and `exp`, the same `JWT_SECRET`) on every POST, so only a
+  signed-in account can ask Ask Lumen or use the solver; public catalog facts (`GET /catalogs`,
+  `/courses`, `/degrees`, `/health`, `/status`) stay open. Each account gets 10 requests a minute on
+  `/chat` and `/advise` (429 with `Retry-After`; counts reset on restart), which bounds what one
+  account can spend of the free Groq quota. The audit's request models are bounded (completed
+  courses and earlier attempts 300, semesters 30, courses per semester 30, placements 20, What-If
+  changes 10). Both services refuse to start on the default secret. Still open: an account can use
+  its own 10 a minute, and the token cannot be revoked before its 8 hours end.
 - **Shared conversations are not signed.** The conversation a student shares with their mentor is
   what the browser sends, so a student could edit the "advisor" side before sharing. The mentor sees
   it as Lumen's words. A fix is to sign each reply in the recommendations service and verify it when

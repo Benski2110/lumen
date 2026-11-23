@@ -7,6 +7,7 @@ from typing import Protocol
 
 import httpx
 
+from recommendations.auth import caller_token
 from recommendations.schemas import Plan, TermRef
 
 
@@ -56,8 +57,13 @@ class HttpAudit:
         self.timeout = timeout
 
     def _post(self, path: str, body: dict) -> dict:
+        # The audit service answers signed-in accounts only: ask it on the caller's behalf.
+        token = caller_token.get()
+        headers = {"Authorization": f"Bearer {token}"} if token else {}
         try:
-            res = httpx.post(f"{self.base_url}{path}", json=body, timeout=self.timeout)
+            res = httpx.post(
+                f"{self.base_url}{path}", json=body, headers=headers, timeout=self.timeout
+            )
             res.raise_for_status()
             return res.json()
         except (httpx.HTTPError, ValueError) as e:

@@ -44,7 +44,7 @@ token = call(f"{USERS}/auth/register", {"email": email, "password": "longenough1
 skip_setup(token)
 start = {"term": "fall", "year": 2026}
 plan = {"program": "BSCSC", "catalog_year": "2025-2026", "specialization": "AI", "placements": ["FRN3210_ELIGIBLE"]}
-plan = call(f"{AUDIT}/plan/generate", {"plan": plan, "options": {"start": start}})["plan"]
+plan = call(f"{AUDIT}/plan/generate", {"plan": plan, "options": {"start": start}}, token)["plan"]
 courses = {c["code"]: c for c in call(f"{AUDIT}/courses?catalog_year=2025-2026")}
 
 # Two semesters taken, graded A, B+, B, C+, ... in turn.

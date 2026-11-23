@@ -1,5 +1,7 @@
 // Typed client for the Audit service. Mirrors services/audit/src/audit/schemas.py.
 
+import { authHeader, SESSION_ENDED } from "./token";
+
 export type Term = "spring" | "summer" | "fall";
 
 export interface PlannedTerm {
@@ -175,8 +177,10 @@ const AUDIT_URL = process.env.NEXT_PUBLIC_AUDIT_URL ?? "http://localhost:8001";
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${AUDIT_URL}${path}`, {
     ...init,
-    headers: { "Content-Type": "application/json", ...init?.headers },
+    // The audit service answers signed-in accounts only (public catalog facts excepted).
+    headers: { "Content-Type": "application/json", ...authHeader(), ...init?.headers },
   });
+  if (res.status === 401) throw new Error(SESSION_ENDED);
   if (!res.ok) {
     // Planning endpoints answer 422 with a readable reason in `detail`.
     const body = await res.json().catch(() => null);

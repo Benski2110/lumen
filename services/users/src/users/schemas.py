@@ -2,11 +2,25 @@
 
 from __future__ import annotations
 
+import json
 import uuid
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, EmailStr, Field, StringConstraints
+from pydantic import BaseModel, EmailStr, Field, StringConstraints, field_validator
+
+# Sizes of the JSON a client may send (serialized). Measured 2026-11-21: the largest saved plan is
+# 5.5 KB (a generous four-year plan with every detail 7.7 KB), the largest form payload 539 bytes,
+# the largest review snapshot 2.5 KB. The caps are about ten times that.
+MAX_PLAN_BYTES = 100_000
+MAX_FORM_BYTES = 8_000
+
+
+def _within(value: dict, limit: int, what: str) -> dict:
+    if len(json.dumps(value, separators=(",", ":"))) > limit:
+        raise ValueError(f"{what} is too large (over {limit // 1000} KB)")
+    return value
+
 
 Role = Literal["student", "mentor", "advisor"]
 Bac = Literal["moroccan", "french", "international"]
@@ -22,7 +36,7 @@ class RegisterIn(BaseModel):
 
 class LoginIn(BaseModel):
     email: EmailStr
-    password: str
+    password: str = Field(max_length=128)
 
 
 class UserOut(BaseModel):
@@ -144,6 +158,11 @@ class FormCheckIn(BaseModel):
     payload: dict  # as read from the PDF's metadata
     signature: str = Field(max_length=128)
 
+    @field_validator("payload")
+    @classmethod
+    def _small_enough(cls, v: dict) -> dict:
+        return _within(v, MAX_FORM_BYTES, "The form")
+
 
 class FormCheckOut(BaseModel):
     authentic: bool  # signed by Lumen and not edited since
@@ -164,6 +183,11 @@ class TokenOut(BaseModel):
 class PlanIn(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     data: dict[str, Any]
+
+    @field_validator("data")
+    @classmethod
+    def _small_enough(cls, v: dict) -> dict:
+        return _within(v, MAX_PLAN_BYTES, "The plan")
 
 
 class PlanSummary(BaseModel):
@@ -204,6 +228,11 @@ class PlanReviewOut(BaseModel):
 
 class PlanSubmitIn(BaseModel):
     snapshot: dict  # the plan as the student sends it
+
+    @field_validator("snapshot")
+    @classmethod
+    def _small_enough(cls, v: dict) -> dict:
+        return _within(v, MAX_PLAN_BYTES, "The plan")
 
 
 class PlanDecisionIn(BaseModel):

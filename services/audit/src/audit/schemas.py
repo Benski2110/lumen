@@ -48,7 +48,7 @@ class EarlierAttempt(BaseModel):
 class PlannedTerm(BaseModel):
     term: Term
     year: int
-    courses: list[str] = Field(default_factory=list)
+    courses: list[str] = Field(default_factory=list, max_length=30)
 
     @property
     def label(self) -> str:
@@ -64,13 +64,15 @@ class Plan(BaseModel):
     # The minor the student takes, by name (one of the program's minors). Recorded for the
     # plan and its export; its course rules are not checked yet.
     minor: str | None = None
-    placements: list[str] = Field(default_factory=list)
+    placements: list[str] = Field(default_factory=list, max_length=20)
     # Internship and capstone taken apart (internship in a summer, its course registered
     # in the fall after) or combined in one semester, 7 SCH with approval (A44).
     internship: Literal["separate", "combined"] = "separate"
-    completed: list[CompletedCourse] = Field(default_factory=list)
-    earlier_attempts: list[EarlierAttempt] = Field(default_factory=list)
-    terms: list[PlannedTerm] = Field(default_factory=list)
+    # Bounds a real plan never reaches (a four-year plan has about 45 courses in 8 to 12 semesters);
+    # they keep one request from costing the solver or the service unbounded work.
+    completed: list[CompletedCourse] = Field(default_factory=list, max_length=300)
+    earlier_attempts: list[EarlierAttempt] = Field(default_factory=list, max_length=300)
+    terms: list[PlannedTerm] = Field(default_factory=list, max_length=30)
 
 
 class Issue(BaseModel):
@@ -171,7 +173,7 @@ WhatIfChange = Annotated[
 
 
 class WhatIfRequest(PlanRequest):
-    changes: list[WhatIfChange] = Field(min_length=1)
+    changes: list[WhatIfChange] = Field(min_length=1, max_length=10)
 
 
 class WhatIfResult(BaseModel):

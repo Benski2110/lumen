@@ -1,7 +1,11 @@
+import datetime as dt
 import json
+import os
 from pathlib import Path
 
+import jwt
 import pytest
+from fastapi.testclient import TestClient
 
 from recommendations.advisor import Advisor
 from recommendations.audit_client import AuditUnavailable, Candidate
@@ -10,6 +14,9 @@ from recommendations.embeddings import HashEmbedder
 from recommendations.llm import LLMUnavailable
 from recommendations.schemas import AdviseRequest, Plan, TermRef
 from recommendations.store import MemoryStore
+
+# The tests run on the development secret; a real run refuses it (recommendations.auth).
+os.environ["LUMEN_ALLOW_DEV_SECRET"] = "1"
 
 DATA = Path(__file__).resolve().parents[3] / "data"
 TERM = TermRef(term="fall", year=2027)
@@ -104,3 +111,30 @@ def make_advisor(indexed, library):
 
 def request(question="", limit=4):
     return AdviseRequest(plan=Plan(program="BSCSC"), term=TERM, question=question, limit=limit)
+
+
+def make_token(secret: str | None = None, hours: float = 1, **claims) -> str:
+    """A token like the users service issues (HS256, sub and exp)."""
+    from recommendations.auth import DEV_SECRET
+
+    now = dt.datetime.now(dt.UTC)
+    body = {"sub": "42", "exp": now + dt.timedelta(hours=hours), **claims}
+    return jwt.encode(
+        {k: v for k, v in body.items() if v is not None}, secret or DEV_SECRET, "HS256"
+    )
+
+
+@pytest.fixture(autouse=True)
+def signed_in(monkeypatch):
+    """Every TestClient starts signed in; the auth tests take the header off. The per-account
+    request limit starts empty in each test."""
+    from recommendations import auth
+
+    auth._recent.clear()
+    original = TestClient.__init__
+
+    def init(self, *args, **kwargs):
+        original(self, *args, **kwargs)
+        self.headers.setdefault("Authorization", f"Bearer {make_token()}")
+
+    monkeypatch.setattr(TestClient, "__init__", init)

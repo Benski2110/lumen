@@ -21,7 +21,9 @@ from __future__ import annotations
 import copy
 import json
 import os
+import os
 import random
+import time
 from pathlib import Path
 
 import requests
@@ -40,6 +42,21 @@ SEEDS = [
 ]
 
 PLANS: list[dict] = []
+# The audit service answers signed-in accounts only. LUMEN_TOKEN is a token from the users service;
+# without it one throwaway account is registered per run (delete them afterwards:
+# delete from users.account where email like 'loadtest%@example.com').
+USERS_URL = os.environ.get("USERS_URL", "http://localhost:8002")
+AUTH: dict[str, str] = {}
+
+
+def sign_in() -> None:
+    token = os.environ.get("LUMEN_TOKEN")
+    if not token:
+        body = {"email": f"loadtest{time.time_ns()}@example.com", "password": "load-test-1234", "name": "Load Test"}
+        res = requests.post(f"{USERS_URL}/auth/register", json=body, timeout=30)
+        res.raise_for_status()
+        token = res.json()["access_token"]
+    AUTH["Authorization"] = f"Bearer {token}"
 # Generated plans are kept between runs: generating takes about half a minute.
 SEED_FILE = Path(__file__).parent / "results" / "seed_plans.json"
 
@@ -47,6 +64,7 @@ SEED_FILE = Path(__file__).parent / "results" / "seed_plans.json"
 @events.init.add_listener
 def load_seed_plans(environment, **_):
     """Load or generate the seed plans before the timed run starts (not measured)."""
+    sign_in()
     if SEED_FILE.exists():
         PLANS.extend(json.loads(SEED_FILE.read_text()))
     else:
@@ -66,7 +84,7 @@ def generate_seed_plans(host: str) -> None:
             "placements": ["FRN3210_ELIGIBLE"],
         }
         body = {"plan": plan, "options": {"start": {"term": "fall", "year": 2026}, "max_terms": 20}}
-        res = requests.post(f"{host}/plan/generate", json=body, timeout=60)
+        res = requests.post(f"{host}/plan/generate", json=body, headers=AUTH, timeout=60)
         res.raise_for_status()
         generated = res.json()["plan"]
         if generated:
@@ -93,6 +111,7 @@ class Mentor(HttpUser):
     wait_time = between(1, 3)
 
     def on_start(self):
+        self.client.headers.update(AUTH)
         self.plan = random.choice(PLANS)
 
     def _post(self, url: str, body: dict, name: str, key: str):
@@ -124,6 +143,9 @@ class WhatIfMentor(HttpUser):
 
     weight = int(os.environ.get("WHATIF_WEIGHT", "1"))
     wait_time = between(10, 20)
+
+    def on_start(self):
+        self.client.headers.update(AUTH)
 
     @task
     def fail_a_course(self):

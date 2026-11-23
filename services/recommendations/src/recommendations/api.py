@@ -5,12 +5,13 @@ from __future__ import annotations
 import os
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from recommendations import config
 from recommendations.advisor import Advisor
 from recommendations.audit_client import AuditUnavailable, HttpAudit
+from recommendations.auth import check_secret, limit_requests
 from recommendations.chat import chat
 from recommendations.corpus import load_corpus, load_library
 from recommendations.embeddings import FastEmbedder
@@ -27,6 +28,7 @@ from recommendations.store import PgVectorStore, make_engine
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    check_secret()
     # Tests install their own advisor before startup.
     if getattr(app.state, "advisor", None) is None:
         embedder = FastEmbedder(config.embed_model())
@@ -68,7 +70,7 @@ def status(request: Request) -> Status:
     )
 
 
-@app.post("/advise", response_model=AdviseResponse)
+@app.post("/advise", response_model=AdviseResponse, dependencies=[Depends(limit_requests)])
 def advise(body: AdviseRequest, request: Request) -> AdviseResponse:
     try:
         return _advisor(request).advise(body)
@@ -76,7 +78,7 @@ def advise(body: AdviseRequest, request: Request) -> AdviseResponse:
         raise HTTPException(503, str(e)) from e
 
 
-@app.post("/chat", response_model=ChatResponse)
+@app.post("/chat", response_model=ChatResponse, dependencies=[Depends(limit_requests)])
 def advisor_chat(body: ChatRequest, request: Request) -> ChatResponse:
     """The student's conversation with the advisor about their plan and concerns."""
     if body.messages[-1].role != "student":

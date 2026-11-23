@@ -26,6 +26,7 @@ services:
       LUMEN_CATALOG: /data/catalog
       REDIS_URL: redis://redis:6379/0
       AUDIT_WORKERS: ${AUDIT_WORKERS:-4}  # processes; see docs/LOADTEST.md
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (see .env.example)}  # checks the sign-in token
     volumes:
       - ./data:/data:ro
     ports: ["127.0.0.1:8001:8000"]
@@ -39,6 +40,8 @@ services:
       MENTOR_INVITE_CODE: ${MENTOR_INVITE_CODE:-}
       ADVISOR_INVITE_CODE: ${ADVISOR_INVITE_CODE:-}
       FORM_SIGNING_KEY: ${FORM_SIGNING_KEY:-}
+      LUMEN_LOGIN_PER_MINUTE: ${LUMEN_LOGIN_PER_MINUTE:-20}  # per address; raised only for browser checks
+      LUMEN_REGISTER_PER_HOUR: ${LUMEN_REGISTER_PER_HOUR:-10}
       # Emails to students, mentors and advisors (A65). Mailpit by default: a local test inbox at
       # http://localhost:8025, nothing leaves the laptop. Real sending: set these in .env.
       MAIL_SMTP_HOST: ${MAIL_SMTP_HOST:-mailpit}
@@ -67,6 +70,7 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-lumen}:${POSTGRES_PASSWORD:-lumen}@postgres:5432/${POSTGRES_DB:-lumen}
       AUDIT_URL: http://audit:8000
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (see .env.example)}  # checks the sign-in token
       LUMEN_DATA: /data
       FASTEMBED_CACHE_PATH: /cache # the embedding model downloads once, then lives in this volume
       # A hosted model (OpenAI-compatible API; Groq's free tier unless set otherwise).

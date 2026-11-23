@@ -10,7 +10,7 @@ from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from typing import Annotated
 
-from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Response, status
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
@@ -18,7 +18,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from users import config, forms, mail, security, verification
+from users import config, forms, limits, mail, security, verification
 from users.db import (
     Account,
     Advising,
@@ -152,7 +152,8 @@ def health() -> dict:
 
 
 @app.post("/auth/register", response_model=TokenOut, status_code=status.HTTP_201_CREATED)
-def register(body: RegisterIn, db: DB, tasks: BackgroundTasks) -> TokenOut:
+def register(body: RegisterIn, db: DB, tasks: BackgroundTasks, request: Request) -> TokenOut:
+    limits.REGISTER_RATE.hit(limits.client_key(request))
     verifying = config.email_verification()
     domains = config.email_domains()
     if verifying and body.email.rsplit("@", 1)[-1].lower() not in domains:
@@ -189,11 +190,16 @@ def register(body: RegisterIn, db: DB, tasks: BackgroundTasks) -> TokenOut:
 
 
 @app.post("/auth/login", response_model=TokenOut)
-def login(body: LoginIn, db: DB) -> TokenOut:
-    account = db.scalar(select(Account).where(Account.email == body.email.lower()))
+def login(body: LoginIn, db: DB, request: Request) -> TokenOut:
+    limits.LOGIN_RATE.hit(limits.client_key(request))
+    email = body.email.lower()
+    limits.LOGIN_FAILURES.check(email)  # locked after 5 wrong passwords, even for a right one
+    account = db.scalar(select(Account).where(Account.email == email))
     # Same error for an unknown email and a wrong password, so emails cannot be probed.
     if account is None or not security.verify_password(body.password, account.password_hash):
+        limits.LOGIN_FAILURES.record(email)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Wrong email or password")
+    limits.LOGIN_FAILURES.clear(email)
     return _token_out(account)
 
 
@@ -762,8 +768,9 @@ def _form(db: Session, code: str) -> Clearance | None:
 
 
 @app.get("/forms/{code}", response_model=FormOut)
-def get_form(code: str, db: DB) -> FormOut:
+def get_form(code: str, db: DB, request: Request) -> FormOut:
     """The approved form Lumen holds for a verification code (no sign-in: the registrar checks)."""
+    limits.FORM_RATE.hit(limits.client_key(request))
     form = _form(db, code)
     if form is None or form.payload is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No approved form has this code")
@@ -775,9 +782,10 @@ def get_form(code: str, db: DB) -> FormOut:
 
 
 @app.post("/forms/verify", response_model=FormCheckOut)
-def verify_form(body: FormCheckIn, db: DB) -> FormCheckOut:
+def verify_form(body: FormCheckIn, db: DB, request: Request) -> FormCheckOut:
     """Check the payload and signature read from a form's PDF: signed by Lumen and unedited, and
     still the form Lumen holds for its code (a withdrawn or replaced approval no longer matches)."""
+    limits.FORM_RATE.hit(limits.client_key(request))
     authentic = forms.is_authentic(body.payload, body.signature)
     record = _form(db, str(body.payload.get("code", "")))
     matches = (

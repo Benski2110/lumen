@@ -72,7 +72,7 @@ token = student["access_token"]
 call(f"{USERS}/me/mentor", {"mentor_id": mentor["user"]["id"]}, token, "PUT")
 start = {"term": "fall", "year": 2025}
 plan = {"program": "BSCSC", "catalog_year": "2025-2026", "specialization": "CSYS", "placements": ["FRN3210_ELIGIBLE"]}
-plan = call(f"{AUDIT}/plan/generate", {"plan": plan, "options": {"start": start}})["plan"]
+plan = call(f"{AUDIT}/plan/generate", {"plan": plan, "options": {"start": start}}, token)["plan"]
 saved = call(f"{USERS}/plans", {"name": "My plan", "data": {"plan": plan, "start": start, "allowSummer": True}}, token)
 step("freshman with a complete plan and a mentor (made through the APIs)")
 

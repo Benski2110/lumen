@@ -39,6 +39,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 DOCS = ROOT / "docs" / "eval"
 URL = os.environ.get("RECOMMENDATIONS_URL", "http://localhost:8003")
+USERS_URL = os.environ.get("USERS_URL", "http://localhost:8002")
 DEFER = ("mentor", "advisor")
 # The question sets: the file of questions and the name of the report files in docs/eval/.
 SETS = {
@@ -89,6 +90,24 @@ def check(reply: str, expect: dict) -> list[str]:
     if expect.get("defer") and not any(w in text for w in DEFER):
         failed.append("does not send the student to their mentor or an advisor")
     return failed
+
+
+def sign_in() -> dict:
+    """Ask Lumen answers signed-in accounts only: LUMEN_TOKEN, or one throwaway account (delete
+    them afterwards: delete from users.account where email like 'eval%@example.com')."""
+    token = os.environ.get("LUMEN_TOKEN")
+    if not token:
+        body = {
+            "email": f"eval{time.time_ns()}@example.com",
+            "password": "eval-run-1234",
+            "name": "Eval Run",
+        }
+        token = (
+            httpx.post(f"{USERS_URL}/auth/register", json=body, timeout=30)
+            .raise_for_status()
+            .json()["access_token"]
+        )
+    return {"Authorization": f"Bearer {token}"}
 
 
 def ask(case: dict, plans: dict, client: httpx.Client) -> Result:
@@ -264,7 +283,7 @@ def main() -> int:
         if saving:
             save(results, saved["model"], saved["when"], saved["code"], args.which)
         return 0
-    with httpx.Client(timeout=120) as client:
+    with httpx.Client(timeout=120, headers=sign_in()) as client:
         status = client.get(f"{URL}/status").raise_for_status().json()
         if not status["llm_available"]:
             print("The recommendations service has no model (is LLM_API_KEY set?).")

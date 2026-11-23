@@ -49,6 +49,16 @@ browser, then profile, sign out and a wrong password. It leaves `check*@example.
 in Postgres; delete them with
 `docker compose exec -T postgres psql -U lumen -c "delete from users.account where email like 'check%@example.com'"`.
 
+## Sign-up and sign-in limits (since 2026-11-23)
+
+The users service allows 10 sign-ups an hour and 20 sign-ins a minute from one address, and locks an
+email after 5 wrong passwords in 15 minutes. The browser checks sign up dozens of throwaway accounts
+from one address, so start `users` for them with the limits raised (the defaults stay for real use):
+`LUMEN_REGISTER_PER_HOUR=500 LUMEN_LOGIN_PER_MINUTE=200 MENTOR_INVITE_CODE=check-code
+ADVISOR_INVITE_CODE=check-advise docker compose up -d users`, and `docker compose up -d users` afterwards.
+The audit and Ask Lumen services answer signed-in accounts only: scripts that call them directly send
+the throwaway student's token (`call(url, body, token)`).
+
 ## Mentor dashboard (users service)
 
 Mentor sign-up is closed unless the users service has `MENTOR_INVITE_CODE`. Start it with a
