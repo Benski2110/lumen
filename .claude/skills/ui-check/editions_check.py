@@ -23,7 +23,9 @@ with sync_playwright() as p:
     assert len(options) >= 2, options
     print("ok  catalog editions:", options)
 
-    catalog.select_option(index=len(options) - 1)  # the newest
+    # The newest published edition: a provisional one (A75) is chosen by hand and has only BSCSC.
+    published = [i for i, t in enumerate(options) if "provisional" not in t]
+    catalog.select_option(index=published[-1])  # the newest published
     program = pg.get_by_label("Program")
     programs = program.locator("option").all_inner_texts()
     assert any("General Engineering" in t for t in programs), programs

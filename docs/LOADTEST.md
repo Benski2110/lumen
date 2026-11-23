@@ -5,7 +5,7 @@ most 200 ms on plan validation (`POST /validate`). With 50 mentors editing plans
 p95 was 15 ms, with 200 mentors 20 ms, and with heavy solver use (What-If) 26 ms. No request
 failed in any run.
 
-Measured on 2026-10-13 with Locust 2.46 (`loadtests/locustfile.py`, `make loadtest`).
+Measured on 2026-10-13 (and the first row again on 2026-11-23, with 2 audit processes as set for this 8 GB Mac) with Locust 2.46 (`loadtests/locustfile.py`, `make loadtest`).
 
 ## Setup
 
@@ -31,6 +31,7 @@ p95 is the time within which 95% of requests were answered.
 
 | Run | Audit processes | Users | Length | `/validate` requests | `/validate` median | `/validate` p95 | Failures |
 |---|---|---|---|---|---|---|---|
+| Normal use, re-measured 2026-11-23 | 2 | 50 | 2 min | 2,327 | 8 ms | 21 ms | 0 |
 | Normal use | 1 | 50 | 2 min | 2,368 | 7 ms | 14 ms | 0 |
 | Normal use | 4 | 50 | 2 min | 2,356 | 8 ms | 15 ms | 0 |
 | Busy | 4 | 200 | 2 min | 8,811 | 6 ms | 20 ms | 0 |

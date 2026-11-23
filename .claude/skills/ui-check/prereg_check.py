@@ -73,7 +73,10 @@ token = student["access_token"]
 call(f"{USERS}/me", {"name": "Check Student", "student_id": "998877"}, token, "PATCH")
 call(f"{USERS}/me/mentor", {"mentor_id": mentor["user"]["id"]}, token, "PUT")
 call(f"{USERS}/me/advisor", {"advisor_id": advisor["user"]["id"]}, token, "PUT")
-start = {"term": "fall", "year": 2026}
+# The first semester must still be ahead: a semester under way is not the one to register for.
+import datetime as _dt
+
+start = {"term": "fall", "year": _dt.date.today().year + (0 if _dt.date.today().month < 6 else 1)}
 plan = {"program": "BSCSC", "catalog_year": "2025-2026", "specialization": "CSYS", "placements": ["FRN3210_ELIGIBLE"]}
 plan = call(f"{AUDIT}/plan/generate", {"plan": plan, "options": {"start": start}})["plan"]
 call(f"{USERS}/plans", {"name": "My plan", "data": {"plan": plan, "start": start, "allowSummer": True}}, token)

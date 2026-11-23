@@ -51,7 +51,7 @@ with sync_playwright() as p:
     step("page loads, no Generate button")
 
     pg.get_by_label("Specialization").first.select_option("CSYS")
-    pg.check("text=Placed into FRN 3210")
+    pg.get_by_label("French placement").select_option("FRN3210_ELIGIBLE")
     pg.fill("input[aria-label='First year']", "2026")
     pg.click("text=Add Fall 2026")
     needed = pg.locator("section[aria-label='Still needed']")
