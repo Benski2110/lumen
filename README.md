@@ -45,7 +45,17 @@ docs/                Roadmap, assumptions, data provenance, decision records
 
 Before the first run, copy `.env.example` to `.env` and give `JWT_SECRET` a value of your own
 (`openssl rand -hex 32`). The users service refuses to start on the published default, because
-anyone who can read the code could then sign in as any account.
+anyone who can read the code could then sign in as any account. Give `POSTGRES_PASSWORD` a value too
+(`openssl rand -hex 24`). The database only takes it when its data volume is first created: for a
+database that already exists, change its stored password to match before restarting the services:
+
+```bash
+docker compose exec -T postgres psql -U lumen -d lumen \
+  -c "ALTER USER lumen PASSWORD '$(sed -n 's/^POSTGRES_PASSWORD=//p' .env)'"
+docker compose up -d --force-recreate postgres users audit recommendations
+```
+
+To run the database tests of Ask Lumen on the host, export the password first (`set -a; source .env; set +a`).
 
 ```bash
 make test          # every service's tests, then the frontend's

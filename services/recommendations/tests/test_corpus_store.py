@@ -88,9 +88,10 @@ def test_sync_embeds_only_what_changed(corpus):
 
 
 def _pg_url():
-    return os.environ.get("DATABASE_URL", "postgresql://lumen:lumen@localhost:5432/lumen").replace(
-        "postgresql://", "postgresql+psycopg://", 1
-    )
+    # Needs the database password: DATABASE_URL, or POSTGRES_PASSWORD exported from .env.
+    password = os.environ.get("POSTGRES_PASSWORD", "lumen")
+    url = os.environ.get("DATABASE_URL", f"postgresql://lumen:{password}@localhost:5432/lumen")
+    return url.replace("postgresql://", "postgresql+psycopg://", 1)
 
 
 @pytest.fixture

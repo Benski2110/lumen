@@ -7,7 +7,9 @@ TOKEN_HOURS = 8
 
 
 def database_url() -> str:
-    url = os.environ.get("DATABASE_URL", "postgresql://lumen:lumen@localhost:5432/lumen")
+    # Running on the host (make audit-dev, the tests): DATABASE_URL, or POSTGRES_PASSWORD from .env.
+    password = os.environ.get("POSTGRES_PASSWORD", "lumen")
+    url = os.environ.get("DATABASE_URL", f"postgresql://lumen:{password}@localhost:5432/lumen")
     # SQLAlchemy needs the driver name; the compose file uses the plain libpq form.
     return url.replace("postgresql://", "postgresql+psycopg://", 1)
 

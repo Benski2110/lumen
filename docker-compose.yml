@@ -3,7 +3,9 @@ services:
     image: pgvector/pgvector:pg17
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-lumen}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lumen}
+      # Required: used when the data volume is first created, so a database that already exists keeps its
+      # old password until it is changed there (README, "Running locally").
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}
       POSTGRES_DB: ${POSTGRES_DB:-lumen}
     # Every published port is bound to this machine only: the database has a default password and
     # Redis has none, so they must not be reachable from the network.
@@ -35,7 +37,7 @@ services:
   users:
     build: ./services/users
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-lumen}:${POSTGRES_PASSWORD:-lumen}@postgres:5432/${POSTGRES_DB:-lumen}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lumen}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}@postgres:5432/${POSTGRES_DB:-lumen}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (see .env.example)}
       MENTOR_INVITE_CODE: ${MENTOR_INVITE_CODE:-}
       ADVISOR_INVITE_CODE: ${ADVISOR_INVITE_CODE:-}
@@ -68,7 +70,7 @@ services:
   recommendations:
     build: ./services/recommendations
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-lumen}:${POSTGRES_PASSWORD:-lumen}@postgres:5432/${POSTGRES_DB:-lumen}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lumen}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}@postgres:5432/${POSTGRES_DB:-lumen}
       AUDIT_URL: http://audit:8000
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (see .env.example)}  # checks the sign-in token
       LUMEN_DATA: /data
