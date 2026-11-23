@@ -131,3 +131,30 @@ def test_pgvector_store_matches_the_memory_store(corpus, pg_engine):
     assert from_pg and {c.code for c in from_pg} <= allowed
     rules = [h.chunk.id for h in pg.search(query, 3, kind="rule", edition="2025-2026")]
     assert rules == [h.chunk.id for h in mem.search(query, 3, kind="rule", edition="2025-2026")]
+
+
+INJECTIONS = [
+    "' OR '1'='1",
+    "'; DROP TABLE recommendations.passage; --",
+    "x' UNION SELECT key FROM passage --",
+    "1; SELECT pg_sleep(10)--",
+    "\\'; DELETE FROM passage; --",
+]
+
+
+def test_sql_in_the_search_filters_is_data_on_a_real_postgres(corpus, pg_engine):
+    """The edition, the course codes and the kind can come from a request; against a real database
+    they are bound parameters, so hostile text matches nothing and drops nothing."""
+    corpus = courses(corpus)
+    emb = HashEmbedder()
+    pg = PgVectorStore(pg_engine)
+    pg.sync(corpus, emb)
+    before = pg.count()
+    query = emb.embed(["databases"])[0]
+    for attack in INJECTIONS:
+        assert pg.search(query, 5, edition=attack) == []
+        assert pg.search(query, 5, codes={attack, f"{attack}2"}) == []
+        assert pg.search(query, 5, kind=attack) == []
+        assert pg.search(query, 5, kind=attack, edition=attack, codes={attack}) == []
+    assert pg.count() == before  # nothing dropped or deleted
+    assert pg.search(query, 5)  # and the table still answers
