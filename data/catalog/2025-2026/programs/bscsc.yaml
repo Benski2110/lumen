@@ -91,7 +91,12 @@ degrees:
       - id: mse
         area: Mathematics, Sciences and Engineering
         name: Mathematics, Sciences and Engineering Requirements
-        all: [MTH1311, MTH1312, MTH1304, MTH2301, EGR3393, PHY1401, PHY1402]
+        all: [MTH1311, MTH1312, MTH1304, MTH2301, PHY1401, PHY1402]
+      - id: statistics
+        area: Mathematics, Sciences and Engineering
+        name: Probability and Statistics
+        choose: {credits: 3, from: [EGR3393, MTH3301]}  # A76: MTH 3301 counts if already taken
+        note: EGR 3393 replaced MTH 3301; a student who already took MTH 3301 has it accepted as equivalent (the chart's note).
       - id: linear-algebra
         area: Mathematics, Sciences and Engineering
         name: Linear Algebra

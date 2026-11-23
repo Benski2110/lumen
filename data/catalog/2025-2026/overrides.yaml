@@ -34,7 +34,11 @@ equivalents:
   FRN1308: [FRN1208]  # A72: the 2-SCH versions of the French sequence
   FRN2310: [FRN2210]  # A72
   MTH2320: [MTH2303]  # A59
+  EGR3393: [MTH3301]  # A76: the BSCSC chart: "EGR 3393 has replaced MTH 3301 ... accepted as equivalent"
 courses:
+  MTH3301:
+    record_only: true
+    note: Replaced by EGR 3393 (A54); accepted from a transcript as its equivalent, never planned for a new student (A76).
   FAS0210:
     degree_credit: false
   FAS1220:

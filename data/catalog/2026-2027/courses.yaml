@@ -8,6 +8,8 @@
 #   - the Arabic list is ARA 1311, 2311, 3311, ARB 1303, 1304, 1310, 1320, 2304 (3 SCH each);
 #   - FRN 3310 is the French exit level and takes FRN 3210's placement route; where a prerequisite
 #     named FRN 3210 for the language requirement it now names FRN 3310;
+#   - EGR 3393 also accepts MTH 3301 (equivalent, A76): every prerequisite naming EGR 3393 accepts either, and
+#     MTH 3301 is record-only (the 2025-2026 change, carried over);
 #   - EBE 3101 and EBE 4101 are new (1 SCH each, from the GenEd total of 32 SCH; EBE 4101 follows EBE 3101).
 # Everything else, prerequisites and credits included, is the 2025-2026 text and is UNCHECKED
 # against the 2026-2027 catalog. Regenerate this file with scripts/build_catalog.py when the
@@ -141,11 +143,11 @@ courses:
   BAI3301:
     title: Introduction to Business Analytics
     credits: 3
-    prereq: {any: [{course: GBU2301}, {course: EGR3393}, {course: EGR3303}]}
+    prereq: {any: [{course: GBU2301}, {any: [{course: EGR3393}, {course: MTH3301}]}, {course: EGR3303}]}
   BAI3302:
     title: Introduction to Management Science
     credits: 3
-    prereq: {any: [{course: GBU2301}, {course: EGR3393}, {course: EGR3303}]}
+    prereq: {any: [{course: GBU2301}, {any: [{course: EGR3393}, {course: MTH3301}]}, {course: EGR3303}]}
   BAI3303:  # review
     title: Applications of Business Analytics
     credits: 3
@@ -349,11 +351,11 @@ courses:
   CSC3308:  # review
     title: Data Analysis (with Python)
     credits: 3
-    prereq: {all: [{any: [{course: CSC1402}, {course: CSC1401}, {course: BAI3301}]}, {any: [{course: EGR3393}, {course: GBU2301}]}]}
+    prereq: {all: [{any: [{course: CSC1402}, {course: CSC1401}, {course: BAI3301}]}, {any: [{any: [{course: EGR3393}, {course: MTH3301}]}, {course: GBU2301}]}]}
   CSC3309:
     title: Fundamentals of Artificial Intelligence
     credits: 3
-    prereq: {all: [{course: CSC2306}, {course: CSC3323}, {course: EGR3393}, {classification: junior}]}
+    prereq: {all: [{course: CSC2306}, {course: CSC3323}, {any: [{course: EGR3393}, {course: MTH3301}]}, {classification: junior}]}
   CSC3310:
     title: Artificial Neural Networks
     credits: 3
@@ -482,7 +484,7 @@ courses:
   CSC4351:
     title: Statistical Analysis
     credits: 3
-    prereq: {any: [{course: EGR3393}, {course: MTH3301}]}
+    prereq: {any: [{any: [{course: EGR3393}, {course: MTH3301}]}, {course: MTH3301}]}
   CSC4352:
     title: Big Data Analytics
     credits: 3
@@ -634,7 +636,7 @@ courses:
   EGR3303:
     title: Engineering Statistics
     credits: 3
-    prereq: {course: EGR3393}
+    prereq: {any: [{course: EGR3393}, {course: MTH3301}]}
   EGR3304:
     title: Materials Science
     credits: 3
@@ -739,7 +741,7 @@ courses:
   EGR4392:
     title: Project Management
     credits: 3
-    prereq: {all: [{course: EGR3393}, {classification: junior}]}
+    prereq: {all: [{any: [{course: EGR3393}, {course: MTH3301}]}, {classification: junior}]}
   EGR4393:
     title: Production and Operations Management
     credits: 3
@@ -747,7 +749,7 @@ courses:
   EGR4394:
     title: Engineering Stochastic Processes
     credits: 3
-    prereq: {course: EGR3393}
+    prereq: {any: [{course: EGR3393}, {course: MTH3301}]}
   EGR4395:
     title: Management Information Systems
     credits: 3
@@ -953,7 +955,7 @@ courses:
   GBU3311:
     title: Quantitative Methods in Business
     credits: 3
-    prereq: {any: [{course: GBU2301}, {course: EGR3393}]}
+    prereq: {any: [{course: GBU2301}, {any: [{course: EGR3393}, {course: MTH3301}]}]}
   GBU3399:
     title: Special Topics in Business
     credits: 3
@@ -1378,7 +1380,7 @@ courses:
   MGT4303:  # review
     title: Operations Management
     credits: 3
-    prereq: {all: [{course: MGT3301}, {any: [{course: GBU3311}, {course: EGR3393}]}]}
+    prereq: {all: [{course: MGT3301}, {any: [{course: GBU3311}, {any: [{course: EGR3393}, {course: MTH3301}]}]}]}
   MGT4305:
     title: Advanced Organizational Behavior
     credits: 3
@@ -1476,7 +1478,7 @@ courses:
   MKT4304:
     title: Marketing Research
     credits: 3
-    prereq: {all: [{course: MKT3301}, {classification: junior}, {any: [{course: GBU3311}, {course: STA2301}, {course: EGR3393}]}]}
+    prereq: {all: [{course: MKT3301}, {classification: junior}, {any: [{course: GBU3311}, {course: STA2301}, {any: [{course: EGR3393}, {course: MTH3301}]}]}]}
   MKT4305:  # review
     title: Marketing Management
     credits: 3
@@ -1557,10 +1559,12 @@ courses:
     title: Linear and Matrix Algebra
     credits: 3
     prereq: {course: MTH2301}
+  # Replaced by EGR 3393 (A54); accepted from a transcript as its equivalent, never planned for a new student (A76).
   MTH3301:
     title: Probability and Statistics for Engineers
     credits: 3
     prereq: {course: MTH2301}
+    record_only: True
   PHI2301:
     title: Philosophical Thought
     credits: 3

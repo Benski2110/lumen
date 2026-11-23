@@ -1,6 +1,6 @@
 # Audit accuracy against reference cases
 
-Run 2026-11-21 17:26, code `9bd347a+changes`. Cases: `services/audit/eval/cases/`, each with the verdict a
+Run 2026-11-23 14:57, code `e60dcad+changes`. Cases: `services/audit/eval/cases/`, each with the verdict a
 person wrote down and who produced it. Rerun with `make eval-audit`.
 
 **Lumen agrees on 12 of 22 cases.**
