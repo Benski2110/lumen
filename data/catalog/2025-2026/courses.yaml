@@ -363,10 +363,11 @@ courses:
     title: Software Engineering
     credits: 3
     prereq: {course: CSC3326}
-  CSC3326:  # review
+  # Catalog: "Junior classification". Dropped for the BSCSC charts (2025-2026, 2026-2027) draw it in the sophomore year (A77).
+  CSC3326:
     title: Database Systems
     credits: 3
-    prereq: {all: [{any: [{course: CSC2306}, {course: CSC3308}, {course: BAI3301}]}, {classification: junior}]}
+    prereq: {any: [{course: CSC2306}, {course: CSC3308}, {course: BAI3301}]}
   CSC3328:
     title: Embedded Systems
     credits: 3
@@ -612,9 +613,10 @@ courses:
     title: Robotics Competitions
     credits: 2
     prereq: {classification: junior}
+  # The catalog page says 2 SCH; the BBA program sheet (SDE concentration) counts 3. Read as 3, the course being used only there (A80).
   EGR3281:
     title: Sustainability and Energy Efficiency Competitions
-    credits: 2
+    credits: 3
     prereq: {classification: junior}
   EGR3302:
     title: Thermodynamics
@@ -748,10 +750,11 @@ courses:
     title: Capstone Design
     credits: 4
     prereq: {all: [{course: ENG2303}, {any: [{course: ARA1201}, {course: ARA1202}, {course: ARA1203}, {course: ARA3299}, {course: ARB1201}, {course: ARB1202}, {course: ARB1203}, {course: ARB1241}]}, {any: [{course: FRN3210}, {placement: FRN_EXEMPT}, {course: LANG1}]}]}
+  # Catalog: FAS 1220 as a corequisite. Dropped: the BSCSC chart (July 2026) draws FAS 1220 a semester after ENG 1301 (A78).
   ENG1301:  # review
     title: Rhetoric and Composition I
     credits: 3
-    coreq: [FAS1220]
+    coreq: []
   ENG2301:
     title: 'Inquire, Inspire, Impact: Critical Discourse in the Human and Social Sciences'
     credits: 3
@@ -1820,6 +1823,11 @@ courses:
     credits: 3
     prereq: {course: SDE3301}
     note: SDE concentration on the BBA program sheet (Jul 2026); no description page (A57).
+  # Named by the BSCSC chart (July 2026) as a civic-engagement course; the 2026 catalog lists CIP 2100 or an SL component. Kept as a record-only course so a transcript or a chart that names it is read (A79).
+  SLP1101:
+    title: Service Learning Project
+    credits: 1
+    record_only: True
   SL1:
     title: Service-learning (SL) component
     credits: 1

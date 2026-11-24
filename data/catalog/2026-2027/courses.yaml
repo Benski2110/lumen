@@ -10,6 +10,7 @@
 #     named FRN 3210 for the language requirement it now names FRN 3310;
 #   - EGR 3393 also accepts MTH 3301 (equivalent, A76): every prerequisite naming EGR 3393 accepts either, and
 #     MTH 3301 is record-only (the 2025-2026 change, carried over);
+#   - CSC 3326 loses its Junior classification (the chart draws it in the sophomore year, A77);
 #   - EBE 3101 and EBE 4101 are new (1 SCH each, from the GenEd total of 32 SCH; EBE 4101 follows EBE 3101).
 # Everything else, prerequisites and credits included, is the 2025-2026 text and is UNCHECKED
 # against the 2026-2027 catalog. Regenerate this file with scripts/build_catalog.py when the
@@ -376,10 +377,11 @@ courses:
     title: Software Engineering
     credits: 3
     prereq: {course: CSC3326}
-  CSC3326:  # review
+  # Catalog: "Junior classification". Dropped: the BSCSC chart draws CSC 3326 in the sophomore year (A77).
+  CSC3326:
     title: Database Systems
     credits: 3
-    prereq: {all: [{any: [{course: CSC2306}, {course: CSC3308}, {course: BAI3301}]}, {classification: junior}]}
+    prereq: {any: [{course: CSC2306}, {course: CSC3308}, {course: BAI3301}]}
   CSC3328:
     title: Embedded Systems
     credits: 3

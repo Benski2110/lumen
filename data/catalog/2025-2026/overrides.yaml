@@ -41,6 +41,22 @@ courses:
     note: Replaced by EGR 3393 (A54); accepted from a transcript as its equivalent, never planned for a new student (A76).
   FAS0210:
     degree_credit: false
+  CSC3326:
+    prereq:
+      any:
+      - course: CSC2306
+      - course: CSC3308
+      - course: BAI3301
+    note: 'Catalog: "Junior classification". Dropped for the BSCSC charts (2025-2026, 2026-2027) draw it
+      in the sophomore year (A77).'
+  ENG1301:
+    coreq: []
+    note: 'Catalog: FAS 1220 as a corequisite. Dropped: the BSCSC chart (July 2026) draws FAS 1220 a semester
+      after ENG 1301 (A78).'
+  EGR3281:
+    credits: 3
+    note: 'The catalog page says 2 SCH; the BBA program sheet (SDE concentration) counts 3. Read as 3, the
+      course being used only there (A80).'
   FAS1220:
     prereq:
       any:
@@ -323,6 +339,11 @@ extra_courses:
     title: Minor course 5
     credits: 3
     placeholder: true
+  SLP1101:
+    title: Service Learning Project
+    credits: 1
+    record_only: true
+    note: Named by the BSCSC chart (July 2026) as a civic-engagement course; the 2026 catalog lists CIP 2100 or an SL component. Kept as a record-only course so a transcript or a chart that names it is read (A79).
   SL1:
     title: Service-learning (SL) component
     credits: 1
