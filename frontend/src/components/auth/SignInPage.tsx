@@ -10,7 +10,8 @@ import { Enter, Words } from "@/components/motion/Enter";
 
 const HEADING = "font-display text-[clamp(2rem,4vw,2.6rem)] font-semibold leading-[1.1] tracking-[-0.025em]";
 
-export default function SignInPage() {
+// `app`: the Ask Lumen app's own sign-in (/ask/login).
+export default function SignInPage({ app = false }: { app?: boolean }) {
   const [mode, setMode] = useState<Mode>("signin");
 
   return (
@@ -28,11 +29,11 @@ export default function SignInPage() {
             <Words key="signin" as="h1" step={1} text="Welcome back." className={HEADING} />
           )}
           <Enter as="p" step={3} className="mx-auto mt-2 max-w-xs text-[15px] text-mute">
-            Your plan, your mentor and Ask Lumen, wherever you sign in.
+            {app ? "Ask about your plan, AUI’s rules and deadlines." : "Your plan, your mentor and Ask Lumen, wherever you sign in."}
           </Enter>
         </div>
         <Enter from="up" step={4} className="mt-8">
-          <AuthForm onMode={setMode} />
+          <AuthForm onMode={setMode} home={app ? "/ask" : "/"} />
         </Enter>
         <Enter as="p" from="fade" step={7} className="mt-6 text-center text-[12px] leading-relaxed text-mute">
           Transcripts are read in your browser and never uploaded.

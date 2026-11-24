@@ -17,7 +17,9 @@ export default function RequireAuth({ children }: { children: React.ReactNode })
   const path = usePathname();
 
   useEffect(() => {
-    if (status === "anonymous") router.replace(signedOut ? "/login" : loginHref(path + window.location.search));
+    // The Ask Lumen app has its own sign-in page (no site top bar), which leads back to /ask.
+    if (status === "anonymous")
+      router.replace(path.startsWith("/ask") ? "/ask/login" : signedOut ? "/login" : loginHref(path + window.location.search));
   }, [status, signedOut, router, path]);
 
   const pending =

@@ -74,6 +74,21 @@ Service ports under Docker: audit 8001, users 8002, recommendations 8003, Postgr
 Mailpit 8025 (the test inbox); the website is on 3000. The Docker ports answer on this machine only
 (`127.0.0.1`), by design.
 
+## Ask Lumen on a phone
+
+`/ask` is Ask Lumen on its own (its own sign-in at `/ask/login`, no planner links) and can be added to a
+phone's home screen. A phone cannot reach the services on `localhost`, so for a demo:
+
+```bash
+docker compose up -d postgres redis users audit recommendations
+make web-share   # production build; the browser reaches the services through the site's own /svc/... address
+make share       # in another terminal: a temporary public https link (cloudflared); Ctrl+C closes it
+```
+
+Open the link's `/ask` on the phone. The link is public while it runs (sign-in, lockout and rate limits
+still apply, and the per-address limits are shared by everyone using it): use it for a demo only. Go back
+to the normal build with `make web`. The Docker ports stay bound to this machine.
+
 ## Catalog format
 
 One folder per catalog edition, `data/catalog/<edition>/`: `courses.yaml` (every course, generated from the

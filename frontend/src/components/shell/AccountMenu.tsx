@@ -4,7 +4,7 @@
 // Profile and Sign out.
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { useAuth } from "@/lib/auth";
@@ -19,6 +19,7 @@ function initials(name: string) {
 export default function AccountMenu() {
   const { status, user, logout } = useAuth();
   const router = useRouter();
+  const path = usePathname();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -81,7 +82,7 @@ export default function AccountMenu() {
           onClick={() => {
             setOpen(false);
             logout();
-            router.replace("/login");
+            router.replace(path.startsWith("/ask") ? "/ask/login" : "/login"); // the Ask Lumen app has its own
           }}
         >
           Sign out

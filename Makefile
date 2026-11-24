@@ -1,6 +1,6 @@
 SERVICES := audit users recommendations
 
-.PHONY: test lint fmt up down audit-dev web-dev web loadtest eval-ask eval-audit hooks
+.PHONY: test lint fmt up down audit-dev web-dev web web-share share loadtest eval-ask eval-audit hooks
 
 test:  ## Run every service's tests
 	@for s in $(SERVICES); do echo "== $$s"; (cd services/$$s && uv run pytest -q) || exit 1; done
@@ -27,6 +27,12 @@ web-dev:    ## Run the Next.js dev server on :3000
 
 web:        ## Production build of the web app on :3000: smoother than web-dev (use it for demos)
 	cd frontend && npm run build && npm run start
+
+web-share:  ## Production build that reaches the services through the site's own address (for `make share`)
+	cd frontend && NEXT_PUBLIC_AUDIT_URL=/svc/audit NEXT_PUBLIC_USERS_URL=/svc/users NEXT_PUBLIC_RECOMMENDATIONS_URL=/svc/recommendations npm run build && npm run start
+
+share:      ## A temporary public https link to the site on :3000 (cloudflared); run `make web-share` first. Ctrl+C closes it
+	cloudflared tunnel --url http://localhost:3000
 
 loadtest:   ## Locust: 50 mentors for 2 minutes against the audit service (p95 target 200 ms)
 	mkdir -p loadtests/results

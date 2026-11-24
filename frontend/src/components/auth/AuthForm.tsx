@@ -36,7 +36,8 @@ const EyeIcon = ({ open }: { open: boolean }) => (
   </svg>
 );
 
-export default function AuthForm({ onMode }: { onMode?: (mode: Mode) => void }) {
+// `home`: where a sign-in lands when no page sent the person here (the Ask Lumen app: /ask).
+export default function AuthForm({ onMode, home = "/" }: { onMode?: (mode: Mode) => void; home?: string }) {
   const auth = useAuth();
   const router = useRouter();
   const id = useId();
@@ -53,8 +54,8 @@ export default function AuthForm({ onMode }: { onMode?: (mode: Mode) => void }) 
   // Already signed in (or just now): back to the page that asked for it, else Home (each role
   // has its own: an advisor's shows the students ready to clear).
   useEffect(() => {
-    if (auth.status === "signed-in") router.replace(nextPath(window.location.search, "/"));
-  }, [auth.status, router]);
+    if (auth.status === "signed-in") router.replace(nextPath(window.location.search, home));
+  }, [auth.status, router, home]);
 
   const setMode = (m: Mode) => {
     setModeState(m);
