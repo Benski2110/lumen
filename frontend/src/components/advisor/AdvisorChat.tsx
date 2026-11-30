@@ -20,6 +20,7 @@ import SpotlightCard from "@/components/reactbits/SpotlightCard";
 import { getDegrees, type Plan } from "@/lib/audit";
 import { useAuth } from "@/lib/auth";
 import { chat, type ChatMessage, type ChatResult } from "@/lib/recommendations";
+import { prefersReducedMotion } from "@/lib/motion";
 import { sourceUrl } from "@/lib/sources";
 import { useStudentPlan } from "@/lib/useStudentPlan";
 import { shareConcern, UsersError } from "@/lib/users";
@@ -185,9 +186,9 @@ function AnswerBody({ turn }: { turn: Turn }) {
   );
 }
 
-function StudentBubble({ text }: { text: string }) {
+function StudentBubble({ text, index }: { text: string; index: number }) {
   return (
-    <div className="advisor-turn ml-auto max-w-[34rem] rounded-[20px] rounded-br-[6px] bg-ink px-4 py-2.5 text-[15px] leading-relaxed text-paper">
+    <div data-turn={index} className="advisor-turn scroll-mb-44 ml-auto max-w-[34rem] rounded-[20px] rounded-br-[6px] bg-ink px-4 py-2.5 text-[15px] leading-relaxed text-paper">
       <span className="sr-only">You: </span>
       {text}
     </div>
@@ -397,7 +398,6 @@ export default function AdvisorChat({ app = false }: { app?: boolean }) {
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const end = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
 
   // An empty plan tells the advisor nothing; it then answers from the catalog only.
@@ -405,9 +405,15 @@ export default function AdvisorChat({ app = false }: { app?: boolean }) {
   const summary = usePlanSummary(plan);
   const loadingPlan = studentPlan.status === "loading";
 
+  // Never jump to the bottom. A message just sent is only brought into view if it is not
+  // already (above the composer); an answer is brought to its first line, so it is read from the
+  // top without scrolling back up.
   useEffect(() => {
-    if (turns.length > 0) end.current?.scrollIntoView({ block: "end", behavior: "smooth" });
-  }, [turns, busy]);
+    if (turns.length === 0) return;
+    const last = turns[turns.length - 1];
+    const el = document.querySelector(`[data-turn="${turns.length - 1}"]`);
+    el?.scrollIntoView({ block: last.role === "student" ? "nearest" : "start", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  }, [turns]);
 
   const send = async (text: string) => {
     const content = text.trim();
@@ -420,7 +426,9 @@ export default function AdvisorChat({ app = false }: { app?: boolean }) {
     try {
       const result = await chat(
         plan,
-        next.map(({ role, content: c }) => ({ role, content: c })),
+        // The service takes at most 40 messages: send the latest 39 (they start and end with
+        // the student), so a long conversation keeps working.
+        next.slice(-39).map(({ role, content: c }) => ({ role, content: c })),
       );
       setTurns([...next, { role: "advisor", content: result.reply, result }]);
     } catch (err) {
@@ -448,7 +456,6 @@ export default function AdvisorChat({ app = false }: { app?: boolean }) {
   const after = (
     <>
       {errorLine}
-      <div ref={end} />
       {answered && !busy && <Share key={turns.length} turns={turns} app={app} />}
     </>
   );
@@ -469,9 +476,9 @@ export default function AdvisorChat({ app = false }: { app?: boolean }) {
     <section aria-label="Conversation" className="flex flex-col gap-6" data-lenis-prevent>
       {turns.map((t, i) =>
         t.role === "student" ? (
-          <StudentBubble key={i} text={t.content} />
+          <StudentBubble key={i} index={i} text={t.content} />
         ) : (
-          <div key={i} aria-label="Lumen's answer" className="advisor-turn flex gap-3.5">
+          <div key={i} data-turn={i} aria-label="Lumen's answer" className="advisor-turn flex scroll-mt-24 gap-3.5">
             <Mark />
             <div className="min-w-0 flex-1 pt-1">
               <AnswerBody turn={t} />

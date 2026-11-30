@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import logging
 import os
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 
 from recommendations import config
@@ -41,6 +44,16 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Lumen Recommendations Service", version="0.2.0", lifespan=lifespan)
+
+
+@app.exception_handler(RequestValidationError)
+async def _invalid_request(request: Request, exc: RequestValidationError):
+    """A 422 as FastAPI answers it, but with the failing fields logged: where and what kind of
+    error, never the values (they can hold a student's plan or question)."""
+    found = exc.errors()[:8]
+    where = "; ".join(f"{'.'.join(str(p) for p in e['loc'])} ({e['type']})" for e in found)
+    logging.getLogger("uvicorn.error").warning("422 on %s: %s", request.url.path, where)
+    return await request_validation_exception_handler(request, exc)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=os.environ.get("LUMEN_CORS_ORIGINS", "http://localhost:3000").split(","),
