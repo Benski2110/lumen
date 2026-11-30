@@ -20,6 +20,7 @@ import SpotlightCard from "@/components/reactbits/SpotlightCard";
 import { getDegrees, type Plan } from "@/lib/audit";
 import { useAuth } from "@/lib/auth";
 import { chat, type ChatMessage, type ChatResult } from "@/lib/recommendations";
+import { sourceUrl } from "@/lib/sources";
 import { useStudentPlan } from "@/lib/useStudentPlan";
 import { shareConcern, UsersError } from "@/lib/users";
 import { Button } from "@/components/ui/Button";
@@ -76,6 +77,13 @@ const DocIcon = () => (
   <svg aria-hidden viewBox="0 0 16 16" className="size-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
     <path d="M4 1.75h5.5L12.5 4.75v9.5h-8.5z" />
     <path d="M9.25 1.75v3.25h3.25" />
+  </svg>
+);
+
+const ExternalIcon = () => (
+  <svg aria-hidden viewBox="0 0 16 16" className="size-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M6.5 3.5h-3v9h9v-3" />
+    <path d="M9 2.75h4.25V7M13.25 2.75 7.5 8.5" />
   </svg>
 );
 
@@ -136,15 +144,33 @@ function Sources({ sources }: { sources: ChatResult["sources"] }) {
   return (
     <div className="mt-3 flex flex-wrap items-center gap-1.5">
       <span className="mr-0.5 text-[12px] text-mute">Sources</span>
-      {sources.map((s) => (
-        <span
-          key={`${s.document}|${s.code}|${s.title}|${s.page}`}
-          className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-1 text-[12px] text-mute"
-        >
-          <DocIcon />
-          {sourceLabel(s)}
-        </span>
-      ))}
+      {sources.map((s) => {
+        const key = `${s.document}|${s.code}|${s.title}|${s.page}`;
+        const url = sourceUrl(s);
+        const chip = "inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-1 text-[12px] text-mute";
+        if (!url) {
+          return (
+            <span key={key} className={chip}>
+              <DocIcon />
+              {sourceLabel(s)}
+            </span>
+          );
+        }
+        return (
+          <a
+            key={key}
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${sourceLabel(s)} (opens the PDF in a new tab)`}
+            className={`${chip} transition-[background-color,border-color,color,transform] duration-150 hover:border-ink/40 hover:bg-paper hover:text-ink active:scale-[0.97]`}
+          >
+            <DocIcon />
+            {sourceLabel(s)}
+            <ExternalIcon />
+          </a>
+        );
+      })}
     </div>
   );
 }
