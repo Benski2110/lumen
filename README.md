@@ -1,6 +1,6 @@
 # Lumen
 
-AI-assisted degree planning for Al Akhawayn University (AUI) peer mentors (CLE), their students
+Degree planning for Al Akhawayn University (AUI) peer mentors (CLE), their students
 and AUI advisors. Capstone project, Fall 2026.
 
 **Programs**, each in two catalog editions (2023-2025 and 2025-2026): the B.Sc. in Computer Science
