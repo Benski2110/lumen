@@ -353,3 +353,26 @@ def test_a_provisional_edition_is_not_read_but_its_plans_are_answered_from_the_n
     assert library.edition_of("2026-2027") == library.newest
     assert library.edition_of("2023-2025") == "2023-2025"
     assert library.edition_of(None) == library.editions[0]
+
+
+def test_a_plan_with_intersessions_is_read_and_named_plainly(parts):
+    plan = {
+        **PLAN,
+        "terms": [
+            {"term": "winter", "year": 2027, "courses": ["CSC3351"]},
+            {"term": "summer_start", "year": 2027, "courses": ["CSC3374"]},
+            {"term": "summer_end", "year": 2027, "courses": []},
+            *PLAN["terms"],
+        ],
+    }
+    llm = FakeLLM("ok")
+    res = ask(
+        parts, llm, FakeAudit([], check=CHECK), ("student", "Tell me about CSC3351"), plan=plan
+    )
+    system, _ = llm.chats[0]
+    assert res.plan_checked
+    assert "Planned Winter 2027 (3 SCH): CSC3351" in system
+    assert "Planned Early summer 2027 (3 SCH): CSC3374" in system
+    # The order is the calendar's: winter and early summer are read before the spring that follows.
+    assert system.index("Planned Winter 2027") < system.index("Planned Spring 2027")
+    assert system.index("Planned Spring 2027") < system.index("Planned Early summer 2027")

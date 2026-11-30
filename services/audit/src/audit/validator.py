@@ -8,7 +8,7 @@ Info notes are preferences only (fewer than three core courses in a semester).
 
 from __future__ import annotations
 
-from audit.catalog import TERMS, Catalog, Degree, Group, degree_groups
+from audit.catalog import INTERSESSIONS, TERM_ORDER, Catalog, Degree, Group, degree_groups
 from audit.requirements import (
     PASSING_GRADE,
     StudentContext,
@@ -40,7 +40,7 @@ def core_courses(catalog: Catalog, groups: list[Group]) -> frozenset[str]:
 
 
 def _term_key(t: PlannedTerm) -> tuple[int, int]:
-    return (t.year, TERMS.index(t.term))
+    return (t.year, TERM_ORDER.index(t.term))
 
 
 def _better(new: str | None, old: str | None) -> bool:
@@ -173,7 +173,7 @@ def validate_plan(catalog: Catalog, plan: Plan) -> ValidationResult:
                     code,
                     term.label,
                 )
-            if term.term not in course.offered:
+            if term.term not in course.offered and term.term not in INTERSESSIONS:
                 flag(
                     "NOT_OFFERED",
                     "warning",
@@ -223,9 +223,18 @@ def validate_plan(catalog: Catalog, plan: Plan) -> ValidationResult:
                 term=term.label,
             )
 
+        if term.term in INTERSESSIONS and len(term.courses) > 1:
+            flag(
+                "INTERSESSION_ONE_COURSE",
+                "error",
+                f"{term.label} is an intersession: only one course can be taken in it "
+                "(catalog p. 96).",
+                term=term.label,
+            )
+
         core_here = sum(1 for c in term.courses if c in core)
         wanted = degree.core_per_term
-        if term.term != "summer" and term.courses and core_here < wanted:
+        if term.term not in ("summer", *INTERSESSIONS) and term.courses and core_here < wanted:
             flag(
                 "FEW_CORE_COURSES",
                 "info",
@@ -274,11 +283,12 @@ def _check_capstone(degree: Degree, plan: Plan, flag) -> None:
     if not degree.capstone:
         return
     for term in plan.terms:
-        if term.term == "summer" and degree.capstone in term.courses:
+        if term.term not in ("fall", "spring") and degree.capstone in term.courses:
             flag(
                 "CAPSTONE_IN_SUMMER",
                 "error",
-                f"{degree.capstone} is only taken in a fall or spring semester, not in a summer.",
+                f"{degree.capstone} is only taken in a fall or spring semester, not in a summer "
+                "or an intersession.",
                 degree.capstone,
                 term.label,
             )

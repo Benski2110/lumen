@@ -11,7 +11,13 @@ import yaml
 from audit import requirements
 from audit.requirements import Requirement
 
-TERMS = ("spring", "summer", "fall")
+TERMS = ("spring", "summer", "fall")  # the regular semesters: what a course is "offered" in
+# Intersessions (catalog p. 96): ten-day sessions, one course each, for students in good academic
+# standing. The calendar has three: January (winter) and both ends of the summer.
+INTERSESSIONS = ("winter", "summer_start", "summer_end")
+# Every term in time order within a calendar year: winter (January), spring, the early-summer
+# intersession (late May), summer, the late-summer one (late August), fall.
+TERM_ORDER = ("winter", "spring", "summer_start", "summer", "summer_end", "fall")
 
 
 class CatalogError(ValueError):

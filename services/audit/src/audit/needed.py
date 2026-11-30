@@ -6,21 +6,25 @@ that would satisfy it, each marked ready or not for a chosen semester.
 
 from __future__ import annotations
 
-from audit.catalog import TERMS, Catalog, Course, Group, degree_groups
+from audit.catalog import INTERSESSIONS, TERM_ORDER, TERMS, Catalog, Course, Group, degree_groups
 from audit.requirements import PASSING_GRADE, StudentContext, earns_credit, meets_grade, unmet
-from audit.schemas import NeededCourse, NeededGroup, NeededResult, Plan, TermRef
+from audit.schemas import NeededCourse, NeededGroup, NeededResult, Plan, TermRef, term_label
 from audit.validator import validate_plan
 
 
 def _key(term: TermRef) -> tuple[int, int]:
-    return term.year, TERMS.index(term.term)
+    return term.year, TERM_ORDER.index(term.term)
 
 
 def _after(term: TermRef) -> TermRef:
-    i = TERMS.index(term.term) + 1
-    if i == len(TERMS):
-        return TermRef(term=TERMS[0], year=term.year + 1)
-    return TermRef(term=TERMS[i], year=term.year)
+    """The next regular semester: an intersession is skipped."""
+    year, i = term.year, TERM_ORDER.index(term.term)
+    while True:
+        i += 1
+        if i == len(TERM_ORDER):
+            i, year = 0, year + 1
+        if TERM_ORDER[i] in TERMS:
+            return TermRef(term=TERM_ORDER[i], year=year)
 
 
 def _passes(grade: str | None) -> bool:
@@ -39,7 +43,7 @@ def needed_courses(catalog: Catalog, plan: Plan, term: TermRef | None = None) ->
     if spec:
         groups.update({g.id: g for g in spec.groups})
 
-    terms = sorted(plan.terms, key=lambda t: (t.year, TERMS.index(t.term)))
+    terms = sorted(plan.terms, key=lambda t: (t.year, TERM_ORDER.index(t.term)))
     if term is None:
         term = _after(TermRef(term=terms[-1].term, year=terms[-1].year)) if terms else None
     if term is None:
@@ -65,7 +69,7 @@ def needed_courses(catalog: Catalog, plan: Plan, term: TermRef | None = None) ->
             credits += course.credits
     current: frozenset[str] = frozenset()
     for t in terms:
-        if (t.year, TERMS.index(t.term)) >= _key(term):
+        if (t.year, TERM_ORDER.index(t.term)) >= _key(term):
             if (t.year, t.term) == (term.year, term.term):
                 current = frozenset(t.courses)
             continue
@@ -90,7 +94,10 @@ def needed_courses(catalog: Catalog, plan: Plan, term: TermRef | None = None) ->
 
     def option(course: Course) -> NeededCourse:
         blockers = unmet(course.prereq, ctx) if course.prereq else []
-        if term.term not in course.offered:
+        if term.term in INTERSESSIONS:
+            if current - {course.code}:
+                blockers.append("an intersession takes only one course")
+        elif term.term not in course.offered:
             blockers.append(f"not offered in {term.term}")
         return NeededCourse(
             code=course.code,
@@ -139,5 +146,5 @@ def needed_courses(catalog: Catalog, plan: Plan, term: TermRef | None = None) ->
             )
         )
 
-    label = f"{term.term.capitalize()} {term.year}"
+    label = term_label(term.term, term.year)
     return NeededResult(term=label, groups=result)

@@ -9,7 +9,23 @@ from pydantic import BaseModel, Field, StringConstraints, field_validator
 
 from recommendations.guard import clean_text
 
-Term = Literal["spring", "summer", "fall"]
+Term = Literal["spring", "summer", "fall", "winter", "summer_start", "summer_end"]
+# Intersessions (winter, both ends of the summer) have their own names and sit in time between
+# the semesters; kept in step with the audit service's terms.
+TERM_ORDER = ("winter", "spring", "summer_start", "summer", "summer_end", "fall")
+TERM_NAMES = {
+    "spring": "Spring",
+    "summer": "Summer",
+    "fall": "Fall",
+    "winter": "Winter",
+    "summer_start": "Early summer",
+    "summer_end": "Late summer",
+}
+
+
+def term_label(term: str, year: int) -> str:
+    return f"{TERM_NAMES[term]} {year}"
+
 
 # Everything of the plan that reaches the model's prompt is a short code, never free text, so a
 # field cannot carry an instruction (A67): a course code, a grade, a program or specialization

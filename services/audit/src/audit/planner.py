@@ -31,7 +31,16 @@ from dataclasses import dataclass, field, replace
 
 from ortools.sat.python import cp_model
 
-from audit.catalog import TERMS, Catalog, Course, Degree, Group, degree_groups
+from audit.catalog import (
+    INTERSESSIONS,
+    TERM_ORDER,
+    TERMS,
+    Catalog,
+    Course,
+    Degree,
+    Group,
+    degree_groups,
+)
 from audit.requirements import (
     PASSING_GRADE,
     AllOf,
@@ -44,8 +53,12 @@ from audit.requirements import (
     earns_credit,
     meets_grade,
 )
-from audit.schemas import Plan, PlanChange, PlannedTerm, PlanResult
+from audit.schemas import CompletedCourse, Plan, PlanChange, PlannedTerm, PlanResult
 from audit.validator import core_courses, validate_plan
+
+# The grade an intersession course counts as while the solver plans around it (a planned course is
+# assumed passed, as in the validator).
+STAND_IN_GRADE = "A"
 
 # Objective weights. Each tier should outweigh any realistic sum of the tiers below.
 # Repair tier: a change to the student's plan outweighs every quality concern below,
@@ -89,6 +102,7 @@ class PlanOptions:
     require: frozenset[str] = frozenset()  # courses that must be planned
     pin: dict[str, Slot] = field(default_factory=dict)  # course -> exact term
     after: dict[str, Slot] = field(default_factory=dict)  # course -> strictly later than
+    before: dict[str, Slot] = field(default_factory=dict)  # course -> this term or earlier
     # Planned courses the repair may drop at no cost (e.g. ones only the old
     # specialization needed); kept ones still cost a move if they change term.
     release: frozenset[str] = frozenset()
@@ -134,8 +148,80 @@ def solve_plan(catalog: Catalog, plan: Plan, options: PlanOptions | None = None)
     """Return a complete plan that keeps as much of `plan.terms` as possible.
 
     With no terms this generates a plan from scratch; with terms it repairs them.
+
+    The solver plans fall, spring and summer only. A course the student put in an intersession
+    stays exactly there: while solving it counts as already taken (for prerequisites,
+    requirements and credits), and it is put back in its intersession in the answer.
     """
-    return _Planner(catalog, plan, options or PlanOptions()).solve()
+    options = options or PlanOptions()
+    kept = [t for t in plan.terms if t.term in INTERSESSIONS and t.courses]
+    if not kept:
+        return _Planner(catalog, plan, options).solve()
+    standins = [
+        CompletedCourse(course=c, grade=STAND_IN_GRADE)
+        for t in kept
+        for c in t.courses
+        if c in catalog.courses
+    ]
+    regular = plan.model_copy(
+        update={
+            "terms": [t for t in plan.terms if t.term not in INTERSESSIONS],
+            "completed": [*plan.completed, *standins],
+        }
+    )
+    options = _around_intersessions(catalog, plan, kept, options)
+    result = _Planner(catalog, regular, options).solve()
+    if result.plan is None:
+        return result
+    answer = result.plan.model_copy(
+        update={
+            "terms": sorted(
+                [*result.plan.terms, *kept], key=lambda t: (t.year, TERM_ORDER.index(t.term))
+            ),
+            "completed": [c for c in result.plan.completed if c not in standins],
+        }
+    )
+    return result.model_copy(update={"plan": answer, "validation": validate_plan(catalog, answer)})
+
+
+def _around_intersessions(
+    catalog: Catalog, plan: Plan, kept: list[PlannedTerm], options: PlanOptions
+) -> PlanOptions:
+    """Keep the planning order around intersession courses: what needs one comes after the last
+    regular semester before it, and what it needs comes by then."""
+    done = {c.course for c in plan.completed}
+    after, before = dict(options.after), dict(options.before)
+    for t in kept:
+        mark = (t.year, TERM_ORDER.index(t.term))
+        anchor = max(
+            (
+                (t.year - (1 if i > mark[1] else 0), r)
+                for r in TERMS
+                for i in [TERM_ORDER.index(r)]
+                if (t.year - (1 if i > mark[1] else 0), i) <= mark
+            ),
+            key=lambda s: (s[0], TERM_ORDER.index(s[1])),
+        )
+        slot = (anchor[0], anchor[1])
+        for c in t.courses:
+            if c not in catalog.courses:
+                continue
+            for code, course in catalog.courses.items():
+                if course.prereq and c in {r.code for r in course_refs(course.prereq)}:
+                    old = after.get(code)
+                    if old is None or (old[0], TERMS.index(old[1])) < (
+                        slot[0],
+                        TERMS.index(slot[1]),
+                    ):
+                        after[code] = slot
+            prereq = catalog.courses[c].prereq
+            for p in {r.code for r in course_refs(prereq)} if prereq else ():
+                if p in done or p not in catalog.courses:
+                    continue
+                old = before.get(p)
+                if old is None or (old[0], TERMS.index(old[1])) > (slot[0], TERMS.index(slot[1])):
+                    before[p] = slot
+    return replace(options, after=after, before=before)
 
 
 class _Planner:
@@ -177,7 +263,13 @@ class _Planner:
             and (c.startswith(degree.major_prefixes) or (k.placeholder and c.startswith(SPEC_SLOT)))
         )
 
-        for code in [*options.forbid, *options.require, *options.pin, *options.after]:
+        for code in [
+            *options.forbid,
+            *options.require,
+            *options.pin,
+            *options.after,
+            *options.before,
+        ]:
             if code not in catalog.courses:
                 raise PlannerError(f"{code} is not in the catalog.")
 
@@ -362,6 +454,7 @@ class _Planner:
             course = self.catalog.courses[code]
             pin = self.index[self.opt.pin[code]] if code in self.opt.pin else None
             after = self.opt.after.get(code)
+            before = self.opt.before.get(code)
             vs = []
             for t, (year, term) in enumerate(self.slots):
                 if term not in course.offered or (pin is not None and t != pin):
@@ -371,6 +464,8 @@ class _Planner:
                 if code == self.degree.capstone and term == "summer":
                     continue  # the capstone needs a full semester (A14)
                 if after and (year, TERMS.index(term)) <= (after[0], TERMS.index(after[1])):
+                    continue
+                if before and (year, TERMS.index(term)) > (before[0], TERMS.index(before[1])):
                     continue
                 v = self.m.NewBoolVar(f"x[{code},{t}]")
                 self.x[code, t] = v

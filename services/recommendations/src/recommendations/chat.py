@@ -31,7 +31,15 @@ from recommendations.corpus import Chunk, Library, Semester, when
 from recommendations.embeddings import Embedder
 from recommendations.guard import fence, looks_like_injection, neutralize, safe_reply
 from recommendations.llm import LLM, LLMUnavailable
-from recommendations.schemas import ChatRequest, ChatResponse, ChatSource, Plan, PlannedTerm
+from recommendations.schemas import (
+    TERM_ORDER,
+    ChatRequest,
+    ChatResponse,
+    ChatSource,
+    Plan,
+    PlannedTerm,
+    term_label,
+)
 from recommendations.store import Hit, VectorStore
 
 log = logging.getLogger("recommendations.chat")
@@ -44,7 +52,8 @@ PASSAGES = 8  # passages given as context, besides the named courses
 PER_KIND = {"course": 4, "program": 2, "rule": 3, "calendar": 1, "handbook": 5}
 # characters; calendars go in whole
 EXCERPT = {"course": 400, "program": 900, "rule": 1100, "handbook": 1100}
-TERMS = ("spring", "summer", "fall")
+TERMS = TERM_ORDER
+REGULAR = ("spring", "summer", "fall")
 AHEAD = 30  # days of upcoming calendar dates listed with today
 
 SYSTEM = (
@@ -97,7 +106,7 @@ def _sort_key(t) -> tuple[int, int]:
 
 
 def _label(t) -> str:
-    return f"{t.term.capitalize()} {t.year}"
+    return term_label(t.term, t.year)
 
 
 def plan_facts(plan: Plan, check: dict | None, library: Library | None = None) -> str:
@@ -214,7 +223,8 @@ def course_facts(code: str, plan: Plan | None, audit: Audit, edition: str) -> li
     if code in done:
         facts.append(f"The student completed {code} with grade {done[code]}.")
         return facts
-    terms = sorted(plan.terms, key=_sort_key)
+    # Regular semesters only: an intersession takes one course and a good academic standing.
+    terms = sorted((t for t in plan.terms if t.term in REGULAR), key=_sort_key)
     planned = next((t for t in terms if code in t.courses), None)
     facts.append(
         f"{code} is planned in {_label(planned)}." if planned else f"{code} is not in the plan."

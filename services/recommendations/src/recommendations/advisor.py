@@ -34,6 +34,7 @@ from recommendations.schemas import (
     PlannedTerm,
     Recommendation,
     Source,
+    term_label,
 )
 from recommendations.store import Hit, VectorStore
 
@@ -145,7 +146,7 @@ class Advisor:
 
     def advise(self, req: AdviseRequest) -> AdviseResponse:
         term = req.term
-        label = f"{term.term.capitalize()} {term.year}"
+        label = term_label(term.term, term.year)
         candidates = {c.code: c for c in self.audit.needed(req.plan, term)}
         ready = {code for code, c in candidates.items() if c.ready}
         if not ready:

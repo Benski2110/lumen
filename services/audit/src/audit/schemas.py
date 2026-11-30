@@ -6,7 +6,22 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
-Term = Literal["spring", "summer", "fall"]
+Term = Literal["spring", "summer", "fall", "winter", "summer_start", "summer_end"]
+# How a term reads in a label ("Fall 2026", "Early summer 2027"); the last three are intersessions.
+TERM_NAMES = {
+    "spring": "Spring",
+    "summer": "Summer",
+    "fall": "Fall",
+    "winter": "Winter",
+    "summer_start": "Early summer",
+    "summer_end": "Late summer",
+}
+
+
+def term_label(term: str, year: int) -> str:
+    return f"{TERM_NAMES[term]} {year}"
+
+
 Severity = Literal["error", "warning", "info"]
 
 
@@ -52,7 +67,7 @@ class PlannedTerm(BaseModel):
 
     @property
     def label(self) -> str:
-        return f"{self.term.capitalize()} {self.year}"
+        return term_label(self.term, self.year)
 
 
 class Plan(BaseModel):

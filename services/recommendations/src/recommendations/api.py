@@ -54,6 +54,8 @@ async def _invalid_request(request: Request, exc: RequestValidationError):
     where = "; ".join(f"{'.'.join(str(p) for p in e['loc'])} ({e['type']})" for e in found)
     logging.getLogger("uvicorn.error").warning("422 on %s: %s", request.url.path, where)
     return await request_validation_exception_handler(request, exc)
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=os.environ.get("LUMEN_CORS_ORIGINS", "http://localhost:3000").split(","),
