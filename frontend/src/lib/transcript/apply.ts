@@ -8,7 +8,7 @@
 import type { Plan, TermRef } from "@/lib/audit";
 import { exchangeKey, isExchange, placeExchange, slotsFor } from "@/lib/exchange";
 import { earnsCredit, needsRetake } from "@/lib/grades";
-import { addCourse, ensureTerm, isPlaceholder, termKey } from "@/lib/plan";
+import { addCourse, ensureTerm, isPlaceholder, termKey, termOrder } from "@/lib/plan";
 import type { ParsedTranscript, TranscriptCourse } from "./parse";
 
 export { SLOT_CODES, slotsFor } from "@/lib/exchange";
@@ -32,13 +32,12 @@ export const SL_COURSE = "SL1";
 // needed in a semester once an SL component is recorded.
 const CIVIC_COURSES = new Set(["SLP1101", "CIP2100"]);
 
-const SEASON = { spring: 0, summer: 1, fall: 2 } as const;
 
 // The earliest semester on the transcript: when the student started.
 export function firstTerm(parsed: ParsedTranscript): TermRef | null {
   const all = [...parsed.completed, ...parsed.inProgress].map((c) => c.term);
   if (all.length === 0) return null;
-  const when = (t: TermRef) => t.year * 10 + SEASON[t.term];
+  const when = termOrder;
   return all.reduce((a, b) => (when(b) < when(a) ? b : a));
 }
 
@@ -46,7 +45,7 @@ export function firstTerm(parsed: ParsedTranscript): TermRef | null {
 export function lastTerm(parsed: ParsedTranscript): TermRef | null {
   const all = [...parsed.completed, ...parsed.inProgress].map((c) => c.term);
   if (all.length === 0) return null;
-  const when = (t: TermRef) => t.year * 10 + SEASON[t.term];
+  const when = termOrder;
   return all.reduce((a, b) => (when(b) > when(a) ? b : a));
 }
 

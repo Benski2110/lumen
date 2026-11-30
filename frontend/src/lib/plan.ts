@@ -3,17 +3,49 @@
 import { earnsCredit } from "./grades";
 import type { CompletedEntry, EarlierAttempt, Plan, PlanChange, PlannedTerm, Term, TermRef } from "./audit";
 
-const ORDER: Term[] = ["spring", "summer", "fall"]; // within a calendar year
+// Every term in time order within a calendar year: winter (January), spring, the early-summer
+// intersession (late May), summer, the late-summer one (late August), fall.
+const ORDER: Term[] = ["winter", "spring", "summer_start", "summer", "summer_end", "fall"];
+
+// The three intersessions: one course each, and only in good academic standing (catalog p. 96).
+export const INTERSESSIONS: readonly Term[] = ["winter", "summer_start", "summer_end"];
+export const isIntersession = (t: Term) => INTERSESSIONS.includes(t);
+
+export const TERM_NAMES: Record<Term, string> = {
+  spring: "Spring",
+  summer: "Summer",
+  fall: "Fall",
+  winter: "Winter",
+  summer_start: "Early summer",
+  summer_end: "Late summer",
+};
+
+// What the column header says: the intersessions are named as such.
+export const TERM_TITLES: Record<Term, string> = {
+  ...TERM_NAMES,
+  winter: "Winter intersession",
+  summer_start: "Early-summer intersession",
+  summer_end: "Late-summer intersession",
+};
 
 export const termKey = (t: TermRef) => `${t.term}-${t.year}`;
 
-// Same format as the audit service's term labels ("Fall 2026"), used to match issues.
-export const termLabel = (t: TermRef) => `${t.term[0].toUpperCase()}${t.term.slice(1)} ${t.year}`;
+// Same format as the audit service's term labels ("Fall 2026", "Early summer 2027"), used to match issues.
+export const termLabel = (t: TermRef) => `${TERM_NAMES[t.term]} ${t.year}`;
 
+// The next regular semester after `t`: an intersession is skipped over.
 export function nextTerm(t: TermRef, allowSummer = true): TermRef {
-  if (t.term === "fall") return { term: "spring", year: t.year + 1 };
-  if (t.term === "spring" && allowSummer) return { term: "summer", year: t.year };
-  return { term: "fall", year: t.year };
+  switch (t.term) {
+    case "fall":
+      return { term: "spring", year: t.year + 1 };
+    case "winter":
+      return { term: "spring", year: t.year };
+    case "spring":
+    case "summer_start":
+      return { term: allowSummer ? "summer" : "fall", year: t.year };
+    default: // summer, summer_end
+      return { term: "fall", year: t.year };
+  }
 }
 
 export const isPlaceholder = (code: string) => /^(MINOR|FREE|SPEC|LANG)\d+$/.test(code);
@@ -53,13 +85,17 @@ export function termCredits(term: PlannedTerm, credits: (code: string) => number
   return term.courses.reduce((sum, c) => sum + credits(c), 0);
 }
 
-// "Fall 2026" -> { term: "fall", year: 2026 }
+// "Fall 2026" -> { term: "fall", year: 2026 }; "Early summer 2027" too, and the raw "summer_start 2027".
 export function parseLabel(label: string): TermRef {
-  const [term, year] = label.split(" ");
-  return { term: term.toLowerCase() as Term, year: Number(year) };
+  const at = label.lastIndexOf(" ");
+  const name = label.slice(0, at).toLowerCase();
+  const term = ORDER.find((t) => t === name || TERM_NAMES[t].toLowerCase() === name) ?? (name as Term);
+  return { term, year: Number(label.slice(at + 1)) };
 }
 
-const order = (t: TermRef) => t.year * 10 + ORDER.indexOf(t.term);
+// A semester's place in time (calendar year, then its position within the year).
+export const termOrder = (t: TermRef) => t.year * 10 + ORDER.indexOf(t.term);
+const order = termOrder;
 
 // The semester under way (or the next one to start): fall from August, summer in June and
 // July, spring from January to May.
@@ -72,6 +108,24 @@ export function currentTerm(now: Date = new Date()): TermRef {
 }
 
 export const compareTerms = (a: TermRef, b: TermRef) => order(a) - order(b);
+
+// The intersessions a plan could still add: those after its first semester and before the regular
+// semester that follows its last (`refs`: every semester it shows, taken or planned).
+export function availableIntersessions(refs: TermRef[]): TermRef[] {
+  if (refs.length === 0) return [];
+  const sorted = [...refs].sort(compareTerms);
+  const first = sorted[0];
+  const limit = nextTerm(sorted[sorted.length - 1]);
+  const out: TermRef[] = [];
+  for (let year = first.year; year <= limit.year; year++) {
+    for (const term of INTERSESSIONS) {
+      const ref = { term, year };
+      if (compareTerms(ref, first) <= 0 || compareTerms(ref, limit) >= 0) continue;
+      if (!refs.some((r) => termKey(r) === termKey(ref))) out.push(ref);
+    }
+  }
+  return out.sort(compareTerms);
+}
 
 // An attempt a later repeat replaced, with the attempt that now counts (if it is known).
 export interface EarlierEntry extends EarlierAttempt {

@@ -1,6 +1,6 @@
 // Degree plans sent to the mentor: who sends one, and what changed since it was sent.
 
-import type { Plan, ValidationResult } from "./audit";
+import type { Plan, Term, ValidationResult } from "./audit";
 import { termKey, termLabel } from "./plan";
 import type { PlanReview } from "./users";
 
@@ -11,7 +11,7 @@ export const needsReview = (earnedCredits: number) => earnedCredits < SOPHOMORE_
 
 const labelOf = (key: string) => {
   const [term, year] = key.split("-");
-  return termLabel({ term: term as "fall" | "spring" | "summer", year: Number(year) });
+  return termLabel({ term: term as Term, year: Number(year) });
 };
 
 // Where each course sits: the semester it is planned in, or "taken" for completed courses.

@@ -34,6 +34,11 @@ describe("nextSemester", () => {
     expect(nextSemester({ program: "BSCSC", terms: [] })).toBeNull();
   });
 
+  it("never takes an intersession as the semester to register for", () => {
+    const withWinter = { ...plan, terms: [{ term: "winter" as const, year: 2026, courses: ["ENG1301"] }, ...plan.terms] };
+    expect(nextSemester(withWinter, new Date("2026-01-05"))?.term).toBe("fall");
+  });
+
   it("skips the semester under way when a later one is planned", () => {
     const underway = new Date("2026-11-10"); // Fall 2026 is current
     expect(nextSemester(plan, underway)).toEqual({ term: "spring", year: 2027, courses: ["CSC2302"] });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Course, Plan, PlannedTerm, Term } from "./audit";
-import { isLab, loadAdvice } from "./standing";
+import { intersessionEligibility, intersessionIssues, isLab, loadAdvice, withIntersessionStanding } from "./standing";
 
 const course = (code: string, credits: number): [string, Course] => [
   code,
@@ -114,5 +114,57 @@ describe("loadAdvice", () => {
 
   it("gives no limit without a semester to review", () => {
     expect(advise(taken([["spring", 2026, "B"]]), null)).toMatchObject({ limit: null, planned: null, warnings: [] });
+  });
+});
+
+describe("intersessions (catalog p. 96): good academic standing", () => {
+  const winter = (courses: string[]): PlannedTerm => ({ term: "winter", year: 2027, courses });
+  const planWith = (base: Plan, ...terms: PlannedTerm[]): Plan => ({ ...base, terms });
+  const issues = (plan: Plan, earned = 60) => intersessionIssues(plan, withTaken(plan), earned);
+
+  it("asks nothing of a student in good standing, or with no grades yet", () => {
+    const good = planWith(taken([["fall", 2025, "B"]]), winter(["HIS1301"]));
+    expect(issues(good)).toEqual([]);
+    expect(issues(planWith({ program: "BBA", terms: [] }, winter(["HIS1301"])))).toEqual([]);
+    expect(intersessionEligibility(good, withTaken(good), 60).level).toBe("ok");
+  });
+
+  it("does not look at a plan with no intersession course", () => {
+    const poor = planWith(taken([["fall", 2025, "D"], ["spring", 2026, "D"]]), { term: "winter", year: 2027, courses: [] });
+    expect(issues(poor)).toEqual([]);
+  });
+
+  it("asks for approval on a first probation (a semester under 2.00)", () => {
+    const probation = planWith(taken([["fall", 2025, "B"], ["spring", 2026, "C-"]]), winter(["HIS1301"]));
+    const found = issues(probation);
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatchObject({ code: "INTERSESSION_STANDING", severity: "warning", course: "HIS1301", term: "Winter 2027" });
+    expect(found[0].message).toContain("needs approval");
+  });
+
+  it("refuses continuous probation and the Freshman Committee's At Risk List", () => {
+    const continuous = planWith(taken([["fall", 2024, "B"], ["spring", 2025, "D"], ["fall", 2025, "D"]]), winter(["HIS1301"]));
+    expect(issues(continuous)[0]).toMatchObject({ severity: "error" });
+    const atRisk = planWith(taken([["fall", 2025, "D"]]), winter(["HIS1301"]));
+    expect(issues(atRisk, 12)[0]).toMatchObject({ severity: "error" });
+  });
+
+  it("does not let a good summer or intersession lift a bad standing (pp. 96, 109)", () => {
+    const base = taken([["fall", 2024, "B"], ["spring", 2025, "D"], ["fall", 2025, "D"]]);
+    const lifted: Plan = {
+      ...base,
+      completed: [...(base.completed ?? []), ...[0, 1, 2, 3].map((i) => ({ course: `S${i}`, grade: "A", term: "summer" as Term, year: 2026 }))],
+    };
+    const plan = planWith(lifted, winter(["HIS1301"]));
+    expect(issues(plan)[0]).toMatchObject({ severity: "error" });
+  });
+
+  it("adds the issue to the audit's answer and fails a plan that is not eligible", () => {
+    const plan = planWith(taken([["fall", 2024, "B"], ["spring", 2025, "D"], ["fall", 2025, "D"]]), winter(["HIS1301"]));
+    const audit = { valid: true, issues: [], total_credits: 0, earned_credits: 60, requirements: [] };
+    const checked = withIntersessionStanding(audit, plan, withTaken(plan));
+    expect(checked.valid).toBe(false);
+    expect(checked.issues.map((i) => i.code)).toEqual(["INTERSESSION_STANDING"]);
+    expect(withIntersessionStanding(audit, { program: "BBA", terms: [] }, catalog)).toBe(audit);
   });
 });

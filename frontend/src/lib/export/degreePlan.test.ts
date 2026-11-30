@@ -127,3 +127,25 @@ describe("exportBlocker", () => {
     expect(exportBlocker({ ...result, total_credits: 130 }, 134)).toBe("4 credits short of 134");
   });
 });
+
+describe("intersessions on the sheet", () => {
+  it("lists a winter course with the spring and a summer intersession course with the summer, named", () => {
+    const plan: Plan = {
+      program: "BSCSC",
+      terms: [
+        { term: "fall", year: 2026, courses: ["CSC1401"] },
+        { term: "winter", year: 2027, courses: ["ENG1301"] },
+        { term: "spring", year: 2027, courses: ["CSC2302"] },
+        { term: "summer_start", year: 2027, courses: ["MTH1303"] },
+      ],
+    };
+    const sheet = buildSheet({ plan, result, degree, catalog, name: "Invented Student" });
+    const cells = sheet.years[0].semesters;
+    expect(cells[0]?.rows.map((r) => r.code)).toEqual(["CSC1401"]);
+    expect(cells[1]?.rows.map((r) => [r.code, r.title])).toEqual([
+      ["ENG1301", "English Composition (winter intersession)"],
+      ["CSC2302", "Data Structures"],
+    ]);
+    expect(cells[2]?.rows.map((r) => [r.code, r.title])).toEqual([["MTH1303", "Calculus I (early-summer intersession)"]]);
+  });
+});

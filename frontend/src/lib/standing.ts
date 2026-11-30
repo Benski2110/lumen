@@ -4,9 +4,9 @@
 // GPA, as the probation table does; the sixth course follows the cumulative GPA. GPAs are compared
 // as the transcript prints them (two decimals). Advice only: nothing here blocks an answer.
 
-import type { Course, Plan, PlannedTerm, TermRef } from "./audit";
+import type { Course, Issue, Plan, PlannedTerm, TermRef, ValidationResult } from "./audit";
 import { cumulative, gpaOf, roundGpa, semesterGpas } from "./gpa";
-import { compareTerms, parseLabel, termLabel } from "./plan";
+import { compareTerms, isIntersession, parseLabel, termLabel } from "./plan";
 
 type Catalog = ReadonlyMap<string, Course>;
 
@@ -43,14 +43,15 @@ export interface LoadAdvice {
 // the ones with a lab (user's choice, A74).
 export const isLab = (code: string, catalog: Catalog) => /^(CSC|PHY|CHE|BIO)\d/.test(code) && catalog.get(code)?.credits === 4;
 
-// Graded fall and spring semesters, latest first.
+// Graded fall and spring semesters, latest first. A summer session or an intersession never counts
+// toward standing (pp. 96, 109).
 function regularSemesters(plan: Plan, catalog: Catalog): { semester: TermRef; gpa: number }[] {
   return [...semesterGpas(plan, catalog)]
     .map(([key, gpa]) => {
       const [term, year] = key.split("-");
       return { semester: parseLabel(`${term} ${year}`), gpa };
     })
-    .filter((s): s is { semester: TermRef; gpa: number } => s.gpa !== null && s.semester.term !== "summer")
+    .filter((s): s is { semester: TermRef; gpa: number } => s.gpa !== null && (s.semester.term === "fall" || s.semester.term === "spring"))
     .map((s) => ({ ...s, gpa: roundGpa(s.gpa) }))
     .sort((a, b) => compareTerms(b.semester, a.semester));
 }
@@ -155,4 +156,56 @@ export function loadAdvice(plan: Plan, catalog: Catalog, semester: PlannedTerm |
   }
 
   return { cgpa, last, standing, limit, planned, warnings, notes };
+}
+
+// ---------- intersessions (catalog p. 96) ----------
+
+export type IntersessionLevel = "ok" | "approval" | "blocked";
+
+// Whether the student may take an intersession now: only in good academic standing. A student on
+// first probation may be allowed on an exceptional basis, with approval; continuous probation, an
+// unsatisfactory standing and the Freshman Committee's At Risk List are not eligible. Standing is
+// read from the grades so far (planned grades are not known), as the advisor's card does.
+export function intersessionEligibility(
+  plan: Plan,
+  catalog: Catalog,
+  earned: number | null,
+): { level: IntersessionLevel; standing: Standing; message: string | null } {
+  const standing = standingOf(regularSemesters(plan, catalog), earned);
+  if (standing === "good" || standing === "none") return { level: "ok", standing, message: null };
+  if (standing === "probation") {
+    return {
+      level: "approval",
+      standing,
+      message: "On academic probation: an intersession needs approval, and only good academic standing qualifies (catalog p. 96).",
+    };
+  }
+  return {
+    level: "blocked",
+    standing,
+    message: `${STANDING_LABEL[standing]}: not eligible for an intersession, which is open only to students in good academic standing (catalog p. 96).`,
+  };
+}
+
+// One issue for each planned intersession that has a course while the student is not in good
+// standing, shaped like the audit's issues so the planner shows them on the course.
+export function intersessionIssues(plan: Plan, catalog: Catalog, earned: number | null): Issue[] {
+  const used = plan.terms.filter((t) => isIntersession(t.term) && t.courses.length > 0);
+  if (used.length === 0) return [];
+  const { level, message } = intersessionEligibility(plan, catalog, earned);
+  if (level === "ok" || !message) return [];
+  return used.map((t) => ({
+    code: "INTERSESSION_STANDING",
+    severity: level === "blocked" ? "error" : "warning",
+    message,
+    course: t.courses[0],
+    term: termLabel(t),
+  }));
+}
+
+// The audit's answer plus the standing check, which the audit cannot make (it does not compute GPA).
+export function withIntersessionStanding(result: ValidationResult, plan: Plan, catalog: Catalog): ValidationResult {
+  const extra = intersessionIssues(plan, catalog, result.earned_credits);
+  if (extra.length === 0) return result;
+  return { ...result, issues: [...result.issues, ...extra], valid: result.valid && !extra.some((i) => i.severity === "error") };
 }

@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { areaTag, inCategory } from "@/lib/areas";
 import type { Course, Issue, PlannedTerm } from "@/lib/audit";
-import { isPlaceholder, termCredits, termKey, termLabel } from "@/lib/plan";
+import { isIntersession, isPlaceholder, TERM_TITLES, termCredits, termKey, termLabel } from "@/lib/plan";
 
 interface Props {
   term: PlannedTerm;
@@ -28,6 +28,9 @@ export default function TermColumn(props: Props) {
   const { term, catalog, issues, onAdd, onRemove, onRemoveTerm } = props;
   const key = termKey(term);
   const label = termLabel(term);
+  // An intersession is a ten-day session with one course, for students in good academic standing.
+  const inter = isIntersession(term.term);
+  const heading = inter ? `${TERM_TITLES[term.term]} ${term.year}` : label;
   const { setNodeRef, isOver } = useDroppable({ id: key });
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -67,7 +70,7 @@ export default function TermColumn(props: Props) {
     >
       <header className="border-b border-line bg-paper px-4 pb-2.5 pt-3">
         <div className="flex items-center justify-between gap-2">
-        <h3 className="font-display text-base font-bold tracking-tight">{label}</h3>
+        <h3 className="font-display text-base font-bold tracking-tight">{heading}</h3>
         <div className="flex items-center gap-3">
           <span
             className={`text-xs tabular-nums ${loadIssue ? "font-semibold text-warn" : "text-mute"}`}
@@ -85,7 +88,7 @@ export default function TermColumn(props: Props) {
           </button>
         </div>
         </div>
-        <div className="relative mt-2.5 h-1 bg-line" aria-hidden>
+        {!inter && <div className="relative mt-2.5 h-1 bg-line" aria-hidden>
           <div className={`h-full transition-[width] duration-500 ${tone}`} style={{ width: `${Math.min(credits / (summer ? cap : 19), 1) * 100}%` }} />
           {!summer && (
             <>
@@ -93,10 +96,20 @@ export default function TermColumn(props: Props) {
               <span className="absolute -top-0.5 h-2 w-px bg-mute" style={{ left: `${(17 / 19) * 100}%` }} />
             </>
           )}
-        </div>
+        </div>}
       </header>
 
-      {loadIssue && <p className="border-b border-line bg-warn-soft px-4 py-2 text-xs text-warn">{loadIssue.message}</p>}
+      {inter && (
+        <p className="border-b border-line px-4 py-2 text-xs text-mute" data-note="INTERSESSION">
+          One course only, in good academic standing (catalog p. 96).
+        </p>
+      )}
+
+      {loadIssue && (
+        <p className={`border-b border-line px-4 py-2 text-xs ${loadIssue.severity === "error" ? "bg-danger-soft text-danger" : "bg-warn-soft text-warn"}`}>
+          {loadIssue.message}
+        </p>
+      )}
       {notes.map((i) => (
         <p key={i.code} className="border-b border-line px-4 py-2 text-xs text-mute" data-note={i.code}>
           {i.message}
@@ -184,14 +197,16 @@ export default function TermColumn(props: Props) {
           />
           {error && <p className="mt-1 text-xs text-danger">{error}</p>}
         </form>
-        <button
-          type="button"
-          className="shrink-0 text-xs font-bold underline decoration-2 underline-offset-4 disabled:opacity-50"
-          disabled={props.suggesting}
-          onClick={props.onSuggest}
-        >
-          {props.suggesting ? "Thinking…" : "Suggest courses →"}
-        </button>
+        {!inter && (
+          <button
+            type="button"
+            className="shrink-0 text-xs font-bold underline decoration-2 underline-offset-4 disabled:opacity-50"
+            disabled={props.suggesting}
+            onClick={props.onSuggest}
+          >
+            {props.suggesting ? "Thinking…" : "Suggest courses →"}
+          </button>
+        )}
       </div>
     </article>
   );

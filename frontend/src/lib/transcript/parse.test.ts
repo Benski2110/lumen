@@ -465,3 +465,77 @@ describe("exchange semesters (Transcript report)", () => {
     return { heading: "2022-2023 Academic Year : Fall Semester", rows };
   }
 });
+
+describe("intersessions (catalog p. 96)", () => {
+  const portal = (heading: string, rows: FixtureRow[]): FixtureTerm => ({ heading, rows });
+  const whenOf = (r: ReturnType<typeof parseTranscript>) =>
+    Object.fromEntries(r.completed.map((c) => [c.code, `${c.term.term} ${c.term.year}`]));
+
+  it("reads a winter intersession as its own term, in the second year of the academic year", () => {
+    const res = parseTranscript(
+      buildTranscript([
+        { heading: "2024-2025 Academic Year - Fall Semester", rows: [row("CSC", "1401", "B+", { credits: 4 }), row("ENG", "1301", "A-")] },
+        portal("2024-2025 Academic Year - Winter Intersession", [row("COM", "3399", "A+")]),
+        { heading: "2024-2025 Academic Year - Spring Semester", rows: [row("MTH", "1303", "C")] },
+      ]),
+    );
+    expect(res.warnings).toEqual([]); // no stray heading, no "rows add up to" warning
+    expect(whenOf(res)).toMatchObject({ CSC1401: "fall 2024", COM3399: "winter 2025", MTH1303: "spring 2025" });
+  });
+
+  it("reads the registrar report's winter intersession the same way", () => {
+    const res = parseTranscript(
+      buildReport([
+        { heading: "2024-2025 Academic Year : Fall Semester", rows: [{ code: "CSC1401", title: "t", grade: "B+", credits: 4 }] },
+        { heading: "2024-2025 Academic Year : Winter Intersession", rows: [{ code: "COM3399", title: "t", grade: "A+", credits: 3 }] },
+      ]),
+    );
+    expect(res.warnings).toEqual([]);
+    expect(whenOf(res)).toMatchObject({ CSC1401: "fall 2024", COM3399: "winter 2025" });
+  });
+
+  it("tells the two summer intersessions apart by a qualifier, else by where they come", () => {
+    const early = parseTranscript(
+      buildTranscript([
+        portal("2025-2026 Academic Year - Summer Intersession", [row("MTH", "1303", "B")]),
+        portal("2025-2026 Academic Year - Summer Session", [row("MTH", "1304", "B")]),
+        portal("2025-2026 Academic Year - Summer Intersession", [row("PHY", "1401", "B")]),
+      ]),
+    );
+    expect(whenOf(early)).toMatchObject({ MTH1303: "summer_start 2026", MTH1304: "summer 2026", PHY1401: "summer_end 2026" });
+    const marked = parseTranscript(
+      buildTranscript([portal("2025-2026 Academic Year - Summer Intersession II", [row("MTH", "1303", "B")])]),
+    );
+    expect(whenOf(marked)).toMatchObject({ MTH1303: "summer_end 2026" });
+  });
+
+  it("reads exchange codes that start with a digit or hold slashes and hyphens", () => {
+    const rr = (code: string, extra: Partial<ReportRow> = {}): ReportRow => ({
+      code,
+      title: `${code} title`,
+      grade: "TR",
+      type: "TR",
+      credits: 3,
+      ...extra,
+    });
+    const res = parseTranscript(
+      buildReport([
+        {
+          heading: "2025-2026 Academic Year : Spring Semester",
+          rows: [
+            { code: "PLE3333", title: "Planned Educational Leave", grade: "NG", type: "NG", credits: 0 },
+            rr("440-2215/", { organization: "NORTHWIND TECHNICAL UNIVERSITY" }),
+            rr("460-2001/06-460-2"),
+            rr("6590102"),
+          ],
+        },
+      ]),
+    );
+    expect(res.warnings).toEqual([]);
+    expect(res.completed.map((c) => [c.code, c.credits, c.exchange])).toEqual([
+      ["4402215", 3, "Northwind Technical University"],
+      ["4602001064602", 3, "Northwind Technical University"],
+      ["6590102", 3, "Northwind Technical University"],
+    ]);
+  });
+});

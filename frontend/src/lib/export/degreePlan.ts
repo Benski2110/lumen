@@ -4,7 +4,7 @@
 
 import type { CompletedEntry, Course, Degree, Plan, Term, ValidationResult } from "@/lib/audit";
 import { needsRetake, NO_CREDIT } from "@/lib/grades";
-import { compareTerms, currentTerm, isPlaceholder, termLabel } from "@/lib/plan";
+import { compareTerms, currentTerm, isIntersession, isPlaceholder, TERM_TITLES, termLabel } from "@/lib/plan";
 
 // The sheet's key: what a course counts toward.
 export type Category = "gened" | "core" | "elective" | "minor" | "graduation";
@@ -135,17 +135,24 @@ export function buildSheet(args: {
     if (!bySemester.has(key)) bySemester.set(key, { term, year, rows: [] });
     return bySemester.get(key)!;
   };
+  // The sheet has a Fall, Spring and Summer cell per year: an intersession's courses are listed in the
+  // cell of the semester it sits beside (winter with spring, both summer ones with summer) and named.
+  const SHEET_TERM: Record<Term, Term> = { fall: "fall", spring: "spring", summer: "summer", winter: "spring", summer_start: "summer", summer_end: "summer" };
+  const put = (term: Term, year: number, row: Row) => {
+    const shown = isIntersession(term) ? { ...row, title: `${row.title} (${TERM_TITLES[term].toLowerCase()})` } : row;
+    at(SHEET_TERM[term], year).rows.push(shown);
+  };
   const undated: Row[] = [];
   const retaken = new Set((plan.earlier_attempts ?? []).map((a) => a.course));
 
   for (const a of plan.earlier_attempts ?? []) {
     if (!a.term || !a.year) continue;
     const { code, title } = describe(a.course, undefined, catalog);
-    at(a.term, a.year).rows.push({ code, title, credits: credits(a.course), status: gradeStatus(a.grade, false), category: null });
+    put(a.term, a.year, { code, title, credits: credits(a.course), status: gradeStatus(a.grade, false), category: null });
   }
   for (const c of plan.completed ?? []) {
     const row = completedRow(c, catalog, credits(c.course), retaken.has(c.course), category.get(c.course) ?? null);
-    if (c.term && c.year) at(c.term, c.year).rows.push(row);
+    if (c.term && c.year) put(c.term, c.year, row);
     else undated.push(row);
   }
   const now = currentTerm(args.now);
@@ -153,7 +160,7 @@ export function buildSheet(args: {
     for (const code of t.courses) {
       const status: Status = compareTerms(t, now) === 0 ? "C" : "";
       const { code: shown, title } = describe(code, undefined, catalog);
-      at(t.term, t.year).rows.push({ code: shown, title, credits: credits(code), status, category: category.get(code) ?? null });
+      put(t.term, t.year, { code: shown, title, credits: credits(code), status, category: category.get(code) ?? null });
     }
   }
 

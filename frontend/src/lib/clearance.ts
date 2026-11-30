@@ -2,14 +2,15 @@
 // clearance for it still matches the courses planned there.
 
 import type { Plan, PlannedTerm } from "./audit";
-import { compareTerms, currentTerm } from "./plan";
+import { compareTerms, currentTerm, isIntersession } from "./plan";
 import type { Clearance } from "./users";
 
 // The next semester to register for: the earliest planned semester that has courses and has not
 // started. A semester under way (the one a transcript shows in progress) is already registered, so
 // it is skipped when a later one is planned; with nothing later, the earliest one stays.
 export function nextSemester(plan: Plan, now: Date = new Date()): PlannedTerm | null {
-  const planned = [...plan.terms].filter((t) => t.courses.length > 0).sort(compareTerms);
+  // Regular semesters only: the pre-registration form is for those (intersessions are not cleared).
+  const planned = [...plan.terms].filter((t) => t.courses.length > 0 && !isIntersession(t.term)).sort(compareTerms);
   const current = currentTerm(now);
   return planned.find((t) => compareTerms(t, current) > 0) ?? planned[0] ?? null;
 }

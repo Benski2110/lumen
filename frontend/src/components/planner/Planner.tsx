@@ -26,18 +26,22 @@ import {
   validatePlan,
   type Plan,
   type PlanResult,
+  type Term,
   type TermRef,
 } from "@/lib/audit";
 import {
   addCourse,
   appendTerm,
+  availableIntersessions,
   compareTerms,
+  ensureTerm,
   takenSemesters,
   moveCourse,
   nonDegreeEarned,
   removeCourse,
   removeTerm,
   termCredits,
+  TERM_TITLES,
   termKey,
   termLabel,
 } from "@/lib/plan";
@@ -75,7 +79,8 @@ import { useConfirm } from "@/components/ui/ConfirmDialog";
 gsap.registerPlugin(Flip);
 
 // A semester below this many credits is still being filled (summer sessions are shorter).
-const FULL = { fall: 12, spring: 12, summer: 6 };
+// Credits that fill a semester; an intersession (one course) is never picked as the default target.
+const FULL: Record<Term, number> = { fall: 12, spring: 12, summer: 6, winter: 0, summer_start: 0, summer_end: 0 };
 
 const TOOLS = [
   { id: "needed", label: "Still needed" },
@@ -671,8 +676,12 @@ export default function Planner({ initial, onChange, saveStatus }: PlannerProps)
               );
             })}
             {(plan.terms.length > 0 || taken.length > 0) && (
-              <div className="mt-8 flex justify-center">
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-4">
                 <Button variant="gold" text="Add semester" onClick={addSemester} />
+                <AddIntersession
+                  options={availableIntersessions([...plan.terms, ...taken])}
+                  onAdd={(ref) => setPlan((p) => ensureTerm(p, ref))}
+                />
               </div>
             )}
             <datalist id="lumen-courses">
@@ -823,6 +832,32 @@ function YearRow({
       ) : (
         <div className="grid items-start gap-4 xl:grid-cols-2 2xl:grid-cols-3">{children}</div>
       )}
+    </div>
+  );
+}
+
+const WHEN: Record<string, string> = { winter: "January", summer_start: "late May", summer_end: "late August" };
+
+// Adds one of the intersessions that fit the plan's dates: one course each, in good academic standing.
+function AddIntersession({ options, onAdd }: { options: TermRef[]; onAdd: (ref: TermRef) => void }) {
+  const [chosen, setChosen] = useState("");
+  if (options.length === 0) return null;
+  const ref = options.find((o) => termKey(o) === chosen) ?? options[0];
+  return (
+    <div className="flex items-center gap-2">
+      <select
+        aria-label="Intersession"
+        className="field"
+        value={termKey(ref)}
+        onChange={(e) => setChosen(e.target.value)}
+      >
+        {options.map((o) => (
+          <option key={termKey(o)} value={termKey(o)}>
+            {TERM_TITLES[o.term]} {o.year}, {WHEN[o.term]}
+          </option>
+        ))}
+      </select>
+      <Button variant="outline" text="Add intersession" onClick={() => onAdd(ref)} />
     </div>
   );
 }

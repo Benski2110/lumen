@@ -17,7 +17,9 @@
 // "EGR2302-SL"), a course type (LG, NG, PF, LC) sits before the grade, and a semester that runs
 // over a page break repeats its heading.
 
-import type { Term, TermRef } from "@/lib/audit";
+import type { TermRef } from "@/lib/audit";
+import { termLabel, termOrder } from "../plan";
+import { headingTerm } from "./heading";
 
 export interface TextPiece {
   page: number;
@@ -61,11 +63,11 @@ export const GRADES = new Set(["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-"
 // Every grade token the transcript can print, for splitting a grade off a glued title.
 const TOKENS = new Set([...GRADES, "CR", "NG", "WIP", "IP", "I", "AU", "NP", "D-"]);
 
-const HEADING = /^(\d{4})-(\d{4}) Academic Year\s*[-:]\s*(Fall|Spring|Summer) (?:Semester|Session)/;
+const HEADING = /^(\d{4})-(\d{4}) Academic Year\s*[-:]\s*(Fall|Spring|Summer|Winter) (Semester|Session|Intersession)(?:\s+(\S+))?/;
 // "COM 2404 01 L" (section, then a component) or "CSC1402-L" (no section).
 const COURSE = /^([A-Z]{2,4})\s*(\d{4})(?:\s+(\d{1,3}))?(?:\s*-?\s*([A-Z]{1,3}))?$/;
 const NUMBER = /^-?\d+\.\d\d$/;
-const FOREIGN_COURSE = /^[A-Z][A-Z0-9 -]{1,14}$/i;
+const FOREIGN_COURSE = /^[A-Z0-9][A-Z0-9 ./-]{1,24}$/i; // e.g. "ECON 101", "6590102", "440-2215/", "460-2001/06-460-2"
 const ORGANIZATION = /^Organization\s*:\s*(.*)$/;
 const TOTALS = /^(?:Division )?(Term|Career) Totals\s*:\s*(-?\d+\.\d\d)?/;
 // Transcript report: a course type column before the grade.
@@ -136,9 +138,8 @@ interface Block {
   totalAttempted: number | null;
 }
 
-const seasonOrder = { spring: 0, summer: 1, fall: 2 } as const;
-const order = (t: TermRef) => t.year * 10 + seasonOrder[t.term];
-export const label = (t: TermRef) => `${t.term[0].toUpperCase()}${t.term.slice(1)} ${t.year}`;
+const order = termOrder;
+export const label = termLabel;
 const near = (a: TextPiece, b: TextPiece, span: number) => a.page === b.page && Math.abs(a.y - b.y) <= span;
 
 export function parseTranscript(pieces: TextPiece[]): ParsedTranscript {
@@ -273,9 +274,9 @@ function toBlocks(sorted: TextPiece[], out: ParsedTranscript): Block[] {
     if (ended) continue;
     const heading = HEADING.exec(p.text);
     if (heading) {
-      const term = heading[3].toLowerCase() as Term;
-      // A fall semester belongs to the first year of the academic year, spring and summer to the second.
-      const ref: TermRef = { term, year: Number(term === "fall" ? heading[1] : heading[2]) };
+      const summerSeen = blocks.some((b) => b.term.term === "summer" && b.term.year === Number(heading[2]));
+      const ref = headingTerm(heading[1], heading[2], heading[3], heading[4], heading[5], summerSeen);
+      if (!ref) continue;
       // A heading repeated at the top of a page continues the semester above it.
       if (current && current.term.term === ref.term && current.term.year === ref.year) continue;
       current = { term: ref, columns: null, pieces: [], totalAttempted: null };
@@ -375,7 +376,7 @@ function readRow(row: Row, cols: Columns, term: TermRef, out: ParsedTranscript, 
     out.warnings.push(`${label(term)}: could not read a course row ("${courseText || "empty"}").`);
     return null;
   }
-  const printed = match ? `${match[1]}${match[2]}` : courseText.replace(/[\s-]+/g, "");
+  const printed = match ? `${match[1]}${match[2]}` : courseText.replace(/[\s./-]+/g, "");
   // A partner school's number is its own, never an older AUI one.
   const code = foreign ? printed : (LATEST[printed] ?? printed);
   if (code !== printed && !match?.[4] && !out.renamed.some((r) => r.from === printed)) {

@@ -1,8 +1,12 @@
 // Typed client for the Audit service. Mirrors services/audit/src/audit/schemas.py.
 
+import { isIntersession } from "./plan";
+import { withIntersessionStanding } from "./standing";
 import { authHeader, SESSION_ENDED } from "./token";
 
-export type Term = "spring" | "summer" | "fall";
+// fall, spring and summer are the regular semesters; the other three are intersessions (catalog p. 96):
+// ten-day sessions in January and at both ends of the summer, one course each.
+export type Term = "spring" | "summer" | "fall" | "winter" | "summer_start" | "summer_end";
 
 export interface PlannedTerm {
   term: Term;
@@ -206,8 +210,14 @@ export const getCourses = (year?: string | null) => request<Course[]>(`/courses$
 
 export const getDegrees = (year?: string | null) => request<Degree[]>(`/degrees${forYear(year)}`);
 
-export const validatePlan = (plan: Plan) =>
-  request<ValidationResult>("/validate", { method: "POST", body: JSON.stringify(plan) });
+// The audit's check, plus the standing an intersession needs (catalog p. 96), which only the grades
+// can tell: the audit does not compute GPA, so a plan with an intersession course is also read here.
+export async function validatePlan(plan: Plan): Promise<ValidationResult> {
+  const result = await request<ValidationResult>("/validate", { method: "POST", body: JSON.stringify(plan) });
+  if (!plan.terms.some((t) => isIntersession(t.term) && t.courses.length > 0)) return result;
+  const courses = await getCourses(plan.catalog_year).catch(() => null);
+  return courses ? withIntersessionStanding(result, plan, new Map(courses.map((c) => [c.code, c]))) : result;
+}
 
 // Unsatisfied requirements and their courses, marked ready or not for `term`
 // (default: the semester after the last planned one).

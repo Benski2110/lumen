@@ -12,8 +12,10 @@
 // with an "R" or "*" repeat mark before the hours), then "Term Totals :" and "Career Totals :".
 // The page header (name, ID, address) matches none of these and is never read or shown.
 
-import type { Term, TermRef } from "@/lib/audit";
+import type { TermRef } from "@/lib/audit";
 import { GRADE_POINTS } from "../grades";
+import { termOrder } from "../plan";
+import { headingTerm } from "./heading";
 import { GRADES, LATEST, label, settle, type ParsedTranscript, type TranscriptCourse } from "./parse";
 
 export interface OcrWord {
@@ -61,7 +63,7 @@ const POINTS = GRADE_POINTS;
 const NO_POINTS = new Set(["P", "NRP", "W", "WF", "WP", "NG", "CR"]);
 const ALL_GRADES = new Set([...GRADES, "NG", "CR"]);
 
-const HEADING = /(\d{4})\s*\D\s*(\d{4})\s*Academic\s*Year\W*(Fall|Spring|Summer)/i;
+const HEADING = /(\d{4})\s*\D\s*(\d{4})\s*Academic\s*Year\W*(Fall|Spring|Summer|Winter)\s*(Semester|Session|Intersession)?(?:\s+(\S+))?/i;
 const TERM_TOTALS = /Te?r?m\s*Totals/i; // OCR often prints "Tem Totals" or "TermTotals"
 const CAREER_TOTALS = /Care?er\s*Totals/i;
 
@@ -190,8 +192,9 @@ export function readScan(pages: OcrPage[], known: ReadonlySet<string>): ScanResu
     for (const line of pageLines(page)) {
       const heading = HEADING.exec(line.text);
       if (heading) {
-        const term = heading[3].toLowerCase() as Term;
-        const ref: TermRef = { term, year: Number(term === "fall" ? heading[1] : heading[2]) };
+        const summerSeen = result.terms.some((t) => t.term.term === "summer" && t.term.year === Number(heading[2]));
+        const ref = headingTerm(heading[1], heading[2], heading[3], heading[4], heading[5], summerSeen);
+        if (!ref) continue;
         current = result.terms.find((t) => t.term.term === ref.term && t.term.year === ref.year) ?? null;
         if (!current) {
           current = { term: ref, attempted: null };
@@ -219,7 +222,7 @@ export function readScan(pages: OcrPage[], known: ReadonlySet<string>): ScanResu
     }
   }
   // Pages may come in any order (a copy can start with "Page 2 of 2"): semesters by date.
-  const rank = (t: TermRef) => t.year * 10 + { spring: 0, summer: 1, fall: 2 }[t.term];
+  const rank = termOrder;
   result.terms.sort((a, b) => rank(a.term) - rank(b.term));
   return result;
 }
