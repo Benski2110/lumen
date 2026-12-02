@@ -25,6 +25,7 @@ import { sourceUrl } from "@/lib/sources";
 import { useStudentPlan } from "@/lib/useStudentPlan";
 import { shareConcern, UsersError } from "@/lib/users";
 import { Button } from "@/components/ui/Button";
+import LogoMark from "@/components/ui/LogoMark";
 import AccountMenu from "@/components/shell/AccountMenu";
 
 type Turn = ChatMessage & { result?: ChatResult };
@@ -60,12 +61,7 @@ function sourceLabel(s: ChatResult["sources"][number]): string {
 // ---------- pieces ----------
 
 function Mark({ size = "sm" }: { size?: "sm" | "lg" }) {
-  const box = size === "lg" ? "size-12 rounded-[14px] text-xl" : "size-8 rounded-[9px] text-[13px]";
-  return (
-    <span aria-hidden className={`grid shrink-0 place-items-center bg-panel font-wordmark font-extrabold text-on-panel ${box}`}>
-      L
-    </span>
-  );
+  return <LogoMark size={size === "lg" ? 48 : 32} />;
 }
 
 const CheckIcon = () => (

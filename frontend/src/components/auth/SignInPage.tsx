@@ -7,6 +7,7 @@ import { useState } from "react";
 
 import AuthForm, { type Mode } from "@/components/auth/AuthForm";
 import { Enter, Words } from "@/components/motion/Enter";
+import LogoMark from "@/components/ui/LogoMark";
 
 const HEADING = "font-display text-[clamp(2rem,4vw,2.6rem)] font-semibold leading-[1.1] tracking-[-0.025em]";
 
@@ -18,9 +19,7 @@ export default function SignInPage({ app = false }: { app?: boolean }) {
     <main className="flex flex-1 flex-col items-center px-5 py-14 md:py-20">
       <div className="w-full max-w-[420px]">
         <Enter from="scale" className="flex justify-center">
-          <span aria-hidden className="grid size-14 place-items-center rounded-[16px] bg-panel font-wordmark text-2xl font-extrabold text-on-panel">
-            L
-          </span>
+          <LogoMark size={56} />
         </Enter>
         <div className="mt-6 text-center">
           {mode === "create" ? (

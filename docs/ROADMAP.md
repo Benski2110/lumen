@@ -51,6 +51,7 @@ Stretch (only if on schedule): real-time student/mentor plan sync.
 - 2026-11-16 to 11-17: advisor sees GPA, standing and the course load the catalog allows (A74); whole-plan view; Lumen's own confirmation dialog; a mentor cannot approve a plan with errors; new advisor Home.
 - 2026-11-21: a provisional BSCSC 2026-2027 edition from the SSE's new chart (A75); audit reference cases from the three BSCSC charts and the BBA program sheet (docs/eval/audit.md).
 - 2026-11-20: full test run and an Ask Lumen accuracy rerun (53 of 55; the two misses fixed in the code and rechecked alone, docs/eval/ask-lumen.md); the default signing secret is refused and Docker ports are bound to this machine.
+- 2026-12-02: new Lumen mark (a white L with two gold sparks on AUI green) in the top bar, the sign-in page, Ask Lumen, the favicon and the installable-app icons; one shared `components/ui/LogoMark.tsx`.
 
 ### What remains of weeks 8 to 10
 

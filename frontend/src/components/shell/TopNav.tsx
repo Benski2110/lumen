@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 
 import { useAuth } from "@/lib/auth";
 import { ButtonLink } from "@/components/ui/Button";
+import LogoMark from "@/components/ui/LogoMark";
 import AccountMenu from "./AccountMenu";
 
 type QuickLink = { href: string; label: string };
@@ -53,9 +54,7 @@ export default function TopNav() {
     >
       <div className="pointer-events-auto mx-3 mt-3 grid max-w-[1500px] grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-full border border-line/80 bg-card/85 px-2.5 py-2 shadow-[var(--shadow-card)] backdrop-blur-md md:mx-5 min-[1540px]:mx-auto">
         <Link href="/" className="flex shrink-0 items-center gap-2.5 justify-self-start" aria-label="Lumen home">
-          <span aria-hidden className="grid size-[30px] place-items-center rounded-[9px] bg-panel font-wordmark text-sm font-extrabold text-on-panel">
-            L
-          </span>
+          <LogoMark size={30} />
           <span className="hidden font-wordmark text-lg font-extrabold uppercase tracking-tight sm:inline">Lumen</span>
         </Link>
         <nav aria-label="Quick links" className="flex min-w-0 items-center justify-self-center gap-1 overflow-x-auto">
